@@ -3,8 +3,9 @@
 import { Button, Popover } from "@heroui/react";
 import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear";
 import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
+
+import { PathnameBoundary } from "@/shared/ui";
 
 import type { ContactChannel } from "./contact-channel.types";
 
@@ -29,6 +30,8 @@ export type ContactFabProps = {
   channels: readonly ContactChannel[];
 };
 
+type FloatingContactProps = ContactFabProps & { first: ContactChannel };
+
 /**
  * The floating contact button at the bottom inline-end corner. One channel: a link straight to it.
  * Several: a button that opens the list above it (HeroUI Popover: outside press and Esc close it
@@ -37,12 +40,19 @@ export type ContactFabProps = {
  * (`contact-fab-offset`, globals.css).
  */
 export function ContactFab({ channels }: ContactFabProps) {
-  const pathname = usePathname();
-  const [isOpen, setOpen] = useState(false);
-
   const [first] = channels;
 
-  if (first === undefined || isCheckoutFlowPath(pathname)) return null;
+  if (first === undefined) return null;
+
+  return (
+    <PathnameBoundary>
+      {(pathname) => (isCheckoutFlowPath(pathname) ? null : <FloatingContact channels={channels} first={first} />)}
+    </PathnameBoundary>
+  );
+}
+
+function FloatingContact({ channels, first }: FloatingContactProps) {
+  const [isOpen, setOpen] = useState(false);
 
   return (
     <div className="z-sticky-bar contact-fab-offset fixed end-4" data-contact-fab="">

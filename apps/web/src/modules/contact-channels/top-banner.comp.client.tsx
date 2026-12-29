@@ -1,7 +1,8 @@
 "use client";
 
 import { BellBing } from "@solar-icons/react-perf/category/notifications/Linear";
-import { usePathname } from "next/navigation";
+
+import { PathnameBoundary } from "@/shared/ui";
 
 import type { ContactChannel } from "./contact-channel.types";
 
@@ -16,6 +17,8 @@ export type TopBannerProps = {
   text: string | null;
 };
 
+type AnnouncementProps = TopBannerProps & { text: string };
+
 /**
  * The announcement strip at the top of the page: a notification icon and the staff text at the
  * start, the banner channels as icon links at the end. It sits in the page flow above the sticky
@@ -23,10 +26,16 @@ export type TopBannerProps = {
  * Hidden in the checkout flow.
  */
 export function TopBanner({ channels, text }: TopBannerProps) {
-  const pathname = usePathname();
+  if (text === null) return null;
 
-  if (text === null || isCheckoutFlowPath(pathname)) return null;
+  return (
+    <PathnameBoundary>
+      {(pathname) => (isCheckoutFlowPath(pathname) ? null : <Announcement channels={channels} text={text} />)}
+    </PathnameBoundary>
+  );
+}
 
+function Announcement({ channels, text }: AnnouncementProps) {
   return (
     <aside
       aria-label="اطلاع‌رسانی"

@@ -23,6 +23,7 @@ export type { OverlayId } from "./overlay.provider.client";
 export { OverlayProvider, useOverlay } from "./overlay.provider.client";
 export { PageHeader } from "./page-header.comp";
 export { Pagination } from "./pagination.comp";
+export { PathnameBoundary } from "./pathname-boundary.comp.client";
 export { PersianLocaleProvider } from "./persian-locale.provider.client";
 export { ProductCard } from "./product-card.comp";
 export { ProgressiveBlur } from "./progressive-blur.comp.client";

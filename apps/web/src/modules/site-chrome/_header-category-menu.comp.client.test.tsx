@@ -6,12 +6,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { HeaderCategoryMenu } from "./_header-category-menu.comp.client";
 
 test("the category menu renders nothing without categories", () => {
-  assert.equal(renderToStaticMarkup(<HeaderCategoryMenu categories={[]} />), "");
+  assert.equal(renderToStaticMarkup(<HeaderCategoryMenu categories={[]} pathname="/" />), "");
 });
 
 test("the category menu renders its trigger when categories exist", () => {
   const html = renderToStaticMarkup(
-    <HeaderCategoryMenu categories={[{ id: 1, image: null, parentId: null, slug: "hats", title: "کلاه" }]} />,
+    <HeaderCategoryMenu categories={[{ id: 1, image: null, parentId: null, slug: "hats", title: "کلاه" }]} pathname="/" />,
   );
 
   assert.match(html, /<button[^>]*aria-expanded="false"[^>]*>/);
@@ -20,7 +20,7 @@ test("the category menu renders its trigger when categories exist", () => {
 
 test("the category trigger keeps its label width beside the nav links", () => {
   const html = renderToStaticMarkup(
-    <HeaderCategoryMenu categories={[{ id: 1, image: null, parentId: null, slug: "hats", title: "کلاه" }]} />,
+    <HeaderCategoryMenu categories={[{ id: 1, image: null, parentId: null, slug: "hats", title: "کلاه" }]} pathname="/" />,
   );
   const trigger = /<button[^>]*class="([^"]*)"/.exec(html)?.[1] ?? "";
 

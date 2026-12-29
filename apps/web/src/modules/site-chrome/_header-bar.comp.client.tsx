@@ -12,14 +12,13 @@ import {
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { cartFocusReturnProps, useCart } from "@/modules/carts";
 import { DesktopSearch, MobileSearchSheet } from "@/modules/search/client";
 import { brandAssets, formatNumber, signedInEvent, signedOutEvent } from "@/shared/lib";
 import { fetchCurrentUser } from "@/shared/lib/client";
-import { CLOSE_MENU_LABEL, useOverlay } from "@/shared/ui";
+import { CLOSE_MENU_LABEL, PathnameBoundary, useOverlay } from "@/shared/ui";
 
 import type { HeaderCategory, NavigationItem } from "./_navigation.types";
 
@@ -37,6 +36,11 @@ type HeaderBarProps = {
   storeName: string;
 };
 
+type HeaderBarFrameProps = HeaderBarProps & {
+  /** `null` in the shell that every address of a route shares. */
+  pathname: string | null;
+};
+
 async function fetchAccountSnapshot() {
   const user = await fetchCurrentUser();
 
@@ -45,21 +49,24 @@ async function fetchAccountSnapshot() {
   };
 }
 
-function isDesktopNavigationItemCurrent(pathname: string, url: string) {
-  return pathname === url || (url !== "/" && pathname.startsWith(`${url}/`));
+function isDesktopNavigationItemCurrent(pathname: string | null, url: string) {
+  return pathname !== null && (pathname === url || (url !== "/" && pathname.startsWith(`${url}/`)));
 }
-
 
 // The home header turns white (globals.css, header-fade) once the page has scrolled this far.
 const HEADER_TONE_SWITCH_PX = 24;
 
-export function HeaderBar({
+export function HeaderBar(props: HeaderBarProps) {
+  return <PathnameBoundary>{(pathname) => <HeaderBarFrame {...props} pathname={pathname} />}</PathnameBoundary>;
+}
+
+function HeaderBarFrame({
   categories,
   children,
   navigation,
+  pathname,
   storeName,
-}: HeaderBarProps) {
-  const pathname = usePathname();
+}: HeaderBarFrameProps) {
   const [scrolled, setScrolled] = useState(false);
   const [userName, setUserName] = useState<string | null>(null);
 
@@ -71,7 +78,7 @@ export function HeaderBar({
     openOverlay,
   } = useOverlay();
   const open = isOverlayOpen("mobile-menu");
-  const startsWithHero = isHomePath(pathname);
+  const startsWithHero = pathname !== null && isHomePath(pathname);
 
   const refreshAccount = useCallback(() => {
     void fetchAccountSnapshot()
@@ -187,7 +194,7 @@ export function HeaderBar({
           </div>
 
           <div className="hidden min-w-0 flex-1 items-center gap-2 lg:flex lg:flex-none">
-            <HeaderCategoryMenu categories={categories} />
+            <HeaderCategoryMenu categories={categories} pathname={pathname} />
             {desktopItems.map((item) => {
               const isCurrent = isDesktopNavigationItemCurrent(
                 pathname,
@@ -295,12 +302,13 @@ export function HeaderBar({
         onClose={(options) => closeOverlay(options)}
         onOpen={() => openOverlay("mobile-menu")}
         open={open}
+        pathname={pathname}
         storeName={storeName}
         userName={userName}
       />
 
       {/* Opens from the header's search button (`data-search-trigger`); portalled to <body> after hydration. */}
-      <MobileSearchSheet categories={categories} />
+      <MobileSearchSheet categories={categories} pathname={pathname} />
     </>
   );
 }

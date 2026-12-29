@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import {
   createContext,
   type ReactNode,
+  Suspense,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -38,21 +39,29 @@ export type OverlayProviderProps = {
   children: ReactNode;
 };
 
+/** Tells when the address of the page changed. A leaf of its own: `usePathname()` suspends in the shell of an unknown address. */
+function NavigationWatch({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname();
+  const previous = useRef(pathname);
+
+  // Before the paint, so the next page never shows under an overlay of the page before.
+  useLayoutEffect(() => {
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    onNavigate();
+  }, [onNavigate, pathname]);
+
+  return null;
+}
+
 export function OverlayProvider({ children }: OverlayProviderProps) {
   const [activeOverlay, setActiveOverlay] = useState<OverlayId | null>(null);
-  const pathname = usePathname();
-  const [prevPathname, setPrevPathname] = useState(pathname);
   const historyPushedRef = useRef(false);
 
-  // Close any open overlay when the route path changes
-  if (pathname !== prevPathname) {
-    setPrevPathname(pathname);
-    setActiveOverlay(null);
-  }
-
-  useEffect(() => {
+  const closeAfterNavigation = useCallback(() => {
     historyPushedRef.current = false;
-  }, [pathname]);
+    setActiveOverlay(null);
+  }, []);
 
   const closeOverlay = useCallback((options?: CloseOverlayOptions) => {
     setActiveOverlay((current) => {
@@ -123,7 +132,12 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
   );
 
   return (
-    <OverlayContext.Provider value={value}>{children}</OverlayContext.Provider>
+    <OverlayContext.Provider value={value}>
+      <Suspense fallback={null}>
+        <NavigationWatch onNavigate={closeAfterNavigation} />
+      </Suspense>
+      {children}
+    </OverlayContext.Provider>
   );
 }
 

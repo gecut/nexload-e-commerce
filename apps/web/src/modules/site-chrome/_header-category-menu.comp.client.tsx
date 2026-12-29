@@ -3,7 +3,6 @@
 import { Popover } from "@heroui/react";
 import { AltArrowDown, ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "react-aria-components";
 
@@ -15,6 +14,7 @@ import type { HeaderCategory } from "./_navigation.types";
 
 type HeaderCategoryMenuProps = {
   categories: readonly HeaderCategory[];
+  pathname: string | null;
 };
 
 const categoryHref = (slug: string) => `/shop/c/${slug}`;
@@ -31,9 +31,8 @@ const childLinkClassName =
  * A flat list with no children keeps the photo tiles. Renders nothing when the site chrome has
  * no categories (for example the CMS fallback).
  */
-export function HeaderCategoryMenu({ categories }: HeaderCategoryMenuProps) {
+export function HeaderCategoryMenu({ categories, pathname }: HeaderCategoryMenuProps) {
   const [isOpen, setOpen] = useState(false);
-  const pathname = usePathname();
 
   if (categories.length === 0) return null;
 

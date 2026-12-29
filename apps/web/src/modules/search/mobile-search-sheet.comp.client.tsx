@@ -4,7 +4,7 @@ import type { FormEvent, KeyboardEvent, MouseEvent } from "react";
 
 import { cn } from "@heroui/styles";
 import { useMediaQuery } from "@reactuses/core/useMediaQuery";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FocusScope, useIsSSR } from "react-aria";
 import { createPortal } from "react-dom";
@@ -36,6 +36,8 @@ import { useSuggestions } from "./_suggestions.hook.client";
 
 export type MobileSearchSheetProps = {
   categories: readonly SearchCategory[];
+  /** The address of the page, or `null` while it is not known yet. */
+  pathname: string | null;
 };
 
 // The body mounts as the sheet opens and stays through the 160ms exit (`.search-sheet` in globals.css).
@@ -48,9 +50,8 @@ const EXIT_MS = 160;
  * arrow and the phone's Back button close it. Focus goes back to the header field only after a
  * keyboard or screen-reader close (`restoresFocusOnClose`): after a tap it would reopen the keyboard.
  */
-export function MobileSearchSheet({ categories }: MobileSearchSheetProps) {
+export function MobileSearchSheet({ categories, pathname }: MobileSearchSheetProps) {
   const router = useRouter();
-  const pathname = usePathname();
   const isSSR = useIsSSR();
   const isDesktop = useMediaQuery("(min-width: 1024px)", false);
   const { closeOverlay, isOpen, openOverlay } = useOverlay();
