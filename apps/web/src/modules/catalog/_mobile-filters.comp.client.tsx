@@ -5,18 +5,24 @@ import { useMediaQuery } from "@reactuses/core/useMediaQuery";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
 import { SortVertical } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Tuning2 } from "@solar-icons/react-perf/category/settings/Linear";
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
+import { useAfterLoad } from "@/shared/lib/client";
 import { useOverlay } from "@/shared/ui";
 
 import { useCatalogData, useCatalogStatus } from "./_context.hook.client";
 import { CatalogFilterDraftProvider } from "./_filter-draft.provider.client";
-import { CatalogFilterDrawer } from "./_filter-drawer.comp.client";
 import { activeFilters } from "./_filter-labels.util";
 import { sheetLostToOtherOverlay } from "./_sheet-lifecycle.util";
-import { CatalogSortDrawer } from "./_sort-drawer.comp.client";
 import { catalogSortOptions } from "./_sort-options.constants";
+
+// Closed when the page opens. The browser gets both after the page, so the first press finds them there.
+const loadFilterDrawer = () => import("./_filter-drawer.comp.client").then((module) => module.CatalogFilterDrawer);
+const loadSortDrawer = () => import("./_sort-drawer.comp.client").then((module) => module.CatalogSortDrawer);
+const CatalogFilterDrawer = dynamic(loadFilterDrawer, { ssr: false });
+const CatalogSortDrawer = dynamic(loadSortDrawer, { ssr: false });
 
 type Kind = "filters" | "sort";
 
@@ -33,6 +39,14 @@ export function CatalogMobileFilters() {
   }, [identity]);
 
   const isDesktop = useMediaQuery("(min-width: 1024px)", false);
+  const afterLoad = useAfterLoad();
+
+  useEffect(() => {
+    if (!afterLoad || isDesktop) return;
+    // Only to have them in the cache: a failure shows with the press, which loads again.
+    Promise.all([loadFilterDrawer(), loadSortDrawer()]).catch(() => {});
+  }, [afterLoad, isDesktop]);
+
   useUpdateEffect(() => {
     if (
       isDesktop &&

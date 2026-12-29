@@ -3,15 +3,12 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import {
-  FormCheckbox,
-  FormField,
-  FormInput,
-  FormNumberInput,
-  FormSelect,
-  FormTextArea,
-  SubmitButton,
-} from "./form-controls.comp.client";
+import { FormCheckbox } from "./form-checkbox.comp.client";
+import { FormField } from "./form-field.comp.client";
+import { FormInput, FormNumberInput } from "./form-input.comp.client";
+import { FormSelect } from "./form-select.comp.client";
+import { FormTextArea } from "./form-text-area.comp.client";
+import { SubmitButton } from "./submit-button.comp.client";
 
 type FieldSlots = {
   description?: string;

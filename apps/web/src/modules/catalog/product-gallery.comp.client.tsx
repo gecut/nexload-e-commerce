@@ -9,15 +9,22 @@ import { Magnifer } from "@solar-icons/react-perf/category/search/Linear";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import Fade from "embla-carousel-fade";
 import useEmblaCarousel from "embla-carousel-react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
+import { useAfterLoad } from "@/shared/lib/client";
 import { CdnImage } from "@/shared/ui";
 
 import type { AwaitedProduct } from "./awaited.types";
 
 import { galleryImageLabel } from "./_gallery-label.util";
-import { ProductGalleryLightbox } from "./_gallery-lightbox.comp.client";
+
+// Closed when the page opens, so it comes after the page or with the first opening.
+const ProductGalleryLightbox = dynamic(
+  () => import("./_gallery-lightbox.comp.client").then((module) => module.ProductGalleryLightbox),
+  { ssr: false },
+);
 
 type Gallery = AwaitedProduct["gallery"];
 
@@ -36,6 +43,7 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
   );
   const [selected, setSelected] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+  const afterLoad = useAfterLoad();
 
   const sync = useCallback(
     () => setSelected(api?.selectedScrollSnap() ?? 0),
@@ -184,17 +192,19 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
       </div>
 
       {/* Lightbox / Zoom Modal */}
-      <ProductGalleryLightbox
-        gallery={gallery}
-        isOpen={isZoomOpen}
-        onOpenChange={setIsZoomOpen}
-        onSelect={(index) => {
-          setSelected(index);
-          api?.scrollTo(index);
-        }}
-        selected={selected}
-        title={title}
-      />
+      {afterLoad || isZoomOpen ? (
+        <ProductGalleryLightbox
+          gallery={gallery}
+          isOpen={isZoomOpen}
+          onOpenChange={setIsZoomOpen}
+          onSelect={(index) => {
+            setSelected(index);
+            api?.scrollTo(index);
+          }}
+          selected={selected}
+          title={title}
+        />
+      ) : null}
     </section>
   );
 }
