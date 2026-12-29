@@ -69,4 +69,4 @@ graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
 .superpowers/
 
 # Storefront measurement rig (apps/web/scripts/rig)
-/apps/web/.rig/
+/apps/web/.rig

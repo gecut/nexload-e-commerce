@@ -2,8 +2,9 @@ import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { safeDecodeSlug } from "@/shared/lib";
+import { buildPlaceholderSlug, safeDecodeSlug } from "@/shared/lib";
 import { cms } from "@/shared/lib/server";
+import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
 export type CatalogQuery = {
   brands?: string[]
@@ -39,12 +40,14 @@ export async function getCatalog(query: CatalogQuery = {}) {
   });
 
   // A text search without facets came from the Postgres fallback: a short life lets one Meilisearch blip pass.
-  if (query.query && result.facets === null) cacheLife("volatile");
+  if (query.query && result.facets === null) cacheLife("fallback");
   else cacheLife("catalog");
 
   return result;
 }
 
+// Only a missing product becomes `null`; any other failure propagates, because an error that leaves a cached function has
+// lost its code in production, and a caller that guesses would show "not found" while the CMS is down.
 export async function getProduct(slug: string) {
   "use cache";
 
@@ -52,11 +55,18 @@ export async function getProduct(slug: string) {
   const cleanSlug = safeDecodeSlug(slug);
   cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.products, CACHE_TAGS.product(cleanSlug));
 
-  const product = await cms.operations.catalog.getProductPage({ slug: cleanSlug });
+  if (cleanSlug === buildPlaceholderSlug) return null;
 
-  cacheTag(CACHE_TAGS.productById(product.id));
+  try {
+    const product = await cms.operations.catalog.getProductPage({ slug: cleanSlug });
 
-  return product;
+    cacheTag(CACHE_TAGS.productById(product.id));
+
+    return product;
+  } catch (error) {
+    if (isDefinedError(error, "NOT_FOUND")) return null;
+    throw error;
+  }
 }
 
 export async function getCatalogFacets() {

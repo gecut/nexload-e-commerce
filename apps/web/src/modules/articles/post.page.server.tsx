@@ -18,14 +18,11 @@ type BlogPostProps = { params: Promise<{ slug: string }> };
 
 async function BlogPostContent({ params }: BlogPostProps) {
   const { slug } = await params;
-  const [article, products] = await Promise.all([
-    getArticle(slug).catch(() => null),
-    getCatalog({ page: 1, pageSize: 4 })
-      .then((result) => result.items)
-      .catch(() => []),
-  ]);
+  const article = await getArticle(slug);
 
   if (!article) notFound();
+  // Not caught, as on the product page: a stored article must not lose its products to one failed read.
+  const { items: products } = await getCatalog({ page: 1, pageSize: 4 });
 
   return (
     <article className="bg-background pb-section pt-header-clear">

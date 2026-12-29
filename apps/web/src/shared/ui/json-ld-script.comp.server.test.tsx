@@ -3,22 +3,13 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-type BunTest = {
-  mock: { module: (specifier: string, factory: () => Record<string, unknown>) => void }
-  spyOn: (target: object, method: string) => { mockImplementation: (implementation: (...args: never[]) => unknown) => unknown }
-};
+type ModuleMocker = { module: (specifier: string, factory: () => Record<string, unknown>) => void };
 
 // "bun:test" is loaded through a variable so the web tsconfig needs no Bun types.
 const bunTestSpecifier = "bun:test";
-const { mock, spyOn } = await import(bunTestSpecifier) as BunTest;
-
-const warnings: Array<{ event: string }> = [];
+const { mock } = await import(bunTestSpecifier) as { mock: ModuleMocker };
 
 mock.module("server-only", () => ({}));
-
-// The real module is spied on, not replaced: a `mock.module` of it lasts for the whole Bun process and hides its other exports from later test files.
-const { seoLogger } = await import("@/shared/lib/server");
-spyOn(seoLogger, "warn").mockImplementation((fields: { event: string }) => { warnings.push(fields); });
 
 const { JsonLdScript } = await import("./json-ld-script.comp.server");
 
@@ -31,27 +22,13 @@ test("the script carries the loaded JSON-LD for the awaited input", async () => 
   assert.match(renderToStaticMarkup(element), /<script type="application\/ld\+json">\{"slug":"felt-hat"\}<\/script>/);
 });
 
-test("a failed load is logged and drops the script", async () => {
-  warnings.length = 0;
-
-  const element = await JsonLdScript({
-    input: Promise.resolve({ slug: "felt-hat" }),
-    load: () => Promise.reject(new Error("CMS unavailable")),
-  });
-
-  assert.equal(element, null);
-  assert.deepEqual(warnings.map(({ event }) => event), ["web.seo.jsonld.failed"]);
+test("nothing to describe renders nothing", async () => {
+  assert.equal(await JsonLdScript({ input: Promise.resolve({ slug: "gone" }), load: () => Promise.resolve(null) }), null);
 });
 
-test("an input that rejects reaches the framework and is not logged as a JSON-LD failure", async () => {
-  warnings.length = 0;
-
+test("a failed load fails the page, so a stored page is never replaced by one without its JSON-LD", async () => {
   await assert.rejects(
-    JsonLdScript({
-      input: Promise.reject(new Error("params rejects when the prerender is complete")),
-      load: () => Promise.resolve("{}"),
-    }),
-    /prerender is complete/,
+    JsonLdScript({ input: Promise.resolve({ slug: "felt-hat" }), load: () => Promise.reject(new Error("CMS unavailable")) }),
+    /CMS unavailable/,
   );
-  assert.deepEqual(warnings, []);
 });

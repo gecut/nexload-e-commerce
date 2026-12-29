@@ -3,7 +3,7 @@ import { defaultHomePage } from "@repo/contracts/cms";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { BRAND_NAME, fallbackNavigation, safeDecodeSlug } from "@/shared/lib";
+import { BRAND_NAME, buildPlaceholderSlug, fallbackNavigation, safeDecodeSlug } from "@/shared/lib";
 import { cms, logWebError } from "@/shared/lib/server";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
@@ -12,6 +12,14 @@ import type { LegalPageKey, SiteChrome } from "./site-chrome.types";
 import { fallbackSiteChrome } from "./site-chrome-fallback.constants";
 
 export type { SiteChrome } from "./site-chrome.types";
+
+type Landing = Awaited<ReturnType<typeof cms.operations.content.getLanding>>;
+
+// The last answers of the CMS, kept for the time it does not answer. The home page and the frame of the site are the two
+// reads that must never fail, and a neutral fallback must never replace what the shop has already shown. The fallback is
+// left for a build, which reaches no CMS, and for a process that has not seen the CMS yet. One process serves the shop.
+let lastLanding: Landing | null = null;
+let lastSiteChrome: SiteChrome | null = null;
 
 export async function getLandingData() {
   "use cache";
@@ -30,10 +38,12 @@ export async function getLandingData() {
   const startedAt = performance.now();
 
   try {
-    return await cms.operations.content.getLanding({});
+    lastLanding = await cms.operations.content.getLanding({});
+
+    return lastLanding;
   } catch (error) {
-    // The shortest profile wins, so a transient failure never keeps the empty landing for the catalog lifetime.
-    cacheLife("volatile");
+    // The shortest profile wins, so the CMS is asked again soon.
+    cacheLife("fallback");
     logWebError(
       {
         component: "content",
@@ -41,10 +51,10 @@ export async function getLandingData() {
         event: "content.landing.failed",
       },
       error,
-      "Landing data unavailable; using the default landing",
+      "Landing data unavailable; using the last one",
     );
 
-    return {
+    return lastLanding ?? {
       brands: [],
       categories: [],
       contactChannels: [],
@@ -101,10 +111,12 @@ export async function getSiteChrome(): Promise<SiteChrome> {
   const startedAt = performance.now();
 
   try {
-    return await cms.operations.content.getSiteChrome({});
+    lastSiteChrome = await cms.operations.content.getSiteChrome({});
+
+    return lastSiteChrome;
   } catch (error) {
-    // The shortest profile wins, so a transient failure never hides the legal links, badges or consent for the content lifetime.
-    cacheLife("volatile");
+    // The shortest profile wins, so the CMS is asked again soon.
+    cacheLife("fallback");
     logWebError(
       {
         component: "content",
@@ -112,10 +124,10 @@ export async function getSiteChrome(): Promise<SiteChrome> {
         event: "content.site_chrome.failed",
       },
       error,
-      "Site chrome unavailable; using the fallback",
+      "Site chrome unavailable; using the last one",
     );
 
-    return fallbackSiteChrome;
+    return lastSiteChrome ?? fallbackSiteChrome;
   }
 }
 
@@ -141,6 +153,8 @@ export async function getContentPage(slug: string) {
   cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
   cacheTag(CACHE_TAGS.content, CACHE_TAGS.page(cleanSlug));
+  if (cleanSlug === buildPlaceholderSlug) return null;
+
   try {
     return await cms.operations.content.getPage({ slug: cleanSlug });
   } catch (error) {
@@ -149,14 +163,21 @@ export async function getContentPage(slug: string) {
   }
 }
 
+// Only a missing article becomes `null`, as above.
 export async function getArticle(slug: string) {
   "use cache";
 
   cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
   cacheTag(CACHE_TAGS.content, CACHE_TAGS.article(cleanSlug));
+  if (cleanSlug === buildPlaceholderSlug) return null;
 
-  return cms.operations.content.getArticle({ slug: cleanSlug });
+  try {
+    return await cms.operations.content.getArticle({ slug: cleanSlug });
+  } catch (error) {
+    if (isDefinedError(error, "NOT_FOUND")) return null;
+    throw error;
+  }
 }
 
 export async function getArticles(

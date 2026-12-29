@@ -31,10 +31,10 @@ const nextConfig: NextConfig = {
   // A link loads the shell that its route shares, and a stored page of its own URL replaces that shell after the first visit.
   partialPrefetching: true,
   cacheLife: {
-    catalog: { expire: 3_600, revalidate: 300, stale: 60 },
+    catalog: { expire: 3_600, revalidate: 300, stale: 300 },
     content: { expire: 86_400, revalidate: 3_600, stale: 300 },
     immutable: { expire: 31_536_000, revalidate: 2_592_000, stale: 86_400 },
-    volatile: { expire: 60, revalidate: 15, stale: 5 },
+    fallback: { expire: 300, revalidate: 15, stale: 300 },
   },
   compress: false,
   images: {

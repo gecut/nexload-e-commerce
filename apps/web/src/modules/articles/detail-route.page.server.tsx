@@ -14,7 +14,7 @@ export async function generateArticleDetailRouteMetadata({
   params,
 }: BlogRouteProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getArticle(slug).catch(() => null);
+  const article = await getArticle(slug);
 
   if (!article) return {};
 
@@ -28,9 +28,11 @@ export function ArticleDetailRoutePage(props: BlogRouteProps) {
       <Suspense fallback={null}>
         <JsonLdScript
           input={props.params}
-          load={async ({ slug }) =>
-            articleSeo(await getArticle(slug), await getStorefrontSeoSite()).jsonLd
-          }
+          load={async ({ slug }) => {
+            const article = await getArticle(slug);
+
+            return article && articleSeo(article, await getStorefrontSeoSite()).jsonLd;
+          }}
         />
       </Suspense>
       <BlogPostPage {...props} />

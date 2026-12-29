@@ -36,7 +36,7 @@ async function run(name, command, args, { cwd, env }) {
 
   log(`${name} ${code === 0 ? "done" : "failed"} after ${Math.round((Date.now() - startedAt) / 1000)} s`);
   if (code === 0) return;
-  process.stderr.write(`${readFileSync(file, "utf8").split("\n").slice(-40).join("\n")}\n`);
+  process.stderr.write(`${readFileSync(file, "utf8").split("\n").slice(-25).map((line) => line.slice(0, 300)).join("\n")}\n`);
   throw new Error(`${name} failed; the whole output is in ${file}`);
 }
 

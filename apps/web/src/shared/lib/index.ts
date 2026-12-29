@@ -1,4 +1,5 @@
 export { authReturnParam, getSafeReturnUrl } from "./auth-return-url.util";
+export { buildPlaceholderParams, buildPlaceholderSlug } from "./build-placeholder.constants";
 export { type CategoryBranch, categoryTree } from "./category-tree.util";
 export { clampQuantity } from "./clamp-quantity.util";
 export {
