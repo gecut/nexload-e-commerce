@@ -28,13 +28,20 @@ const nextConfig: NextConfig = {
     root: path.resolve(process.cwd(), "../.."),
   },
   cacheComponents: true,
+  // Production only: it stands on the page cache of `next start`.
+  ...(isProd ? { cacheHandler: path.resolve(process.cwd(), "cache-handler.mjs") } : {}),
   // A link loads the shell that its route shares, and a stored page of its own URL replaces that shell after the first visit.
   partialPrefetching: true,
+  // Limits of Next.js: `stale` under 300 keeps content out of the shell that a link loads, `expire` under 300 keeps it out
+  // of every stored page. `revalidate` is also how long a change can stay unseen when its message was lost.
   cacheLife: {
+    // Everything with a price or a stock state.
     catalog: { expire: 3_600, revalidate: 300, stale: 300 },
+    // Texts, menus and settings.
     content: { expire: 86_400, revalidate: 3_600, stale: 300 },
-    immutable: { expire: 31_536_000, revalidate: 2_592_000, stale: 86_400 },
-    fallback: { expire: 300, revalidate: 15, stale: 300 },
+    // What stands in for an answer that the CMS did not give. It never expires: a page that expired is rendered before it is
+    // sent, and while the CMS is down that is an error page instead of the page that is there.
+    fallback: { expire: 31_536_000, revalidate: 15, stale: 300 },
   },
   compress: false,
   images: {

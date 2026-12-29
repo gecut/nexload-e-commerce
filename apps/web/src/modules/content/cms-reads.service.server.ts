@@ -4,7 +4,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { BRAND_NAME, buildPlaceholderSlug, fallbackNavigation, safeDecodeSlug } from "@/shared/lib";
-import { cms, logWebError } from "@/shared/lib/server";
+import { cms, isProductionBuild, logWebError } from "@/shared/lib/server";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
 import type { LegalPageKey, SiteChrome } from "./site-chrome.types";
@@ -15,16 +15,27 @@ export type { SiteChrome } from "./site-chrome.types";
 
 type Landing = Awaited<ReturnType<typeof cms.operations.content.getLanding>>;
 
-// The last answers of the CMS, kept for the time it does not answer. The home page and the frame of the site are the two
-// reads that must never fail, and a neutral fallback must never replace what the shop has already shown. The fallback is
-// left for a build, which reaches no CMS, and for a process that has not seen the CMS yet. One process serves the shop.
+// The last answers of the CMS, for the time it does not answer. They are the only ones that a running shop shows instead: a
+// neutral fallback would be stored over good pages. Without a last answer the read fails, and Next.js keeps the page that
+// it has. The neutral fallback belongs to `next build`, which reaches no CMS. One process serves the shop.
 let lastLanding: Landing | null = null;
 let lastSiteChrome: SiteChrome | null = null;
+
+const buildLanding: Landing = {
+  brands: [],
+  categories: [],
+  contactChannels: [],
+  faqs: [],
+  featuredProducts: [],
+  home: defaultHomePage,
+  latestArticles: [],
+  navigation: [...fallbackNavigation],
+  storeName: BRAND_NAME,
+};
 
 export async function getLandingData() {
   "use cache";
 
-  cacheLife("catalog");
   cacheTag(
     CACHE_TAGS.content,
     CACHE_TAGS.catalog,
@@ -39,10 +50,14 @@ export async function getLandingData() {
 
   try {
     lastLanding = await cms.operations.content.getLanding({});
+    cacheLife("catalog");
 
     return lastLanding;
   } catch (error) {
-    // The shortest profile wins, so the CMS is asked again soon.
+    const answer = lastLanding ?? (isProductionBuild() ? buildLanding : null);
+
+    if (answer === null) throw error;
+    // The only profile of this answer: of several the shortest wins, and this one must never expire (next.config.ts).
     cacheLife("fallback");
     logWebError(
       {
@@ -54,17 +69,7 @@ export async function getLandingData() {
       "Landing data unavailable; using the last one",
     );
 
-    return lastLanding ?? {
-      brands: [],
-      categories: [],
-      contactChannels: [],
-      faqs: [],
-      featuredProducts: [],
-      home: defaultHomePage,
-      latestArticles: [],
-      navigation: [...fallbackNavigation],
-      storeName: BRAND_NAME,
-    };
+    return answer;
   }
 }
 
@@ -99,7 +104,6 @@ export async function getLandingPreview(previewToken: string): Promise<LandingPr
 export async function getSiteChrome(): Promise<SiteChrome> {
   "use cache";
 
-  cacheLife("content");
   cacheTag(
     CACHE_TAGS.categories,
     CACHE_TAGS.contactChannels,
@@ -112,10 +116,14 @@ export async function getSiteChrome(): Promise<SiteChrome> {
 
   try {
     lastSiteChrome = await cms.operations.content.getSiteChrome({});
+    cacheLife("content");
 
     return lastSiteChrome;
   } catch (error) {
-    // The shortest profile wins, so the CMS is asked again soon.
+    const answer = lastSiteChrome ?? (isProductionBuild() ? fallbackSiteChrome : null);
+
+    if (answer === null) throw error;
+    // The only profile of this answer: of several the shortest wins, and this one must never expire (next.config.ts).
     cacheLife("fallback");
     logWebError(
       {
@@ -127,7 +135,7 @@ export async function getSiteChrome(): Promise<SiteChrome> {
       "Site chrome unavailable; using the last one",
     );
 
-    return lastSiteChrome ?? fallbackSiteChrome;
+    return answer;
   }
 }
 
