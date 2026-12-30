@@ -225,6 +225,8 @@ test("text that was typed into the plain search field is still there when the li
   await page.goto("/about-us");
   const field = page.locator('[data-site-header] input[name="q"]').filter({ visible: true });
 
+  // React shows the stand-in of the header for the first moment, with a field of its own.
+  await page.waitForFunction(() => document.querySelector('template[id^="B:"]') === null);
   await field.fill("کیف");
   await page.keyboard.press("Tab");
   await page.waitForLoadState("networkidle");

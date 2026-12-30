@@ -215,4 +215,19 @@ pnpm --filter web rig down
 They cover stored pages, real 404s, clicks without waiting, first-load budgets (`apps/web/e2e/weight.e2e.ts`), layout shift,
 freshness after a change in the CMS, an outage and an old image. A budget goes up only with a reason in the same commit.
 
-<!-- results -->
+## Results
+
+Measured on 2026-12-30 with the rig (phone: 390 px, a processor four times slower, 150 ms and 1.6 Mbit/s; median of three runs).
+"Fair line" lets all files share the line equally; "priorities" sends styles before scripts, as an edge with HTTP/2 priorities does.
+All parts and the spread: `node apps/web/scripts/rig/report.mjs` with the files in `apps/web/scripts/rig/results`.
+
+| Phone | Largest paint, fair line | Largest paint, priorities | HTML done after a deploy | Press on the menu |
+| --- | --- | --- | --- | --- |
+| Home | 5.5 → **3.3 s** | 1.2 → **1.1 s** | 2.8 → **0.3 s** | 640 → **208 ms** |
+| Listing | 6.8 → **3.0 s** | 5.5 → **0.9 s** | 2.5 → **0.3 s** | 680 → **184 ms** |
+| Category | 6.0 → **2.9 s** | 5.1 → **0.9 s** | 2.5 → **0.3 s** | 616 → **176 ms** |
+| Product | 4.0 → **2.9 s** | 4.5 → **0.9 s** | 2.5 → **0.3 s** | 824 → **176 ms** |
+| Article | 5.2 → **2.4 s** | 4.5 → **0.8 s** | 2.0 → **0.3 s** | 480 → **168 ms** |
+| Cart | 4.7 → **2.7 s** | 4.1 → **0.7 s** | 1.3 → **0.2 s** | 448 → **160 ms** |
+
+One CPU serves 197 pages per second instead of 34. The rig has no real edge, no real phone and small sample pictures.

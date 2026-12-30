@@ -28,6 +28,9 @@ mock.module("next/cache", () => ({
   cacheLife: (profile: string) => { cacheLifeCalls.push(profile); },
   cacheTag: (...tags: string[]) => { cacheTagCalls.push(tags); },
 }));
+const realNextServer = await import("next/server");
+
+mock.module("next/server", () => ({ ...realNextServer, connection: () => Promise.resolve() }));
 const realLogging = await import("@/shared/lib/logging.service.server");
 
 mock.module("@/shared/lib/logging.service.server", () => ({

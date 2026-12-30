@@ -414,3 +414,103 @@ Not done, and why:
   half-typed price still got lost. So the panel, the bar of the phone and the title moved into the layout of the listing.
 - **Foreign parameters** such as `utm` are not carried from page to page any more. The visit is counted where it starts.
 - **Reviews are part of the product page.** When only they fail, a page that is not stored yet answers 500; a stored one stays.
+
+## Results after Phase 6
+
+Same rig, same limits, same seed; build `after` at the end of the branch against `plain` (commit `c681c208`). Median, lowest and
+highest of three runs: before → **after**. Raw numbers in `apps/web/scripts/rig/results/`.
+
+**deploy**
+
+| | TTFB ms | HTML done ms | FCP ms | LCP ms | CLS |
+| --- | --- | --- | --- | --- | --- |
+| home | 237 (217–245) → **156 (153–157)** | 2837 (2816–2915) → **310 (304–312)** | 3772 (3712–3808) → **2208 (2200–2248)** | 5796 (5648–5824) → **2776 (2712–3332)** | 0.382 → **0** |
+| listing | 216 (214–286) → **154 (154–156)** | 2501 (2494–2601) → **293 (293–297)** | 3868 (3812–3968) → **2508 (2504–2512)** | 6868 (6244–7192) → **3024 (3004–3068)** | 0 |
+| category | 247 (204–284) → **153 (153–156)** | 2523 (2483–2548) → **282 (278–285)** | 4228 (4016–4440) → **2496 (2492–2508)** | 6308 (6308–6312) → **2920 (2916–2940)** | 0 |
+| product | 239 (225–251) → **182 (166–260)** | 2488 (2477–2508) → **311 (296–388)** | 4272 (4220–4308) → **2592 (2508–2716)** | 5772 (5452–5884) → **3024 (2988–3168)** | 0 |
+| article | 244 (241–254) → **156 (156–237)** | 1999 (1957–2015) → **256 (256–334)** | 4120 (3964–4176) → **2080 (2068–2132)** | 5464 (5360–5816) → **2432 (2396–2464)** | 0 |
+| cart | 220 (209–248) → **155 (154–164)** | 1269 (1161–1339) → **234 (234–240)** | 3520 (3492–3540) → **2304 (2280–2312)** | 5036 (4624–5040) → **2724 (2360–2728)** | 0.067 → **0** |
+
+**load**
+
+| | Pages/s | p50 ms | p95 ms | Memory MB | Peak MB | Failed |
+| --- | --- | --- | --- | --- | --- | --- |
+| idle | – | – | – | 170 → **248** | 179 → **273** | – |
+| pages | 23 → **197** | 901 → **58** | 1109 → **339** | 234 → **276** | 235 → **282** | 0 |
+| new filters | 16 → **21** | 1309 → **948** | 1606 → **1204** | 276 → **379** | 276 → **381** | 0 |
+| visits | – → **51** | – → **26** | – → **54** | – → **379** | – → **381** | – → **0** |
+
+**navigation**
+
+| | Frame ms | Content ms | RSC before click KB | RSC after click KB | API calls per page | API calls per click | CMS calls per click |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| visitor: home to listing | 349 (212–581) → **521 (520–538)** | 1386 (1122–1499) → **569 (564–580)** | 11 (6.077–11) → **13** | 8.742 (8.741–14) → **0** | 0 | 0 | 0 |
+| visitor: listing to product | 296 (289–300) → **126 (125–136)** | 1032 (981–1095) → **698 (697–712)** | 16 → **21** | 7.822 (7.796–7.846) → **21** | 0 | 0 | 0 |
+| visitor: product to category | 348 (324–423) → **352 (331–359)** | 1047 (887–1129) → **389 (367–393)** | 13 → **29** | 5.789 (5.789–5.928) → **0** | 0 | 0 | 0 (0–1) → **0** |
+| visitor: magazine to article | 152 (138–221) → **74 (62–76)** | 696 (654–721) → **631 (631–632)** | 8.442 (8.42–8.442) → **22** | 6.163 (6.063–6.381) → **17** | 0 | 0 | 0 (0–1) |
+| guest cart: home to listing | 335 (321–401) → **503 (496–530)** | 1396 (1135–1473) → **547 (543–576)** | 6.1 (6.077–11) → **13** | 15 (8.856–15) → **0** | 1 → **0** | 0 | 0 (0–2) → **0** |
+| guest cart: listing to product | 317 (295–390) → **126 (98–137)** | 1051 (1009–1130) → **716 (714–725)** | 16 → **20 (20–21)** | 8.137 (7.801–8.16) → **21** | 1 → **0** | 0 | 0 → **0 (0–3)** |
+| guest cart: product to category | 371 (351–416) → **338 (337–366)** | 1005 (983–1057) → **377 (371–400)** | 13 → **29** | 5.785 (5.784–5.788) → **0** | 1 → **0** | 0 | 0 |
+| guest cart: magazine to article | 203 (153–223) → **84 (81–91)** | 680 (668–721) → **628 (380–637)** | 8.42 (8.42–8.442) → **22** | 6.063 (6.062–6.179) → **17** | 1 → **0** | 0 | 0 (0–1) → **0** |
+
+**pages**
+
+| | TTFB ms | FCP ms | LCP ms | CLS | Interaction ms | HTML KB | RSC KB | JS KB | CSS KB | Font KB | Image KB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| phone home | 155 (154–156) → **155 (153–161)** | 3484 (3484–3524) → **2180 (2036–2216)** | 5548 (5528–5624) → **3268 (2732–3300)** | 0 | 640 (640–1032) → **208 (48–216)** | 32 → **31** | 11 → **13 (0–13)** | 465 → **482 (256–482)** | 61 → **42** | 79 | 95 |
+| phone listing | 155 (154–158) → **155 (153–155)** | 3608 (3596–3620) → **2500 (2484–2504)** | 6808 (3596–7092) → **3008 (2988–3052)** | 0 | 680 (656–776) → **184 (184–192)** | 30 → **29** | 16 (6.621–16) → **21** | 478 → **533 (533–534)** | 61 → **42** | 79 | 126 → **60** |
+| phone category | 155 (154–157) → **155 (154–155)** | 4052 (4012–4080) → **2508 (2476–2528)** | 6008 (5832–7464) → **2940 (2928–2964)** | 0 | 616 (400–696) → **176 (168–184)** | 27 → **26** | 18 → **30** | 478 → **533** | 61 → **42** | 79 | 69 (69–78) → **40** |
+| phone product | 155 (154–156) → **155 (153–156)** | 3942 (3864–4020) → **2504 (2504–2512)** | 4020 (4020–5816) → **2940 (2928–2948)** | 0 | 824 (424–872) → **176 (176–184)** | 27 → **26** | 0 (0–13) → **29** | 471 → **542** | 61 → **42** | 79 | 21 (8.305–30) → **30** |
+| phone article | 156 (155–162) → **154** | 3824 (3764–3832) → **2052 (2048–2052)** | 5208 (5084–5348) → **2400 (2384–2412)** | 0 | 480 (408–1112) → **168** | 22 → **20** | 8.737 (8.715–8.737) → **21** | 444 | 61 → **42** | 79 | 47 (47–57) → **35** |
+| phone cart | 157 (156–160) → **153 (153–156)** | 3368 (3336–3388) → **2304 (2276–2356)** | 4704 (4680–4868) → **2688 (2340–2740)** | 0.067 → **0** | 448 (320–488) → **160 (160–168)** | 16 | 16 → **30** | 450 → **501** | 61 → **42** | 79 | 10 |
+| desktop home | 44 → **44 (43–44)** | 680 (632–756) → **412 (404–460)** | 1340 (1100–1428) → **844 (652–844)** | 0.019 (0.009–0.019) → **0.004 (0–0.004)** | 168 (136–184) → **72** | 32 → **31** | 24 (23–24) → **31** | 512 → **532** | 61 → **42** | 79 | 110 (100–110) |
+| desktop listing | 45 (44–45) → **44 (43–44)** | 656 (648–680) → **504 (456–520)** | 1576 (1544–1676) → **708 (700–820)** | 0 → **0 (0–0.004)** | 120 (104–120) → **48** | 30 → **29** | 28 → **39 (38–39)** | 525 → **583** | 61 → **42** | 79 | 248 → **239 (239–248)** |
+| desktop category | 45 (44–46) → **43 (43–44)** | 984 (980–1004) → **488 (460–588)** | 1592 (1572–1604) → **588 (488–684)** | 0 → **0 (0–0.001)** | 80 (72–104) → **48** | 27 → **26** | 24 → **40** | 525 (524–525) → **583** | 61 → **42** | 79 | 90 |
+| desktop product | 46 (45–48) → **43** | 760 (672–968) → **500 (464–516)** | 1020 (988–1200) → **516 (500–656)** | 0 | 72 (64–88) → **40** | 27 → **26** | 20 → **45** | 518 → **592** | 61 → **42** | 79 | 42 → **42 (42–52)** |
+| desktop article | 46 (44–46) → **43 (43–44)** | 932 (632–932) → **420 (416–424)** | 1312 (1120–1332) → **420 (416–424)** | 0 | 56 → **40 (32–40)** | 22 → **20** | 21 (21–22) → **44** | 491 → **539** | 61 → **42** | 79 | 59 |
+| desktop cart | 47 (44–49) → **44 (43–44)** | 608 (600–628) → **520 (440–532)** | 1028 (1020–1064) → **520 (440–532)** | 0.004 → **0** | 56 (48–64) → **40 (32–40)** | 16 | 34 (33–35) → **41** | 498 → **551** | 61 → **42** | 79 | 23 |
+
+The parts `priorities` and `visits` came later, so the old build was measured again with its own CMS and API. That day the same old
+build served 34 pages per second instead of 23; the comparison inside this table is the fair one.
+
+**load**
+
+| | Pages/s | p50 ms | p95 ms | Memory MB | Peak MB | Failed |
+| --- | --- | --- | --- | --- | --- | --- |
+| idle | – | – | – | 168 → **248** | 170 → **273** | – |
+| pages | 34 → **197** | 587 → **58** | 719 → **339** | 239 → **276** | 239 → **282** | 0 |
+| new filters | 24 → **21** | 851 → **948** | 1095 → **1204** | 287 → **379** | 289 → **381** | 0 |
+| visits | 13 → **51** | 25 → **26** | 87 → **54** | 289 → **379** | 289 → **381** | 688 → **0** |
+
+**priorities**
+
+| | TTFB ms | FCP ms | LCP ms | CLS |
+| --- | --- | --- | --- | --- |
+| home | 157 (157–162) → **159** | 984 (968–1000) → **860 (848–868)** | 1168 (1152–1300) → **1096 (1092–1100)** | 0 |
+| listing | 158 (157–158) → **161 (158–161)** | 964 (928–972) → **848 (836–852)** | 5460 (5416–5460) → **932 (932–948)** | 0 |
+| category | 159 (158–160) → **158 (158–160)** | 908 (900–924) → **784** | 5056 (5044–5124) → **860 (840–864)** | 0 |
+| product | 157 (156–158) → **159 (157–160)** | 936 (920–940) → **816 (800–816)** | 4532 (4520–4568) → **872 (864–880)** | 0 |
+| article | 157 (156–157) → **158** | 896 (884–928) → **772 (764–772)** | 4492 (4428–4524) → **828 (820–848)** | 0 |
+| cart | 158 (157–159) | 820 → **732 (724–736)** | 4092 (4052–4108) → **732 (724–736)** | 0.067 → **0** |
+
+What the numbers say:
+
+1. **Phone, equal shares of the line:** first paint 1.1 to 1.6 s earlier, largest paint 1.1 to 3.8 s earlier.
+2. **Phone, an edge with priorities:** the largest paint falls from 4 to 5.5 s to about 0.9 s. Before, the edge could not help: the
+   pictures waited for the scripts.
+3. **The first minutes after a deploy** look like any other minute: HTML complete after 0.3 s instead of 1.3 to 2.8 s, no jump.
+4. **A press** answers in about 0.18 s instead of 0.45 to 0.82 s.
+5. **A click** shows content after 0.38 to 0.72 s instead of 0.7 to 1.4 s.
+6. **Capacity:** six times the pages per second; four times the whole page views with everything their links load ahead.
+
+Worse, and why it stays:
+
+- **Home to listing: the frame comes after 0.52 s instead of 0.35 s**, but with the products in it (0.57 s instead of 1.39 s). The
+  page is loaded complete, so there is no grey step before it.
+- **JavaScript over the whole visit** is up to 70 KB more, because closed drawers and dialogs are files of their own that come after
+  the page. Until the load event it is 65 to 175 KB less (`weight.e2e.ts`).
+- **Memory** 40 to 90 MB more, because stored pages stay in the memory. The peak of 381 MB stands under a limit of 512 MB.
+- **A list with a new price filter** is not cached any more, so its speed did not change (21 against 24 per second).
+
+Reviews: three fresh reviewers on the whole difference and three refuters. 15 findings, 13 confirmed at least in part, all repaired
+with a test that was red before, except the name of a reviewer (bounded by the lifetime, written down).
