@@ -4,7 +4,7 @@
 
 این سند نقص‌هایی را فهرست می‌کند که کار پنل مدیریت این فروشگاه در پکیج‌های `@nexload-sdk/*` دیده است؛ هر مورد با سورس `nexload-sdk` در کامیت `a74d5bb` (انتشار `payload-fields` 4.3.0) بررسی شده است، جز آنچه در «اعتبار» از جای دیگری نقل شده است.
 
-- مسیرهای SDK از ریشهٔ مخزن `nexload-sdk` نوشته شده‌اند. مسیرهای فروشگاه از ریشهٔ مخزن فروشگاه‌اند و شمارهٔ خطشان برای کامیت `2c6953c6` است، جز در بخش `payload-fields` و در «آنچه `payload-fields` 4.3.0 درست کرد» که برای کامیت `0317594f` است، جز سه شمارهٔ `_admin-field-components.util.ts` که برای کامیت `35b040c0` است، و جز شمارهٔ `rich-text-editor.util.ts` در EDT-1 که برای کامیت `a8f1baef` است.
+- مسیرهای SDK از ریشهٔ مخزن `nexload-sdk` نوشته شده‌اند. مسیرهای فروشگاه (`apps/*`، `docs/*`، `scripts/*` و `packages/{contracts,observability,schema}`) از ریشهٔ همین مخزن‌اند و شمارهٔ خط ندارند.
 - فروشگاه `payload-fields` 4.3.0 دارد. همهٔ موردهای بخش `payload-fields` در همین نسخه هستند. آنچه 4.3.0 درست کرده در پایان سند آمده است.
 - سورس پکیج‌های دیگرِ جدول در `a74d5bb` با نسخهٔ نصب‌شده یکی است. `jwt` دیگر در این مخزن نیست.
 - در «اعتبار»، **سورس** یعنی علت در سورس خوانده شده است. آنچه از یک آزمایش، یادداشت یا سند دیگر آمده با نام همان منبع نوشته شده و دوباره آزموده نشده است. جز آنچه در «اعتبار» خود مورد آمده، برای این سند هیچ تست یا برنامه‌ای اجرا نشده است.
@@ -98,7 +98,7 @@
 - **چه می‌شود:** تلاش پرداخت پایان یافته است (`failed` یا `cancelled`، پس از رفتن به درگاه). بعد درگاه پرداختی موفق با مبلغی دیگر گزارش می‌کند. پکیج یک ردیف استعلام ناموفق و یک لاگ خطا می‌نویسد، ولی هیچ رویدادی به میزبان نمی‌رسد. پول مشتری نه ثبت می‌شود نه برمی‌گردد. هر گزارش تکراری هم یک ردیف استعلام دیگر می‌سازد.
 - **کجا:** `packages/payment/src/payload/operations/record-verification.ts:103-113`؛ شاخهٔ خط `:110` رویداد نمی‌نویسد و `failureCode` را هم عوض نمی‌کند، پس شرط خط `:108` گزارش تکراری را نمی‌شناسد. فقط برای روش‌هایی که `requiresItems` دارند کار لغو ساخته می‌شود (`:160-162`).
 - **چطور دیده می‌شود:** برای تلاشی با وضعیت `cancelled` که به درگاه رفته است، `recordVerification` را با نتیجهٔ `paid` و مبلغ دیگر صدا بزنید. در `payment-events` ردیفی اضافه نمی‌شود. تلاش `expired` در عمل به اینجا نمی‌رسد، چون مرجع درگاه ندارد و خط `:90` آن را رد می‌کند.
-- **فروشگاه امروز:** در کد کاری نمی‌کند. مدیر باید لاگ `payment.verification.amount_mismatched` را دنبال کند و بازپرداخت را دستی باز کند (`docs/operations/PAYMENTS.md:150`).
+- **فروشگاه امروز:** در کد کاری نمی‌کند. مدیر باید لاگ `payment.verification.amount_mismatched` را دنبال کند و بازپرداخت را دستی باز کند (`docs/operations/PAYMENTS.md`).
 - **پیشنهاد:** در این شاخه هم `onAttemptFailed` با کد `AMOUNT_MISMATCH` و مبلغ تأییدشده (PAY-4) نوشته شود، فقط یک بار برای هر تلاش. رابط عمومی نمی‌شکند. رویدادی با نام تازه گزینه‌های فیلد `name` در `payment-events` را عوض می‌کند و در PostgreSQL مهاجرت می‌خواهد.
 - **اعتبار:** سورس.
 
@@ -107,7 +107,7 @@
 - **چه می‌شود:** نوع `owner` رشته است و همان‌طور ذخیره می‌شود. اگر شناسه‌های پایگاه داده عددی باشند (حالت پیش‌فرض PostgreSQL)، Payload رشته را برای رابطه نمی‌پذیرد و صورت‌حساب ساخته نمی‌شود. نمونهٔ README خود پکیج (`packages/payment/README.md:211`) هم با شناسهٔ عددی همین خطا را می‌دهد.
 - **کجا:** `packages/payment/src/payload/invoices/invoice-api.ts:131`. `start` شناسه‌ها را با `storedId` تبدیل می‌کند (`packages/payment/src/payload/operations/start-attempt.ts:77-79`)، ولی `createInvoice` نه.
 - **چطور دیده می‌شود:** با شناسهٔ عددی، `createInvoice` را با `owner: "12"` صدا بزنید.
-- **فروشگاه امروز:** عدد را با تبدیل نوع اجباری می‌فرستد: `apps/cms/src/shared/lib/target-invoice.service.ts:206-208`.
+- **فروشگاه امروز:** عدد را با تبدیل نوع اجباری می‌فرستد: `apps/cms/src/shared/lib/target-invoice.service.ts`.
 - **پیشنهاد:** `owner` پیش از ذخیره به نوع شناسهٔ کالکشن مالک تبدیل شود: اول `customIDType` همان کالکشن، بعد `defaultIDType` پایگاه داده. `storedId` امروز کافی نیست، چون فقط دومی را می‌بیند و شناسهٔ متنی سفارشی را `NaN` می‌کند. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -116,7 +116,7 @@
 - **چه می‌شود:** مشتری صفحهٔ درگاه را رها می‌کند و برنمی‌گردد. اگر استعلام درگاه همیشه `pending` جواب دهد، تلاش برای همیشه در `verifying` می‌ماند و در هر دور دوباره پرسیده می‌شود. تنها نشانه، لاگ `payment.attempt.unresolved` از ۲۴ ساعت پس از مهلت است.
 - **کجا:** `packages/payment/src/server/worker.ts:128`؛ پایان مهلت فقط وقتی بررسی می‌شود که آداپتور `inquiry` ندارد. خط `:162` جواب `pending` را بی‌پایان باز می‌گذارد.
 - **چطور دیده می‌شود:** آداپتوری بسازید که `inquiry` آن همیشه `pending` بدهد و `tick()` را پس از `verifyDeadlineMs` اجرا کنید.
-- **فروشگاه امروز:** تلاش را فقط تا پایان مهلت به‌اضافهٔ پنج دقیقه «در حال پرداخت» می‌شمارد: `apps/cms/src/shared/lib/target-invoice-state.service.ts:73-94`.
+- **فروشگاه امروز:** تلاش را فقط تا پایان مهلت به‌اضافهٔ پنج دقیقه «در حال پرداخت» می‌شمارد: `apps/cms/src/shared/lib/target-invoice-state.service.ts`.
 - **پیشنهاد:** پس از مهلت و یک حاشیهٔ معلوم، تلاشی که درگاه برایش روشن `pending` جواب می‌دهد (نه خطا یا پایان زمان پاسخ) با کدی مثل `VERIFY_WINDOW_MISSED` تمام شود. از آن پس فقط callback می‌تواند موفقیت دیرتر را ثبت کند، چون `listStuckAttempts` تلاش پایان‌یافته را نمی‌آورد (`packages/payment/src/payload/operations/list-stuck-attempts.ts:103`)؛ پس حاشیه باید از مهلت خود درگاه بلندتر باشد. امضاها عوض نمی‌شوند، ولی رفتار عوض می‌شود و باید در changelog بیاید.
 - **اعتبار:** سورس.
 
@@ -125,7 +125,7 @@
 - **چه می‌شود:** وقتی مبلغ فرق دارد، رویداد فقط `attemptId` و `failureCode` دارد. میزبان نمی‌داند چه مبلغی گرفته شده است.
 - **کجا:** `packages/payment/src/payload/operations/record-verification.ts:77`.
 - **چطور دیده می‌شود:** محتوای رویداد را پس از یک `AMOUNT_MISMATCH` ببینید.
-- **فروشگاه امروز:** مبلغ را از تازه‌ترین ردیف ناموفق `payment-verifications` می‌خواند: `apps/cms/src/modules/payments/_incident.service.ts:102-122`.
+- **فروشگاه امروز:** مبلغ را از تازه‌ترین ردیف ناموفق `payment-verifications` می‌خواند: `apps/cms/src/modules/payments/_incident.service.ts`.
 - **پیشنهاد:** `verifiedAmount` به‌صورت اختیاری اضافه شود. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -134,7 +134,7 @@
 - **چه می‌شود:** رویدادی که پردازشش همیشه خطا می‌دهد تا ابد دوباره فرستاده می‌شود. رویدادهای کم‌تلاش‌تر جلوترند، ولی رویداد خراب هرگز کنار نمی‌رود.
 - **کجا:** `packages/payment/src/payload/events/jobs.ts:17-50`. شمارندهٔ `tries` فقط برای ترتیب به کار می‌رود.
 - **چطور دیده می‌شود:** یک handler بنویسید که همیشه خطا بدهد و کار را چند بار اجرا کنید.
-- **فروشگاه امروز:** فقط رویدادی با شکل نادرست را یک بار لاگ می‌کند و کنار می‌گذارد: `apps/cms/src/modules/payments/event-settlement.service.ts:56-73`. خطاهای دیگر، مثل پیدا نشدن سفارش یا ردیف پرداخت (`apps/cms/src/modules/payments/_settlement.service.ts:55,66,78`)، بی‌سقف تکرار می‌شوند.
+- **فروشگاه امروز:** فقط رویدادی با شکل نادرست را یک بار لاگ می‌کند و کنار می‌گذارد: `apps/cms/src/modules/payments/event-settlement.service.ts`. خطاهای دیگر، مثل پیدا نشدن سفارش یا ردیف پرداخت (`apps/cms/src/modules/payments/_settlement.service.ts`)، بی‌سقف تکرار می‌شوند.
 - **پیشنهاد:** گزینهٔ `maxEventTries` و یک وضعیت پایانی که در پنل دیده شود. با پیش‌فرض «بی‌سقف» رابط عمومی نمی‌شکند، ولی ستون تازه برای وضعیت پایانی مهاجرت می‌خواهد.
 - **اعتبار:** سورس.
 
@@ -143,7 +143,7 @@
 - **چه می‌شود:** پلاگین دو کار `payment-redispatch-events` و `payment-card-review-overdue` را بی‌زمان‌بندی اضافه می‌کند. README زمان‌بندی را به میزبان می‌سپارد، ولی گزینه‌ای برای آن نیست و نام کارها به شکل ثابت صادر نمی‌شود. اگر میزبان فراموش کند، رویداد شکست‌خورده دوباره فرستاده نمی‌شود.
 - **کجا:** `packages/payment/src/payload/plugin.ts:100`. نام‌ها در `packages/payment/src/payload/events/jobs.ts:7` و `packages/payment/src/payload/card-to-card/jobs.ts:14` هستند و در `packages/payment/src/payload/index.ts` نیستند.
 - **چطور دیده می‌شود:** پلاگین را بی هیچ کار اضافه نصب کنید و `jobs.tasks` را ببینید.
-- **فروشگاه امروز:** نام کار اول را رونویسی کرده و پیکربندی را پس از پلاگین عوض می‌کند: `apps/cms/src/modules/payments/payment-plugin.config.ts:8-32`.
+- **فروشگاه امروز:** نام کار اول را رونویسی کرده و پیکربندی را پس از پلاگین عوض می‌کند: `apps/cms/src/modules/payments/payment-plugin.config.ts`.
 - **پیشنهاد:** گزینهٔ زمان‌بندی برای هر دو کار، مثل `jobs: { redispatch: { cron, queue }, reviewOverdue: { cron, queue } }`، و صادر شدن هر دو نام. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -152,7 +152,7 @@
 - **چه می‌شود:** دکمه روی هر صورت‌حساب پرداخت‌شده دیده می‌شود، حتی وقتی هیچ درگاهی بازپرداخت ندارد یا میزبان بازپرداخت را جای دیگری ثبت می‌کند.
 - **کجا:** `packages/payment/src/payload/collections/admin-components.ts:28-29` و `packages/payment/src/payload/collections/invoices.ts:62`. شرط فقط وضعیت است.
 - **چطور دیده می‌شود:** یک صورت‌حساب `paid` را در پنل باز کنید.
-- **فروشگاه امروز:** فیلد را پنهان می‌کند، ولی endpoint باقی است: `apps/cms/src/modules/payments/payment-plugin.config.ts:34-55`.
+- **فروشگاه امروز:** فیلد را پنهان می‌کند، ولی endpoint باقی است: `apps/cms/src/modules/payments/payment-plugin.config.ts`.
 - **پیشنهاد:** گزینهٔ `refunds: false` که دکمه و endpoint را با هم بردارد. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -167,7 +167,7 @@
   - دکمه‌ها و پنجره‌ها: `client/actions.tsx:55-218`
   - پیام‌های دکمه‌ها: `client/helpers.ts:5-27`
 - **چطور دیده می‌شود:** پنل را با زبان فارسی باز کنید و به «payment-invoices» بروید.
-- **فروشگاه امروز:** برچسب‌ها و توضیح‌ها را از بیرون می‌گذارد: `apps/cms/src/shared/lib/_admin-sdk-copy.constants.ts` و `apps/cms/src/shared/lib/_admin-sdk-copy.util.ts`. فیلترهای آماده را با برگه‌های خود جایگزین می‌کند: `apps/cms/src/shared/lib/admin-view.util.ts:34-48`. متن دکمه‌ها و پیام‌های مرورگر از فروشگاه عوض نمی‌شود و انگلیسی مانده است. متن فارسی خواسته‌شده در پیوست ۳ فایل `docs/superpowers/specs/2026-12-23-admin-panel-support-redesign-copy.md:2171` هست.
+- **فروشگاه امروز:** برچسب‌ها و توضیح‌ها را از بیرون می‌گذارد: `apps/cms/src/shared/lib/_admin-sdk-copy.constants.ts` و `apps/cms/src/shared/lib/_admin-sdk-copy.util.ts`. فیلترهای آماده را با برگه‌های خود جایگزین می‌کند: `apps/cms/src/shared/lib/admin-view.util.ts`. متن دکمه‌ها و پیام‌های مرورگر از فروشگاه عوض نمی‌شود و انگلیسی مانده است.
 - **پیشنهاد:** برچسب‌ها با کلیدهای `fa` و `en` در پیکربندی بیایند و متن‌های مرورگر از `i18n.language` انتخاب شوند، مثل `payload-fields`. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -185,7 +185,7 @@
 - **چه می‌شود:** همهٔ تاریخ‌های پنل با فیلد خود Payload و تقویم میلادی نشان داده می‌شوند.
 - **کجا:** `packages/payment/src/payload/collections/fields.ts:57-59` و `packages/payment/src/payload/collections/tasks.ts:26-32` (`runAfter`). ستون‌های `createdAt` و `updatedAt` هم از خود Payload می‌آیند.
 - **چطور دیده می‌شود:** `paidAt` یک صورت‌حساب را در پنل ببینید.
-- **فروشگاه امروز:** روی همهٔ فیلدهای تاریخ، از جمله این‌ها، جزء جلالی می‌گذارد: `apps/cms/src/shared/lib/_admin-field-components.util.ts:20-53`.
+- **فروشگاه امروز:** روی همهٔ فیلدهای تاریخ، از جمله این‌ها، جزء جلالی می‌گذارد: `apps/cms/src/shared/lib/_admin-field-components.util.ts`.
 - **پیشنهاد:** `readOnlyDate` و `runAfter` از `jalaliDateField` ساخته شوند یا میزبان بتواند سازندهٔ تاریخ بدهد، و دو ستون زمان هم جزء جلالی بگیرند. راه اول وابستگی تازه به `payload-fields` (4.3.0 یا بالاتر، برای `readOnly`) می‌آورد: یا وابستگی همتا (peer) شود، یا جزءها از `@nexload-sdk/payment/payload/client` دوباره صادر شوند؛ وگرنه import map میزبان در pnpm سخت‌گیر آن‌ها را پیدا نمی‌کند. شکل داده و رابط عمومی عوض نمی‌شود، ولی import map باید دوباره ساخته شود.
 - **اعتبار:** سورس.
 
@@ -194,7 +194,7 @@
 - **چه می‌شود:** نام‌هایی مثل `payment-attempts` و `payment-refunds` با کالکشن‌های میزبان برخورد می‌کنند و گزینه‌ای برای عوض کردن آن‌ها نیست.
 - **کجا:** `packages/payment/src/payload/collections/attempts.ts:9`، `verifications.ts:7` و `refunds.ts:7`.
 - **چطور دیده می‌شود:** پلاگین را در پروژه‌ای نصب کنید که کالکشنی با همین نام دارد.
-- **فروشگاه امروز:** کالکشن‌های خودش را تغییر نام داد (تصمیم D1 در `docs/superpowers/specs/2026-12-15-sms-payment-sdk-adoption-design.md`).
+- **فروشگاه امروز:** کالکشن‌های خودش نام دیگری دارند: `payments`، `order-refunds` و `payment-settlements`.
 - **پیشنهاد:** گزینهٔ `slugs` یا پیشوند. با پیش‌فرض امروز رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -203,7 +203,7 @@
 - **چه می‌شود:** مشتری به `resultUrl` با `attemptId` و `status` برمی‌گردد. صفحهٔ نتیجه نمی‌داند کدام سفارش پرداخت شده است.
 - **کجا:** `packages/payment/src/server/callback.ts:44-51`.
 - **چطور دیده می‌شود:** سرآیند `Location` پاسخ callback را ببینید.
-- **فروشگاه امروز:** یک endpoint میانی دارد که سفارش را از CMS می‌پرسد و دوباره هدایت می‌کند: `apps/api/src/modules/payments/result.endpoint.ts:64-154`.
+- **فروشگاه امروز:** یک endpoint میانی دارد که سفارش را از CMS می‌پرسد و دوباره هدایت می‌کند: `apps/api/src/modules/payments/result.endpoint.ts`.
 - **پیشنهاد:** گزینه‌ای که میزبان با آن نشانی نتیجه را بسازد، و فیلد اختیاری `ref` صورت‌حساب در خروجی `beginVerify` و `recordVerification` (`packages/payment/src/contract/index.ts:168-189`)، چون API امروز `ref` را ندارد. بررسی مالک سفارش با میزبان می‌ماند، چون callback نشست کاربر ندارد. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -212,7 +212,7 @@
 - **چه می‌شود:** اگر سفارش دیگر قابل پرداخت نباشد، تراکنش باز هم نزد درگاه تأیید می‌شود و پول باید بعد برگردد.
 - **کجا:** `packages/payment/src/payload/operations/begin-verify.ts:63-89`.
 - **چطور دیده می‌شود:** سفارش را هنگام پرداخت لغو کنید و بعد از درگاه برگردید.
-- **فروشگاه امروز:** این رفتار را پذیرفته است: اول تأیید، بعد بازپرداخت دستی (تصمیم D2 در `docs/superpowers/specs/2026-12-15-sms-payment-sdk-adoption-design.md`).
+- **فروشگاه امروز:** این رفتار را پذیرفته است: اول تأیید، بعد بازپرداخت دستی (`docs/operations/PAYMENTS.md`).
 - **پیشنهاد:** یک تابع اختیاری `beforeVerify` در گزینه‌های پلاگین که هم در `beginVerify` و هم در `listStuckAttempts` صدا زده شود، چون تلاش `verifying` در کار دوره‌ای از `beginVerify` نمی‌گذرد (`packages/payment/src/server/worker.ts:122-143`). تلاش ردشده با کدی معلوم به `failed` برود تا دوباره پرسیده نشود. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -230,7 +230,7 @@
 - **چه می‌شود:** آداپتور فقط شناسهٔ تلاش را دارد. پس شمارهٔ سفارش در پنل درگاه دیده نمی‌شود.
 - **کجا:** `packages/payment/src/adapter/types.ts:77-89`.
 - **چطور دیده می‌شود:** نوع `AdapterContext` مرجع صورت‌حساب ندارد.
-- **فروشگاه امروز:** شناسهٔ تلاش را به‌جای شمارهٔ سفارش می‌فرستد: `apps/api/src/modules/payments/zibal/zibal.adapter.ts:63`.
+- **فروشگاه امروز:** شناسهٔ تلاش را به‌جای شمارهٔ سفارش می‌فرستد: `apps/api/src/modules/payments/zibal/zibal.adapter.ts`.
 - **پیشنهاد:** فیلد اختیاری `invoice?: { id, ref }` به context و به خروجی `startAttempt`، `beginVerify`، `listStuckAttempts` و `claimTasks` اضافه شود، چون API امروز `ref` را ندارد. فیلد اختیاری رابط عمومی را نمی‌شکند؛ فیلد اجباری تست‌هایی را می‌شکند که context را دستی می‌سازند.
 - **اعتبار:** سورس.
 
@@ -248,7 +248,7 @@
 - **چه می‌شود:** README می‌گوید میزبان پول موفقیت دیر یا با مبلغ نادرست را با `onInvoicePaidLate` بگیرد. برای مبلغ نادرست این رویداد هرگز نوشته نمی‌شود: تلاش باز `onAttemptFailed` با کد `AMOUNT_MISMATCH` می‌گیرد و تلاش پایان‌یافته هیچ رویدادی (PAY-1). میزبانی که به README تکیه کند این پول را نمی‌بیند.
 - **کجا:** `packages/payment/README.md:199`؛ رفتار کد در `packages/payment/src/payload/operations/record-verification.ts:77,104`.
 - **چطور دیده می‌شود:** برای تلاشی باز نتیجهٔ `paid` با مبلغ دیگر ثبت کنید و نام رویداد را در `payment-events` ببینید.
-- **فروشگاه امروز:** هر دو رویداد را پردازش می‌کند: `apps/cms/src/modules/payments/event-settlement.service.ts:40-54`.
+- **فروشگاه امروز:** هر دو رویداد را پردازش می‌کند: `apps/cms/src/modules/payments/event-settlement.service.ts`.
 - **پیشنهاد:** جملهٔ README درست شود و `AMOUNT_MISMATCH` را نام ببرد. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -268,16 +268,16 @@
 - **چه می‌شود:** نمونهٔ رسمی `verify/lookup` فیلد `entries` را یک شیء نشان می‌دهد، ولی آداپتور فقط آرایه را می‌خواند. پیام `sent` می‌شود، ولی بی‌شناسه؛ در دادهٔ پاسخ هم فقط `return.status` می‌ماند و `entries` فهرست خالی ذخیره می‌شود. پس پیگیری پیام با شناسه نزد کاوه‌نگار ممکن نیست.
 - **کجا:** `packages/sms/src/server/adapters/kavenegar.ts:96` (شناسه) و `:68` (دادهٔ پاسخ).
 - **چطور دیده می‌شود:** پاسخی با `entries` به شکل شیء به آداپتور بدهید؛ `messageId` نیست.
-- **فروشگاه امروز:** دور نزده است. تست این حالت را ثبت کرده: `apps/api/src/modules/sms/kavenegar.contract.test.ts:13-18`.
+- **فروشگاه امروز:** دور نزده است. تست این حالت را ثبت کرده: `apps/api/src/modules/sms/kavenegar.contract.test.ts`.
 - **پیشنهاد:** هر دو شکل در `send` و در `redactKavenegar` پذیرفته شود. رابط عمومی نمی‌شکند.
-- **اعتبار:** سورس؛ شکل پاسخ از `docs/operations/SMS.md:63-75` است و با سرویس واقعی آزموده نشده.
+- **اعتبار:** سورس؛ شکل پاسخ از `docs/operations/SMS.md` است و با سرویس واقعی آزموده نشده.
 
 ### SMS-2: پس از تمام شدن مهلت، پیامک دوباره فرستاده می‌شود
 
 - **چه می‌شود:** اگر سرویس‌دهنده پیام را بگیرد ولی دیر جواب دهد، worker دوباره می‌فرستد و مشتری دو پیامک یا بیشتر می‌گیرد، تا سقف `retry.maxTries`. README این را گفته است (`packages/sms/README.md:315`). تنها راه امروز `retry.maxTries: 1` است که ارسال دوباره را پس از هر خطای گذرا خاموش می‌کند؛ گزینه‌ای فقط برای پایان مهلت نیست.
 - **کجا:** `packages/sms/src/server/runtime.ts:78-83` و `packages/sms/src/payload/operations/report-message.ts:55-61`.
 - **چطور دیده می‌شود:** آداپتوری بسازید که پس از مهلت جواب دهد.
-- **فروشگاه امروز:** این رفتار را پذیرفته است (تصمیم D3 در `docs/superpowers/specs/2026-12-15-sms-payment-sdk-adoption-design.md`).
+- **فروشگاه امروز:** این رفتار را پذیرفته است (`docs/operations/SMS.md`، بخش ۱۰).
 - **پیشنهاد:** گزینه‌ای برای هر قالب که پایان مهلت را نهایی کند. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -286,7 +286,7 @@
 - **چه می‌شود:** اگر یک رویداد دو بار پردازش شود، دو پیامک در صف می‌نشیند.
 - **کجا:** `packages/sms/src/payload/messages/enqueue.ts:16-43`.
 - **چطور دیده می‌شود:** `enqueueSms` را دو بار با یک ورودی صدا بزنید؛ دو ردیف ساخته می‌شود.
-- **فروشگاه امروز:** کالکشن جدایی برای کلیدها دارد: `apps/cms/src/modules/sms/dispatch-key.collection.ts` و `apps/cms/src/modules/sms/dispatch-key.service.ts:7-18`.
+- **فروشگاه امروز:** کالکشن جدایی برای کلیدها دارد: `apps/cms/src/modules/sms/dispatch-key.collection.ts` و `apps/cms/src/modules/sms/dispatch-key.service.ts`.
 - **پیشنهاد:** `idempotencyKey` اختیاری با ایندکس یکتا و درج با `ON CONFLICT DO NOTHING`، چون خطای یکتایی در PostgreSQL تراکنش صدازننده را از کار می‌اندازد. برای کلید تکراری همان `{ queued: true, id }` ردیف موجود برگردد؛ `reason` تازه می‌تواند کد میزبانی را که همهٔ حالت‌ها را بررسی می‌کند بشکند. با این شکل رابط عمومی نمی‌شکند، ولی مهاجرت لازم است.
 - **اعتبار:** سورس.
 
@@ -295,7 +295,7 @@
 - **چه می‌شود:** اگر هیچ سرویس‌دهنده‌ای فعال نباشد، پیام‌ها در صف می‌مانند و هر دور worker با «موفق» و فقط در سطح `debug` لاگ می‌شود. پکیج به کسی خبر نمی‌دهد.
 - **کجا:** `packages/sms/src/server/worker.ts:55,96` و `packages/sms/src/payload/operations/claim-messages.ts:33`.
 - **چطور دیده می‌شود:** همهٔ سرویس‌دهنده‌ها را خاموش کنید، پیامی در صف بگذارید و `tick()` را اجرا کنید.
-- **فروشگاه امروز:** کار خواندن اعتبار هر ۱۵ دقیقه هشدار `sms.credit.no_provider` می‌نویسد (`apps/api/src/modules/sms/credit.job.ts:64-72`)، ولی از پیام‌های مانده در صف چیزی نمی‌گوید.
+- **فروشگاه امروز:** کار خواندن اعتبار هر ۱۵ دقیقه هشدار `sms.credit.no_provider` می‌نویسد (`apps/api/src/modules/sms/credit.job.ts`)، ولی از پیام‌های مانده در صف چیزی نمی‌گوید.
 - **پیشنهاد:** `claimMessages` در CMS، وقتی سرویس‌دهنده نیست، پیام‌های آماده را بشمارد و با فاصله (نه در هر دور) یک `warn` با کد `NO_ACTIVE_PROVIDER` و تعداد بنویسد. worker خودش تعداد را ندارد. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -313,7 +313,7 @@
 - **چه می‌شود:** آغاز روز، نیمه‌شب ساعت دستگاه است نه تهران. در دستگاهی با منطقهٔ زمانی دیگر، فهرست چند ساعت کم یا زیاد دارد.
 - **کجا:** `packages/sms/src/payload/client/helpers.ts:29-37`.
 - **چطور دیده می‌شود:** منطقهٔ زمانی دستگاه را روی UTC بگذارید و نشانی فیلتر «Today» را ببینید.
-- **فروشگاه امروز:** این دکمه‌ها را با برگه‌های خود جایگزین می‌کند: `apps/cms/src/shared/lib/admin-view.util.ts:34-48`.
+- **فروشگاه امروز:** این دکمه‌ها را با برگه‌های خود جایگزین می‌کند: `apps/cms/src/shared/lib/admin-view.util.ts`.
 - **پیشنهاد:** آغاز روز با `TEHRAN_TIME_ZONE` از `@nexload-sdk/persian/date` حساب شود. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -322,7 +322,7 @@
 - **چه می‌شود:** مثل PAY-10.
 - **کجا:** `packages/sms/src/payload/collections/fields.ts:4-6`.
 - **چطور دیده می‌شود:** `nextAttemptAt` یک پیام را در پنل ببینید.
-- **فروشگاه امروز:** `apps/cms/src/shared/lib/_admin-field-components.util.ts:20-53`.
+- **فروشگاه امروز:** `apps/cms/src/shared/lib/_admin-field-components.util.ts`.
 - **پیشنهاد:** همان PAY-10؛ `sms` هم امروز به `payload-fields` وابسته نیست و جزءها باید از وابستگی همتا یا از `@nexload-sdk/sms/payload/client` بیایند. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -349,7 +349,7 @@
 - **چه می‌شود:** README می‌گوید توکن خالی فرستاده نمی‌شود. نمی‌گوید که اگر قالب همان توکن را داشته باشد، کاوه‌نگار پیام را با کد 428 رد می‌کند و پیام برای همیشه `failed` می‌شود.
 - **کجا:** `packages/sms/README.md:105`؛ کد 428 در `packages/sms/src/server/adapters/kavenegar.ts:23` است.
 - **چطور دیده می‌شود:** قالبی با توکن اختیاری را بی آن توکن بفرستید.
-- **فروشگاه امروز:** به‌جای توکن خالی `-` می‌فرستد: `apps/cms/src/modules/sms/tokens.util.ts:13`.
+- **فروشگاه امروز:** به‌جای توکن خالی `-` می‌فرستد: `apps/cms/src/modules/sms/tokens.util.ts`.
 - **پیشنهاد:** یک جمله در README. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس؛ رفتار 428 از `docs/operations/SMS.md` نقل شده است.
 
@@ -409,7 +409,7 @@
 - **چه می‌شود:** فیلدهای تاریخ، مبلغ، اسلاگ و متن ایرانی کلاس، عرض و style تنظیم‌شده را روی صفحه نمی‌گذارند. میزبان نمی‌تواند یک فیلد خاص را در CSS نشان کند، و عرضی که برای فیلد داخل یک ردیف داده شود اثری ندارد.
 - **کجا** (در `packages/payload-fields/src/admin/`): `jalali-date-field.tsx:270`، `money-field.tsx:64`، `slug-field.tsx:102` و `validated-text-field.tsx:21`.
 - **چطور دیده می‌شود:** به `moneyField` مقدار `overrides: { admin: { className: "x" } }` بدهید و HTML را ببینید.
-- **فروشگاه امروز:** سندها و شناسه‌ها را در CSS نام می‌برد: `apps/cms/src/admin/theme/controls.css:163-193` و `:318-327`.
+- **فروشگاه امروز:** سندها و شناسه‌ها را در CSS نام می‌برد: `apps/cms/src/admin/theme/controls.css`.
 - **پیشنهاد:** `field.admin?.className` و style ساخته‌شده از `width` و `style` (مثل `mergeFieldStyles` در `@payloadcms/ui`) به عنصر بیرونی اضافه شود. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -418,16 +418,16 @@
 - **چه می‌شود:** کادر تاریخ `dir="ltr"` دارد. در پنل راست‌به‌چپ، ساعت در جایی می‌نشیند که خواننده روز را انتظار دارد. در 4.3.0 فقط کادر قابل ویرایش `dayAndTime` این مشکل را دارد؛ تاریخ با قفل دائمی متن ساده و بی `dir` است.
 - **کجا:** `packages/payload-fields/src/admin/jalali-date-field.tsx:291`.
 - **چطور دیده می‌شود:** یک فیلد `dayAndTime` را با مقدار در پنل فارسی ببینید.
-- **فروشگاه امروز:** جهت را با CSS برمی‌گرداند: `apps/cms/src/admin/theme/controls.css:461-464`.
+- **فروشگاه امروز:** جهت را با CSS برمی‌گرداند: `apps/cms/src/admin/theme/controls.css`.
 - **پیشنهاد:** جهت از زبان پنل بیاید یا `dir` برداشته شود. رابط عمومی نمی‌شکند، ولی ظاهر عوض می‌شود.
-- **اعتبار:** سورس برای `dir`؛ ظاهر از یادداشت CSS فروشگاه در `apps/cms/src/admin/theme/controls.css:461`.
+- **اعتبار:** سورس برای `dir`؛ ظاهر از یادداشت CSS فروشگاه در `apps/cms/src/admin/theme/controls.css`.
 
 ### FLD-3: مبلغ قفل‌شده هنوز کادر ورودی است
 
 - **چه می‌شود:** از 4.3.0 تاریخ و اسلاگ با قفل دائمی متن شده‌اند، ولی مبلغ همچنان `<input readOnly>` است و متن ایرانی `<input disabled>` با کلاس `read-only` روی عنصر بیرونی. قفل دائمی و قفل گذرا هنگام بارگذاری یا ذخیره در HTML یک شکل دارند، پس CSS نمی‌تواند آن‌ها را از هم جدا کند.
 - **کجا:** `packages/payload-fields/src/admin/money-field.tsx:20,68` و `packages/payload-fields/src/admin/validated-text-field.tsx:13,21`.
 - **چطور دیده می‌شود:** یک مبلغ با `admin.readOnly: true` را با مبلغی مقایسه کنید که فرمش در حال ذخیره است.
-- **فروشگاه امروز:** کلاس `field-stored` می‌سازد (`apps/cms/src/shared/lib/_admin-field-components.util.ts:171-175`) و در CSS برای مبلغ به `input:read-only` و نام سندها تکیه می‌کند (`apps/cms/src/admin/theme/controls.css:163-208`).
+- **فروشگاه امروز:** کلاس `field-stored` می‌سازد (`apps/cms/src/shared/lib/_admin-field-components.util.ts`) و در CSS برای مبلغ به `input:read-only` و نام سندها تکیه می‌کند (`apps/cms/src/admin/theme/controls.css`).
 - **پیشنهاد:** مقدار با قفل دائمی مثل تاریخ متن شود، یا عنصر بیرونی کلاس جدا بگیرد. امضاها نمی‌شکنند، ولی انتخابگرهای CSS میزبان شاید عوض شوند.
 - **اعتبار:** سورس.
 
@@ -463,7 +463,7 @@
 - **چه می‌شود:** پکیج `react-day-picker/style.css` را بی `@layer` وارد می‌کند. این CSS بر قاعده‌های لایه‌دار میزبان پیروز می‌شود و رنگ آبی خودش را نشان می‌دهد.
 - **کجا:** `packages/payload-fields/src/admin/jalali-date-field.tsx:14`.
 - **چطور دیده می‌شود:** در یک لایهٔ CSS برای `.rdp-day_button` رنگ بگذارید.
-- **فروشگاه امروز:** یک فایل بی‌لایهٔ جدا دارد: `apps/cms/src/admin/theme/unlayered.css:3-86`.
+- **فروشگاه امروز:** یک فایل بی‌لایهٔ جدا دارد: `apps/cms/src/admin/theme/unlayered.css`.
 - **پیشنهاد:** پکیج فایل CSS خودش را داشته باشد که `react-day-picker/style.css` را با `@import … layer(payload-default)` وارد کند. نام لایهٔ تازه کافی نیست، چون لایه‌ای که پس از `payload` تعریف شود باز بر قاعده‌های میزبان پیروز می‌شود. رابط عمومی نمی‌شکند، ولی ظاهر میزبانی که به ترتیب امروز تکیه دارد عوض می‌شود.
 - **اعتبار:** سورس؛ ظاهر از یادداشت CSS فروشگاه.
 
@@ -472,7 +472,7 @@
 - **چه می‌شود:** واحد پول یک `<span>` و بخش داخلی اسلاگ یک `<div>` بی‌کلاس است. CSS میزبان به ترتیب عنصرها وابسته می‌شود و با هر تغییر پکیج می‌شکند.
 - **کجا:** `packages/payload-fields/src/admin/money-field.tsx:69` و `packages/payload-fields/src/admin/slug-field.tsx:105`.
 - **چطور دیده می‌شود:** HTML فیلد را ببینید.
-- **فروشگاه امروز:** `apps/cms/src/admin/theme/controls.css:252-265`، `:374-409` و `:944-971`.
+- **فروشگاه امروز:** `apps/cms/src/admin/theme/controls.css`.
 - **پیشنهاد:** کلاس‌هایی مثل `money-field__currency` و `slug-field-component__control`. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -517,7 +517,7 @@
 - **چه می‌شود:** سازنده‌های فیلد برای خطا `payload` را هنگام اجرا وارد می‌کنند. `apps/web` که فقط schema را می‌خواهد، 77.7 کیلوبایت JavaScript سرور بیشتر می‌گیرد، در سه نسخهٔ یکسان 25.9 کیلوبایتی. مرورگر چیزی نمی‌گیرد.
 - **کجا:** `packages/payload-fields/src/internal/refuse-entry.ts:15`، از راه `packages/payload-fields/src/money/index.ts:154,161` و `packages/payload-fields/src/date/index.ts:141`.
 - **چطور دیده می‌شود:** سایت را با 4.3.0 بسازید و در `apps/web/.next/server` دنبال `error:followingFieldsInvalid` بگردید.
-- **فروشگاه امروز:** دور نزده است؛ با ارتقا به 4.3.0 همین اندازه را می‌گیرد.
+- **فروشگاه امروز:** دور نزده است.
 - **پیشنهاد:** خود hook رد فقط در سمت CMS وصل شود، مثلاً با پلاگینی در زیرمسیر `./server`؛ جابه‌جا کردن کلاس خطا کافی نیست، چون سازنده‌ها hook را وصل می‌کنند. کلاس خطا باید `ValidationError` خود Payload بماند، وگرنه نام فیلد از پاسخ می‌رود. این رابط عمومی را می‌شکند: میزبانی که پلاگین را ثبت نکند رد مقدار ناخوانا را از دست می‌دهد.
 - **اعتبار:** سورس برای import؛ اندازه از یک ساخت آزمایشی سایت فروشگاه با 4.3.0.
 
@@ -535,7 +535,7 @@
 - **چه می‌شود:** Payload هنگام بارگذاری و ذخیره همهٔ فیلدها را قفل می‌کند. دکمهٔ پاک کردن در همین مدت از صفحه برداشته می‌شود و محتوای زیر آن بالا و پایین می‌پرد.
 - **کجا:** `packages/payload-fields/src/admin/jalali-date-field.tsx:374-387`؛ شرط `!locked` قفل گذرا را هم شامل می‌شود.
 - **چطور دیده می‌شود:** سندی با تاریخ پر را با شبکهٔ کند ذخیره کنید.
-- **فروشگاه امروز:** جای دکمه را با CSS نگه می‌دارد: `apps/cms/src/admin/theme/controls.css:490-497`.
+- **فروشگاه امروز:** جای دکمه را با CSS نگه می‌دارد: `apps/cms/src/admin/theme/controls.css`.
 - **پیشنهاد:** در قفل گذرا دکمه بماند و فقط `disabled` شود. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس برای شرط؛ در پنل فروشگاه هنگام ذخیره دکمه نیست و جای آن می‌ماند.
 
@@ -544,7 +544,7 @@
 - **چه می‌شود:** خطای اعتبارسنجی بالای کادر است، ولی پیام تاریخ یا مبلغ ناخوانا پایین آن و با عنصری دیگر (`p[role="alert"]`) می‌آید. یک فیلد دو جا و دو شکل خطا دارد. پیام مبلغ با 4.3.0 آمده است.
 - **کجا:** `packages/payload-fields/src/admin/jalali-date-field.tsx:273,372` و `packages/payload-fields/src/admin/money-field.tsx:67,70`.
 - **چطور دیده می‌شود:** در کادر تاریخ «abc» بنویسید.
-- **فروشگاه امروز:** هر دو پیام را با CSS بالای کادر می‌برد: `apps/cms/src/admin/theme/controls.css:350-365`.
+- **فروشگاه امروز:** هر دو پیام را با CSS بالای کادر می‌برد: `apps/cms/src/admin/theme/controls.css`.
 - **پیشنهاد:** هر دو پیام در یک جا و با یک کلاس بیایند. رابط عمومی نمی‌شکند، ولی ظاهر عوض می‌شود.
 - **اعتبار:** سورس.
 
@@ -582,7 +582,7 @@
 - **چه می‌شود:** وقتی مقدار با schema نمی‌خواند، hook یک `ValidationError` بی برچسب فیلد و بی مترجم می‌سازد. کارمند جملهٔ انگلیسی «The following field is invalid: …» را با نام ستون می‌بیند. پیام هر فیلد هم متن خود zod است (`issue.message`) و تا وقتی میزبان زبان zod را تنظیم نکند انگلیسی می‌ماند.
 - **کجا:** `packages/payload-schema/src/payload/canonical-hook.ts:30-38`. آرگومان دوم (`req.t`) و `label` نیست.
 - **چطور دیده می‌شود:** در پنل فارسی برای فیلدی با schema مقدار نادرست ذخیره کنید.
-- **فروشگاه امروز:** همهٔ hookها را در پوششی می‌گذارد که برچسب و مترجم را اضافه می‌کند: `apps/cms/src/shared/lib/_validation-messages.util.ts:52-108`، در `apps/cms/src/shared/lib/admin-presentation-plugin.config.ts:68,91`. زبان و جمله‌های zod را جدا تنظیم می‌کند: `apps/cms/src/shared/lib/validation-messages.config.ts:10-12`.
+- **فروشگاه امروز:** همهٔ hookها را در پوششی می‌گذارد که برچسب و مترجم را اضافه می‌کند: `apps/cms/src/shared/lib/_validation-messages.util.ts`، در `apps/cms/src/shared/lib/admin-presentation-plugin.config.ts`. زبان و جمله‌های zod را جدا تنظیم می‌کند: `apps/cms/src/shared/lib/validation-messages.config.ts`.
 - **پیشنهاد:** `req.t` آرگومان دوم خطا شود و برچسب مثل `entryLabel` در `packages/payload-fields/src/internal/entry-label.ts` ساخته شود، تا نام والد و شمارهٔ ردیف بیاید و برچسبی که زبان پنل را ندارد `undefined` چاپ نشود. README بگوید که زبان متن هر خطا از تنظیم zod در میزبان می‌آید. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -602,7 +602,7 @@
 - **چه می‌شود:** `createEditor` فقط `admin` و `features` را به `lexicalEditor` می‌دهد. متن‌های خود Lexical روی `config.i18n` نوشته می‌شوند، پس میزبان نمی‌تواند با پیکربندی عادی آن‌ها را عوض کند. دومی رفتار Payload است؛ نقص پکیج نبودن گزینه است.
 - **کجا:** `packages/payload-editor/src/create-editor.ts:89`.
 - **چطور دیده می‌شود:** در `i18n.translations` برای یک کلید `lexical` متن دیگری بگذارید.
-- **فروشگاه امروز:** تابع `createShopEditor` در `apps/cms/src/shared/lib/rich-text-editor.util.ts:43-47` متن‌های فروشگاه را روی `i18n` آداپتور برگشتی می‌گذارد. پس از اصلاح پکیج این دورزدن باید برداشته شود.
+- **فروشگاه امروز:** تابع `createShopEditor` در `apps/cms/src/shared/lib/rich-text-editor.util.ts` متن‌های فروشگاه را روی `i18n` آداپتور برگشتی می‌گذارد. پس از اصلاح پکیج این دورزدن باید برداشته شود.
 - **پیشنهاد:** گزینهٔ `translations` که روی ویژگی `i18n` آداپتور برگشتی گذاشته شود؛ Payload آن را پس از متن‌های Lexical ادغام می‌کند. متن‌ها برای کل پنل مشترک‌اند و هر ویرایشگر بعدی متن‌های Lexical را دوباره می‌نویسد، پس README باید بگوید همهٔ ویرایشگرها همین گزینه را بگیرند. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -624,7 +624,7 @@
 - **چه می‌شود:** `maxBodyBytes` برای کل مجموعهٔ endpointها یکی است. اگر یک عملیات فایل بگیرد، یا سقف همه بالا می‌رود یا میزبان باید مجموعه را دو تکه کند.
 - **کجا:** `packages/payload-operations/src/server/types.ts:79` و `packages/payload-operations/src/server/create-payload-endpoints.ts:39-53`.
 - **چطور دیده می‌شود:** گزینه‌های `createPayloadEndpoints` را ببینید.
-- **فروشگاه امروز:** دو مجموعه روی یک مسیر سوار می‌کند: `apps/cms/src/payload.config.ts:135-170`.
+- **فروشگاه امروز:** دو مجموعه روی یک مسیر سوار می‌کند: `apps/cms/src/payload.config.ts`.
 - **پیشنهاد:** `maxBodyBytes` شکل `{ default, overrides }` هم بپذیرد، مثل `access`. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -635,7 +635,7 @@
 - **چه می‌شود:** `formatNumber(-5)` رشتهٔ `-۵` را می‌دهد، بی نشانهٔ جهت و بی منفی یونیکد (U+2212). در متن راست‌به‌چپ مرورگر منفی را سمت راست عدد می‌گذارد. `Intl` برای `fa-IR` نشانهٔ U+200E می‌گذارد. `formatMoney` هم از همین تابع استفاده می‌کند.
 - **کجا:** `packages/persian/src/digits/index.ts:48-71`.
 - **چطور دیده می‌شود:** خروجی `formatNumber(-5)` را با `new Intl.NumberFormat("fa-IR").format(-5)` مقایسه کنید.
-- **فروشگاه امروز:** در سایت از `Intl` استفاده می‌کند: `apps/web/src/shared/lib/format.util.ts:16-19`.
+- **فروشگاه امروز:** در سایت از `Intl` استفاده می‌کند: `apps/web/src/shared/lib/format.util.ts`.
 - **پیشنهاد:** برای رقم فارسی، U+200E و U+2212 جلوی عدد منفی بیاید، همراه PER-2 یا پس از آن: `parseNumber` امروز خروجی `formatNumber` را می‌خواند و بی آن تعمیر برای عدد منفی `null` می‌دهد. خروجی و انتظار `packages/persian/test/digits.test.mjs` عوض می‌شود و باید در changelog بیاید؛ امضا نمی‌شکند.
 - **اعتبار:** سورس برای رشته؛ جای علامت از قاعدهٔ جهت یونیکد و یادداشت کد فروشگاه است.
 
@@ -644,7 +644,7 @@
 - **چه می‌شود:** `۱۲۵،۰۰۰` با ویرگول فارسی (`،`)، `−5` با U+2212 و عددی با نشانهٔ جهت نامرئی `null` می‌دهند. `parseMoney` هم همین‌طور است. تابع‌های موبایل، کارت و شبا در همین پکیج نشانهٔ نامرئی را پاک می‌کنند. `payload-fields` نسخهٔ جدای خودش را دارد و همین نقص را دارد؛ آنجا پیامد خطای «ناخوانا» است.
 - **کجا:** `packages/persian/src/digits/index.ts:11-26`، `packages/persian/src/money/index.ts:33-43` و `packages/payload-fields/src/money/index.ts:54-64`.
 - **چطور دیده می‌شود:** `parseNumber("۱۲۵،۰۰۰")` را صدا بزنید.
-- **فروشگاه امروز:** پیش از `parseMoney` متن را پاک می‌کند: `apps/cms/src/shared/lib/typed-toman.util.ts:12-23`.
+- **فروشگاه امروز:** پیش از `parseMoney` متن را پاک می‌کند: `apps/cms/src/shared/lib/typed-toman.util.ts`.
 - **پیشنهاد:** یک تابع مشترک متن را یکدست کند: نشانه‌های نامرئی پاک شوند، `−` و `–` به `-` تبدیل شوند، و `،` فقط وقتی جداکنندهٔ سه‌رقمی است برداشته شود. جای آن `digits` یا یک فایل داخلی است، چون `text` از `digits` وارد می‌کند و برعکسش حلقه می‌سازد. `parseNumber` و `parseMoneyToMinorUnits` هر دو آن را به کار ببرند؛ دومی نباید خود `parseNumber` را صدا بزند، چون اعشار را به شکل متن و دقیق حساب می‌کند. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -653,7 +653,7 @@
 - **چه می‌شود:** `parseNumber` و `parseMoney` هر `,`، `٬` و فاصله را برمی‌دارند و نمی‌پرسند که میان گروه‌های سه‌رقمی است یا نه. کسی که با «125,5» عدد اعشاری می‌نویسد بی خطا `1255` می‌گیرد. فیلد مبلغ `payload-fields` هم همین کار را می‌کند.
 - **کجا:** `packages/persian/src/digits/index.ts:15-20`، `packages/persian/src/money/index.ts:33-43` و `packages/payload-fields/src/money/index.ts:54-56`.
 - **چطور دیده می‌شود:** `parseNumber("125,5")` را صدا بزنید.
-- **فروشگاه امروز:** فقط در کادرهای مبلغ پنل‌های کار بعدی الگوی خودش را دارد: `apps/cms/src/shared/lib/typed-toman.util.ts:5-17`. فیلدهای مبلغ پنل محافظت ندارند.
+- **فروشگاه امروز:** فقط در کادر مبلغ پنل درخواست بازگرداندن الگوی خودش را دارد: `apps/cms/src/shared/lib/typed-toman.util.ts`. فیلدهای مبلغ پنل محافظت ندارند.
 - **پیشنهاد:** جداکننده فقط در گروه‌بندی سه‌رقمی درست پذیرفته شود و بقیه `null` بدهد، در همان تابع مشترک PER-2. امضا نمی‌شکند، ولی ورودی‌هایی مثل «12,34» که امروز پذیرفته می‌شوند رد می‌شوند و باید در changelog بیاید.
 - **اعتبار:** سورس.
 
@@ -664,7 +664,7 @@
 - **چه می‌شود:** لاگرهایی که هنگام import ساخته می‌شوند شاید پیش از `configureLogger` بنویسند؛ آن‌وقت `service` مقدار `unknown` یا مقدار متغیر محیطی است. میزبان برای این که بداند `service` را خودش اضافه کند یا نه، باید پیکربندی Payload را بخواند.
 - **کجا:** `packages/logger/src/config.ts:58,125-129` و `packages/logger/src/index.ts:5`. تنها راه عمومی `getPayloadLoggerConfig` است.
 - **چطور دیده می‌شود:** پیش از `configureLogger` یک خط لاگ بنویسید.
-- **فروشگاه امروز:** در هر فراخوانی سرویس فعال را مقایسه می‌کند: `packages/observability/src/modules/logging/logger.service.ts:13-36`.
+- **فروشگاه امروز:** در هر فراخوانی سرویس فعال را مقایسه می‌کند: `packages/observability/src/modules/logging/logger.service.ts`.
 - **پیشنهاد:** تابعی مثل `getLoggerService()`، یا گزینه‌ای که `service` را برای یک child بی‌تکرار بگذارد. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 
@@ -672,10 +672,10 @@
 
 ### LINT-1: نام درهای مجاز در قانون‌های doctrine گزینه ندارد
 
-- **چه می‌شود:** `nexload/import-boundary` هر import از ماژول دیگر را جز از `index` رد می‌کند و `nexload/file-role` نام `server.ts` یا `client.ts` را به‌عنوان در نمی‌شناسد. تک‌در بودن انتخاب آگاهانهٔ doctrine است و درهای جدا تصمیم این فروشگاه (`docs/architecture/NEXLOAD-SDK-ADOPTION.md:54`). نقص فقط نبودن گزینه برای نام درها است: `import-boundary` باید کامل خاموش شود و بررسی‌های ST-05 و ST-13 هم با آن می‌روند. `file-role` را می‌شود فقط برای خود فایل‌های در خاموش کرد. فرمان `nexload-doctrine names` هم همین محدودیت را دارد.
+- **چه می‌شود:** `nexload/import-boundary` هر import از ماژول دیگر را جز از `index` رد می‌کند و `nexload/file-role` نام `server.ts` یا `client.ts` را به‌عنوان در نمی‌شناسد. تک‌در بودن انتخاب آگاهانهٔ doctrine است و درهای جدا تصمیم این فروشگاه (`docs/architecture/NEXLOAD-SDK-ADOPTION.md`). نقص فقط نبودن گزینه برای نام درها است: `import-boundary` باید کامل خاموش شود و بررسی‌های ST-05 و ST-13 هم با آن می‌روند. `file-role` را می‌شود فقط برای خود فایل‌های در خاموش کرد. فرمان `nexload-doctrine names` هم همین محدودیت را دارد.
 - **کجا:** `tools/eslint-config/src/doctrine/check.ts:363-370`، `tools/eslint-config/src/doctrine/manifest.ts:1039-1050`، `tools/eslint-config/src/doctrine/plugin.ts:44,79` (`schema: []`) و `tools/eslint-config/src/doctrine/cli.ts:48`.
 - **چطور دیده می‌شود:** از ماژول دیگر `modules/x/server` را import کنید.
-- **فروشگاه امروز:** هر دو قانون را در سایت کامل خاموش کرده است (`apps/web/eslint.config.js:114-115`) و فایل‌های در را از خروجی فرمان جدا می‌کند (`scripts/check-doctrine-names.mjs:17-18,30-34`).
+- **فروشگاه امروز:** هر دو قانون را در سایت کامل خاموش کرده است (`apps/web/eslint.config.js`) و فایل‌های در را از خروجی فرمان جدا می‌کند (`scripts/check-doctrine-names.mjs`).
 - **پیشنهاد:** گزینهٔ `doors` برای هر دو قانون و فرمان `names`؛ پیش‌فرض همان `index` بماند. رابط عمومی نمی‌شکند.
 - **اعتبار:** سورس.
 

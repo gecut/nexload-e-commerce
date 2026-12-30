@@ -36,6 +36,21 @@ What is built, and how to measure, is in [STOREFRONT-PERFORMANCE.md](architectur
    `media-chrome`, `monaco-editor`, `@tanstack/react-query`, `@orpc/tanstack-query`, `vaul`. They reach no browser; they slow the
    install. Check each for a peer that needs it, then remove it.
 
+## Staff panel
+
+Seen while the panel was built. Check each in the code first.
+
+- The largest number per cart line counts only when a guest cart is merged.
+- Each later publication of an article replaces its date and its publisher.
+- Only `reviews.moderate` should write the decision on a review; another client can write an old status back.
+- An employee sees an empty mobile on the own account page and must type it.
+- A copy of a published product is refused with a sentence about a new product. A copy of a category is active at once.
+- «افزودن» of an article stores an empty draft at once.
+- No page shows how often a discount code was used.
+- The operation clients of the panel have no time limit, and the scope `health:diagnostics` of a service account has no effect.
+- The image build does not run `generate:importmap` first.
+- Nobody has looked at the panel in Safari, Firefox, with VoiceOver or on a real phone.
+
 ## Shop features for later
 
 Owner decision of 2026-12-04, kept as later work: a minimum order and pack sizes, a request for a quote, a plain sales report.

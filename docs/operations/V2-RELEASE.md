@@ -30,7 +30,7 @@ Run them in this order. Steps 1 and 2 delete every earlier record and file, and 
 5. **Start the CMS and create the first staff account** in the admin panel (`/admin`), and set its role to «مدیر»: the form starts with «پشتیبان», who cannot change settings or create accounts. Do it at once, because an empty database lets anybody who opens the address create this account.
 6. **Enter the owner's business data in the admin panel.** The seed does not write it:
    - discount codes;
-   - the seal key pair, the SMS provider and the payment method (operator steps in `SMS.md` section 12 and `PAYMENTS.md` section 5), the SMS settings global (master switch, event switches, admin phones, daily limit), legal pages text, support phone and email, trust codes;
+   - the seal key pair, the SMS provider and the payment method (operator steps in `SMS.md` section 12 and `PAYMENTS.md` section 4), the SMS settings global (master switch, event switches, admin phones, daily limit), legal pages text, support phone and email, trust codes;
    - the return rules in the commerce policy (open by default, 7 days), and the order and the banner of the home page, when the defaults do not fit.
 7. **Create the service account for `apps/api`** in the admin panel (scopes as in `CMS_SERVICE_AUTHORIZATION` of `apps/api/.env`), then start the API and the web. The web is ready at once and fills its pages in the background; `web.warm_up.completed` in its log says when it is done.
 

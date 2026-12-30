@@ -4,11 +4,13 @@ This is the one design guideline for `apps/web`. It governs colour, type, space,
 
 All tokens live in `apps/web/src/styles/globals.css`. The tables below document intent; they are not a second token source. When a value here and the stylesheet differ, the stylesheet wins and this file must be corrected.
 
+`apps/web/src/styles/heroui.css` is generated: it imports only the HeroUI component styles that the storefront uses. Run `pnpm --filter web styles:build` after the first use, or the last removal, of a HeroUI component. The web lint fails when the file does not match.
+
 ## Colour
 
 ### Brand and theme contract
 
-- Owner rule (2026-12-06, `docs/design/DESIGN-SKILLS.md` §1.1): the page background is pure white `#ffffff` in every state, and there is no dark mode. Both `--background` and `--background-secondary` are `#ffffff`. The one approved coloured band is the accent-filled featured-products section on the home page.
+- Owner rule (2026-12-06, `docs/design/DESIGN-SKILLS.md` §1.1): the page background is pure white `#ffffff` in every state, and there is no dark mode. Both `--background` and `--background-secondary` are `#ffffff`. The approved accent areas are the home hero, the footer and the `band` variant of the products section on the home page.
 - Web has one light theme. Set `class="light"`, `data-theme="light"`, and `color-scheme: light` at the document root. Do not add a dark switch, system-theme listener, or a second page-level palette.
 - The two colours of a shop are `--brand` and `--event`. They stand in `shopIdentity.colors` (`packages/schema/src/modules/content/shop-identity.constants.ts`) and again in the stylesheets; `pnpm brand:check` fails when the places differ. `--accent` and `--focus` take `--brand`, `--accent-foreground` is `oklch(99.11% 0 0)`, and the `theme_color` of the browser and the manifest is the brand colour.
 - Use the cool-neutral palette for the canvas, content surfaces, controls, and separators.
@@ -58,7 +60,7 @@ HeroUI's `secondary` is a component variant backed by neutral `--default`; it is
 
 Use HeroUI `Button` and its `onPress` event for interactive actions. Where a navigation link is styled with HeroUI's `buttonVariants`, keep the same hierarchy. Do not override a semantic variant with a conflicting raw background or foreground utility. Verify any variant beyond the table against the installed component types before use.
 
-A disabled primary button keeps a readable label: background `var(--default)`, text `var(--muted)`, full opacity (`.button--primary:disabled` in `@layer components`).
+A disabled primary button keeps a readable label: background `var(--default)`, text `var(--muted)`, full opacity (`.button--primary:disabled` in `@layer components`). Inside a `.form-card` it keeps the brand colour, faded, with a white label.
 
 Every button has the soft radius, about 32% of its height (set on `.button` in `@layer components`). Sizes: `sm` 40px, `md` 44px, `lg` 52px minimum height with 1rem / 1.25rem / 1.5rem inline padding; on a coarse pointer nothing is under 44px. The flat language has no outlined button: `.button--outline` renders as the **soft style**, a transparent 1px border, a `--surface-secondary` fill, and `--surface-tertiary` on hover (fine pointer only) and on press. Ghost stays transparent at rest, so the two remain distinct.
 
@@ -89,7 +91,7 @@ Chip `color` conveys category or status; Chip `variant` controls visual strength
 - Use `background` for the page (pure white), `surface` for ordinary cards, `surface-secondary` for content wells, and `overlay` for floating dialogs and menus. Use `*-foreground` with a filled semantic background. Do not use a translucent tint to replace an essential boundary.
 - Use `default` for neutral controls. Reserve `accent` for the main action, selected state, meaningful link, and keyboard focus. A neutral page does not need blue on every heading or card.
 - Cards, panels, containers and form fields have no border and no resting shadow (see [Elevation and borders](#elevation-and-borders)). Owner rule 2026-12-08: every form sits in one `.form-card` (`surface-secondary`, `rounded-surface`), and `.form-card` in `globals.css` turns its fields into white fills with no edge, no prefix separator and no shadow, with a 2px accent outline on focus. Every field keeps a visible label, because the white-on-`surface-secondary` boundary alone is below 3:1. Rules and patterns: `docs/design/DESIGN-SKILLS.md` §5, Forms and task pages.
-- Build fields from the set in `shared/ui/form-controls.comp.client.tsx`: `FormField` (a HeroUI `TextField` with a visible label, a `description` hint, an `error` text and an `isRequired` mark), `FormSelect`, `FormCheckbox` and `FormNumberInput` (`dir="ltr"`, numeric keyboard). React Aria binds the hint and the error with `aria-describedby`. Native `<input>`, `<select>`, `<textarea>` and `<button>` are allowed only inside `shared/ui`.
+- Build fields from the set in `shared/ui`: `FormField` (a HeroUI `TextField` with a visible label, a `description` hint, an `error` text and an `isRequired` mark), `FormInput`, `FormTextArea`, `FormSelect` and `FormNumberInput` (`dir="ltr"`, numeric keyboard). React Aria binds the hint and the error with `aria-describedby`. Native `<input>`, `<select>`, `<textarea>` and `<button>` are allowed only inside `shared/ui`.
 - `Input` and `InputGroup` support `primary` and `secondary` in the installed version. Inside a `.form-card` the variant only sets the white fill (the card rule overrides both); keep one variant within each form. Do not use Button variants to describe form fields.
 - Preserve a visible focus indicator. HeroUI state selectors and the global `:focus-visible` rule use `--focus`. Do not remove the ring to achieve a cleaner appearance.
 - Show inline feedback with `StatusMessage` (`shared/ui/status-message.comp.tsx`) and pass its `tone` (`danger`, `info`, `success`, `warning`) from the caller's own state; never choose the tone by searching the message text. `danger` is announced as an alert, the other tones as a polite status. Use text plus color. A plain text warning or success message should use the readable soft-foreground role rather than the bright filled-background color if contrast on white is insufficient.
@@ -105,6 +107,8 @@ Chip `color` conveys category or status; Chip `variant` controls visual strength
 4. Check contrast and RTL/mobile appearance. Keep approved product imagery, data, routes, and action behavior intact.
 
 ## Type
+
+The one font is Vazirmatn (`next/font`, in `apps/web/src/modules/site-chrome/root.layout.server.tsx`). Only the Arabic subset is preloaded; the browser loads the Latin file when a page needs it. Do not add a subset: each one competes with what the first paint waits for.
 
 The six steps are value variables in `@theme static` (`--text-<step>`, `--text-<step>--line-height`, `--text-<step>--font-weight`). Markup uses only the `type-<step>` utilities. Never write `text-display`, `text-page-title`, `text-section-title`, `text-body`, `text-caption` or `text-label` in markup: tailwind-merge (in `cn` and in every HeroUI slot `className`) reads `text-<custom>` as a colour and drops it next to `text-muted`. The `type-` prefix is never merged.
 
@@ -137,11 +141,14 @@ These `@utility` classes in `globals.css` name a page-level measure once, so the
 
 | Class                        | Value                                                                          | Role                                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `pt-header-clear`            | 7rem below 48rem, 8rem from 48rem                                              | Top padding of a page wrapper: clears the fixed 5rem (`h-20`) header plus the first gap                       |
-| `page-state-min-height`      | 70svh                                                                          | Minimum height of a whole-page loading, empty, error or result state                                          |
-| `hero-min-height`            | 54svh below 48rem, 64svh from 48rem                                            | Minimum height of a page hero band below the header                                                           |
-| `sticky-aside-max-height`    | calc(100svh - 7rem)                                                            | Height cap of a `lg:sticky lg:top-28` aside; pair with `lg:overflow-y-auto` so a tall aside scrolls inside    |
+| `pt-header-clear`            | 5.25rem below 64rem, 8rem from 64rem                                           | Top padding of a page wrapper: clears the sticky header (3.5rem, 5rem from 64rem) plus the first gap          |
+| `scroll-mt-header`           | 3.5rem below 64rem, 5rem from 64rem                                            | An in-page anchor target stops exactly below the sticky header                                                |
+| `page-state-min-height`      | 70svh                                                                          | Minimum height of a whole-page result: error, not found, payment result                                       |
+| `page-loading-min-height`    | 100svh                                                                         | Minimum height of a page that still loads (see [Loading states](#loading-states))                             |
+| `top-header-sticky`          | 7rem                                                                           | Offset of a sticky aside: `lg:sticky lg:top-header-sticky`                                                    |
+| `sticky-aside-max-height`    | calc(100svh - 7rem)                                                            | Height cap of that aside; pair with `lg:overflow-y-auto` so a tall aside scrolls inside                       |
 | `carousel-slide-width`       | 78vw                                                                           | One slide of a mobile horizontal carousel; breakpoint classes replace it on wider screens                     |
+| `product-slide-width`        | 44vw                                                                           | The same for a product: two cards and the edge of a third                                                     |
 | `purchase-bar-safe-padding`  | max(0.75rem, env(safe-area-inset-bottom))                                      | Bottom padding of the fixed mobile purchase bar; clears the device safe area                                  |
 | `drawer-footer-safe-padding` | max(1rem, env(safe-area-inset-bottom), var(--drawer-keyboard-inset, 0px))      | Bottom padding of a drawer footer (sheet and side drawer); clears the safe area and the on-screen keyboard    |
 | `radius-inherit`             | border-radius: inherit                                                         | A placeholder or skeleton layer inside a rounded frame keeps the frame's corners                              |
@@ -152,9 +159,17 @@ These `@utility` classes in `globals.css` name a page-level measure once, so the
 | `radius-outer`               | border-radius: var(--outer-radius)                                             | An overlay inside a `card-fluid` card (the stretched link's focus layer) that takes the card's corner         |
 | `hero-cutout-{1,2}-inset-{lg,xl}` | inset-inline-end 2% / 8% (first), inset-inline-start 7% / 12% (second) | Home hero cutouts from lg and xl: a share of the hero width from its inline edge |
 
-A fixed bar at the bottom of the viewport covers the end of the page. The product page's mobile purchase bar carries `data-mobile-purchase-bar`; a base rule in `globals.css` then gives the body `calc(5rem + env(safe-area-inset-bottom))` of bottom padding below 64rem, so the last footer line stays above the bar. A new fixed bottom bar follows the same pattern.
+A fixed bar at the bottom of the viewport covers the end of the page. The purchase bar of the product page and the cart carries `data-mobile-purchase-bar`, the filter bar of the shop `data-mobile-filter-bar`; a base rule in `globals.css` then gives the footer `calc(5rem + env(safe-area-inset-bottom))` of bottom padding below 64rem, so its last line stays above the bar. A new fixed bottom bar follows the same pattern.
 
-A value that no scale token can express (a `max(…, env(safe-area-inset-bottom))` padding, a `calc()` against the viewport, an inherited radius) gets a named `@utility` in `globals.css` with a comment that says why, and a row in this table. Markup does not use an arbitrary value for it; the design token allowlist stays empty.
+A value that no scale token can express (a `max(…, env(safe-area-inset-bottom))` padding, a `calc()` against the viewport, an inherited radius) gets a named `@utility` in `globals.css` with a comment that says why, and a row in this table when another page can use it. Markup does not use an arbitrary value for it.
+
+### Loading states
+
+- A skeleton mirrors its page: the same container, grid, card geometry and fold at each breakpoint, so nothing moves when the content arrives. What is known before the data (a breadcrumb, a fixed title) stands as text.
+- A skeleton that can be shorter than the screen takes `page-loading-min-height`, so the footer never shows under it and then jumps away. A state that replaces the skeleton in the open page (the empty cart) keeps the same class.
+- The shapes are fills (`surface-secondary`, `bg-default/<n>`) with `motion-safe:animate-pulse` and `aria-hidden`; one `sr-only` sentence with `role="status"` says what loads.
+- A control whose code comes later is drawn at once by a plain stand-in with the same classes (`useLazyPart` in `shared/lib`, `StandInButton` and `StandInSearchInput` in `shared/ui`).
+- A page without a skeleton of its own uses `RouteLoading`.
 
 ## Radius
 
@@ -170,11 +185,11 @@ A value that no scale token can express (a `max(…, env(safe-area-inset-bottom)
 
 Owner decision 2026-12-08: every radius was cut by about 15%, rounded to the 2px grid (soft ratio 0.38 → 0.32, `--radius` 0.5 → 0.375rem, the card's inner radius `clamp(0.625rem, 5cqi, 1.0625rem)`).
 
-Radius has two families, chosen by what an element _is_ (spec `docs/superpowers/specs/2026-12-07-flat-system-landing-hero-design.md` §1.1). A pressable is soft, not a pill: its radius is about 32% of its height, one step short of fully round, so it feels soft without becoming a capsule. Pick the soft step by the element's height. A HeroUI `.button` computes it from its own minimum height (`calc(var(--button-min-height) * var(--soft-radius-ratio))`), so every button size keeps the same proportion. A container takes the card or surface role by size. A thing that is not pressable never uses `rounded-control`; it moves to `rounded-card`.
+Radius has two families, chosen by what an element _is_. A pressable is soft, not a pill: its radius is about 32% of its height, one step short of fully round, so it feels soft without becoming a capsule. Pick the soft step by the element's height. A HeroUI `.button` computes it from its own minimum height (`calc(var(--button-min-height) * var(--soft-radius-ratio))`), so every button size keeps the same proportion. A container takes the card or surface role by size. A thing that is not pressable never uses `rounded-control`; it moves to `rounded-card`.
 
-**Nesting:** a rounded element inside a rounded container with padding `p` uses `max(0.5rem, outer − p)`, so the two curves stay concentric. The container sets `--outer-radius` and `--outer-padding`; the child adds the `radius-nested` utility and computes no number by hand. The catalog quantity ruler is the reference: its 1rem track with 0.25rem padding gives its two-line segments and their indicator 0.75rem (its CSS in `globals.css` uses the same formula on HeroUI's own classes).
+**Nesting:** a rounded element inside a rounded container with padding `p` uses `max(0.5rem, outer − p)`, so the two curves stay concentric. The container sets `--outer-radius` and `--outer-padding`; the child adds the `radius-nested` utility and computes no number by hand. The catalog quantity ruler is the reference: its 0.875rem track with 0.25rem padding gives its two-line segments and their indicator 0.625rem (its CSS in `globals.css` uses the same formula on HeroUI's own classes).
 
-`@layer components` gives HeroUI's `.button` its proportional soft radius, `.tabs__tab`, `.toggle-button` and the single-line fields (`.input`, `.input-group`, `.select__trigger`, `.search-field__group`, `.autocomplete__trigger`) `--radius-soft`, and `.card` `--radius-card`. The fields set `--field-radius: var(--radius-soft)` on themselves, so an input group's inner input, its autofill clip and its focus ring follow the same outline; `.textarea` sets it back to `--radius-control`. The global `--field-radius` (0.625rem) stays HeroUI's default. `rounded-full` is kept only for things that are truly round: dots, progress bars, slider tracks and thumbs, the drawer handle, colour swatches and tiny count badges.
+`@layer components` gives HeroUI's `.button` its proportional soft radius, `.tabs__tab`, `.toggle-button` and the single-line fields (`.input`, `.input-group`, `.select__trigger`, `.search-field__group`, `.autocomplete__trigger`) `--radius-soft`, and `.card` `--radius-card`. The fields set `--field-radius: var(--radius-soft)` on themselves, so an input group's inner input, its autofill clip and its focus ring follow the same outline; `.textarea` sets it back to `--radius-control`. The global `--field-radius` is 0.625rem. `rounded-full` is kept only for things that are truly round: dots, progress bars, slider tracks and thumbs, the drawer handle, colour swatches and tiny count badges.
 
 **Page container.** `site-container` steps like Tailwind's standard `container mx-auto px-6` (owner decision 2026-12-08, matching the choobino storefront): content is `100% - 3rem` below `sm`, then 37 / 45 / 61 / 77 / 93rem at `sm` / `md` / `lg` / `xl` / `2xl`. It is written as a width, not padding, so a filled band that pads itself keeps its own inset.
 
@@ -193,11 +208,11 @@ A card's padding and radii come from **the card's own width, not the viewport** 
 
 **Surface.** A card on the white page is `muted`: `surface-secondary` at 40% at rest, full `surface-secondary` on pointer hover, white media frame. A card on a coloured band (the landing products band) is `raised`: opaque white, `surface-secondary` media frame; a translucent fill would turn into a tint of the band. No resting shadow in either case (see Elevation).
 
-**Content.** The title is `type-body`, one line with an ellipsis, at every width; the price is the emphasis. The title link stretches over the card (`after:absolute after:inset-0 after:radius-outer`) so in-card buttons (wishlist) stay real buttons.
+**Content.** The title is `type-body`: one line with an ellipsis on a product card, two lines on an article card. On a product card the price is the emphasis. The title link stretches over the card (`after:absolute after:inset-0 after:radius-outer`) so in-card buttons (wishlist) stay real buttons.
 
-**View cue.** The price row ends in a small icon well (`rounded-soft-sm`, `size-8`, `@3xs:size-9`) with Solar Linear `ArrowLeftUp` in `text-muted`, filled with the photo frame's colour so it reads on both surfaces. It is decorative (`aria-hidden`): the stretched link is the action. On pointer hover the arrow turns accent and nudges 2px toward its point (colour only under reduced motion). No add-to-cart on the card: products have variants, chosen on the product page.
+**View cue.** A product card ends in a full-width «مشاهده محصول» that looks like a small `secondary` button, filled with the photo frame's colour so it reads on both surfaces. It is decorative (`aria-hidden`): the stretched link is the action. On pointer hover it fills with the accent. No add-to-cart on the card: products have variants, chosen on the product page.
 
-**Price and state.** The price is `CardPrice`: one amount, and the normal price struck through in `text-muted` while a sale gives it. One chip lies over the start corner of the photo: «ناموجود» on white, or the discount percent in `tone-event`. The row keeps the room of the struck price and the chip lies on the photo, so a sale that starts or ends in an open page moves nothing.
+**Price and state.** The price is `CardPrice`: one amount, and the normal price struck through in `text-muted` while a sale gives it. One chip lies over the lower start corner of the photo: «ناموجود» on white, or the discount percent in `tone-event`. The row keeps the room of the struck price and the chip lies on the photo, so a sale that starts or ends in an open page moves nothing.
 
 `ProductCard` (`shared/ui/product-card.comp.tsx`, `surface="muted" | "raised"`) is the reference. A new card (article, category, order) uses the same utilities rather than its own padding and radius.
 
@@ -215,23 +230,23 @@ The home page is closed (owner decision 2026-12-27). Staff choose the order of t
 
 The receipt of an order is an A4 page in its own route group `(print)`, without header and footer. Its buttons are not printed (`print:hidden`).
 
-## Listing header: question steps
+## Listing header
 
-A listing page (shop, blog) opens with **steps, not a title block** (owner decision 2026-12-08; spec `docs/superpowers/specs/2026-12-08-shop-header-steps-design.md`).
+The shop and the magazine share one order: breadcrumb → header → results, with `mt-8` before the results, the same on phone and desktop.
 
-- **Each step is a short question as its label, with one control under it.** Label: `type-caption mb-2 font-semibold`, and the control is named by it (`aria-labelledby`). The shop's quantity ruler («قیمت‌ها را برای خرید چند عدد ببینم؟») is the reference; the category rail follows it («چه نوع کالایی می‌خواهید؟»).
-- **No visible page title on the index.** The section's name repeats the header navigation, so the `h1` stays `sr-only`. A filtered page (a category) shows its name at `type-section-title`, because it tells the visitor where they are; an editor-written description may follow in `text-muted type-caption`. No generated summary sentence.
-- **The result count summarises the steps** and sits on the results: `{count} {noun}{ filter title}` in `font-semibold`, then ` · {detail}` in `text-muted` (shop: «۶۰ مدل لباس · قیمت برای ۲۴+ عدد»). A count alone, floating between sections, has no meaning.
-- **Order and rhythm:** breadcrumb → steps → results, one gap step (`gap-8` / `mt-8`) between them, the same on phone and desktop.
+- **Shop:** no visible title on the index. The section's name repeats the header navigation, so the `h1` stays `sr-only`. A category shows its name at `type-section-title`, because it tells the visitor where they are; an editor-written description may follow in `text-muted type-caption`. The categories stand in the filters. The quantity ruler («قیمت‌ها را برای خرید چند عدد ببینم؟») is hidden (owner decision 2026-12-08); its code stays in `apps/web/src/modules/catalog/_quantity-ruler.comp.client.tsx`.
+- **Magazine:** the title at `type-page-title`, one line about it, the search on the end side, then one step for the topic.
+- **A step is a short question as its label, with one control under it.** Label: `type-caption mb-2 font-semibold`, and the control is named by it (`aria-labelledby`). The topic step of the magazine («درباره چه چیزی بخوانید؟») is the reference.
+- **The result count summarises what is chosen** and sits on the results: the count and the noun in `font-semibold`, then ` · {detail}` in `text-muted` (shop: «۶۰ مدل لباس · قیمت برای ۲۴+ عدد»). A count alone, floating between sections, has no meaning. No generated summary sentence.
 
 ## Elevation and borders
 
-The storefront is flat (owner decision 2026-12-07, spec §1.3). Depth comes from three colour planes: page white, then `surface-secondary`, then the accent. Resting UI has no shadow and no border, and spacing, not a hairline, separates list rows and sections.
+The storefront is flat (owner decision 2026-12-07). Depth comes from three colour planes: page white, then `surface-secondary`, then the accent. Resting UI has no shadow and no border, and spacing, not a hairline, separates list rows and sections.
 
 | Token              | Class            | Source                                                            | Role                                                                                                        |
 | ------------------ | ---------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `--shadow-overlay` | `shadow-overlay` | HeroUI 3.2.8 (`var(--overlay-shadow)`, `themes/shared/theme.css`) | The one shadow: floating layers over content (popover, menu, drawer, sheet, toast, the sticky purchase bar) |
-| `--shadow-surface` | `shadow-surface` | HeroUI 3.2.8 (`var(--surface-shadow)`, `themes/shared/theme.css`) | Retired from components; HeroUI keeps it                                                                    |
+| `--shadow-overlay` | `shadow-overlay` | HeroUI 3.2.8 (`var(--overlay-shadow)`)                            | The one shadow: floating layers over content (popover, menu, drawer, sheet, toast, the sticky purchase bar) |
+| `--shadow-surface` | `shadow-surface` | HeroUI 3.2.8 (`var(--surface-shadow)`)                            | Retired from components; HeroUI keeps it                                                                    |
 
 Do not redeclare `--shadow-surface` or `--shadow-overlay`; HeroUI already defines them, and a copy would drift. `--background-secondary` (white, owner rule) and `--field-shadow` (HeroUI's own shadow-free value, so fields stay flat) are the deliberate overrides. `globals.css` also sets HeroUI's own resting shadows on `.card`, the tab indicator and the quantity ruler indicator to none.
 
@@ -251,9 +266,9 @@ Layers are `@utility` classes, not theme variables. Never declare `--z-index-*`:
 | Class          | `z-index` | Role                                             |
 | -------------- | --------- | ------------------------------------------------ |
 | `z-header`     | 30        | Site header                                      |
-| `z-sticky-bar` | 40        | Sticky bars: mobile purchase bar, sticky filters |
+| `z-sticky-bar` | 40        | Fixed bars and buttons at the foot of the screen |
 | `z-drawer`     | 50        | Drawers and side sheets                          |
-| `z-toast`      | 70        | Local toasts and notices above a modal           |
+| `z-toast`      | 70        | What stands above a drawer: the skip link        |
 
 `z-0` and `z-10` stay allowed for local stacking inside one component. HeroUI modals and popovers stack themselves; there is no local modal layer.
 
@@ -288,17 +303,18 @@ To show an LTR value inside RTL text, use `Ltr` (`shared/ui/ltr.comp.tsx`: a `<s
 
 ## Icons
 
-Use one icon set: `@solar-icons/react-perf`, Linear style only, imported per category (`@solar-icons/react-perf/category/<category>/Linear`) and renamed with an `Icon` suffix:
+Use one icon set: `@solar-icons/react-perf`, Linear style only, imported per category (`@solar-icons/react-perf/category/<category>/Linear`):
 
 ```tsx
-import { ArrowLeft as ArrowLeftIcon } from "@solar-icons/react-perf/category/arrows/Linear";
+import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 ```
 
 Do not add another icon library, another Solar style (Bold, Outline, Broken), or a text glyph used as an icon (`✓ ← → ✕ ×`). A decorative icon gets `aria-hidden`; an icon-only control gets an accessible name.
 
 ## Images
 
-- One preloaded image per page: the largest image above the fold (the LCP candidate) gets `preload` on `next/image`. No other image on that page is preloaded.
+- Preload only what can be the LCP: the largest image above the fold gets `preload`, and nothing else on that page. A product listing preloads the photos of its first two cards (`preloadedCardCount` in `product-grid.comp.tsx`), the first row of a phone.
+- Sources, sizes and formats: `docs/architecture/IMAGE-GUIDELINES.md`.
 - Every `fill` image has a `sizes` attribute that matches its rendered width at each breakpoint (for example `sizes="(width >= 48rem) 33vw, 100vw"`). A `fill` image without `sizes` downloads the full-width variant.
 - A decorative image has `alt=""`; a product or content image has a Persian `alt` that describes it.
 
@@ -309,17 +325,19 @@ Use these components before building the same thing by hand. Paths are relative 
 | Component         | Use it for                                                                                                         | File                                         |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
 | `ProductCard`     | A product in a grid or row; `surface="raised"` on a coloured band. Geometry: [Card geometry](#card-geometry)       | `shared/ui/product-card.comp.tsx`            |
-| `PageHeader`      | The page `h1` with an optional description and actions; `size="display"` for a landing hero. Do not pass `eyebrow` | `shared/ui/page-header.comp.tsx`             |
-| `SectionHeader`   | A section `h2` inside a page, with an optional description and actions. Do not pass `eyebrow`                      | `shared/ui/section-header.comp.tsx`          |
+| `PageHeader`      | The page `h1` with an optional description and actions; `size="display"` for a landing hero                         | `shared/ui/page-header.comp.tsx`             |
+| `SectionHeader`   | A section `h2` inside a page, with an optional description and actions                                             | `shared/ui/section-header.comp.tsx`          |
 | `Breadcrumbs`     | The trail of `next/link` anchors above a page header                                                               | `shared/ui/breadcrumbs.comp.tsx`             |
 | `CardPrice`       | The one price of a card, with the struck normal price during a sale                                                | `shared/ui/card-price.comp.client.tsx`       |
 | `Marquee`         | A moving row; it needs a stop button that sets `data-marquee-paused` on an ancestor                                | `shared/ui/marquee.comp.tsx`                 |
 | `EmptyState`      | A list or page with nothing to show: title, description, decorative icon and one action                            | `shared/ui/empty-state.comp.tsx`             |
 | `Pagination`      | Page links for a URL-paged list, or page buttons for a state-paged list                                            | `shared/ui/pagination.comp.tsx`              |
 | `LinkButton`      | A navigation link styled as a button: one anchor, never a button inside a link                                     | `shared/ui/link-button.comp.tsx`             |
+| `IntentLink`      | A link that loads one step more when a pointer, a finger or the focus reaches it. `idle="frame"` for a page that is stored complete (product and article cards), `idle="nothing"` for a link on every page that few visitors follow (footer) | `shared/ui/intent-link.comp.client.tsx`      |
+| `RouteLoading`    | The skeleton of a page that has none of its own                                                                    | `shared/ui/route-loading.comp.tsx`           |
 | `QuantityStepper` | Increase, decrease or remove a quantity within its minimum and maximum                                             | `shared/ui/quantity-stepper.comp.client.tsx` |
 | `StatusMessage`   | Inline feedback; the caller passes the `tone`, and `StatusMessageState` (`{ text, tone }`) holds the pair in state | `shared/ui/status-message.comp.tsx`          |
-| `FormField`       | A labelled text field with hint, error and required mark; put `FormInput` or `FormTextArea` inside it              | `shared/ui/form-controls.comp.client.tsx`    |
+| `FormField`       | A labelled text field with hint, error and required mark; put `FormInput` or `FormTextArea` inside it              | `shared/ui/form-field.comp.client.tsx`       |
 | `OrderStatusChip` | The label and colour of an order status                                                                            | `modules/orders/status-chip.comp.tsx`        |
 
 ## Forbidden patterns and the allowed replacement
@@ -358,4 +376,4 @@ bun test scripts/check-design-tokens.test.mjs
 - A file with more violations of a rule than its allowed count fails, and the script prints `file:line rule text` for each one. Fix the new code with the allowed replacement; do not raise the count.
 - A file with fewer violations than its allowed count also fails, with `tighten the allowlist: node scripts/check-design-tokens.mjs --update`. Run that command after you remove violations, and commit the smaller allowlist with the change.
 - `--update` writes the current counts (sorted keys, zero counts removed). It refuses to write and exits 1 if any count would rise. It creates the file when it is missing.
-- The goal is an empty allowlist. Each sweep of a module removes that module's entries.
+- What is left is deliberate: a marked exception, the glow of the hero cutouts, and words that the scan mistakes for a class.

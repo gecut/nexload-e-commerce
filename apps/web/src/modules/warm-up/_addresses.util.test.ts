@@ -21,9 +21,21 @@ test("a large shop warms a limited number of products", () => {
   assert.ok(addresses.includes("/shop/p-0"));
 });
 
+const slugOf = (id: string) => (id === "4" ? "کلاه" : undefined);
+
 test("a cleared tag names the pages to renew, each once", () => {
-  assert.deepEqual(changedAddresses(["product:کلاه", "product-id:4", "product-card:4"]), [`/shop/${encodeURIComponent("کلاه")}`, "/", "/shop"]);
-  assert.deepEqual(changedAddresses(["article:care", "articles"]), ["/blogs/care", "/", "/blogs"]);
-  assert.deepEqual(changedAddresses(["page:about"]), ["/about"]);
-  assert.deepEqual(changedAddresses(["storefront", "product-id:4", "reviews:4", "product-stock"]), []);
+  const product = `/shop/${encodeURIComponent("کلاه")}`;
+
+  assert.deepEqual(changedAddresses(["product:کلاه", "product-id:4", "product-card:4"], slugOf), [product, "/", "/shop"]);
+  assert.deepEqual(changedAddresses(["article:care", "articles"], slugOf), ["/blogs/care", "/", "/blogs"]);
+  assert.deepEqual(changedAddresses(["page:about"], slugOf), ["/about"]);
+});
+
+test("a price or a sale names the product only by its id, and its page is renewed all the same", () => {
+  assert.deepEqual(changedAddresses(["product-id:4", "product-prices"], slugOf), [`/shop/${encodeURIComponent("کلاه")}`]);
+  assert.deepEqual(changedAddresses(["product-id:5", "reviews:5", "product-stock"], slugOf), []);
+});
+
+test("a change of the whole shop renews its front pages", () => {
+  assert.deepEqual(changedAddresses(["storefront"], slugOf), ["/", "/shop"]);
 });

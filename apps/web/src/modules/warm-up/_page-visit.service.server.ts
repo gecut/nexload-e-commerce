@@ -25,18 +25,41 @@ export function requestOwnPage(address: string): Promise<Response> {
 
 /**
  * Asks for a page until its stored version is a fresh one. The first request of an old version still gets it and starts
- * the new render; the request after that sees the result. Returns false when the page did not become fresh.
+ * the new render; the request after that sees the result. Throws when the page did not become fresh.
  */
-export async function visitUntilFresh(address: string): Promise<boolean> {
+async function visitUntilFresh(address: string): Promise<void> {
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const response = await requestOwnPage(address);
 
     // Read to its end: a render that nobody reads may stop before it is stored.
     await response.arrayBuffer();
-    if (response.status >= 500) return false;
-    if (response.headers.get("x-nextjs-cache") !== "STALE") return true;
+    if (response.status >= 500) throw new Error(`The page answered ${response.status}`);
+    if (response.headers.get("x-nextjs-cache") !== "STALE") return;
     await pause(pauseMs * attempt);
   }
+  throw new Error(`The page is still old after ${attempts} visits`);
+}
 
-  return false;
+export type VisitFailures = { addresses: string[]; count: number; error: unknown };
+
+const namedFailures = 5;
+
+/** Visits addresses until `next` has no more, some at a time. One page that fails never stops the others. */
+export async function visitAll(next: () => string | undefined, parallel: number): Promise<VisitFailures> {
+  const failures: VisitFailures = { addresses: [], count: 0, error: null };
+
+  await Promise.all(Array.from({ length: parallel }, async () => {
+    for (let address = next(); address !== undefined; address = next()) {
+      try {
+        await visitUntilFresh(address);
+      } catch (error) {
+        // Reported once by the caller, after the last page.
+        failures.count += 1;
+        failures.error ??= error;
+        if (failures.addresses.length < namedFailures) failures.addresses.push(address);
+      }
+    }
+  }));
+
+  return failures;
 }

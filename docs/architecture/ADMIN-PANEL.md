@@ -4,8 +4,6 @@ How to change the Payload panel of `apps/cms` without breaking what it promises 
 
 | Question                                     | Where the answer stands                                                    |
 | -------------------------------------------- | -------------------------------------------------------------------------- |
-| What a screen must do and look like, and why | `docs/superpowers/specs/2026-12-23-admin-panel-support-redesign-design.md` |
-| Every Persian text, word for word            | `docs/superpowers/specs/2026-12-23-admin-panel-support-redesign-copy.md`   |
 | The method, for a panel in another project   | skill `payload-support-panel`                                              |
 | Known faults of the `@nexload-sdk` packages  | `docs/architecture/NEXLOAD-SDK-DEFECTS.md`                                 |
 
@@ -21,7 +19,7 @@ The readers are shop support staff without technical knowledge. When a task leav
 4. **Nothing moves under the pointer.** No scroll and no layout shift between two clicks.
 5. **Appearance work changes no stored data.** No migration, no access rule, no option value. When such work seems to need one, ask the owner. A task that is about the data itself, such as a new field or status, follows "Check the schema" in section 3.
 
-Look: flat, light only, white page, navy for actions, orange only for work that waits.
+Look: flat, light only, white page, navy for actions, orange only for work that waits. A page of an order or a request says the next step in one sentence and offers one main button. A disabled button says why. A help text promises only what the code does.
 
 ## 2. Where each thing lives
 
@@ -119,11 +117,11 @@ Red when wrong: `admin/widgets/dashboard-config.util.test.ts`.
 
 ### Change a text
 
-Change it at its home from section 2 and in the copy file. The words staff use for one thing are fixed; the forbidden old words stand in `apps/cms/test/panel-texts.test.ts`. For a text of an SDK package, an unknown path or a missing text stops the load.
+Change it at its home from section 2. The words staff use for one thing are fixed; the forbidden old words stand in `apps/cms/test/panel-texts.test.ts`. For a text of an SDK package, an unknown path or a missing text stops the load.
 
 ### Change the look
 
-1. Find the sheet in `admin/theme`: `frame`, `rail`, `controls`, `form`, `list`, `overlay` or `panel`. `app/(payload)/custom.css` holds only imports.
+1. Find the sheet in `admin/theme`: `base`, `frame`, `rail`, `controls`, `form`, `list`, `overlay` or `panel`. `app/(payload)/custom.css` holds only imports.
 2. Use tokens. A new raw colour goes into `tokens.css` or nowhere. A name that also stands in the storefront has the same value there.
 3. Use logical properties: the panel is right to left.
 4. Look at the page as an employee and as an admin at 390, 768, 1024, 1280 and 1440 px, on a list, a form and a drawer.
@@ -186,6 +184,10 @@ What Payload itself does unexpectedly stands in the skill `payload-support-panel
 - `searchWords` must give the same result when it runs on its own result, because the start page and the hook of the list both run it.
 - Chromium accepts no Persian digits in a number input. The help text says so.
 
+### Limits of Payload that staff may notice
+
+Latin digits in its counters and row names, a Latin comma in the search box, English texts in the API key dialog, long filter names, Gregorian dates in the list of versions, the column «ID» in the refund list, and the Tab key behind the open menu on a phone. A new form shows the sentence of a wrong field only after the first refused save.
+
 ### Looking and building
 
 - **Look at the panel in a production build**: launch entry `cms-admin`, port 3011. It builds first when a source is newer. `next dev` needs more memory than a machine with 8 GB has left.
@@ -213,46 +215,13 @@ Leave these as they are, or ask the owner.
 | «مشکلی دیده نشد.» is missing although no fault is listed                      | The SMS credit is 0 or was not read                                                   |
 | No sorting by column up to 768 px                                             | Newest first, tabs and search cover the daily work                                    |
 | The transfer date of a refund must lie between the day of the order and today | A wrong date would be stored for good. For a return it starts at the day it was asked |
-| The panel refuses a reduction greater than the total                          | The server has no lower limit yet                                                     |
 | Headings outside level 2 and 3 become level 3 when an article is saved        | The editor does the same after any edit; otherwise an old article cannot be published |
 | Raw provider codes on payment and SMS records                                 | Admins only, open text of the SDK                                                     |
+| A product or an article refuses the link `results`, `page` or (product) `c`   | An address of the storefront owns it, so nobody could open the page                   |
 
-## 6. Open decisions of the owner
-
-As reported to the owner on 2026-12-26. Check the code before you act on a line, and remove a line that is settled. None of these is a defect of the panel alone. Each needs an access rule, a behaviour change or a change of the build, so nobody builds it unasked.
-
-**Money and orders**
-
-- The server accepts a reduction that makes a total negative, and `addAdjustment` has no idempotency key.
-- The largest number per cart line counts only when a guest cart is merged.
-- The operation clients of the panel have no time limit.
-
-**Access**
-
-- Only `reviews.moderate` should write the decision on a review; today another client can write an old status back.
-- An employee sees an empty mobile on the own account page and must type it. Likely repair: state the `create` access of `staff.username`.
-- The scope `health:diagnostics` of a service account has no effect.
-
-**Content**
-
-- The copy of a published product is refused with a sentence about a new product. The copy of anything but an article keeps the old link with «-2».
-- Copies of categories and hat models are active at once.
-- Each later publication of an article replaces its date and its publisher.
-- «افزودن» of an article stores an empty draft at once.
-- No page shows how often a discount code was used.
-
-**Build**
-
-- No workflow runs `bun test`, and the image build does not run `generate:importmap` first (section 4, "Looking and building").
-- The server bundle of the storefront holds about 78 kB of `payload`, through a lazy import in `@nexload-sdk/payload-fields`.
-
-**Limits of Payload that staff may notice:** Latin digits in its counters and row names, a Latin comma in the search box, English texts in the API key dialog, long filter names, Gregorian dates in the list of versions, the column «ID» in the refund list, and the Tab key behind the open menu on a phone. A new form shows the sentence of a wrong field only after the first refused save.
-
-Not looked at yet: Safari, Firefox, VoiceOver and a real phone.
-
-## 7. Before you say it is done
+## 6. Before you say it is done
 
 1. `pnpm check-types`, `pnpm lint`, `pnpm check-design-tokens`, and `bun test` in `apps/cms`.
 2. The schema check of section 3 gave the result that belongs to the kind of change.
 3. The changed pages were opened as an employee and as an admin, at a phone and a desktop width, and a refused save was tried.
-4. The numbered checks of the design («How we know it works») that touch the change were repeated.
+4. For a list or a card of the start page: its number equals the total of the list that it opens. For an action: the status, the dates and the count in the menu change without a reload, and a second tab that repeats the step gets the conflict sentence.

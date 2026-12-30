@@ -41,14 +41,14 @@ test("the panel can frame the preview, which keeps its other protections", async
 test("a stored page is asked for again each time, so no browser and no CDN keeps an old price", async () => {
   const stored = [
     "/", "/shop", "/shop/page/2", "/shop/c/hats", "/shop/c/hats/page/2", "/shop/felt-hat", `/shop/${encodeURIComponent("کلاه")}`,
-    "/blogs", "/blogs/page/2", "/blogs/care", "/about-us", "/contact", "/privacy",
+    "/blogs", "/blogs/page/2", "/blogs/care", "/about-us", "/contact", "/privacy", "/auth", "/auth/reset-password",
   ];
 
   for (const path of stored) assert.equal((await headersOf(path))["Cache-Control"], "private, no-cache", path);
 });
 
 test("a page of one visitor keeps the stricter header that Next.js gives it", async () => {
-  for (const path of ["/cart", "/checkout", "/profile", "/profile/orders/1", "/auth", "/auth/verify", "/shop/results", "/blogs/results", "/api/health/livez", "/robots.txt"]) {
+  for (const path of ["/cart", "/checkout", "/profile", "/profile/orders/1", "/shop/results", "/blogs/results", "/api/health/livez", "/robots.txt"]) {
     assert.equal((await headersOf(path))["Cache-Control"], undefined, path);
   }
 });

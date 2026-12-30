@@ -37,6 +37,8 @@ The listings take **no query**. A filter, a search, a sort or a quantity leads t
   that part over it. Turn only `NOT_FOUND` into `null`, inside the cached function (`getProduct` in
   `apps/web/src/modules/catalog/storefront.service.server.ts` is the pattern).
 - **Read the CMS only through a cached function.** An uncached read breaks the prerender: the address answers 500.
+- **An uncached read on any page starts with `await connection()`.** Next.js also renders ahead for links and ends such a read
+  halfway; the log would fill with errors of a healthy CMS (`getListing`).
 - **Log nothing outside a `"use cache"` function.** A log line reads the clock and a random id, and that breaks the prerender.
 - **`usePathname()` and `useSearchParams()` suspend** in a shell whose address is not known yet. For chrome use
   `PathnameBoundary`; for a form that needs one parameter use `useAddressParam`.
@@ -108,8 +110,9 @@ Senders are the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`; 
 Not sent, on purpose: the alternative text of a picture and the name of a reviewer. They change with the lifetime.
 
 After a message the storefront asks for the changed pages itself (`apps/web/src/modules/warm-up/changed-pages.service.server.ts`):
-a cleared page is still sent once in its old version, and this visit takes that one. A page that the message does not name by its
-slug, for example after an order, is renewed by its next visitor.
+a cleared page is still sent once in its old version, and this visit takes that one. A price or a stock change names the product
+only by its id; the server knows the slugs of the products it has read. The lists behind a filter are renewed by their next
+visitor. A change that arrives while a page is being rendered counts for that page too (`apps/web/cache-handler.mjs`).
 
 ## Add a cached product section with its invalidation
 

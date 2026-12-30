@@ -5,7 +5,7 @@ import { logWebWarn, webEnv, webLogger } from "@/shared/lib/server";
 import { createRevalidator } from "@nexload-sdk/payload-revalidate";
 
 import { firstAddresses } from "./_addresses.util";
-import { pause, requestOwnPage, visitUntilFresh } from "./_page-visit.service.server";
+import { pause, requestOwnPage, visitAll } from "./_page-visit.service.server";
 
 const firstPauseMs = 1_000;
 const longestPauseMs = 30_000;
@@ -42,19 +42,6 @@ async function waitForContent(): Promise<string> {
   }
 }
 
-async function visitAll(addresses: readonly string[]): Promise<number> {
-  const waiting = [...addresses];
-  let failed = 0;
-
-  await Promise.all(Array.from({ length: parallelVisits }, async () => {
-    for (let address = waiting.shift(); address !== undefined; address = waiting.shift()) {
-      if (!await visitUntilFresh(address).catch(() => false)) failed += 1;
-    }
-  }));
-
-  return failed;
-}
-
 /**
  * Fills the pages of a new container with real content. The image was built without a CMS, so its pages carry a neutral
  * menu and an empty home page. After a restart it renews what changed meanwhile: cleared tags live only in the memory.
@@ -65,16 +52,21 @@ async function warmUp(): Promise<void> {
 
   // Only now, with a CMS that answers: marked earlier, good pages would be rendered again without content.
   await createRevalidator({ secret: webEnv.revalidationSecret, url: webEnv.ownOrigin }).send({ tags: [CACHE_TAGS.storefront] });
-  const failed = await visitAll(addresses);
+  const waiting = [...addresses];
+  const failures = await visitAll(() => waiting.shift(), parallelVisits);
+  const summary = { durationMs: Math.round(performance.now() - startedAt), failed: failures.count, pages: addresses.length };
 
+  if (failures.count > 0) {
+    logWebWarn(
+      { ...summary, addresses: failures.addresses, component: "warm-up", event: "web.warm_up.completed", outcome: "failure" },
+      failures.error,
+      "Some pages are not filled; each is filled by its next visitor",
+    );
+
+    return;
+  }
   webLogger("warm-up").info(
-    {
-      durationMs: Math.round(performance.now() - startedAt),
-      event: "web.warm_up.completed",
-      failed,
-      outcome: failed === 0 ? "success" : "failure",
-      pages: addresses.length,
-    },
+    { ...summary, event: "web.warm_up.completed", outcome: "success" },
     "The storefront pages are filled with the content of the CMS",
   );
 }

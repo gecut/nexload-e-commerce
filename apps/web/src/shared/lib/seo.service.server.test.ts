@@ -180,6 +180,8 @@ mock.module("./env.constants.server", () => ({
   },
 }));
 mock.module("@/modules/catalog/storefront.service.server", () => ({
+  getListing: async () => null,
+  getStoredListing: async () => null,
   getCatalog: async ({ page = 1 }: { page?: number }) => ({
     items: catalogPages[page - 1] ?? [],
     totalPages: catalogPages.length,

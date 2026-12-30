@@ -33,7 +33,7 @@ Only installed skills are listed. Design skills run in the order given in
 | Skill                           | Purpose                                                            |
 | ------------------------------- | ------------------------------------------------------------------ |
 | `nexload-design-context`        | Validated context before a new surface or redesign                 |
-| `impeccable`                    | `PRODUCT.md`, `DESIGN.md`, shape, critique, audit, polish          |
+| `impeccable`                    | Shape, critique, audit, polish                                    |
 | `frontend-design`               | Visual decisions inside the committed system                       |
 | `nexload-design`                | Tokens, spacing, radius, surfaces, RTL, CSS-system rules           |
 | `heroui-react`                  | HeroUI v3 patterns                                                 |
@@ -45,7 +45,7 @@ Only installed skills are listed. Design skills run in the order given in
 | `mobile-native`                 | Phone feel: tap highlight, `100dvh`, input zoom, safe areas        |
 | `break-ui`                      | Worst-case Persian data before merge                               |
 | `fix-layout-shift`              | CLS on load and after interaction                                  |
-| `learn-taste`                   | Owner design corrections into rules in `DESIGN.md`                 |
+| `learn-taste`                   | Owner design corrections into rules in `docs/design/DESIGN-SYSTEM.md`|
 | `prototype`                     | Competing variants behind a dev-only picker; explicit request only |
 | `vercel-react-view-transitions` | View Transition API                                                |
 | `persian`                       | Persian digits, text, money and dates                              |

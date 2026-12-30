@@ -6,6 +6,7 @@ The allowed runtime graph is:
 Web client -> API -> CMS -> PostgreSQL
 Web server ----------> CMS
 Web server -> API (personalized reads, the cookie is forwarded)
+Web server -> itself (warm-up and renewal of its stored pages)
 apps/* -> contracts
 CMS/contracts -> schema
 ```
@@ -24,7 +25,7 @@ Public server reads may call CMS. Personalized reads and every browser command g
 
 Payment is split along the same line. `apps/api` owns the gateway calls (`request`, `verify`, `inquiry`), the provider return route and the payment worker, which runs every 60 seconds by default (the smallest adapter `reconcileAfterMs`, floored at 30 seconds) and finishes the attempts that are still `redirected` or `verifying`. `apps/cms` owns payment state (invoices, attempts, verifications) and the decision: it settles each captured payment into the order through the SDK events `onInvoicePaid`, `onInvoicePaidLate` and `onAttemptFailed`, books it in `payment-settlements`, and opens a refund for a payment the target cannot take. No public procedure takes a provider from client input. The flow is in [PAYMENTS.md](../operations/PAYMENTS.md).
 
-The normal commerce command path is `Browser → API → CMS → PostgreSQL`. Public server-rendered catalog/content reads may use `Web → CMS`; personalized reads and all browser mutations use the API. For a personalized server-side read, the web server forwards the `nexload_sid` cookie to the API and never verifies it itself ([session cookies](./decisions/2026-12-session-cookies.md)). Web must not import Payload, generated CMS types, or PostgreSQL code.
+The normal commerce command path is `Browser → API → CMS → PostgreSQL`. Public server-rendered catalog/content reads may use `Web → CMS`; personalized reads and all browser mutations use the API. For a personalized server-side read, the web server forwards the session and guest cookies to the API and never verifies them itself. In the browser two readable companions, `nexload_sid_set` and `nexload_gid_set`, say only whether there is a session or a guest cart to load; they prove nothing ([session cookies](./decisions/2026-12-session-cookies.md)). Web must not import Payload, generated CMS types, or PostgreSQL code.
 
 An API call to the CMS ends after 5 seconds; `returns.create`, which carries photos, after 30 seconds (`apps/api/src/shared/lib/cms.adapter.ts`).
 
@@ -35,14 +36,14 @@ Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption 
 | Package | Allowed in | Reason |
 | --- | --- | --- |
 | `payload-schema` (root) | `packages/schema` | Canonical entity definitions; the root entry is framework-independent. |
-| `payload-schema/payload` | `apps/cms` | Compiles entities to Payload fields. |
+| `payload-schema/payload` | `apps/cms`; in `packages/schema` only for tests | Compiles entities to Payload fields. |
 | `payload-fields` | `packages/schema`, `apps/cms` | Payload field factories and Admin components. |
 | `payload-editor`, `payload-hooks`, `payload-preset`, `healthcheck-payload` | `apps/cms` | They need the Payload runtime. |
-| `payload-revalidate` (root) | `apps/cms` | Payload hooks that send invalidation requests. |
+| `payload-revalidate` (root) | `apps/cms`, `apps/web` (`modules/warm-up/warm-up.job.server.ts` only) | Signs and sends invalidation requests. In the CMS its Payload hooks do that. After a start the storefront sends one request to its own receiver, so that every stored page is rendered again with the content of the CMS. |
 | `payload-revalidate/next` | `apps/web` | Next.js route handler that receives invalidation requests. |
 | `seo`, `seo/next` | `apps/web` | Metadata, JSON-LD, sitemap and robots for the storefront. |
-| `seo/payload` | `apps/cms` | SEO fields in Payload. |
-| `payload-operations` (root, `/contract`) | `packages/contracts` | Operation contracts only. |
+| `seo/payload` | `apps/cms` | SEO fields in Payload. Not adopted yet. |
+| `payload-operations` (root, `/contract`) | `packages/contracts`; the types of the root also in `apps/cms` | Operation contracts only. |
 | `payload-operations/server` | `apps/cms` | Operation handlers and Payload endpoints. |
 | `payload-operations/cms`, `/client`, `/plugins/timeout` | `apps/api`, `apps/web` (server only) | Service clients for CMS operations. |
 | `payload-operations/client` | `apps/cms` (admin components only) | Admin panel calls to the app's own `/api/commerce` operations with the staff session cookie. The SMS settings components, the panels of orders and return requests, and the review buttons use it, all through `apps/cms/src/shared/lib/panel-operations.adapter.ts`. The operations of the `auth` domain accept only the service account of `apps/api` (`operation.access.ts`); an admin session gets 403. |
@@ -64,7 +65,7 @@ Each `@nexload-sdk/*` package is allowed only in the workspaces below. Adoption 
 | `payment/server`, `payment/server/adapters` | `apps/api` | Payment provider traffic and the payment worker. |
 | `sms/testing`, `payment/testing` | `*.test.ts` files only | Test doubles. |
 
-Any `payload-*` package in `apps/api` or `apps/web`, other than the `payload-operations` client entries, `isDefinedError` from `payload-operations/errors` in `apps/api` and server-only `apps/web` code, and `payload-revalidate/next`, is a boundary violation.
+Any `payload-*` package in `apps/api` or `apps/web`, other than the `payload-operations` client entries, `isDefinedError` from `payload-operations/errors` in `apps/api` and server-only `apps/web` code, and the two `payload-revalidate` entries of the table, is a boundary violation.
 
 ## Staff operations on orders
 
@@ -93,6 +94,10 @@ The CMS decides everything: the proof (the current password, or a code to the cu
 ## Home page preview
 
 The panel shows the draft of the home page in a frame of the storefront. The CMS makes the address (`SITE_URL` + `/preview/home`) with a signed token that lives for at most an hour; its key is derived from `PAYLOAD_SECRET`. `apps/web` cannot read the token: it hands it to `content.getLanding`, and the CMS checks it before it gives out the draft. The page is not cached and not indexed.
+
+## Reserved addresses
+
+The CMS refuses a slug that an address of the storefront owns: `results`, `page` and `c` for a product, `results` and `page` for an article, and the first parts of the static routes for a content page (`_reserved-slug.before-validate.ts` in `apps/cms/src/modules/catalog` and `apps/cms/src/modules/content`). A new static route next to one of these pages needs an entry there.
 
 ## Statistics
 

@@ -1,9 +1,9 @@
 import "server-only";
 
-import { logWebWarn } from "@/shared/lib/server";
+import { logWebWarn, productSlugOf } from "@/shared/lib/server";
 
 import { changedAddresses } from "./_addresses.util";
-import { pause, visitUntilFresh } from "./_page-visit.service.server";
+import { pause, visitAll } from "./_page-visit.service.server";
 
 /** One save in the panel sends several messages, for example one per variant. */
 const collectMs = 1_000;
@@ -13,19 +13,30 @@ const longestQueue = 40;
 const waiting = new Set<string>();
 let isRunning = false;
 
+function nextWaiting(): string | undefined {
+  const [address] = waiting;
+
+  if (address !== undefined) waiting.delete(address);
+
+  return address;
+}
+
 async function visitWaiting(): Promise<void> {
   const startedAt = performance.now();
-  const failed: string[] = [];
 
   await pause(collectMs);
-  for (const address of waiting) {
-    waiting.delete(address);
-    if (!await visitUntilFresh(address).catch(() => false)) failed.push(address);
-  }
-  if (failed.length === 0) return;
+  const failures = await visitAll(nextWaiting, 1);
+
+  if (failures.count === 0) return;
   logWebWarn(
-    { component: "warm-up", durationMs: Math.round(performance.now() - startedAt), event: "web.changed_pages.failed", pages: failed.length },
-    new Error("A changed page did not become fresh"),
+    {
+      addresses: failures.addresses,
+      component: "warm-up",
+      durationMs: Math.round(performance.now() - startedAt),
+      event: "web.changed_pages.failed",
+      failed: failures.count,
+    },
+    failures.error,
     "Changed pages keep their old version until they are asked for again",
   );
 }
@@ -35,7 +46,7 @@ async function visitWaiting(): Promise<void> {
  * that one, so the next customer already sees the new price.
  */
 export function renewChangedPages(tags: readonly string[]): void {
-  for (const address of changedAddresses(tags)) if (waiting.size < longestQueue) waiting.add(address);
+  for (const address of changedAddresses(tags, productSlugOf)) if (waiting.size < longestQueue) waiting.add(address);
   if (isRunning || waiting.size === 0) return;
   isRunning = true;
   void visitWaiting().finally(() => {

@@ -1,9 +1,10 @@
 import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 
-import { buildPlaceholderSlug, safeDecodeSlug } from "@/shared/lib";
-import { cms } from "@/shared/lib/server";
+import { isPossibleSlug, safeDecodeSlug } from "@/shared/lib";
+import { cms, rememberProductAddress } from "@/shared/lib/server";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
 import type { CatalogState } from "./_state.util";
@@ -64,6 +65,7 @@ export async function getCatalog(query: CatalogQuery = {}) {
   );
   const result = await readCatalog(query);
 
+  for (const item of result.items) rememberProductAddress(item);
   if (result.items.length < maximumTaggedCards) cacheTag(...result.items.map((item) => CACHE_TAGS.productCard(item.id)));
 
   return result;
@@ -85,7 +87,7 @@ export async function getStoredListing({ category, page }: Pick<CatalogState, "c
 }
 
 /** A view of `/shop/results`. The views that visitors share are cached; every other one costs a read of its own. */
-export function getListing(state: CatalogState, facets: Facets) {
+export async function getListing(state: CatalogState, facets: Facets) {
   const query: CatalogQuery = {
     page: state.page,
     pageSize: listingPageSize,
@@ -100,7 +102,11 @@ export function getListing(state: CatalogState, facets: Facets) {
     ...(state.tag.length > 0 ? { tags: state.tag } : {}),
   };
 
-  return isSharedView(state, facets) ? getCatalog(query) : readCatalog(query);
+  if (isSharedView(state, facets)) return getCatalog(query);
+  // Only for a real visit: Next.js also renders ahead, and would end the read halfway with an error in the log.
+  await connection();
+
+  return readCatalog(query);
 }
 
 // Only a missing product becomes `null`; any other failure propagates, because an error that leaves a cached function has
@@ -119,12 +125,13 @@ export async function getProduct(slug: string) {
     CACHE_TAGS.smsSettings,
   );
 
-  if (cleanSlug === buildPlaceholderSlug) return null;
+  if (!isPossibleSlug(cleanSlug)) return null;
 
   try {
     const product = await cms.operations.catalog.getProductPage({ slug: cleanSlug });
 
     cacheTag(CACHE_TAGS.productById(product.id));
+    rememberProductAddress(product);
 
     return product;
   } catch (error) {

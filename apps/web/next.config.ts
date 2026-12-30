@@ -18,6 +18,7 @@ const storedPages = [
   "/", `/${contentSlug}`,
   "/shop/:slug((?!results$)[^/]+)", "/shop/page/:page", "/shop/c/:slug", "/shop/c/:slug/page/:page",
   "/blogs/:slug((?!results$)[^/]+)", "/blogs/page/:page",
+  "/auth", "/auth/:form",
 ];
 
 type Redirect = Awaited<ReturnType<NonNullable<NextConfig["redirects"]>>>[number];
@@ -25,6 +26,16 @@ type Redirect = Awaited<ReturnType<NonNullable<NextConfig["redirects"]>>>[number
 /** The listings took their filters in their own address before `/results`. Links of the panel and of other sites still do. */
 function formerQueries(source: string, destination: string, keys: readonly string[]): Redirect[] {
   return keys.map((key) => ({ destination, has: [{ key, type: "query" }], permanent: true, source }));
+}
+
+/** The number of a page stood in the query too. After the filters, which take it along. */
+function formerPages(place: string): Redirect {
+  return {
+    destination: `${place}/page/:page`,
+    has: [{ key: "page", type: "query", value: "(?<page>[2-9]|[1-9]\\d{1,4})" }],
+    permanent: true,
+    source: place,
+  };
 }
 
 const shopFilters = ["q", "category", "min", "max", "tag", "brand", "inStock", "onSale", "sort", "qty"];
@@ -126,6 +137,7 @@ const nextConfig: NextConfig = {
       ...formerQueries("/shop", "/shop/results", shopFilters),
       ...formerQueries("/shop/c/:category", "/shop/results?category=:category", shopFilters),
       ...formerQueries("/blogs", "/blogs/results", ["category", "q"]),
+      ...["/shop", "/shop/c/:category", "/blogs"].map(formerPages),
       {
         source: "/product/:slug*",
         destination: "/shop/:slug*",

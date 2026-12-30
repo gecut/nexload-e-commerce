@@ -51,8 +51,8 @@ output folder first, so only the outputs of the manifest remain.
 
 Use `siteAssets` and `StaticImage` for project images. Its loader selects a generated width and serves `/_assets`
 directly; a single-size image is served without runtime optimization.
-Animation frames resolve through `assetUrl`. Preserve useful `sizes`, LCP
-preload, image dimensions and Persian alternative text when changing UI.
+`assetUrl` turns the name of a source into its file for a new entry of
+`siteAssets`. Preserve useful `sizes`, LCP preload, image dimensions and Persian alternative text when changing UI.
 `pnpm --filter web assets:check` rejects a missing output, changed output,
 or stale manifest and is part of the Web build and container CI.
 

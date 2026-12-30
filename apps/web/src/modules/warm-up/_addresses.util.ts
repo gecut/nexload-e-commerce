@@ -31,23 +31,29 @@ export function firstAddresses(sitemap: string): string[] {
   ];
 }
 
-const slugAddress = (tag: string, place: string) => `${place}/${encodeURIComponent(tag.slice(tag.indexOf(":") + 1))}`;
+const slugAddress = (slug: string, place: string) => `${place}/${encodeURIComponent(slug)}`;
+const nameIn = (tag: string) => tag.slice(tag.indexOf(":") + 1);
 
 /**
- * The pages that a cleared tag changed and that many visitors open. The others are renewed by their next visitor, who still
- * gets the old version once: the lists behind a filter, and a product whose message carries only its id.
+ * The pages that a cleared tag changed and that many visitors open. The lists behind a filter are renewed by their next
+ * visitor, who still gets the old version once.
  */
-export function changedAddresses(tags: readonly string[]): string[] {
+export function changedAddresses(tags: readonly string[], slugOf: (productId: string) => string | undefined): string[] {
   const addresses = tags.flatMap((tag) => match(tag)
-    .with(P.string.startsWith("product:"), () => [slugAddress(tag, "/shop")])
-    .with(P.string.startsWith("article:"), () => [slugAddress(tag, "/blogs")])
-    .with(P.string.startsWith("page:"), () => [slugAddress(tag, "")])
-    .with(P.union("products", "categories", "brands", "tags", P.string.startsWith("product-card:")), () => ["/", "/shop"])
+    .with(P.string.startsWith("product:"), () => [slugAddress(nameIn(tag), "/shop")])
+    .with(P.string.startsWith("product-id:"), () => {
+      const slug = slugOf(tag.slice("product-id:".length));
+
+      return slug ? [slugAddress(slug, "/shop")] : [];
+    })
+    .with(P.string.startsWith("article:"), () => [slugAddress(nameIn(tag), "/blogs")])
+    .with(P.string.startsWith("page:"), () => [slugAddress(nameIn(tag), "")])
+    .with(P.union("storefront", "products", "categories", "brands", "tags", P.string.startsWith("product-card:")), () => ["/", "/shop"])
     .with(P.union("articles", "article-categories"), () => ["/", "/blogs"])
     .with(P.union("faqs", "global:home-page"), () => ["/"])
     .with(P.union("navigation", "contact-channels", "store-settings"), () => ["/", "/shop", "/blogs"])
     .with("global:legal-pages", () => ["/", "/shop", ...legalAddresses])
-    // Open input: a tag that no often visited page carries. `storefront` too: the warm-up itself sends it.
+    // Open input: a tag that no often visited page carries.
     .otherwise(() => []));
 
   return [...new Set(addresses)];

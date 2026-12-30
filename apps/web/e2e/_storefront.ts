@@ -1,6 +1,11 @@
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import { controlOrigin, ports, rigSecrets } from "../scripts/rig/config.mjs";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { createRevalidator } from "@nexload-sdk/payload-revalidate";
+
+import { controlOrigin, ports, rigRoot, rigSecrets } from "../scripts/rig/config.mjs";
 
 export const phone = { deviceScaleFactor: 2, hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } };
 
@@ -22,6 +27,16 @@ export async function askWeb(request: APIRequestContext, address: string): Promi
 
 export async function setCms(state: "down" | "up"): Promise<void> {
   await fetch(`${controlOrigin}/cms-${state}`, { method: "POST" });
+}
+
+/** Sends tags to the storefront as the CMS does. */
+export function clearTags(tags: string[]): Promise<void> {
+  return createRevalidator({ secret: rigSecrets().revalidation, url: `http://127.0.0.1:${ports.web}` }).send({ tags });
+}
+
+/** The error lines that the storefront has written since its start, its own and those of Next.js. */
+export function webErrors(): string[] {
+  return readFileSync(path.join(rigRoot, "logs/web.log"), "utf8").split("\n").filter((line) => line.includes('"level":"error"') || /^\s*(?:⨯|Error:)/u.test(line));
 }
 
 type Calls = Record<string, Record<string, number>>;

@@ -24,6 +24,7 @@
     "next-env.d.ts",
     "next.config.ts",
     "playwright.config.ts",
+    "cache-handler.test.ts",
     "e2e/**/*.ts",
     ".next/types/**/*.ts"
   ],

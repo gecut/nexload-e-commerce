@@ -1,7 +1,7 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
 import { deployWeb, warmedUp } from "../scripts/rig/stack.mjs";
-import { askWeb, sample, setCms, staffApi } from "./_storefront";
+import { askWeb, clearTags, sample, setCms, staffApi, webErrors } from "./_storefront";
 
 type Named = { id: number; title: string };
 
@@ -35,6 +35,63 @@ test("a new product name reaches its page and the lists within seconds, and no o
     await staff.change("products", product.id, { title: product.title });
   }
   await pageShows(request, sample.product, changed).toBe(false);
+});
+
+test("a new price stands on the page of its product for the very next visitor", async ({ request }) => {
+  const staff = await staffApi(request);
+  const product = await staff.find<Named>("products", "slug", productSlug);
+  const variant = await staff.find<{ id: number; price: number }>("product-variants", "product", String(product.id));
+  const price = 7_654_321;
+
+  try {
+    await staff.change("product-variants", variant.id, { price });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 4_000);
+    });
+    // The message names the product only by its id.
+    const answer = await askWeb(request, sample.product);
+
+    expect(answer.html).toContain(String(price));
+    expect(answer.cache).toBe("HIT");
+  } finally {
+    await staff.change("product-variants", variant.id, { price: variant.price });
+  }
+  await pageShows(request, sample.product, String(price)).toBe(false);
+});
+
+test("a change that arrives while a page is rendered is not lost", async ({ request }) => {
+  const address = "/shop/flower-vase";
+  const staff = await staffApi(request);
+  const { id } = await staff.find<Named>("products", "slug", "flower-vase");
+  // No page is renewed for this tag, so every visit here is one of the test.
+  const tag = `reviews:${id}`;
+
+  for (const delay of [0, 10, 20, 40, 80, 160]) {
+    await expect.poll(async () => (await askWeb(request, address)).cache).toBe("HIT");
+    await clearTags([tag]);
+    // Gets the old version and starts the render.
+    expect((await askWeb(request, address)).cache).toBe("STALE");
+    await new Promise((resolve) => {
+      setTimeout(resolve, delay);
+    });
+    await clearTags([tag]);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1_200);
+    });
+    expect.soft([delay, (await askWeb(request, address)).cache]).toEqual([delay, "STALE"]);
+  }
+});
+
+test("a search and a preview write no error into the log", async ({ request }) => {
+  const before = webErrors().length;
+
+  for (const address of ["/shop/results?q=mug", "/shop/results?min=100", "/blogs/results?q=x", "/preview/home?token=x", "/cart"]) {
+    expect.soft([address, (await askWeb(request, address)).status]).toEqual([address, 200]);
+  }
+  await new Promise((resolve) => {
+    setTimeout(resolve, 1_500);
+  });
+  expect(webErrors().slice(before)).toEqual([]);
 });
 
 test("without the CMS the stored pages stay, an unknown one is an error and not a missing page, and all recovers", async ({ request }) => {

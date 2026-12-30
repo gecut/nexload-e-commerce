@@ -2,8 +2,10 @@ import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import { defaultHomePage } from "@repo/contracts/cms";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
 
-import { buildPlaceholderSlug, safeDecodeSlug } from "@/shared/lib";
+import { isPossibleSlug, safeDecodeSlug } from "@/shared/lib";
 import { cms, isProductionBuild, logWebError } from "@/shared/lib/server";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
@@ -80,11 +82,13 @@ export type LandingPreview =
 
 /** Reads the home page draft for the panel preview. Never cached: every refresh must show the last save. */
 export async function getLandingPreview(previewToken: string): Promise<LandingPreview> {
+  await connection();
   const startedAt = performance.now();
 
   try {
     return { landing: await cms.operations.content.getLanding({ previewToken }), state: "ready" };
   } catch (error) {
+    unstable_rethrow(error);
     if (isDefinedError(error, "FORBIDDEN")) return { state: "denied" };
     logWebError(
       {
@@ -161,7 +165,7 @@ export async function getContentPage(slug: string) {
   cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
   cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.page(cleanSlug));
-  if (cleanSlug === buildPlaceholderSlug) return null;
+  if (!isPossibleSlug(cleanSlug)) return null;
 
   try {
     return await cms.operations.content.getPage({ slug: cleanSlug });
@@ -178,7 +182,7 @@ export async function getArticle(slug: string) {
   cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
   cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.article(cleanSlug), CACHE_TAGS.articleCategories);
-  if (cleanSlug === buildPlaceholderSlug) return null;
+  if (!isPossibleSlug(cleanSlug)) return null;
 
   try {
     return await cms.operations.content.getArticle({ slug: cleanSlug });
@@ -201,7 +205,10 @@ export async function getArticles(query: ArticlesQuery = {}) {
 }
 
 /** The articles of a view that nobody else asks for. Not cached: free text of a visitor is no cache key. */
-export function searchArticles(query: ArticlesQuery & { q?: string }) {
+export async function searchArticles(query: ArticlesQuery & { q?: string }) {
+  // Only for a real visit, as in `getListing` of the shop.
+  await connection();
+
   return readArticles(query);
 }
 
