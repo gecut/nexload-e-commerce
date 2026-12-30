@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import "@heroui/styles";
+/* HeroUI, with only the components that the storefront uses (scripts/heroui-styles.mjs). */
+@import "./heroui.css";
 @import "../shared/ui/drawer.css";
 
 /* -------------------------------------------------------------------------- */
