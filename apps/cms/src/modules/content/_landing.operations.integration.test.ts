@@ -50,8 +50,8 @@ if (!payload) {
       req,
     });
 
-    // What the CMS sends is what its contract says.
-    return cmsOperations.content.getLanding.output.parse(result);
+    // What the CMS sends is what its contract says, and no more.
+    return cmsOperations.content.getLanding.output.strict().parse(result);
   };
 
   const createPhoto = async () => {
@@ -98,6 +98,13 @@ if (!payload) {
 
     assert.deepEqual(brands.map(({ id }) => id), [first, second]);
     assert.equal(brands[0]?.logo.id, logo);
+  });
+
+  test("the home page brings its own content only: the frame around it comes with getSiteChrome", async () => {
+    assert.deepEqual(
+      Object.keys(await landing()).toSorted(),
+      ["brands", "categories", "faqs", "featuredProducts", "home", "latestArticles"],
+    );
   });
 
   test("a visitor gets the published page, and only a valid token gets the draft", async () => {

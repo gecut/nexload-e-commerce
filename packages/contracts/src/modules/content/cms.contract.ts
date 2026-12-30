@@ -57,9 +57,6 @@ export const contentCmsContract = {
       featuredProducts: z.array(productCardSchema),
       home: homePageProjectionSchema,
       latestArticles: z.array(articleCardProjectionSchema),
-      contactChannels: z.array(contactChannelProjectionSchema),
-      navigation: z.array(navigationItemSchema),
-      storeName: z.string().min(1),
     }),
   }),
   getLegalPage: operation({
