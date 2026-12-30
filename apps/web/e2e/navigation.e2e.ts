@@ -1,15 +1,23 @@
 import { instant } from "@next/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { warmedUp } from "../scripts/rig/stack.mjs";
 import { phone, sample } from "./_storefront";
 
 const header = (page: Page) => page.locator("[data-site-header]:visible");
 
-/** Opens the page and lets its links load what they load ahead. */
+/** Opens the page and lets its links load what they load ahead. A quiet network does not mean that React took over yet. */
 async function arrive(page: Page, address: string) {
   await page.goto(address);
   await page.waitForLoadState("networkidle");
+  await page.waitForFunction(() => {
+    const control = [...document.querySelectorAll("main a, main button")].find((element) => element.getClientRects().length > 0);
+
+    return control !== undefined && Object.keys(control).some((key) => key.startsWith("__reactProps"));
+  });
 }
+
+test.beforeAll(() => warmedUp());
 
 test.describe("a click shows the frame of the next page at once", () => {
   test.use(phone);
@@ -104,9 +112,14 @@ test.describe("the filters of the shop", () => {
 
   test("take a second press before the first one is answered", async ({ page }) => {
     await arrive(page, "/shop");
-    await page.locator('aside input[name="availability"]').filter({ visible: true }).first().focus();
-    await page.keyboard.press("Space");
-    await sort(page, "price-desc").press("Enter");
+    // Both inside the page, so that nothing arrives in between.
+    await page.evaluate(() => {
+      const shown = (selector: string) =>
+        [...document.querySelectorAll<HTMLElement>(selector)].find((element) => element.getClientRects().length > 0);
+
+      shown('aside input[name="availability"]')?.click();
+      setTimeout(() => shown('[data-focus-key="sort:price-desc"]')?.click(), 0);
+    });
     await expect(page).toHaveURL(/inStock=1&sort=price-desc/u);
   });
 
