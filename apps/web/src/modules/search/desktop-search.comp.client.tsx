@@ -33,7 +33,7 @@ import { isVisible } from "./_visibility.util";
 export type DesktopSearchProps = {
   categories: readonly SearchCategory[];
   /** What the visitor did in the plain field before this one was loaded: it goes on with the same text and the focus. */
-  takeOver?: { query: string };
+  takeOver?: { isFocused: boolean; query: string };
 };
 
 // Mirrors SearchBody: a load that has nothing listed yet still shows the idle body.
@@ -78,7 +78,7 @@ export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
 
   // Once, on the mount that replaces a plain field somebody already stands in.
   useEffect(() => {
-    if (takeOver) inputRef.current?.focus();
+    if (takeOver?.isFocused) inputRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a later render must never take the focus.
   }, []);
 

@@ -28,7 +28,9 @@ real 500, and the page is stored from then on. The placeholder parameter (`__bui
 their own address only for a route that names at least one; every reader answers `null` for it without a call.
 
 The listings take **no query**. A filter, a search, a sort or a quantity leads to `/shop/results` (`catalogHref` in
-`apps/web/src/modules/catalog/_state.util.ts` decides), and `next.config.ts` redirects the old addresses.
+`apps/web/src/modules/catalog/_state.util.ts` decides), and `next.config.ts` redirects the old addresses. The title, the filter
+panel and the bar of a phone stand in `listing.layout.server.tsx` and read their state from the address. So the first filter, which
+leaves the stored page, changes only the results: a half-typed price, an open fold and the focus stay.
 
 ## Rules for code on a stored page
 
@@ -167,9 +169,9 @@ returning visitor loads only what changed.
 
 ## What the browser loads
 
-- Parts that are closed when a page opens (drawers, dialogs, menus, the live search) come after the load or with the first press:
-  `useLazyPart`, `useAfterLoad`, `next/dynamic` with `ssr: false`. Without `ssr: false` the first press replaces the page by its
-  loading state.
+- Parts that are closed when a page opens come after the load or with the first press: `LatePart` for a drawer, a dialog or a
+  lightbox, `useLazyPart` for a part whose plain stand-in is in the HTML (the search field, a menu button). `next/dynamic` replaces
+  the whole page by its loading state or, when the line drops, by the error page.
 - `apps/web/src/styles/heroui.css` holds the styles of the HeroUI components in use. After the first use of another component run
   `pnpm --filter web styles:build`; `pnpm lint` fails without it.
 - Validation that every page loads uses `zod/mini`. Icons that the server can draw are passed as elements.

@@ -410,7 +410,7 @@ Not done, and why:
   is rendered while the visitor waits. With the CMS down that was a 500 on nearly every page.
 - **`catalog` keeps a page for a day** and renews it after five minutes. The price of a page that nobody opened for hours can
   be old once when its message was lost; the other choice was an error page in every longer outage of the CMS.
-- **The first filter changes the route.** The listing remounts, so focus, open folds and the scroll of the panel move along
-  (`_listing-place.hook.client.ts`).
+- **The first filter changes the route.** The first version carried focus, folds and scroll across; the review showed that a
+  half-typed price still got lost. So the panel, the bar of the phone and the title moved into the layout of the listing.
 - **Foreign parameters** such as `utm` are not carried from page to page any more. The visit is counted where it starts.
 - **Reviews are part of the product page.** When only they fail, a page that is not stored yet answers 500; a stored one stays.

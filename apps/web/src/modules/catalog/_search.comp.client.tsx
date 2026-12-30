@@ -62,6 +62,7 @@ function SearchForm({ className, placeholder }: CatalogSearchProps) {
 
           <SearchField.Input
             className="placeholder:text-muted type-body"
+            data-focus-key="category-search"
             placeholder={placeholder}
           />
 

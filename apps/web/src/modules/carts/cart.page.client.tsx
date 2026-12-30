@@ -2,15 +2,14 @@
 
 import { Skeleton } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
 import { formatNumber, loginRedirect } from "@/shared/lib";
-import { browserApi, readableApiError, useAccountGate, useAfterLoad } from "@/shared/lib/client";
-import { TextButton } from "@/shared/ui";
+import { browserApi, readableApiError, useAccountGate } from "@/shared/lib/client";
+import { LatePart, TextButton } from "@/shared/ui";
 
 import { CartCheckoutBar } from "./_checkout-bar.comp.client";
 import {
@@ -29,7 +28,7 @@ import { CartItemRow } from "./item-row.comp.client";
 import { CartOrderSummary } from "./order-summary.comp.client";
 
 // Closed when the page opens, so it comes after the page or with the first opening.
-const CartClearDialog = dynamic(() => import("./clear-dialog.comp.client").then((module) => module.CartClearDialog), { ssr: false });
+const loadClearDialog = () => import("./clear-dialog.comp.client").then((module) => module.CartClearDialog);
 
 const cartTitle = "سبد خرید";
 const titleClass = "type-section-title lg:type-page-title text-foreground";
@@ -67,7 +66,6 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
   const rows = useCartRowErrors();
   const router = useRouter();
   const openAccountGate = useAccountGate();
-  const afterLoad = useAfterLoad();
 
   async function applyDiscount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -254,18 +252,20 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
       />
 
       {/* Confirmation Dialog for Safe Cart Clearing */}
-      {afterLoad || isClearDialogOpen ? (
-        <CartClearDialog
-          error={clearError}
-          isOpen={isClearDialogOpen}
-          isPending={isClearingAll}
-          onConfirm={handleClearCart}
-          onOpenChange={(isOpen) => {
-            setClearError(null);
-            setIsClearDialogOpen(isOpen);
-          }}
-        />
-      ) : null}
+      <LatePart isOpen={isClearDialogOpen} load={loadClearDialog} onUnavailable={() => setIsClearDialogOpen(false)}>
+        {(CartClearDialog) => (
+          <CartClearDialog
+            error={clearError}
+            isOpen={isClearDialogOpen}
+            isPending={isClearingAll}
+            onConfirm={handleClearCart}
+            onOpenChange={(isOpen) => {
+              setClearError(null);
+              setIsClearDialogOpen(isOpen);
+            }}
+          />
+        )}
+      </LatePart>
     </div>
   );
 }

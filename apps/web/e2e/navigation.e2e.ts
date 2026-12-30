@@ -136,6 +136,53 @@ test.describe("the filters of the shop", () => {
     await expect(page.locator('[data-focus-key="results"]').filter({ visible: true })).toBeFocused();
     expect(await page.evaluate(() => scrollY)).toBe(0);
   });
+
+  test("keep a price that is typed without a pause across the change of the page", async ({ page }) => {
+    await arrive(page, "/shop");
+    await page.getByRole("textbox", { name: "حداقل قیمت به تومان" }).click();
+    await page.keyboard.type("300000", { delay: 60 });
+    await page.keyboard.press("Tab");
+    await page.keyboard.type("900000", { delay: 150 });
+    await page.keyboard.press("Tab");
+    await expect(page).toHaveURL(/results\?(?=.*min=300000)(?=.*max=900000)/u);
+  });
+
+  test("show the chosen category to a screen reader, also after another filter", async ({ page }) => {
+    await arrive(page, "/shop");
+    await page.locator('aside input[name="availability"]').filter({ visible: true }).first().focus();
+    await page.keyboard.press("Space");
+    await page.waitForURL(/inStock=1/u);
+    await page.locator("aside button").filter({ hasText: "همهٔ دسته‌ها" }).click();
+    await page.getByRole("radio", { name: "پوشاک", exact: true }).focus();
+    await page.keyboard.press("Space");
+    await page.waitForURL(/category=clothing/u);
+    await expect(page.getByRole("radio", { name: "پوشاک", exact: true })).toBeChecked();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("پوشاک");
+  });
+
+  test("give the focus back after the sheet of a phone and after a search in a category", async ({ browser }) => {
+    const context = await browser.newContext({ ...phone, ignoreHTTPSErrors: true });
+    const page = await context.newPage();
+
+    await arrive(page, "/shop");
+    const trigger = page.locator("[data-mobile-filter-bar] button").first();
+
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("dialog").getByText("فقط موجودها").tap();
+    await page.getByRole("button", { name: "نمایش نتایج" }).press("Enter");
+    await page.waitForURL(/inStock=1/u);
+    await expect(trigger).toBeFocused();
+
+    await arrive(page, "/shop/c/clothing");
+    const search = page.getByRole("searchbox", { name: "جست‌وجوی محصول" });
+
+    await search.fill("تی‌شرت");
+    await search.press("Enter");
+    await page.waitForURL(/results/u);
+    await expect(page.getByRole("searchbox", { name: "جست‌وجوی محصول" })).toBeFocused();
+    await context.close();
+  });
 });
 
 test("the sign-in form stands in the page itself and keeps the way back", async ({ page, request }) => {
@@ -143,4 +190,44 @@ test("the sign-in form stands in the page itself and keeps the way back", async 
   await page.goto("/auth?tab=password&return=%2Fcheckout");
   await expect(page.getByRole("heading", { name: "ورود با رمز عبور" })).toBeVisible();
   await expect(page.getByRole("link", { name: /فراموش/u })).toHaveAttribute("href", "/auth/reset-password?return=%2Fcheckout");
+});
+
+test("a line that drops right after the load leaves the page as it is, and the closed parts work once it is back", async ({ browser }) => {
+  const context = await browser.newContext({ ...phone, ignoreHTTPSErrors: true });
+  const page = await context.newPage();
+  let isLineDown = false;
+
+  await page.route(/\/_next\/static\/.*\.js/u, (route) => (isLineDown ? route.abort() : route.continue()));
+  page.once("load", () => {
+    isLineDown = true;
+  });
+  await page.goto(sample.product);
+  await page.waitForTimeout(4_000);
+  await expect(header(page)).toBeVisible();
+  await expect(page.locator("main h1").filter({ visible: true })).not.toHaveText(/مشکلی/u);
+  await page.getByRole("button", { name: /منو/u }).first().tap();
+  await page.waitForTimeout(1_500);
+  isLineDown = false;
+  await page.getByRole("button", { name: /منو/u }).first().tap();
+  await expect(page.getByRole("dialog").locator('a[href="/shop"]').first()).toBeVisible();
+  await context.close();
+});
+
+test("text that was typed into the plain search field is still there when the live one takes over", async ({ page }) => {
+  await page.route(/\/_next\/static\/.*\.js/u, async (route) => {
+    if (await page.evaluate(() => document.readyState === "complete").catch(() => false)) {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 1_500);
+      });
+    }
+    await route.continue();
+  });
+  await page.goto("/about-us");
+  const field = page.locator('[data-site-header] input[name="q"]').filter({ visible: true });
+
+  await field.fill("کیف");
+  await page.keyboard.press("Tab");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(2_500);
+  await expect(field).toHaveValue("کیف");
 });

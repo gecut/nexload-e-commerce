@@ -28,7 +28,7 @@ function foldLabel(brands: CatalogBrandFieldsProps["brands"], selected: readonly
  */
 export function CatalogBrandFields({ brands, onChange, selectedBrands }: CatalogBrandFieldsProps) {
   return (
-    <FilterFold count={selectedBrands.length} label={foldLabel(brands, selectedBrands)} name="brand">
+    <FilterFold count={selectedBrands.length} label={foldLabel(brands, selectedBrands)}>
       <CheckboxGroup
         aria-label="برند"
         className="gap-1"

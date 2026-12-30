@@ -1,13 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import type { StatusMessageState } from "@/shared/ui";
 
 import { reviewsPageSize } from "@/shared/lib";
-import { browserApi, fetchCurrentUser, readableApiError, useAccountGate, useAfterLoad } from "@/shared/lib/client";
-import { StatusRegion } from "@/shared/ui";
+import { browserApi, fetchCurrentUser, readableApiError, useAccountGate } from "@/shared/lib/client";
+import { LatePart, StatusRegion } from "@/shared/ui";
 
 import type { ReviewItem, ReviewPage } from "./_api.types";
 
@@ -16,10 +15,7 @@ import { reviewSubmitMessage } from "./_submit-message.util";
 import { ReviewSummary } from "./_summary.comp.client";
 
 // Closed when the page opens, so it comes after the page or with the first opening.
-const ReviewFormDialog = dynamic(
-  () => import("./_form-dialog.comp.client").then((module) => module.ReviewFormDialog),
-  { ssr: false },
-);
+const loadFormDialog = () => import("./_form-dialog.comp.client").then((module) => module.ReviewFormDialog);
 
 export function ProductReviews({
   initial,
@@ -51,7 +47,6 @@ export function ProductReviews({
   const [pending, setPending] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const openAccountGate = useAccountGate();
-  const afterLoad = useAfterLoad();
 
   async function loadMore() {
     if (loadingMore || page >= totalPages) return;
@@ -172,21 +167,23 @@ export function ProductReviews({
       />
 
       {/* Review Submission Modal using HeroUI v3 Modal */}
-      {afterLoad || isFormOpen ? (
-        <ReviewFormDialog
-          body={body}
-          isOpen={isFormOpen}
-          message={message}
-          onBodyChange={setBody}
-          onOpenChange={setIsFormOpen}
-          onRatingChange={setRating}
-          onSubmit={() => void submit()}
-          onTitleChange={setTitle}
-          pending={pending}
-          rating={rating}
-          title={title}
-        />
-      ) : null}
+      <LatePart isOpen={isFormOpen} load={loadFormDialog} onUnavailable={() => setIsFormOpen(false)}>
+        {(ReviewFormDialog) => (
+          <ReviewFormDialog
+            body={body}
+            isOpen={isFormOpen}
+            message={message}
+            onBodyChange={setBody}
+            onOpenChange={setIsFormOpen}
+            onRatingChange={setRating}
+            onSubmit={() => void submit()}
+            onTitleChange={setTitle}
+            pending={pending}
+            rating={rating}
+            title={title}
+          />
+        )}
+      </LatePart>
     </section>
   );
 }

@@ -61,8 +61,7 @@ function buttons(html: string) {
 test("a pending update disables no button, so the focus stays and the next press counts", () => {
   const found = buttons(renderPendingToolbar());
 
-  // Four desktop sort buttons and two mobile triggers (filters, sort).
-  assert.equal(found.length, 6);
+  assert.equal(found.length, 4);
   for (const button of found) {
     assert.doesNotMatch(button, /\sdisabled(="")?[\s/>]/);
     assert.doesNotMatch(button, /aria-disabled/);

@@ -5,25 +5,20 @@ import { useMediaQuery } from "@reactuses/core/useMediaQuery";
 import { useUpdateEffect } from "@reactuses/core/useUpdateEffect";
 import { SortVertical } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Tuning2 } from "@solar-icons/react-perf/category/settings/Linear";
-import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
-import { useAfterLoad } from "@/shared/lib/client";
-import { useOverlay } from "@/shared/ui";
+import { LatePart, useOverlay } from "@/shared/ui";
 
 import { useCatalogData, useCatalogStatus } from "./_context.hook.client";
 import { CatalogFilterDraftProvider } from "./_filter-draft.provider.client";
 import { activeFilters } from "./_filter-labels.util";
-import { ListingPlaceContext } from "./_listing-place.hook.client";
 import { sheetLostToOtherOverlay } from "./_sheet-lifecycle.util";
 import { catalogSortOptions } from "./_sort-options.constants";
 
 // Closed when the page opens. The browser gets both after the page, so the first press finds them there.
 const loadFilterDrawer = () => import("./_filter-drawer.comp.client").then((module) => module.CatalogFilterDrawer);
 const loadSortDrawer = () => import("./_sort-drawer.comp.client").then((module) => module.CatalogSortDrawer);
-const CatalogFilterDrawer = dynamic(loadFilterDrawer, { ssr: false });
-const CatalogSortDrawer = dynamic(loadSortDrawer, { ssr: false });
 
 type Kind = "filters" | "sort";
 
@@ -40,14 +35,6 @@ export function CatalogMobileFilters() {
   }, [identity]);
 
   const isDesktop = useMediaQuery("(min-width: 1024px)", false);
-  const afterLoad = useAfterLoad();
-
-  useEffect(() => {
-    if (!afterLoad || isDesktop) return;
-    // Only to have them in the cache: a failure shows with the press, which loads again.
-    Promise.all([loadFilterDrawer(), loadSortDrawer()]).catch(() => {});
-  }, [afterLoad, isDesktop]);
-
   useUpdateEffect(() => {
     if (
       isDesktop &&
@@ -65,6 +52,10 @@ export function CatalogMobileFilters() {
   }, [activeOverlay]);
 
   const close = () => closeOverlay();
+  const giveUp = () => {
+    setActive(null);
+    closeOverlay();
+  };
   const finish = (nextOpen: boolean) => {
     if (!nextOpen) setActive(null);
   };
@@ -85,7 +76,8 @@ export function CatalogMobileFilters() {
   };
 
   return (
-    <div className="lg:hidden">
+    // No box of its own: the bar floats, and an empty box would open a gap in the grid of the page.
+    <div className="contents lg:hidden">
       {/* Floats in the thumb zone, so filtering never needs a scroll back to the top. */}
       {/* flat-exception: floating layer. The bar floats over the grid, so it takes shadow-overlay and no edge line. */}
       <div
@@ -117,16 +109,16 @@ export function CatalogMobileFilters() {
           {sortLabel}
         </Button>
       </div>
-      {active === "sort" ? (
-        <CatalogSortDrawer close={close} finish={finish} open={open} />
-      ) : active ? (
-        // The sheet opens folded each time: what the visitor opened in the panel of the desktop does not count here.
-        <ListingPlaceContext value={null}>
+      <LatePart isOpen={active === "sort"} load={loadSortDrawer} onUnavailable={giveUp}>
+        {(CatalogSortDrawer) => (active === "sort" ? <CatalogSortDrawer close={close} finish={finish} open={open} /> : null)}
+      </LatePart>
+      <LatePart isOpen={active === "filters"} load={loadFilterDrawer} onUnavailable={giveUp}>
+        {(CatalogFilterDrawer) => (active === "filters" ? (
           <CatalogFilterDraftProvider resetOnNavigation={false} scope="all">
             <CatalogFilterDrawer close={close} finish={finish} open={open} />
           </CatalogFilterDraftProvider>
-        </ListingPlaceContext>
-      ) : null}
+        ) : null)}
+      </LatePart>
     </div>
   );
 }

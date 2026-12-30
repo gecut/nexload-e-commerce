@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   catalogHref,
   nextCatalogState,
+  readCatalogAddress,
   readCatalogState,
   serializeCatalogState,
   wholeShop,
@@ -148,4 +149,14 @@ test("clamps the search after trimming and never ends it on half of a surrogate 
     readCatalogState(new URLSearchParams({ q: `${"a".repeat(199)}🧢` })).q,
     "a".repeat(199),
   );
+});
+
+test("the state of an address is the one that made it", () => {
+  for (const search of ["", "page=3", "category=کلاه", "category=hats&page=2", "category=hats&tag=a&tag=b&min=0&page=2", "q=hat&sort=price-asc"]) {
+    const state = readCatalogState(new URLSearchParams(search));
+    const [pathname = "", query] = catalogHref(state).split("?");
+
+    assert.deepEqual(readCatalogAddress(pathname, new URLSearchParams(query)), state, search);
+  }
+  assert.deepEqual(readCatalogAddress("/shop/felt-hat", new URLSearchParams()), wholeShop());
 });

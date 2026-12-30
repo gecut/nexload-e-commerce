@@ -11,15 +11,14 @@ import {
   HamburgerMenu,
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { cartFocusReturnProps, useCart } from "@/modules/carts";
 import { DeferredDesktopSearch, DeferredMobileSearchSheet } from "@/modules/search/client";
 import { brandAssets, formatNumber, signedInEvent, signedOutEvent } from "@/shared/lib";
-import { fetchCurrentUser, useAfterLoad } from "@/shared/lib/client";
-import { CLOSE_MENU_LABEL, PathnameBoundary, useOverlay } from "@/shared/ui";
+import { fetchCurrentUser } from "@/shared/lib/client";
+import { CLOSE_MENU_LABEL, LatePart, PathnameBoundary, useOverlay } from "@/shared/ui";
 
 import type { HeaderCategory, NavigationItem } from "./_navigation.types";
 
@@ -30,10 +29,7 @@ import { desktopNavigation } from "./_header-navigation.util";
 import { isHeaderOnHero, isHomePath } from "./_header-on-hero.util";
 
 // Closed when the page opens, so they come after the page or with the first opening.
-const MobileNavigationDrawer = dynamic(
-  () => import("./_mobile-navigation-drawer.comp.client").then((module) => module.MobileNavigationDrawer),
-  { ssr: false },
-);
+const loadNavigationDrawer = () => import("./_mobile-navigation-drawer.comp.client").then((module) => module.MobileNavigationDrawer);
 
 type HeaderBarProps = {
   categories: HeaderCategory[];
@@ -84,7 +80,6 @@ function HeaderBarFrame({
     openOverlay,
   } = useOverlay();
   const open = isOverlayOpen("mobile-menu");
-  const afterLoad = useAfterLoad();
   const startsWithHero = pathname !== null && isHomePath(pathname);
 
   const refreshAccount = useCallback(() => {
@@ -302,19 +297,21 @@ function HeaderBarFrame({
       </header>
 
       {/* Outside the header: its transform would make the header the containing block of the drawer's fixed layers. */}
-      {afterLoad || open ? (
-        <MobileNavigationDrawer
-          categories={categories}
-          logo={brandAssets.tile}
-          navigation={navigation}
-          onClose={(options) => closeOverlay(options)}
-          onOpen={() => openOverlay("mobile-menu")}
-          open={open}
-          pathname={pathname}
-          storeName={storeName}
-          userName={userName}
-        />
-      ) : null}
+      <LatePart isOpen={open} load={loadNavigationDrawer} onUnavailable={() => closeOverlay()}>
+        {(MobileNavigationDrawer) => (
+          <MobileNavigationDrawer
+            categories={categories}
+            logo={brandAssets.tile}
+            navigation={navigation}
+            onClose={(options) => closeOverlay(options)}
+            onOpen={() => openOverlay("mobile-menu")}
+            open={open}
+            pathname={pathname}
+            storeName={storeName}
+            userName={userName}
+          />
+        )}
+      </LatePart>
 
       {/* Opens from the header's search button (`data-search-trigger`); portalled to <body> after hydration. */}
       <DeferredMobileSearchSheet categories={categories} pathname={pathname} />

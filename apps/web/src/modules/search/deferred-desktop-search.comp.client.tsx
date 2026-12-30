@@ -26,7 +26,7 @@ export function DeferredDesktopSearch({ categories }: { categories: readonly Sea
     handover: () => {
       const input = inputRef.current;
 
-      return input !== null && document.activeElement === input ? { query: input.value } : undefined;
+      return input ? { isFocused: document.activeElement === input, query: input.value } : undefined;
     },
     media: "(min-width: 64rem)",
   });

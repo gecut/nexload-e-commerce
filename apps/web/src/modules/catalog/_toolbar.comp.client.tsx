@@ -7,7 +7,6 @@ import {
   useCatalogData,
   useCatalogStatus,
 } from "./_context.hook.client";
-import { CatalogMobileFilters } from "./_mobile-filters.comp.client";
 import { resultSummary } from "./_result-summary.util";
 import { catalogSortOptions } from "./_sort-options.constants";
 
@@ -42,7 +41,7 @@ export function CatalogToolbar() {
           <Button
             key={option.value}
             aria-pressed={filters.sort === option.value}
-            // The focus finds the same button in the next page of the listing (_listing-place.hook.client.ts).
+            // The focus finds the same button in the next page of the listing (_navigation.provider.client.tsx).
             data-focus-key={`sort:${option.value}`}
             className="text-muted aria-pressed:bg-accent-soft aria-pressed:text-accent rounded-soft type-caption px-3 font-semibold xl:px-4"
             onPress={() => commit({ type: "sort", sort: option.value })}
@@ -53,7 +52,6 @@ export function CatalogToolbar() {
           </Button>
         ))}
       </nav>
-      <CatalogMobileFilters />
     </div>
   );
 }

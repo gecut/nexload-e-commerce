@@ -10,7 +10,7 @@ import {
 } from "nuqs/server";
 import { match } from "ts-pattern";
 
-import { catalogResultsPath } from "@/shared/lib";
+import { catalogResultsPath, safeDecodeSlug } from "@/shared/lib";
 
 const nonnegativeInteger = createParser({
   parse(value) {
@@ -137,4 +137,12 @@ export function catalogHref(state: CatalogState): string {
   const place = category ? `/shop/c/${encodeURIComponent(category)}` : "/shop";
 
   return page > 1 ? `${place}/page/${page}` : place;
+}
+
+/** The other way round: the state of an address. A path outside the listing reads as the whole shop. */
+export function readCatalogAddress(pathname: string, search: URLSearchParams): CatalogState {
+  if (pathname === catalogResultsPath) return readCatalogState(search);
+  const [, category, page] = /^\/shop(?:\/c\/([^/]+))?(?:\/page\/(\d+))?$/u.exec(pathname) ?? [];
+
+  return wholeShop({ category: category ? safeDecodeSlug(category) : null, page: page ? Number(page) : 1 });
 }

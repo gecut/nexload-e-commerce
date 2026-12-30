@@ -3,12 +3,10 @@
 import type { ReactNode } from "react";
 
 import { AltArrowDown } from "@solar-icons/react-perf/category/arrows/Linear";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Button } from "react-aria-components";
 
 import { formatNumber } from "@/shared/lib";
-
-import { useFold } from "./_listing-place.hook.client";
 
 type FilterFoldProps = {
   children: ReactNode;
@@ -16,8 +14,6 @@ type FilterFoldProps = {
   count?: number;
   defaultOpen?: boolean;
   label: string;
-  /** Names the fold: `label` can be the current choice. */
-  name: string;
 };
 
 /**
@@ -25,8 +21,8 @@ type FilterFoldProps = {
  * or the current choice, and opens only when the visitor asks. Shared by the category tree and the
  * feature groups, in the navy desktop panel and the white mobile sheet alike.
  */
-export function FilterFold({ children, count = 0, defaultOpen = false, label, name }: FilterFoldProps) {
-  const [isOpen, toggle] = useFold(name, defaultOpen);
+export function FilterFold({ children, count = 0, defaultOpen = false, label }: FilterFoldProps) {
+  const [isOpen, setOpen] = useState(defaultOpen);
   const panelId = useId();
 
   return (
@@ -35,7 +31,7 @@ export function FilterFold({ children, count = 0, defaultOpen = false, label, na
         aria-controls={panelId}
         aria-expanded={isOpen}
         className="group/fold bg-surface-secondary pointer-fine:hover:bg-surface-tertiary min-h-control-sm rounded-soft type-body duration-fast data-focus-visible:outline-focus flex w-full cursor-pointer items-center justify-between gap-3 px-3 text-start font-semibold transition-colors outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2"
-        onPress={toggle}
+        onPress={() => setOpen((open) => !open)}
       >
         <span className="flex min-w-0 items-center gap-2">
           <span className="min-w-0 truncate">{label}</span>

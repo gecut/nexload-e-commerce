@@ -31,7 +31,7 @@ export function CatalogCategoryFields({ categories, onChange, value }: CatalogCa
   const current = categories.find((category) => category.slug === value)?.title ?? "همهٔ دسته‌ها";
 
   return (
-    <FilterFold label={current} name="category">
+    <FilterFold label={current}>
       <CategoryTree onChange={onChange} tree={tree} value={value} />
     </FilterFold>
   );
@@ -49,7 +49,7 @@ function CategoryTree({
       aria-label="دسته‌بندی"
       className="gap-1"
       data-base-ui-swipe-ignore
-      name="category"
+      // No name: Next.js keeps an older listing hidden in the document, and radios of one name share one choice.
       onChange={(next) => onChange(next === allValue ? null : next)}
       value={value ?? allValue}
     >

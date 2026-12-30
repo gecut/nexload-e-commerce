@@ -49,7 +49,6 @@ export function CatalogTagFields({
           count={group.selectedCount}
           defaultOpen={group.defaultOpen}
           label={group.label}
-          name={`tag:${group.group}`}
         >
           {/* Even columns, every chip filling its cell (owner request 2026-12-09): the groups read as tidy blocks. */}
           <div className="grid grid-cols-2 gap-2">

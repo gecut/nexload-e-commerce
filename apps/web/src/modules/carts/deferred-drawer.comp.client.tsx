@@ -1,17 +1,18 @@
 "use client";
 
-import dynamic from "next/dynamic";
-
-import { useAfterLoad } from "@/shared/lib/client";
+import { LatePart } from "@/shared/ui";
 
 import { useCart } from "./cart.provider.client";
 
-const CartDrawer = dynamic(() => import("./drawer.comp.client").then((module) => module.CartDrawer), { ssr: false });
+const loadCartDrawer = () => import("./drawer.comp.client").then((module) => module.CartDrawer);
 
 /** The cart drawer, loaded after the page or with the first opening. */
 export function DeferredCartDrawer() {
-  const { isOpen } = useCart();
-  const afterLoad = useAfterLoad();
+  const { closeCart, isOpen } = useCart();
 
-  return afterLoad || isOpen ? <CartDrawer /> : null;
+  return (
+    <LatePart isOpen={isOpen} load={loadCartDrawer} onUnavailable={closeCart}>
+      {(CartDrawer) => <CartDrawer />}
+    </LatePart>
+  );
 }
