@@ -4,19 +4,8 @@ import { InputGroup } from "@heroui/react";
 import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 
 import { FormField } from "@/shared/ui";
-import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 
-export function sanitizePhoneNumber(input: string): string {
-  let digits = toEnglishDigits(input).replace(/[^0-9]/g, "");
-
-  if (digits.startsWith("0098")) {
-    digits = `0${digits.slice(4)}`;
-  } else if (digits.startsWith("98") && digits.length > 2) {
-    digits = `0${digits.slice(2)}`;
-  }
-
-  return digits.slice(0, 11);
-}
+import { sanitizePhoneNumber } from "./phone-number.util";
 
 type PhoneFieldProps = {
   disabled?: boolean;

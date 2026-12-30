@@ -11,7 +11,7 @@ import { forwardedCookieHeader, hasSessionCookie } from "@/shared/lib";
 import { logWebError, serverApi, webTraceId } from "@/shared/lib/server";
 import { RouteLoading } from "@/shared/ui";
 
-import type { CartData } from "./_state.service";
+import type { CartData } from "./_state.types";
 
 import { CartPage } from "./cart.page.client";
 import { CartSeed } from "./seed.comp.client";
@@ -48,7 +48,7 @@ async function loadSeedCart(traceId: string): Promise<CartData | null> {
 
 /**
  * Brings the cart along with the cart page, so a direct visit does not wait for the browser to ask. Every other page
- * leaves the cart to the browser (`CartFirstLoad`). Without a session or guest cookie it seeds an empty cart: a
+ * leaves the cart to the browser (`CartProvider`). Without a session or guest cookie it seeds an empty cart: a
  * cookieless server call would mint a guest id whose `Set-Cookie` never reaches the browser.
  */
 async function ServerCart() {

@@ -4,7 +4,7 @@ import test from "node:test";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CartProvider } from "@/modules/carts";
+import { CartProvider } from "@/modules/carts/features";
 import { OverlayProvider } from "@/shared/ui";
 
 import { ProductActions } from "./_product-actions.comp.client";

@@ -25,4 +25,5 @@ export { type SessionChange, useSessionChange } from "./session-change.hook.clie
 export { onOtherTab, tellOtherTabs } from "./tabs.service";
 export { useVisitEvent } from "./visit-event.hook.client";
 export { type VisitorHint, visitorHint } from "./visitor-hint.util";
+export { useWishlistHeart } from "./wishlist-heart.hook.client";
 export { changeWishlist, useWishedProducts, useWishlist, type WishlistResult } from "./wishlist.hook.client";

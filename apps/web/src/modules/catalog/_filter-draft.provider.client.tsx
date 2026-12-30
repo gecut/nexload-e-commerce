@@ -7,8 +7,8 @@ import { createContext, useContext, useState } from "react";
 import type { CatalogDraftScope } from "./_draft.util";
 import type { CatalogFilterValues } from "./_state.util";
 
-import { useCatalogCommands, useCatalogStatus } from "./_context.hook.client";
 import { draftPatch, emptyDraft, filterDraft } from "./_draft.util";
+import { useCatalogCommands, useCatalogStatus } from "./listing.feature.client";
 
 type CatalogDraftContextValue = {
   draft: CatalogFilterValues;

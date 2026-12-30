@@ -5,77 +5,25 @@ import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
-import { fetchCurrentUser, useAccountGate } from "@/shared/lib/client";
 import { DrawerSheet, EmptyState, LinkButton, Money } from "@/shared/ui";
 
 import { CartDrawerLine } from "./_drawer-line.comp";
 import { CartLoadError } from "./_load-error.comp";
-import { useCartRowErrors } from "./_row-errors.hook";
-import { cartView } from "./_view.util";
-import { useCart } from "./cart.provider.client";
+import { useCartDrawer } from "./drawer.feature.client";
 
-export function CartDrawer() {
-  const {
-    cart,
-    cartFinalFocus,
-    closeCart,
-    flushPendingUpdates,
+export type CartDrawerProps = {
+  closeCart: (options?: { isNavigating?: boolean }) => void;
+  finalFocus: () => HTMLElement | true;
+  isOpen: boolean;
+};
+
+export function CartDrawer({ closeCart, finalFocus, isOpen }: CartDrawerProps) {
+  const { checkout, itemCount, lines, reload, subtotal, view } = useCartDrawer({
     isOpen,
-    itemCount,
-    pendingItemIds,
-    refreshCart,
-    removeItem,
-    status,
-    updateQuantity,
-  } = useCart();
-  const view = cartView(status, cart?.items.length ?? 0);
-  const rows = useCartRowErrors();
-
-  const router = useRouter();
-  const openAccountGate = useAccountGate();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    let active = true;
-    fetchCurrentUser()
-      .then(() => {
-        if (active) setIsAuthenticated(true);
-      })
-      .catch(() => {
-        if (active) setIsAuthenticated(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [isOpen]);
-
-  async function handleProceedToCheckout() {
-    await flushPendingUpdates();
-    closeCart({ isNavigating: true });
-    let authed = isAuthenticated;
-
-    if (authed === null) {
-      try {
-        await fetchCurrentUser();
-        authed = true;
-      } catch {
-        authed = false;
-      }
-    }
-    if (authed) {
-      router.push("/checkout");
-
-      return;
-    }
-    // The drawer is already closed, so the gate never stacks on it; sign-in there leads on to the checkout.
-    openAccountGate({ onSignedIn: () => router.push("/checkout"), reason: "checkout" });
-  }
+    onLeave: () => closeCart({ isNavigating: true }),
+  });
 
   const title = "سبد خرید";
   const description =
@@ -87,22 +35,22 @@ export function CartDrawer() {
         <div className="type-body flex items-center justify-between">
           <span className="text-muted font-semibold">مبلغ کل کالاها:</span>
           <span className="text-foreground type-body font-semibold">
-            <Money amount={cart?.subtotal ?? 0} />
+            <Money amount={subtotal} />
           </span>
         </div>
         <div className="flex flex-col gap-2 pt-1">
           <Button
             className="type-body flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 font-semibold"
-            onPress={handleProceedToCheckout}
+            onPress={checkout.run}
             variant="primary"
           >
-            {isAuthenticated === false ? (
+            {checkout.isGuest ? (
               <UserCircle className="size-4 shrink-0" />
             ) : (
               <CheckCircle className="size-4 shrink-0" />
             )}
             <span>
-              {isAuthenticated === false ? "ورود و تکمیل خرید" : "تکمیل خرید"}
+              {checkout.isGuest ? "ورود و تکمیل خرید" : "تکمیل خرید"}
             </span>
             <ArrowLeft className="ms-auto size-4 shrink-0" />
           </Button>
@@ -127,7 +75,7 @@ export function CartDrawer() {
       // checkout footer leave room for less than one cart line.
       defaultSnapPoint={0.8}
       description={description}
-      finalFocus={cartFinalFocus}
+      finalFocus={finalFocus}
       footer={footer}
       onOpenChange={(open) => {
         if (!open) closeCart();
@@ -144,7 +92,7 @@ export function CartDrawer() {
         ) : view === "error" ? (
           <CartLoadError
             className="grid justify-items-center gap-4 py-10 text-center"
-            onRetry={() => void refreshCart()}
+            onRetry={() => void reload()}
           />
         ) : view === "empty" ? (
           <EmptyState
@@ -165,34 +113,17 @@ export function CartDrawer() {
           />
         ) : (
           <ul className="grid gap-1">
-            {cart?.items.map((item) => {
-              const isItemPending =
-                pendingItemIds.has(item.variant.id) ||
-                pendingItemIds.has(item.id);
-              const rowError = rows.errorOf(item.id);
-
-              return (
-                <CartDrawerLine
-                  key={String(item.id)}
-                  isPending={isItemPending}
-                  item={item}
-                  onNavigate={() => closeCart({ isNavigating: true })}
-                  onQuantityChange={(next) =>
-                    void rows.track(
-                      item.id,
-                      updateQuantity(item.variant.id, next, item.id),
-                    )
-                  }
-                  onRemove={() =>
-                    void rows.track(
-                      item.id,
-                      removeItem(item.id, item.variant.id),
-                    )
-                  }
-                  rowError={rowError}
-                />
-              );
-            })}
+            {lines.map(({ error, isPending, item, remove, setQuantity }) => (
+              <CartDrawerLine
+                key={String(item.id)}
+                isPending={isPending}
+                item={item}
+                onNavigate={() => closeCart({ isNavigating: true })}
+                onQuantityChange={setQuantity}
+                onRemove={remove}
+                rowError={error}
+              />
+            ))}
           </ul>
         )}
       </div>

@@ -5,10 +5,9 @@ import { match } from "ts-pattern";
 import { Ltr, TextButton } from "@/shared/ui";
 
 import { InlineNameForm } from "./_inline-name-form.comp.client";
-import { useInlineSignInCompletion } from "./_inline-sign-in-completion.hook.client";
 import { OtpForm } from "./_otp-form.comp.client";
-import { useOtpSignIn } from "./_otp-sign-in.hook.client";
 import { SkippedCartNotice } from "./_skipped-cart-notice.comp.client";
+import { useInlineSignIn } from "./inline-sign-in.feature.client";
 
 export type InlineSignInProps = {
   /** Runs once the visitor is signed in (and named); the page stays where it is. */
@@ -21,16 +20,12 @@ export type InlineSignInProps = {
  * caller's state stays in memory. It holds its own `<form>`s: do not render it inside a form.
  */
 export function InlineSignIn({ onSignedIn }: InlineSignInProps) {
-  const completion = useInlineSignInCompletion({ onSignedIn });
-  const otp = useOtpSignIn({
-    completeSignIn: completion.completeSignIn,
-    returnUrl: null,
-  });
+  const { continueAfterNotice, name, otp, stage } = useInlineSignIn({ onSignedIn });
 
-  return match(completion.stage)
+  return match(stage)
     .with({ kind: "otp" }, () => (
       <div className="grid gap-5">
-        {otp.otpStep === "phone" ? (
+        {otp.step === "phone" ? (
           <p className="type-body text-muted">
             کد تأیید به این شماره پیامک می‌شود. اگر حساب نداشته باشید، با همین
             شماره ساخته می‌شود.
@@ -44,8 +39,8 @@ export function InlineSignIn({ onSignedIn }: InlineSignInProps) {
             پیامک شد.{" "}
             <TextButton
               className="text-accent min-h-control-sm inline-flex cursor-pointer items-center font-semibold"
-              isDisabled={otp.isOtpPending}
-              onPress={otp.handleEditPhone}
+              isDisabled={otp.isPending}
+              onPress={otp.editPhone}
               type="button"
             >
               ویرایش شماره
@@ -58,11 +53,11 @@ export function InlineSignIn({ onSignedIn }: InlineSignInProps) {
     .with({ kind: "skipped-cart" }, ({ items }) => (
       <SkippedCartNotice
         items={items}
-        onContinue={completion.continueAfterNotice}
+        onContinue={continueAfterNotice}
       />
     ))
     .with({ kind: "name" }, () => (
-      <InlineNameForm onSaved={completion.finish} />
+      <InlineNameForm name={name} />
     ))
     .exhaustive();
 }

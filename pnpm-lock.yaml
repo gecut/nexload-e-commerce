@@ -440,6 +440,9 @@ importers:
       eslint:
         specifier: ^9.39.5
         version: 9.39.5(jiti@2.7.0)
+      happy-dom:
+        specifier: 20.9.0
+        version: 20.9.0
       monaco-editor:
         specifier: 0.54.0
         version: 0.54.0

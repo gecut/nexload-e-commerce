@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { CartItemData } from "./_state.service";
+import type { CartItemData } from "./_state.types";
 
 import { CartItemRow } from "./item-row.comp.client";
 
@@ -31,8 +31,8 @@ test("the product title link is a control tall and clamps the title inside it", 
     <CartItemRow
       isPending={false}
       item={item}
-      onRemoveItem={() => {}}
-      onUpdateQuantity={() => {}}
+      onQuantityChange={() => {}}
+      onRemove={() => {}}
     />,
   );
   const links = [

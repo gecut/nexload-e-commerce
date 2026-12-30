@@ -15,7 +15,10 @@ const allWorkspaces = [
 // Files per doctrine call; keeps each argv far below the OS limit.
 const chunkSize = 200;
 const doorFilePattern =
-  /(?:^|\/)src\/(?:modules\/[^/]+|shared\/(?:ui|lib))\/(?:server|client)\.ts$/u;
+  /(?:^|\/)src\/(?:modules\/[^/]+\/(?:server|client|features)|shared\/(?:ui|lib)\/(?:server|client))\.ts$/u;
+// The role `feature` of the storefront (docs/architecture/STOREFRONT-FEATURES.md): a hook or a read without any look.
+const featureFilePattern =
+  /(?:^|\/)apps\/web\/src\/modules\/[^/]+\/_?[a-z0-9]+(?:-[a-z0-9]+)*\.feature\.client(?:\.test)?\.ts$/u;
 
 // Integrate tasks append a workspace here once its file names are clean.
 export const enforcedWorkspaces = [
@@ -28,9 +31,14 @@ export const enforcedWorkspaces = [
 ];
 
 // Door files (decision D2): `server.ts` and `client.ts` directly under a
-// module, `shared/ui` or `shared/lib` folder are public entrypoints.
+// module, `shared/ui` or `shared/lib` folder are public entrypoints, and so
+// is `features.ts` of a module.
 export function isDoorFile(path) {
   return doorFilePattern.test(path);
+}
+
+export function isFeatureFile(path) {
+  return featureFilePattern.test(path);
 }
 
 export function listSourceFiles(workspace) {
@@ -63,7 +71,7 @@ export function parseDoctrineOutput(chunk, stdout, status) {
       throw new Error(`doctrine names printed an unattributable line: ${line}`);
     }
     attributed += 1;
-    if (!isDoorFile(file)) lines.push(line);
+    if (!isDoorFile(file) && !isFeatureFile(file)) lines.push(line);
   }
   if (status === 1 && attributed === 0) {
     throw new Error("doctrine names exited 1 without a finding line");

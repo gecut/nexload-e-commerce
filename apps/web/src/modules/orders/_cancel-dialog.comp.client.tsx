@@ -5,6 +5,7 @@ import { AlertDialog, Button } from "@heroui/react";
 import { AlertDialogCloseTrigger, FormField, FormTextArea } from "@/shared/ui";
 
 export type OrderCancelDialogProps = {
+  canConfirm: boolean;
   isOpen: boolean;
   isPending: boolean;
   onConfirm: () => Promise<void>;
@@ -14,6 +15,7 @@ export type OrderCancelDialogProps = {
 };
 
 export function OrderCancelDialog({
+  canConfirm,
   isOpen,
   isPending,
   onConfirm,
@@ -58,7 +60,7 @@ export function OrderCancelDialog({
             انصراف
           </Button>
           <Button
-            isDisabled={isPending || reason.trim().length < 3}
+            isDisabled={!canConfirm}
             onPress={() => void onConfirm()}
             variant="danger"
           >

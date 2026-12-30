@@ -8,6 +8,7 @@ import { test } from "node:test";
 
 import {
   isDoorFile,
+  isFeatureFile,
   listSourceFiles,
   parseDoctrineOutput,
 } from "./check-doctrine-names.mjs";
@@ -18,6 +19,18 @@ test("server.ts directly under a module folder is a door file", () => {
 
 test("client.ts directly under shared/lib is a door file", () => {
   assert.equal(isDoorFile("apps/web/src/shared/lib/client.ts"), true);
+});
+
+test("features.ts of a module is a door file, and one of shared code is not", () => {
+  assert.equal(isDoorFile("apps/web/src/modules/carts/features.ts"), true);
+  assert.equal(isDoorFile("apps/web/src/shared/lib/features.ts"), false);
+});
+
+test("the role feature belongs to the modules of the storefront and never holds JSX", () => {
+  assert.equal(isFeatureFile("apps/web/src/modules/orders/detail.feature.client.ts"), true);
+  assert.equal(isFeatureFile("apps/web/src/modules/orders/detail.feature.client.test.ts"), true);
+  assert.equal(isFeatureFile("apps/web/src/modules/orders/detail.feature.client.tsx"), false);
+  assert.equal(isFeatureFile("apps/api/src/modules/orders/detail.feature.client.ts"), false);
 });
 
 test("a door name one folder deeper is not a door file", () => {

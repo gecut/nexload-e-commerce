@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { blogHref, readBlogSearchParams } from "./_search-params.util";
+import { blogHref, isSharedBlogSearch, readBlogSearchParams } from "./_search-params.util";
 
 test("the category, the search and the page are read from the query", () => {
   assert.deepEqual(
@@ -47,4 +47,14 @@ test("the magazine and its pages have addresses of their own; a filter leads to 
   assert.equal(blogHref({ page: 3 }), "/blogs/page/3");
   assert.equal(blogHref({ category: "hats", page: 1 }), "/blogs/results?category=hats");
   assert.equal(blogHref({ category: "hats", page: 2, q: "a b" }), "/blogs/results?category=hats&q=a+b&page=2");
+});
+
+test("a view that many visitors open is stored, and one that anybody can make up is not", () => {
+  const categories = [{ slug: "hats" }];
+
+  assert.equal(isSharedBlogSearch({ page: 1 }, categories), true);
+  assert.equal(isSharedBlogSearch({ category: "hats", page: 20 }, categories), true);
+  assert.equal(isSharedBlogSearch({ category: "hats", page: 21 }, categories), false);
+  assert.equal(isSharedBlogSearch({ category: "made-up", page: 1 }, categories), false);
+  assert.equal(isSharedBlogSearch({ category: "hats", page: 1, q: "نمد" }, categories), false);
 });

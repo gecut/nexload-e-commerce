@@ -84,6 +84,7 @@
     "embla-carousel": "^8.6.0",
     "embla-carousel-autoplay": "^8.6.0",
     "eslint": "^9.39.5",
+    "happy-dom": "20.9.0",
     "monaco-editor": "0.54.0",
     "postcss": "^8.5.34",
     "sharp": "0.35.6",

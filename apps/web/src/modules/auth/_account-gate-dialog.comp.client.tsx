@@ -7,15 +7,16 @@ import { useState } from "react";
 
 import type { AccountGateReason } from "@/shared/lib/client";
 
-import { accountGateFallbackHref } from "@/shared/lib/client";
 import { ModalCloseTrigger, TextButton } from "@/shared/ui";
 
-import { accountGateCopy } from "./_account-gate-reasons.util";
+import { accountGateCopy } from "./_account-gate-reasons.comp";
 import { InlineSignIn } from "./inline-sign-in.comp.client";
 
 export type AccountGateDialogProps = {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The way for a visitor with a password: the sign-in page, which returns here. */
+  onPasswordSignIn: () => void;
   onSignedIn: () => void;
   reason: AccountGateReason | null;
 };
@@ -27,7 +28,7 @@ type Step = "invite" | "sign-in";
  * account and that it takes under a minute. Step two signs in on the spot with the SMS code, so
  * the page and what the visitor was doing stay put. It always reopens on step one.
  */
-export function AccountGateDialog({ isOpen, onOpenChange, onSignedIn, reason }: AccountGateDialogProps) {
+export function AccountGateDialog({ isOpen, onOpenChange, onPasswordSignIn, onSignedIn, reason }: AccountGateDialogProps) {
   const [step, setStep] = useState<Step>("invite");
   const [wasOpen, setWasOpen] = useState(isOpen);
 
@@ -46,7 +47,11 @@ export function AccountGateDialog({ isOpen, onOpenChange, onSignedIn, reason }: 
         <Modal.Dialog className="form-card bg-surface-secondary rounded-surface shadow-overlay overflow-hidden p-0">
           <ModalCloseTrigger />
           {step === "invite" ? (
-            <AccountGateInvite onContinue={() => setStep("sign-in")} reason={reason} />
+            <AccountGateInvite
+              onContinue={() => setStep("sign-in")}
+              onPasswordSignIn={onPasswordSignIn}
+              reason={reason}
+            />
           ) : (
             <>
               <Modal.Header className="flex flex-row items-center gap-2 px-6 pt-5 pb-2">
@@ -71,8 +76,13 @@ export function AccountGateDialog({ isOpen, onOpenChange, onSignedIn, reason }: 
   );
 }
 
+type AccountGateInviteProps = Pick<AccountGateDialogProps, "onPasswordSignIn"> & {
+  onContinue: () => void;
+  reason: AccountGateReason;
+};
+
 /** Step one of the gate; exported for its render test. */
-export function AccountGateInvite({ onContinue, reason }: { onContinue: () => void; reason: AccountGateReason }) {
+export function AccountGateInvite({ onContinue, onPasswordSignIn, reason }: AccountGateInviteProps) {
   const copy = accountGateCopy(reason);
 
   return (
@@ -98,9 +108,7 @@ export function AccountGateInvite({ onContinue, reason }: { onContinue: () => vo
         </Button>
         <TextButton
           className="text-muted pointer-fine:hover:text-accent type-caption min-h-control-sm cursor-pointer justify-self-center px-2 font-semibold"
-          onPress={() =>
-            window.location.assign(accountGateFallbackHref(`${window.location.pathname}${window.location.search}`))
-          }
+          onPress={onPasswordSignIn}
           type="button"
         >
           ورود با رمز عبور

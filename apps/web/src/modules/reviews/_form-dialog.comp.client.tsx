@@ -3,19 +3,17 @@
 import { Button, Form, Modal } from "@heroui/react";
 import { Star } from "@solar-icons/react-perf/category/like/Linear";
 import { useRef, useState } from "react";
-import { flushSync } from "react-dom";
 
-import type { StatusMessageState } from "@/shared/ui";
+import type { Notice } from "@/shared/lib";
 
 import { formatNumber } from "@/shared/lib";
 import {
-  focusFirstInvalidField,
   ModalCloseTrigger,
   StatusMessage,
   SubmitButton,
+  submitWithFocus,
 } from "@/shared/ui";
 
-import { reviewBodyError } from "./_body-error.util";
 import { ReviewFormFields } from "./_form-fields.comp.client";
 
 const RATING_LABELS: Record<number, string> = {
@@ -28,14 +26,14 @@ const RATING_LABELS: Record<number, string> = {
 
 type ReviewFormDialogProps = {
   body: string;
+  bodyError: string | undefined;
   isOpen: boolean;
-  /** The submit failure message; `null` hides the status line. The dialog checks the body itself. */
-  message: StatusMessageState | null;
+  /** The submit failure message; `null` hides the status line. */
+  message: Notice | null;
   onBodyChange: (body: string) => void;
-  onOpenChange: (isOpen: boolean) => void;
+  onClose: () => void;
   onRatingChange: (rating: number) => void;
-  /** Called only with a body long enough to submit. */
-  onSubmit: () => void;
+  onSubmit: () => Promise<void>;
   onTitleChange: (title: string) => void;
   pending: boolean;
   rating: number;
@@ -44,10 +42,11 @@ type ReviewFormDialogProps = {
 
 export function ReviewFormDialog({
   body,
+  bodyError,
   isOpen,
   message,
   onBodyChange,
-  onOpenChange,
+  onClose,
   onRatingChange,
   onSubmit,
   onTitleChange,
@@ -57,32 +56,16 @@ export function ReviewFormDialog({
 }: ReviewFormDialogProps) {
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
   const activeStarCount = hoveredRating ?? rating;
-  const [bodyError, setBodyError] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);
 
-  function submit() {
-    const error = reviewBodyError(body);
-
-    if (error) {
-      // Commit the error first, then move focus to the body field, so a
-      // screen reader announces it with its error text.
-      flushSync(() => setBodyError(error));
-      focusFirstInvalidField(formRef.current);
-
-      return;
-    }
-    onSubmit();
-  }
-
-  // A body error belongs to one attempt: closing the dialog drops it, so a
-  // reopened dialog does not show a stale error.
-  function changeOpen(open: boolean) {
-    if (!open) setBodyError(undefined);
-    onOpenChange(open);
-  }
-
   return (
-    <Modal.Backdrop isOpen={isOpen} onOpenChange={changeOpen} variant="blur">
+    <Modal.Backdrop
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      variant="blur"
+    >
       <Modal.Container placement="center" scroll="inside" size="lg">
         {/* flat-exception: floating layer. The grey card is the form's boundary (.form-card): white fields, no lines. */}
         <Modal.Dialog className="form-card bg-surface-secondary rounded-surface shadow-overlay max-w-lg overflow-hidden p-0">
@@ -105,7 +88,7 @@ export function ReviewFormDialog({
             className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
-              submit();
+              submitWithFocus(formRef.current, onSubmit);
             }}
             validationBehavior="aria"
           >
@@ -153,10 +136,7 @@ export function ReviewFormDialog({
               <ReviewFormFields
                 body={body}
                 bodyError={bodyError}
-                onBodyChange={(next) => {
-                  setBodyError(undefined);
-                  onBodyChange(next);
-                }}
+                onBodyChange={onBodyChange}
                 onTitleChange={onTitleChange}
                 title={title}
               />
@@ -175,7 +155,7 @@ export function ReviewFormDialog({
             <Modal.Footer className="gap-inline flex items-center justify-end px-6 py-4">
               <Button
                 className="rounded-soft"
-                onPress={() => changeOpen(false)}
+                onPress={onClose}
                 variant="secondary"
               >
                 انصراف

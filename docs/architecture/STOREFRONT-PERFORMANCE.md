@@ -55,7 +55,7 @@ A stored page knows nobody, so the browser holds what belongs to the visitor. Th
 | --- | --- | --- |
 | Cart | `CartProvider` (`modules/carts`) | `useCart()` |
 | Wishlist | the store behind `shared/lib/wishlist.hook.client.ts` | `useWishlist(productId)`, changed with `changeWishlist(productId, wished)` |
-| Stock alerts | the store behind `modules/catalog/_stock-alert.hook.client.ts` | the sold-out block |
+| Stock alerts | the store behind `modules/catalog/stock-alert.feature.client.ts` | the sold-out block |
 | Who the page belongs to | the browser events, passed on by `shared/lib/session-change.hook.client.ts` | `useSessionChange(listener)` |
 | Signed-in person | `fetchCurrentUser()`, not kept | header, stores |
 

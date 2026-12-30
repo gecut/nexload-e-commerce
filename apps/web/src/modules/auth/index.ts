@@ -5,9 +5,7 @@ export {
 } from "./complete-profile-route.page";
 export { AuthField } from "./field.comp.client";
 export { NameFields } from "./name-fields.comp.client";
-export { OTP_LENGTH } from "./otp-length.constants";
-export { PhoneField, sanitizePhoneNumber } from "./phone-field.comp.client";
-export { useResendTimer } from "./resend-timer.hook.client";
+export { PhoneField } from "./phone-field.comp.client";
 export {
   resetPasswordRouteMetadata,
   ResetPasswordRoutePage,

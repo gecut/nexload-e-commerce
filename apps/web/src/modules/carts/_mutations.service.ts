@@ -1,15 +1,9 @@
 import { ORPCError } from "@orpc/client";
 
+import type { CartData, CartItemId, CartVariantId } from "./_state.types";
 import type { CartLineQueue } from "./_sync.service";
 
-import {
-  type CartAction,
-  type CartData,
-  type CartItemId,
-  cartQuantityOf,
-  type CartState,
-  type CartVariantId,
-} from "./_state.service";
+import { type CartAction, cartQuantityOf, type CartState } from "./_state.service";
 
 /** What a cart mutation answers once the cart is confirmed or rolled back. */
 export type CartOutcome = { message: string; ok: false } | { ok: true };

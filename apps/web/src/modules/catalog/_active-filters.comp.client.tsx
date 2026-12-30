@@ -5,8 +5,8 @@ import { buttonVariants } from "@heroui/styles";
 import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { CatalogActionLink } from "./_action-link.comp.client";
-import { useCatalogData, useCatalogStatus } from "./_context.hook.client";
 import { activeFilters } from "./_filter-labels.util";
+import { useCatalogData, useCatalogStatus } from "./listing.feature.client";
 
 /** One chip per active filter; a press takes that filter off. The category is missing here: the page title names it. */
 export function CatalogActiveFilters() {

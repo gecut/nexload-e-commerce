@@ -7,7 +7,8 @@ import { useCallback } from "react";
 import { RouterProvider } from "react-aria-components";
 
 import { AccountGateProvider } from "@/modules/auth/client";
-import { CartProvider, DeferredCartDrawer } from "@/modules/carts";
+import { DeferredCartDrawer } from "@/modules/carts";
+import { CartProvider } from "@/modules/carts/features";
 import { useSessionChange } from "@/shared/lib/client";
 import { OverlayProvider, PersianLocaleProvider } from "@/shared/ui";
 

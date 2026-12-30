@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { authDestination } from "./_destination.util";
+import { authDestination, passwordResetHref, signInHref } from "./_destination.util";
 
 test("authDestination returns the profile page when nothing else applies", () => {
   assert.equal(
@@ -32,4 +32,14 @@ test("authDestination keeps the encoded return url on the completion page", () =
     }),
     "/auth/complete-profile?return=%2Fshop%3Fpage%3D2",
   );
+});
+
+test("the ways between the sign-in and a forgotten password keep the encoded return url", () => {
+  assert.equal(
+    passwordResetHref("/shop?page=2"),
+    "/auth/reset-password?return=%2Fshop%3Fpage%3D2",
+  );
+  assert.equal(passwordResetHref(null), "/auth/reset-password");
+  assert.equal(signInHref("/shop?page=2"), "/auth?return=%2Fshop%3Fpage%3D2");
+  assert.equal(signInHref(null), "/auth");
 });

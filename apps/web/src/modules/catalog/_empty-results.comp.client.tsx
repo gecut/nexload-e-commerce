@@ -6,8 +6,8 @@ import { Magnifer } from "@solar-icons/react-perf/category/search/Linear";
 import { EmptyState } from "@/shared/ui";
 
 import { CatalogActionLink } from "./_action-link.comp.client";
-import { useCatalogData, useCatalogStatus } from "./_context.hook.client";
 import { activeFilters } from "./_filter-labels.util";
+import { useCatalogData, useCatalogStatus } from "./listing.feature.client";
 
 /** More single steps back than this are a list to read, not a way out; clearing everything stays beside them. */
 const shownUndoCount = 4;

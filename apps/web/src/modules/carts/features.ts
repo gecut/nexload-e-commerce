@@ -1,0 +1,4 @@
+// The features of this module for other modules: no look, so a new design leaves them alone.
+export type { CartOutcome } from "./_mutations.service";
+export type { CartData } from "./_state.types";
+export { CartProvider, useCart } from "./cart.provider.client";

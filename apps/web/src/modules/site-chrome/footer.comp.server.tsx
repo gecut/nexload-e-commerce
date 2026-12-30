@@ -5,7 +5,7 @@ import type { SiteChrome } from "@/modules/content/server";
 
 import { channelsFor } from "@/modules/contact-channels";
 import { TrustBadges } from "@/modules/content";
-import { legalPagePath } from "@/modules/content/client";
+import { legalPagePath } from "@/modules/content/features";
 import { fallbackSiteChrome, getSiteChrome } from "@/modules/content/server";
 import { BRAND_NAME, brandAssets, storeDescription } from "@/shared/lib";
 import { IntentLink } from "@/shared/ui";

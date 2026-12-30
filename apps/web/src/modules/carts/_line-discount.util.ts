@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 
 import { formatNumber } from "@/shared/lib";
 
-import type { CartItemData } from "./_state.service";
+import type { CartItemData } from "./_state.types";
 
 /** Why a cart line costs less than its normal price, in words; null while it costs the normal price. */
 export function lineDiscountText({

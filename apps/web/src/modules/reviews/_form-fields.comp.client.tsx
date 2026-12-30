@@ -4,7 +4,7 @@ import { FormField, FormInput, FormTextArea } from "@/shared/ui";
 
 type ReviewFormFieldsProps = {
   body: string;
-  /** The body's error; the dialog clears it on change and on close. */
+  /** The body's error; a change or closing the dialog clears it. */
   bodyError: string | undefined;
   onBodyChange: (body: string) => void;
   onTitleChange: (title: string) => void;

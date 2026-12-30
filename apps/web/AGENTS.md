@@ -9,6 +9,8 @@ Execution contract for AI agents working under `apps/web`.
 - Rendering, caching, tags, prefetching, warm-up, first load and measuring:
   [STOREFRONT-PERFORMANCE.md](../../docs/architecture/STOREFRONT-PERFORMANCE.md). Read it before you touch a route, a read of the CMS,
   a link or the layout.
+- What belongs to the look and what to the functionality: [STOREFRONT-FEATURES.md](../../docs/architecture/STOREFRONT-FEATURES.md).
+  Read it before any change. A new look edits only `.page`, `.layout`, `.skeleton`, `.comp`, `.hook`, `shared/ui` and CSS.
 
 ## Skills
 

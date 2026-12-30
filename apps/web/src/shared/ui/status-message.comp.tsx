@@ -3,10 +3,7 @@ import type { ReactNode } from "react";
 import { Alert } from "@heroui/react";
 import { match } from "ts-pattern";
 
-export type StatusMessageTone = "danger" | "info" | "success" | "warning";
-
-/** The message and its tone, kept together in the caller's own state. */
-export type StatusMessageState = { text: string; tone: StatusMessageTone };
+import type { NoticeTone } from "@/shared/lib";
 
 export type StatusMessageProps = {
   children: ReactNode;
@@ -20,7 +17,7 @@ export type StatusMessageProps = {
   title?: string;
   /** The heading's id, so a container can name itself by it. */
   titleId?: string;
-  tone: StatusMessageTone;
+  tone: NoticeTone;
 };
 
 /**

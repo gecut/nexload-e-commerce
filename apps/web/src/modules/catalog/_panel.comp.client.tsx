@@ -2,7 +2,7 @@
 
 import type { AwaitedCatalogFacets } from "./awaited.types";
 
-import { AddressState } from "./_address-state.comp.client";
+import { AddressState } from "./_address-state.provider.client";
 import { CatalogFilters } from "./_filters.comp.client";
 import { CatalogProvider } from "./_listing.provider.client";
 import { CatalogMobileFilters } from "./_mobile-filters.comp.client";

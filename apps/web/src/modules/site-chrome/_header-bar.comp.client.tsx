@@ -12,12 +12,12 @@ import {
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { cartFocusReturnProps, useCart } from "@/modules/carts";
+import { cartFocusReturnProps } from "@/modules/carts";
+import { useCart } from "@/modules/carts/features";
 import { DeferredDesktopSearch, DeferredMobileSearchSheet } from "@/modules/search/client";
-import { brandAssets, formatNumber, signedInEvent, signedOutEvent } from "@/shared/lib";
-import { fetchCurrentUser } from "@/shared/lib/client";
+import { brandAssets, formatNumber } from "@/shared/lib";
 import { CLOSE_MENU_LABEL, LatePart, PathnameBoundary, useOverlay } from "@/shared/ui";
 
 import type { HeaderCategory, NavigationItem } from "./_navigation.types";
@@ -27,6 +27,7 @@ import { formatCartLabel } from "./_cart-label.util";
 import { HeaderCategoryMenu } from "./_header-category-menu.comp.client";
 import { desktopNavigation } from "./_header-navigation.util";
 import { isHeaderOnHero, isHomePath } from "./_header-on-hero.util";
+import { useSiteChromeAccount } from "./account.feature.client";
 
 // Closed when the page opens, so they come after the page or with the first opening.
 const loadNavigationDrawer = () => import("./_mobile-navigation-drawer.comp.client").then((module) => module.MobileNavigationDrawer);
@@ -42,14 +43,6 @@ type HeaderBarFrameProps = HeaderBarProps & {
   /** `null` in the shell that every address of a route shares. */
   pathname: string | null;
 };
-
-async function fetchAccountSnapshot() {
-  const user = await fetchCurrentUser();
-
-  return {
-    userName: user.displayName ?? "حساب من",
-  };
-}
 
 function isDesktopNavigationItemCurrent(pathname: string | null, url: string) {
   return pathname !== null && (pathname === url || (url !== "/" && pathname.startsWith(`${url}/`)));
@@ -70,7 +63,7 @@ function HeaderBarFrame({
   storeName,
 }: HeaderBarFrameProps) {
   const [scrolled, setScrolled] = useState(false);
-  const [userName, setUserName] = useState<string | null>(null);
+  const { userName } = useSiteChromeAccount();
 
   const { itemCount: cartCount, openCart } = useCart();
   const {
@@ -81,32 +74,6 @@ function HeaderBarFrame({
   } = useOverlay();
   const open = isOverlayOpen("mobile-menu");
   const startsWithHero = pathname !== null && isHomePath(pathname);
-
-  const refreshAccount = useCallback(() => {
-    void fetchAccountSnapshot()
-      .then((snapshot) => {
-        setUserName(snapshot.userName);
-      })
-      .catch(() => {
-        setUserName(null);
-      });
-  }, []);
-
-  useEffect(() => {
-    refreshAccount();
-  }, [refreshAccount]);
-
-  useEffect(() => {
-    const clearAccount = () => setUserName(null);
-    window.addEventListener(signedOutEvent, clearAccount);
-    // An inline sign-in (the account gate) keeps this header mounted, so it reads the new account itself.
-    window.addEventListener(signedInEvent, refreshAccount);
-
-    return () => {
-      window.removeEventListener(signedOutEvent, clearAccount);
-      window.removeEventListener(signedInEvent, refreshAccount);
-    };
-  }, [refreshAccount]);
 
   useEffect(() => {
     if (!startsWithHero) return;

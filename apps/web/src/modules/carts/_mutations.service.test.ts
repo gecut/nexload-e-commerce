@@ -5,10 +5,11 @@ import { ORPCError } from "@orpc/client";
 
 import { readableApiError } from "@/shared/lib/client";
 
+import type { CartData } from "./_state.types";
+
 import { createCartMutations } from "./_mutations.service";
 import {
   type CartAction,
-  type CartData,
   cartReducer,
   type CartState,
   initialCartState,

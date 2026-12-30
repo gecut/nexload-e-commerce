@@ -5,9 +5,10 @@ import { useId } from "react";
 
 import { formatNumber } from "@/shared/lib";
 import { StatusRegion, TextButton } from "@/shared/ui";
-import { toEnglishDigits, toPersianDigits } from "@nexload-sdk/persian/digits";
+import { toPersianDigits } from "@nexload-sdk/persian/digits";
 
 import { OtpSlots } from "./_otp-slots.comp";
+import { sanitizeOtpCode } from "./otp-code.util";
 import { OTP_LENGTH } from "./otp-length.constants";
 
 function formatCountdown(totalSeconds: number): string {
@@ -62,9 +63,7 @@ export function AuthCodeField({
           inputMode="numeric"
           isDisabled={isPending}
           maxLength={OTP_LENGTH}
-          onChange={(next) =>
-            onChange(toEnglishDigits(next).replace(/\D/gu, ""))
-          }
+          onChange={(next) => onChange(sanitizeOtpCode(next))}
           value={code}
           variant="secondary"
         >

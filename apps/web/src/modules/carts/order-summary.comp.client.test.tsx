@@ -3,18 +3,24 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CartOrderSummary } from "./order-summary.comp.client";
+import { CartOrderSummary, type CartOrderSummaryProps } from "./order-summary.comp.client";
+
+const checkout: CartOrderSummaryProps["checkout"] = { follow: () => true, href: "/checkout", needsSignIn: false };
+const noDiscount: CartOrderSummaryProps["discount"] = {
+  applied: null,
+  apply: async () => {},
+  canApply: false,
+  code: "",
+  feedback: null,
+  isPending: false,
+  setCode: () => {},
+};
 
 test("the summary leaves stickiness to the cart column that holds it", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
-      applyDiscount={async () => {}}
-      checkoutHref="/checkout"
-      discountCode=""
-      appliedDiscount={null}
-      discountPending={false}
-      feedback={null}
-      setDiscountCode={() => {}}
+      checkout={checkout}
+      discount={noDiscount}
       subtotal={100000}
       totalQuantity={1}
     />,
@@ -28,13 +34,8 @@ test("the summary leaves stickiness to the cart column that holds it", () => {
 test("the discount code field has a name besides its placeholder", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
-      applyDiscount={async () => {}}
-      checkoutHref="/checkout"
-      discountCode=""
-      appliedDiscount={null}
-      discountPending={false}
-      feedback={null}
-      setDiscountCode={() => {}}
+      checkout={checkout}
+      discount={noDiscount}
       subtotal={100000}
       totalQuantity={1}
     />,
@@ -50,13 +51,8 @@ test("the discount code field has a name besides its placeholder", () => {
 test("the discount row names the applied code, not the text being typed", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
-      applyDiscount={async () => {}}
-      appliedDiscount={{ code: "OFF10", discountedSubtotal: 900000 }}
-      checkoutHref="/checkout"
-      discountCode="OFF2"
-      discountPending={false}
-      feedback={null}
-      setDiscountCode={() => {}}
+      checkout={checkout}
+      discount={{ ...noDiscount, applied: { code: "OFF10", discountedSubtotal: 900000 }, canApply: true, code: "OFF2" }}
       subtotal={1000000}
       totalQuantity={1}
     />,
@@ -69,13 +65,8 @@ test("the discount row names the applied code, not the text being typed", () => 
 test("a failed request after an applied code answers in the danger tone", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
-      applyDiscount={async () => {}}
-      appliedDiscount={null}
-      checkoutHref="/checkout"
-      discountCode="NOPE"
-      discountPending={false}
-      feedback={{ text: "مورد درخواستی پیدا نشد.", tone: "danger" }}
-      setDiscountCode={() => {}}
+      checkout={checkout}
+      discount={{ ...noDiscount, canApply: true, code: "NOPE", feedback: { text: "مورد درخواستی پیدا نشد.", tone: "danger" } }}
       subtotal={1000000}
       totalQuantity={1}
     />,
@@ -88,15 +79,10 @@ test("a failed request after an applied code answers in the danger tone", () => 
 test("the savings show under their own reason, and the payable amount stays the subtotal", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
-      applyDiscount={async () => {}}
-      appliedDiscount={null}
-      checkoutHref="/checkout"
-      discountCode=""
-      discountPending={false}
-      feedback={null}
+      checkout={checkout}
+      discount={noDiscount}
       notes={["ارسال به سراسر کشور"]}
       savings={{ sale: 20000, tier: 45400 }}
-      setDiscountCode={() => {}}
       subtotal={588600}
       totalQuantity={6}
     />,
@@ -113,13 +99,8 @@ test("the savings show under their own reason, and the payable amount stays the 
 test("an applied code keeps the code field open", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
-      applyDiscount={async () => {}}
-      appliedDiscount={{ code: "OFF10", discountedSubtotal: 900000 }}
-      checkoutHref="/checkout"
-      discountCode=""
-      discountPending={false}
-      feedback={null}
-      setDiscountCode={() => {}}
+      checkout={checkout}
+      discount={{ ...noDiscount, applied: { code: "OFF10", discountedSubtotal: 900000 } }}
       subtotal={1000000}
       totalQuantity={1}
     />,
@@ -131,14 +112,9 @@ test("an applied code keeps the code field open", () => {
 test("a cart on sale never calls its saving a quantity discount", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
-      applyDiscount={async () => {}}
-      appliedDiscount={null}
-      checkoutHref="/checkout"
-      discountCode=""
-      discountPending={false}
-      feedback={null}
+      checkout={checkout}
+      discount={noDiscount}
       savings={{ sale: 20000, tier: 0 }}
-      setDiscountCode={() => {}}
       subtotal={80000}
       totalQuantity={1}
     />,

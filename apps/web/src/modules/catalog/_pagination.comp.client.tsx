@@ -2,7 +2,7 @@
 
 import { Pagination } from "@/shared/ui";
 
-import { useCatalogCommands, useCatalogData } from "./_context.hook.client";
+import { useCatalogCommands, useCatalogData } from "./listing.feature.client";
 
 export function CatalogPagination() {
   const { resultPage, totalPages } = useCatalogData();

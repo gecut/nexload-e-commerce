@@ -1,6 +1,7 @@
 import { singleFlight } from "@/shared/lib";
 
-import type { CartAction, CartData } from "./_state.service";
+import type { CartAction } from "./_state.service";
+import type { CartData } from "./_state.types";
 
 /** After this time a cart is read again when the visitor comes back to the tab: another device may have changed it. */
 const MAX_AGE_MS = 60_000;

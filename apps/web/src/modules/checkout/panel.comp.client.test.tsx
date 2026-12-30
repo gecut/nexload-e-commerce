@@ -3,11 +3,11 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CartProvider } from "@/modules/carts";
+import { CartProvider } from "@/modules/carts/features";
 import { radioInputs } from "@/shared/lib";
 import { OverlayProvider } from "@/shared/ui";
 
-import type { CheckoutState } from "./_state.service";
+import type { CheckoutState } from "./_state.types";
 
 import { CheckoutPanel } from "./panel.comp.client";
 

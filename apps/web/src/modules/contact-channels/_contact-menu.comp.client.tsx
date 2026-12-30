@@ -5,9 +5,9 @@ import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear"
 import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
-import type { ContactChannelWithIcon } from "./contact-channel.types";
+import type { ContactChannelWithIcon } from "./channels-with-icons.comp";
 
-import { fabShapeClassName, MENU_LABEL } from "./_fab.constants";
+import { fabShapeClassName, MENU_LABEL } from "./_fab-look.constants";
 import { ChannelLink } from "./channel-link.comp";
 
 const rowClassName =

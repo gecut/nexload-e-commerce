@@ -6,9 +6,9 @@ import { useRef } from "react";
 import { useLazyPart } from "@/shared/lib/client";
 import { PathnameBoundary, StandInButton } from "@/shared/ui";
 
-import type { ContactChannelWithIcon } from "./contact-channel.types";
+import type { ContactChannelWithIcon } from "./channels-with-icons.comp";
 
-import { fabShapeClassName, MENU_LABEL } from "./_fab.constants";
+import { fabShapeClassName, MENU_LABEL } from "./_fab-look.constants";
 import { ChannelLink } from "./channel-link.comp";
 import { isCheckoutFlowPath } from "./chrome-routes.util";
 

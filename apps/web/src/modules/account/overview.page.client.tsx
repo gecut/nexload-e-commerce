@@ -3,58 +3,26 @@
 import type { ReactNode } from "react";
 
 import { Button, Card } from "@heroui/react";
-import { ORPCError } from "@orpc/client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 
-import { announceSignedOut, formatMobile, formatNumber } from "@/shared/lib";
-import { browserApi } from "@/shared/lib/client";
+import { formatMobile, formatNumber } from "@/shared/lib";
 import { LinkButton, Ltr, Money, PageHeader, StatusMessage } from "@/shared/ui";
 
 import type { ProfileOverviewData } from "./profile.types";
 
 import { ProfileNameForm } from "./_profile-name-form.comp.client";
 import { AccountSecuritySection } from "./_security-section.comp.client";
+import { useAccountOverview } from "./overview.feature.client";
 import { AccountSurface } from "./surface.comp";
 
 export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
-  const router = useRouter();
-  const [data, setData] = useState(initial);
-  const [isSigningOut, setSigningOut] = useState(false);
-  const [signOutError, setSignOutError] = useState<null | string>(null);
-
-  const updateUser = (change: Partial<ProfileOverviewData["user"]>) =>
-    setData((previous) => ({
-      ...previous,
-      user: { ...previous.user, ...change },
-    }));
-
-  async function signOut() {
-    setSigningOut(true);
-    setSignOutError(null);
-    try {
-      await browserApi.auth.signOut({});
-    } catch (error) {
-      // A session that had ended before is no failure. After any other error the cookie may still work, and the visitor must know.
-      if (!(error instanceof ORPCError && error.code === "UNAUTHORIZED")) {
-        setSignOutError("خروج انجام نشد و ممکن است هنوز در حساب خود باشید. دوباره تلاش کنید.");
-
-        return;
-      }
-    } finally {
-      setSigningOut(false);
-    }
-    // The storefront layout stays mounted across this navigation: the cart, the header and the server tree follow this event.
-    announceSignedOut();
-    router.push("/");
-  }
+  const { data, signOut, updateUser } = useAccountOverview(initial);
 
   return (
     <div className="space-y-6">
       <PageHeader
         actions={
-          <Button isPending={isSigningOut} onPress={() => void signOut()} size="sm" variant="secondary">
+          <Button isPending={signOut.isPending} onPress={() => void signOut.run()} size="sm" variant="secondary">
             خروج از حساب
           </Button>
         }
@@ -63,7 +31,7 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
         title={data.user.displayName ?? "حساب من"}
       />
 
-      {signOutError ? <StatusMessage tone="danger">{signOutError}</StatusMessage> : null}
+      {signOut.notice ? <StatusMessage tone={signOut.notice.tone}>{signOut.notice.text}</StatusMessage> : null}
 
       <section className="grid gap-4 sm:grid-cols-3">
         <SummaryCard

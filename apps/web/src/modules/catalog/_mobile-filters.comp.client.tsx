@@ -10,11 +10,11 @@ import { useState } from "react";
 import { formatNumber } from "@/shared/lib";
 import { LatePart, useOverlay } from "@/shared/ui";
 
-import { useCatalogData, useCatalogStatus } from "./_context.hook.client";
 import { CatalogFilterDraftProvider } from "./_filter-draft.provider.client";
 import { activeFilters } from "./_filter-labels.util";
-import { sheetLostToOtherOverlay } from "./_sheet-lifecycle.util";
+import { sheetLostToOtherOverlay } from "./_sheet-lifecycle.hook";
 import { catalogSortOptions } from "./_sort-options.constants";
+import { useCatalogData, useCatalogStatus } from "./listing.feature.client";
 
 // Closed when the page opens. The browser gets both after the page, so the first press finds them there.
 const loadFilterDrawer = () => import("./_filter-drawer.comp.client").then((module) => module.CatalogFilterDrawer);

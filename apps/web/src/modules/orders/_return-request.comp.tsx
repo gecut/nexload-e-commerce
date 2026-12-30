@@ -39,13 +39,12 @@ function Note({ children, isAnswer = false, title }: NoteProps) {
 }
 
 export type ReturnRequestProps = {
-  /** The API address the photos are read from. The browser sends the session cookie with an image. */
-  apiUrl: string;
+  photoUrl: (photoId: OrderReturn["photoIds"][number]) => string;
   request: OrderReturn;
 };
 
 /** One return request as the customer follows it: its status, their words and photos, the reply and the outcome. */
-export function ReturnRequest({ apiUrl, request }: ReturnRequestProps) {
+export function ReturnRequest({ photoUrl, request }: ReturnRequestProps) {
   const { item } = request;
 
   return (
@@ -84,7 +83,7 @@ export function ReturnRequest({ apiUrl, request }: ReturnRequestProps) {
       {request.photoIds.length > 0 ? (
         <ul aria-label="عکس‌های درخواست" className="flex flex-wrap gap-3">
           {request.photoIds.map((photoId, index) => {
-            const url = `${apiUrl}/returns/photos/${photoId}`;
+            const url = photoUrl(photoId);
 
             return (
               <li key={String(photoId)}>

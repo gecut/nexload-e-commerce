@@ -5,7 +5,7 @@ import { SelectionIndicator } from "react-aria-components";
 
 import { formatNumber } from "@/shared/lib";
 
-import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./_context.hook.client";
+import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./listing.feature.client";
 
 /**
  * «قیمت‌ها را برای خرید چند عدد ببینم؟»: a segmented control from a single unit to the deepest

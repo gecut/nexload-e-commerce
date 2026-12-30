@@ -3,14 +3,8 @@
 import { Button, Card } from "@heroui/react";
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
-import { useState } from "react";
 
-import { formatDate, notificationsPageSize } from "@/shared/lib";
-import {
-  browserApi,
-  readableApiError,
-  usePagedList,
-} from "@/shared/lib/client";
+import { formatDate } from "@/shared/lib";
 import {
   CodeText,
   EmptyState,
@@ -23,9 +17,8 @@ import type { NotificationsResult } from "./profile.types";
 
 import { notificationLink } from "./_notification-link.util";
 import { AccountAsyncState } from "./async-state.comp";
+import { useAccountNotifications } from "./notifications.feature.client";
 import { AccountSurface } from "./surface.comp";
-
-type Notification = NotificationsResult["items"][number];
 
 /** An order number inside a sentence, such as `KBX-00001018`: the prefix is the shop's own, the digits Latin or Persian. */
 const orderNumber = /(\S+-[\d۰-۹]+)/u;
@@ -45,55 +38,22 @@ export function NotificationsPage({
 }: {
   initial: NotificationsResult;
 }) {
-  // Page 1 comes from the server.
-  const { focusRefFor, message, page, refresh, result, setMessage, showPage } =
-    usePagedList(initial, (nextPage) =>
-      browserApi.notifications.list({
-        page: nextPage,
-        pageSize: notificationsPageSize,
-      }),
-    );
-  const [pending, setPending] = useState(false);
-
-  async function markRead(notificationId: Notification["id"]) {
-    setPending(true);
-    try {
-      await browserApi.notifications.markRead({ notificationId });
-      await refresh();
-    } catch (error) {
-      setMessage(readableApiError(error));
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function markAllRead() {
-    setPending(true);
-    try {
-      await browserApi.notifications.markAllRead({});
-      await refresh();
-    } catch (error) {
-      setMessage(readableApiError(error));
-    } finally {
-      setPending(false);
-    }
-  }
+  const { can, focusRefFor, isPending, markAllRead, markRead, notice, page, result, showPage } = useAccountNotifications(initial);
 
   if (!result) {
     return (
-      <AccountAsyncState focusRef={focusRefFor("status")} message={message} />
+      <AccountAsyncState focusRef={focusRefFor("status")} message={notice?.text ?? null} />
     );
   }
-  const hasUnread = result.items.some((item) => !item.readAt);
 
   return (
     <div className="space-y-6">
       <PageHeader
         className="pb-2"
         actions={
-          hasUnread ? (
+          can.markAllRead ? (
             <Button
-              isDisabled={pending}
+              isDisabled={isPending}
               onPress={() => void markAllRead()}
               variant="secondary"
             >
@@ -105,7 +65,7 @@ export function NotificationsPage({
         titleRef={focusRefFor("heading")}
       />
 
-      {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
+      {notice ? <StatusMessage tone={notice.tone}>{notice.text}</StatusMessage> : null}
 
       {result.items.length > 0 ? (
         <ul
@@ -146,7 +106,7 @@ export function NotificationsPage({
                     ) : null}
                     {!item.readAt ? (
                       <Button
-                        isDisabled={pending}
+                        isDisabled={isPending}
                         onPress={() => void markRead(item.id)}
                         size="sm"
                         variant="ghost"

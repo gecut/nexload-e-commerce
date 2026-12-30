@@ -1,9 +1,9 @@
 "use client";
 
 import { Button, Kbd, SearchField, Spinner } from "@heroui/react";
-import { useState } from "react";
 
-import { useCatalogCommands, useCatalogStatus } from "./_context.hook.client";
+import { useCatalogStatus } from "./listing.feature.client";
+import { useCatalogSearch } from "./search.feature.client";
 
 type CatalogSearchProps = {
   className?: string;
@@ -11,23 +11,7 @@ type CatalogSearchProps = {
 };
 
 function SearchForm({ className, placeholder }: CatalogSearchProps) {
-  const { filters, pending } = useCatalogStatus();
-  const { commit } = useCatalogCommands();
-  const [query, setQuery] = useState(filters.q);
-
-  const handleSearch = (value: string) => {
-    const trimmed = value.trim();
-
-    if (trimmed === filters.q) return;
-    commit({ type: "search", query: trimmed });
-  };
-
-  const handleClear = () => {
-    setQuery("");
-    if (filters.q) {
-      commit({ type: "search", query: "" });
-    }
-  };
+  const { clear, isPending, query, setQuery, submit } = useCatalogSearch();
 
   return (
     <form
@@ -35,7 +19,7 @@ function SearchForm({ className, placeholder }: CatalogSearchProps) {
       className={`w-full lg:ms-auto lg:max-w-md ${className ?? ""}`.trim()}
       onSubmit={(event) => {
         event.preventDefault();
-        handleSearch(query);
+        submit(query);
       }}
       role="search"
     >
@@ -43,8 +27,8 @@ function SearchForm({ className, placeholder }: CatalogSearchProps) {
         aria-label="جست‌وجوی محصول"
         className="w-full"
         onChange={setQuery}
-        onClear={handleClear}
-        onSubmit={handleSearch}
+        onClear={clear}
+        onSubmit={submit}
         value={query}
       >
         {/* flat-exception: form field. HeroUI's search field draws the --field-border edge itself (3:1 on white). */}
@@ -66,7 +50,7 @@ function SearchForm({ className, placeholder }: CatalogSearchProps) {
             placeholder={placeholder}
           />
 
-          {pending ? (
+          {isPending ? (
             <Spinner
               aria-label="در حال جست‌وجو"
               className="text-muted me-2.5 size-4 shrink-0"

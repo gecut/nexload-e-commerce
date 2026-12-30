@@ -5,12 +5,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { OverlayProvider } from "@/shared/ui";
 
+import { CatalogToolbar } from "./_toolbar.comp.client";
 import {
   CatalogCommandsContext,
   CatalogDataContext,
   CatalogStatusContext,
-} from "./_context.hook.client";
-import { CatalogToolbar } from "./_toolbar.comp.client";
+} from "./listing.feature.client";
 
 function renderPendingToolbar() {
   return renderToStaticMarkup(

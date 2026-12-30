@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ContactChannel } from "./contact-channel.types";
 
-import { channelsWithIcons } from "./channels-with-icons.util";
+import { channelsWithIcons } from "./channels-with-icons.comp";
 import { ContactFab } from "./contact-fab.comp.client";
 
 const telegram: ContactChannel = {

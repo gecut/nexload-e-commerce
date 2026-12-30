@@ -1,10 +1,14 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
   type ReactNode,
+  Suspense,
   useCallback,
   useContext,
+  useEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
@@ -13,49 +17,35 @@ import {
 
 import { readableApiError } from "@/shared/lib/client";
 
-import { useCartDrawerState } from "./_drawer-state.hook.client";
-import { CartFirstLoad } from "./_first-load.comp.client";
+import type { CartData, CartItemId, CartStatus, CartVariantId } from "./_state.types";
+
 import {
   type CartAddItemInput,
   type CartMutations,
   type CartOutcome,
   createCartMutations,
 } from "./_mutations.service";
-import { useCartServerSync } from "./_server-sync.hook.client";
+import { useCartServerSync } from "./_server-sync.feature.client";
 import {
   type CartAction,
-  type CartData,
   cartItemCount,
-  type CartItemId,
   cartPendingVariantIds,
   cartReducer,
-  type CartStatus,
-  type CartVariantId,
   initialCartState,
   visibleCart,
 } from "./_state.service";
 
-export type { CartAddItemInput, CartOutcome } from "./_mutations.service";
-export type {
-  CartData,
-  CartItemData,
-  CartItemId,
-  CartVariantId,
-} from "./_state.service";
-
 type CartContextValue = {
+  /** Also opens the cart. */
   addItem: (input: CartAddItemInput) => Promise<CartOutcome>;
   cart: CartData | null;
-  /** The drawer's `finalFocus`: the opener, or its replacement once it unmounted. */
-  cartFinalFocus: () => HTMLElement | true;
   clearCart: () => Promise<CartOutcome>;
-  closeCart: (options?: { isNavigating?: boolean }) => void;
   error: string | null;
   flushPendingUpdates: () => Promise<void>;
   isEmpty: boolean;
   isLoading: boolean;
-  isOpen: boolean;
   itemCount: number;
+  /** Shows the cart, in the way the look gave to `useCartOpener`. */
   openCart: () => void;
   pendingItemIds: Set<CartVariantId | CartItemId | "all">;
   refreshCart: () => Promise<void>;
@@ -72,17 +62,34 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const CartSeedContext = createContext<((cart: CartData | null) => void) | null>(
-  null,
-);
+/** What the cart module alone gives to the provider. */
+const CartInputContext = createContext<{
+  seed: (cart: CartData | null) => void;
+  setOpener: (open: (() => void) | null) => void;
+} | null>(null);
 
 export type CartProviderProps = {
   children: ReactNode;
 };
 
 /**
+ * Loads the cart once the page is alive, on every page but the cart, which brings it along (`useCartSeed`). It stands in a
+ * boundary of its own, because `usePathname()` suspends in the shell of an unknown address.
+ */
+function FirstLoad({ load }: { load: () => void }) {
+  const pathname = usePathname() as string | null;
+  const isWanted = pathname !== null && pathname !== "/cart";
+
+  useEffect(() => {
+    if (isWanted) load();
+  }, [isWanted, load]);
+
+  return null;
+}
+
+/**
  * Holds the cart. The browser loads it, so that no page has to wait for a visitor's cookie and every public page can be
- * stored complete. The cart page alone seeds it from the server (`CartSeed`).
+ * stored complete. The cart page alone seeds it from the server (`useCartSeed`).
  */
 export function CartProvider({ children }: CartProviderProps) {
   const [state, dispatch] = useReducer(cartReducer, initialCartState);
@@ -92,7 +99,11 @@ export function CartProvider({ children }: CartProviderProps) {
   const serverCartRef = useRef<CartData | null>(null);
   const sequenceRef = useRef(0);
   const [isClearing, setIsClearing] = useState(false);
-  const { cartFinalFocus, closeCart, isOpen, openCart } = useCartDrawerState();
+  const openerRef = useRef<(() => void) | null>(null);
+  const openCart = useCallback(() => openerRef.current?.(), []);
+  const setOpener = useCallback((open: (() => void) | null) => {
+    openerRef.current = open;
+  }, []);
 
   const apply = useCallback((action: CartAction) => {
     const previous = stateRef.current;
@@ -171,14 +182,11 @@ export function CartProvider({ children }: CartProviderProps) {
     () => ({
       addItem,
       cart,
-      cartFinalFocus,
       clearCart,
-      closeCart,
       error: state.error,
       flushPendingUpdates,
       isEmpty: !cart || cart.items.length === 0,
       isLoading: state.status === "idle",
-      isOpen,
       itemCount,
       openCart,
       pendingItemIds,
@@ -190,11 +198,8 @@ export function CartProvider({ children }: CartProviderProps) {
     [
       addItem,
       cart,
-      cartFinalFocus,
       clearCart,
-      closeCart,
       flushPendingUpdates,
-      isOpen,
       itemCount,
       openCart,
       pendingItemIds,
@@ -206,13 +211,17 @@ export function CartProvider({ children }: CartProviderProps) {
     ],
   );
 
+  const input = useMemo(() => ({ seed, setOpener }), [seed, setOpener]);
+
   return (
-    <CartSeedContext.Provider value={seed}>
+    <CartInputContext.Provider value={input}>
       <CartContext.Provider value={value}>
-        <CartFirstLoad load={loadFirst} />
+        <Suspense fallback={null}>
+          <FirstLoad load={loadFirst} />
+        </Suspense>
         {children}
       </CartContext.Provider>
-    </CartSeedContext.Provider>
+    </CartInputContext.Provider>
   );
 }
 
@@ -226,13 +235,32 @@ export function useCart(): CartContextValue {
   return context;
 }
 
-/** For `CartSeed` only: hands the server-loaded cart to the provider. */
-export function useCartSeed(): (cart: CartData | null) => void {
-  const seed = useContext(CartSeedContext);
+function useCartInput() {
+  const input = useContext(CartInputContext);
 
-  if (!seed) {
-    throw new Error("useCartSeed must be used within a CartProvider");
+  if (!input) {
+    throw new Error("The cart input must be used within a CartProvider");
   }
 
-  return seed;
+  return input;
+}
+
+/** For `useCartSeed` only: hands the server-loaded cart to the provider. */
+export function useCartSeeder(): (cart: CartData | null) => void {
+  return useCartInput().seed;
+}
+
+/**
+ * For the part of the look that shows the cart beside the page: `open` runs when a product was added or somebody asks for
+ * the cart. `open` must be stable. Without such a part nothing opens.
+ */
+export function useCartOpener(open: () => void): void {
+  const { setOpener } = useCartInput();
+
+  // Before the paint, so no press can come earlier.
+  useLayoutEffect(() => {
+    setOpener(open);
+
+    return () => setOpener(null);
+  }, [open, setOpener]);
 }

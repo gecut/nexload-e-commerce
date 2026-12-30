@@ -35,7 +35,11 @@ export function selectedVariant(
  * commerce policy default `inventory.lowStockThreshold` (5); the product
  * contract does not carry the policy value.
  */
-export const LOW_STOCK_THRESHOLD = 5;
+const LOW_STOCK_THRESHOLD = 5;
+
+export function isLowStock(variant: PurchaseVariant): boolean {
+  return variant.stockQuantity <= LOW_STOCK_THRESHOLD;
+}
 
 /**
  * The most a customer can pick: the stock. The product contract does not carry

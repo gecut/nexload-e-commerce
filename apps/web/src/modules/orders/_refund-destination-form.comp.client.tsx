@@ -1,87 +1,24 @@
 "use client";
 
 import { Button, Card, Form, Label, Radio, RadioGroup } from "@heroui/react";
-import { refundDestinationInputSchema } from "@repo/contracts/refund-destination";
-import { useRef, useState } from "react";
-import { flushSync } from "react-dom";
-
-import type { StatusMessageState } from "@/shared/ui";
+import { useRef } from "react";
 
 import { AccountSurface } from "@/modules/account";
-import { browserApi, readableApiError } from "@/shared/lib/client";
 import {
-  focusFirstInvalidField,
   FormField,
   FormInput,
   StatusRegion,
+  submitWithFocus,
 } from "@/shared/ui";
 
-import type { RefundDestinationFieldErrors } from "./_refund-destination-errors.util";
-import type { OrderRefund } from "./_refund-list.comp";
-
-import { refundDestinationFieldErrors } from "./_refund-destination-errors.util";
-
-type DestinationKind = "sheba" | "cardNumber";
-
-function isDestinationKind(value: string): value is DestinationKind {
-  return value === "sheba" || value === "cardNumber";
-}
+import { type RefundDestinationOptions, useOrderRefundDestination } from "./refund-destination.feature.client";
 
 /** Asks the customer where the first pending refund without a destination should be paid. */
-export function RefundDestinationForm({
-  onSubmitted,
-  orderId,
-  refunds,
-}: {
-  onSubmitted: () => Promise<void>;
-  orderId: Awaited<ReturnType<typeof browserApi.orders.detail>>["id"];
-  refunds: OrderRefund[];
-}) {
-  const [kind, setKind] = useState<DestinationKind>("sheba");
-  const [value, setValue] = useState("");
-  const [holderName, setHolderName] = useState("");
-  const [errors, setErrors] = useState<RefundDestinationFieldErrors>({});
-  const [message, setMessage] = useState<StatusMessageState | null>(null);
-  const [pending, setPending] = useState(false);
+export function RefundDestinationForm(options: RefundDestinationOptions) {
+  const { errors, isNeeded, isPending, notice, setHolderName, setKind, setValue, submit, values } = useOrderRefundDestination(options);
   const formRef = useRef<HTMLFormElement>(null);
-  const refund = refunds.find(
-    (item) => item.status === "pending" && !item.hasDestination,
-  );
 
-  if (!refund) return null;
-
-  async function submit(refundId: OrderRefund["id"]) {
-    const parsed = refundDestinationInputSchema.safeParse({
-      holderName,
-      [kind]: value,
-    });
-
-    if (!parsed.success) {
-      // Commit the errors, then focus the first invalid field so a screen
-      // reader announces it with its error text.
-      flushSync(() =>
-        setErrors(refundDestinationFieldErrors(parsed.error.issues)),
-      );
-      focusFirstInvalidField(formRef.current);
-
-      return;
-    }
-    setErrors({});
-    setMessage(null);
-    setPending(true);
-    try {
-      await browserApi.orders.submitRefundDestination({
-        ...parsed.data,
-        orderId,
-        refundId,
-      });
-      await onSubmitted();
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setPending(false);
-    }
-  }
+  if (!isNeeded) return null;
 
   return (
     <AccountSurface className="form-card">
@@ -94,7 +31,7 @@ export function RefundDestinationForm({
         className="contents"
         onSubmit={(event) => {
           event.preventDefault();
-          void submit(refund.id);
+          submitWithFocus(formRef.current, submit);
         }}
         ref={formRef}
         validationBehavior="aria"
@@ -107,13 +44,8 @@ export function RefundDestinationForm({
           </p>
           <RadioGroup
             name="refund-destination-kind"
-            onChange={(next) => {
-              if (isDestinationKind(next)) {
-                setKind(next);
-                setErrors({});
-              }
-            }}
-            value={kind}
+            onChange={setKind}
+            value={values.kind}
           >
             <Label>نوع حساب</Label>
             <Radio value="sheba">
@@ -136,14 +68,14 @@ export function RefundDestinationForm({
           <FormField
             error={errors.value}
             isRequired
-            label={kind === "sheba" ? "شماره شبا" : "شماره کارت"}
+            label={values.kind === "sheba" ? "شماره شبا" : "شماره کارت"}
             name="refund-destination-value"
             onChange={setValue}
-            value={value}
+            value={values.value}
           >
             <FormInput
               dir="ltr"
-              inputMode={kind === "sheba" ? "text" : "numeric"}
+              inputMode={values.kind === "sheba" ? "text" : "numeric"}
             />
           </FormField>
           <FormField
@@ -152,20 +84,20 @@ export function RefundDestinationForm({
             label="نام صاحب حساب"
             name="refund-destination-holder"
             onChange={setHolderName}
-            value={holderName}
+            value={values.holderName}
           >
             <FormInput />
           </FormField>
-          <StatusRegion message={message} />
+          <StatusRegion message={notice} />
         </Card.Content>
         <Card.Footer>
           <Button
             className="w-full"
-            isDisabled={pending}
+            isDisabled={isPending}
             type="submit"
             variant="primary"
           >
-            {pending ? "در حال ثبت…" : "ثبت اطلاعات حساب"}
+            {isPending ? "در حال ثبت…" : "ثبت اطلاعات حساب"}
           </Button>
         </Card.Footer>
       </Form>

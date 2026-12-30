@@ -1,11 +1,8 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
-import type { StatusMessageState } from "@/shared/ui";
-
-import { browserApi, readableApiError } from "@/shared/lib/client";
 import { PageHeader, StatusMessage } from "@/shared/ui";
 
 import type { AddressPayload } from "./address.schema";
@@ -13,10 +10,11 @@ import type { AccountAddress } from "./profile.types";
 
 import { AddressList } from "./_address-list.comp.client";
 import { AddressFormDialog } from "./address-form-dialog.comp.client";
+import { useAccountAddresses } from "./addresses.feature.client";
 import { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
 
 export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
-  const [addresses, setAddresses] = useState(initial);
+  const { addresses, clearNotice, isSaving, notice, pendingAddressId, remove, save, setDefault } = useAccountAddresses(initial);
   const [editingAddress, setEditingAddress] = useState<AccountAddress | null>(
     null,
   );
@@ -24,80 +22,21 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
     null,
   );
   const [modalOpen, setModalOpen] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [pendingAddressId, setPendingAddressId] = useState<
-    AccountAddress["id"] | null
-  >(null);
-  const [message, setMessage] = useState<StatusMessageState | null>(null);
-
-  const refresh = useCallback(async () => {
-    try {
-      setAddresses(await browserApi.customers.listAddresses({}));
-      setMessage(null);
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    }
-  }, []);
 
   async function saveAddress(payload: AddressPayload) {
-    setPending(true);
-    setMessage(null);
-    try {
-      if (editingAddress) {
-        await browserApi.customers.updateAddress({
-          addressId: editingAddress.id,
-          ...payload,
-        });
-      } else {
-        await browserApi.customers.createAddress(payload);
-      }
-      setModalOpen(false);
-      setEditingAddress(null);
-      await refresh();
-      setMessage({ text: "نشانی با موفقیت ذخیره شد.", tone: "success" });
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setPending(false);
-    }
+    if (!(await save(editingAddress?.id ?? null, payload))) return;
+    setModalOpen(false);
+    setEditingAddress(null);
   }
 
   async function removeAddress() {
-    if (!deletingAddress) return;
-    setPendingAddressId(deletingAddress.id);
-    setMessage(null);
-    try {
-      await browserApi.customers.removeAddress({
-        addressId: deletingAddress.id,
-      });
-      setDeletingAddress(null);
-      await refresh();
-      setMessage({ text: "نشانی حذف شد.", tone: "success" });
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setPendingAddressId(null);
-    }
-  }
-
-  async function setDefault(addressId: AccountAddress["id"]) {
-    setPendingAddressId(addressId);
-    setMessage(null);
-    try {
-      await browserApi.customers.setDefaultAddress({ addressId });
-      await refresh();
-      setMessage({ text: "نشانی پیش‌فرض تغییر کرد.", tone: "success" });
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setPendingAddressId(null);
-    }
+    if (deletingAddress && (await remove(deletingAddress.id))) setDeletingAddress(null);
   }
 
   function openForm(address: AccountAddress | null) {
     setEditingAddress(address);
     setModalOpen(true);
-    setMessage(null);
+    clearNotice();
   }
 
   return (
@@ -113,8 +52,8 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
         title="نشانی‌های من"
       />
 
-      {message ? (
-        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
+      {notice ? (
+        <StatusMessage tone={notice.tone}>{notice.text}</StatusMessage>
       ) : null}
 
       <AddressList
@@ -132,9 +71,9 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
       <AddressFormDialog
         key={`${modalOpen}-${editingAddress?.id ?? "new"}`}
         address={editingAddress}
-        error={message?.tone === "danger" ? message.text : null}
+        error={notice?.tone === "danger" ? notice.text : null}
         isOpen={modalOpen}
-        isPending={pending}
+        isPending={isSaving}
         onOpenChange={setModalOpen}
         onSubmit={saveAddress}
       />

@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { StatusRegion } from "@/shared/ui";
 
-import type { PasswordSignIn } from "./_password-sign-in.hook.client";
+import type { PasswordSignIn } from "./_password-sign-in.feature.client";
 
 import { AuthField } from "./field.comp.client";
 import { PhoneField } from "./phone-field.comp.client";
@@ -14,27 +14,33 @@ import { AuthSubmitButton } from "./submit-button.comp.client";
 export type PasswordFormProps = {
   /** The password state from `usePasswordSignIn`; the card owns it. */
   passwordSignIn: PasswordSignIn;
-  returnUrl: string | null;
 };
 
-export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
+export function PasswordForm({ passwordSignIn }: PasswordFormProps) {
   const {
-    handlePasswordLogin,
-    isPasswordPending,
+    isPending,
+    notice,
     password,
-    passwordMessage,
-    passwordPhone,
+    phone,
+    resetHref,
     setPassword,
-    setPasswordPhone,
+    setPhone,
+    signIn,
   } = passwordSignIn;
 
   return (
-    <form className="grid gap-5" onSubmit={(e) => void handlePasswordLogin(e)}>
+    <form
+      className="grid gap-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void signIn();
+      }}
+    >
       <PhoneField
-        disabled={isPasswordPending}
+        disabled={isPending}
         label="شماره موبایل"
-        onChange={setPasswordPhone}
-        value={passwordPhone}
+        onChange={setPhone}
+        value={phone}
       />
 
       <div className="grid">
@@ -47,7 +53,7 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
             type: "password",
             value: password,
           }}
-          isDisabled={isPasswordPending}
+          isDisabled={isPending}
           isRequired
           label="رمز عبور"
           prefixIcon={<Lock className="size-5" />}
@@ -58,25 +64,19 @@ export function PasswordForm({ passwordSignIn, returnUrl }: PasswordFormProps) {
         <div className="flex justify-end">
           <Link
             className="text-muted pointer-fine:hover:text-foreground type-caption min-h-control-sm duration-fast ease-standard inline-flex items-center font-semibold transition-colors"
-            href={
-              returnUrl
-                ? `/auth/reset-password?return=${encodeURIComponent(returnUrl)}`
-                : "/auth/reset-password"
-            }
+            href={resetHref}
           >
             رمز را فراموش کرده‌اید؟
           </Link>
         </div>
         <StatusRegion
-          className={passwordMessage ? "mt-3" : undefined}
-          message={
-            passwordMessage ? { text: passwordMessage, tone: "danger" } : null
-          }
+          className={notice ? "mt-3" : undefined}
+          message={notice}
         />
       </div>
 
       <AuthSubmitButton
-        isPending={isPasswordPending}
+        isPending={isPending}
         pendingLabel="در حال ورود…"
         size="lg"
       >

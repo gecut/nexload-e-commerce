@@ -3,8 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./_context.hook.client";
 import { CatalogQuantityRuler } from "./_quantity-ruler.comp.client";
+import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./listing.feature.client";
 
 function render(qty: number, quantityOptions = [{ quantity: 6, savingPercent: 10 }, { quantity: 24, savingPercent: 30 }]) {
   return renderToStaticMarkup(

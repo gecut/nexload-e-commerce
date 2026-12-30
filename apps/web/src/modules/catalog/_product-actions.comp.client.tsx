@@ -5,13 +5,10 @@ import type { ReactNode } from "react";
 import { Button, cn } from "@heroui/react";
 import { Heart } from "@solar-icons/react-perf/category/like/Linear";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
-import { useState } from "react";
 import { match } from "ts-pattern";
 
-import type { StatusMessageState } from "@/shared/ui";
-
 import { cartFocusReturnProps, CheckoutLink } from "@/modules/carts";
-import { changeWishlist, readableApiError, useAccountGate, useWishlist } from "@/shared/lib/client";
+import { useWishlistHeart } from "@/shared/lib/client";
 import { StatusMessage, SubmitButton } from "@/shared/ui";
 
 import type { AwaitedProduct } from "./awaited.types";
@@ -41,41 +38,10 @@ export function ProductActions({
   productId,
   purchaseMessage,
 }: ProductActionsProps) {
-  const [wishPending, setWishPending] = useState(false);
-  const [wishMessage, setWishMessage] = useState<StatusMessageState | null>(
-    null,
-  );
-  const wished = useWishlist(productId);
-  const openAccountGate = useAccountGate();
+  const { isPending: isWishPending, isWished, notice: wishNotice, press: pressHeart } = useWishlistHeart(productId);
   const isOutOfStock = mode === "out-of-stock";
 
-  // After a sign-in the press still means «add», also when the member has the product on the list already.
-  async function setWished(next: boolean) {
-    setWishPending(true);
-    setWishMessage(null);
-    try {
-      const result = await changeWishlist(productId, next);
-
-      if (result === "signed-out") {
-        openAccountGate({ onSignedIn: () => void setWished(true), reason: "wishlist" });
-
-        return;
-      }
-      setWishMessage({
-        text:
-          result === "added"
-            ? "محصول به علاقه‌مندی‌ها اضافه شد."
-            : "محصول از علاقه‌مندی‌ها حذف شد.",
-        tone: "info",
-      });
-    } catch (error) {
-      setWishMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setWishPending(false);
-    }
-  }
-
-  const wishLabel = wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها";
+  const wishLabel = isWished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها";
 
   return (
     <div className="grid gap-3">
@@ -108,21 +74,21 @@ export function ProductActions({
         {/* Flat language: a soft surface-secondary square, one step darker on a fine-pointer hover. */}
         <Button
           aria-label={isOutOfStock ? undefined : wishLabel}
-          aria-pressed={wished}
+          aria-pressed={isWished}
           className={cn(
             "min-h-control-lg rounded-soft duration-fast ease-standard flex shrink-0 cursor-pointer items-center justify-center gap-2 transition-[background-color,color,scale] active:scale-[0.97]",
             isOutOfStock ? "flex-1 px-4" : "min-w-control-lg",
-            wished
+            isWished
               ? "tone-danger pointer-fine:hover:bg-danger/20"
               : "bg-surface-secondary text-muted pointer-fine:hover:bg-surface-tertiary pointer-fine:hover:text-danger",
           )}
-          isPending={wishPending}
-          onPress={() => void setWished(!wished)}
+          isPending={isWishPending}
+          onPress={() => void pressHeart()}
           variant="secondary"
         >
           <Heart
             aria-hidden="true"
-            className={cn("size-5.5", wished && "fill-danger text-danger")}
+            className={cn("size-5.5", isWished && "fill-danger text-danger")}
           />
           {isOutOfStock ? (
             <span className="type-body font-semibold">{wishLabel}</span>
@@ -132,9 +98,9 @@ export function ProductActions({
 
       {purchaseMessage}
 
-      {wishMessage ? (
-        <StatusMessage tone={wishMessage.tone}>
-          {wishMessage.text}
+      {wishNotice ? (
+        <StatusMessage tone={wishNotice.tone}>
+          {wishNotice.text}
         </StatusMessage>
       ) : null}
     </div>

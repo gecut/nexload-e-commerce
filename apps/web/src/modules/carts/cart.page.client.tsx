@@ -3,26 +3,14 @@
 import { Skeleton } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { match } from "ts-pattern";
 
-import { formatNumber, loginRedirect } from "@/shared/lib";
-import { browserApi, readableApiError, useAccountGate } from "@/shared/lib/client";
+import { formatNumber } from "@/shared/lib";
 import { LatePart, TextButton } from "@/shared/ui";
 
 import { CartCheckoutBar } from "./_checkout-bar.comp.client";
-import {
-  type CartDiscount,
-  cartQuoteKey,
-  currentCartDiscount,
-  requestCartDiscount,
-} from "./_discount.service";
 import { CartLoadError } from "./_load-error.comp";
-import { useCartRowErrors } from "./_row-errors.hook";
-import { cartSavings } from "./_savings.util";
-import { cartView } from "./_view.util";
-import { useCart } from "./cart.provider.client";
+import { type CartPageInitial, useCartPage } from "./cart.feature.client";
 import { CartEmptyState, type CartEmptyStateProps } from "./empty-state.comp";
 import { CartItemRow } from "./item-row.comp.client";
 import { CartOrderSummary } from "./order-summary.comp.client";
@@ -35,8 +23,7 @@ const titleClass = "type-section-title lg:type-page-title text-foreground";
 
 export type CartPageProps = {
   categories: CartEmptyStateProps["categories"];
-  /** `isEmpty`: the visitor has no cart cookie, so the empty cart is known before any script runs. */
-  initial: { isAuthenticated: boolean; isEmpty: boolean };
+  initial: CartPageInitial;
   /** Store-wide purchase terms from the CMS, shown under the checkout action. */
   notes: readonly string[];
 };
@@ -46,57 +33,12 @@ export type CartPageProps = {
  * beside a soft summary panel that sticks on large screens, and a sticky bar below them.
  */
 export function CartPage({ categories, initial, notes }: CartPageProps) {
-  const {
-    cart,
-    clearCart,
-    flushPendingUpdates,
-    itemCount,
-    pendingItemIds,
-    refreshCart,
-    removeItem,
-    status,
-    updateQuantity,
-  } = useCart();
-
-  const [discount, setDiscount] = useState<CartDiscount | null>(null);
-  const [discountCode, setDiscountCode] = useState("");
-  const [discountPending, setDiscountPending] = useState(false);
+  const { cart, checkout, clear, discount, itemCount, lines, payable, reload, savings, view } = useCartPage(initial);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
-  const [clearError, setClearError] = useState<string | null>(null);
-  const rows = useCartRowErrors();
-  const router = useRouter();
-  const openAccountGate = useAccountGate();
-
-  async function applyDiscount(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!cart) return;
-    const code = discountCode.trim();
-    setDiscountPending(true);
-    try {
-      setDiscount(
-        await requestCartDiscount(code, cartQuoteKey(cart), {
-          flushPendingUpdates,
-          quote: (value) =>
-            browserApi.cart.quote(value ? { discountCode: value } : {}),
-          readableError: readableApiError,
-        }),
-      );
-    } finally {
-      setDiscountPending(false);
-    }
-  }
 
   async function handleClearCart() {
-    match(await clearCart())
-      .with({ ok: true }, () => {
-        setClearError(null);
-        setIsClearDialogOpen(false);
-      })
-      .with({ ok: false }, ({ message }) => setClearError(message))
-      .exhaustive();
+    if (await clear.run()) setIsClearDialogOpen(false);
   }
-
-  const view = status === "idle" && initial.isEmpty ? "empty" : cartView(status, cart?.items.length ?? 0);
 
   if (view === "loading") {
     return (
@@ -136,7 +78,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
     return (
       <CartLoadError
         className="site-container page-loading-min-height pt-header-clear pb-section flex flex-col items-center justify-center gap-4 text-center"
-        onRetry={() => void refreshCart()}
+        onRetry={() => void reload()}
       />
     );
   }
@@ -144,23 +86,6 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
   if (view === "empty" || !cart) {
     return <CartEmptyState categories={categories} />;
   }
-
-  const shownDiscount = currentCartDiscount(discount, cartQuoteKey(cart));
-  const isClearingAll = pendingItemIds.has("all");
-  const checkoutHref = initial.isAuthenticated
-    ? "/checkout"
-    : loginRedirect("/checkout");
-
-  // A guest signs in inside the account gate, then goes on to the checkout with the cart flushed.
-  function guestCheckout() {
-    openAccountGate({
-      onSignedIn: () => {
-        void flushPendingUpdates().then(() => router.push("/checkout"));
-      },
-      reason: "checkout",
-    });
-  }
-  const payable = shownDiscount?.applied?.discountedSubtotal ?? cart.subtotal;
 
   return (
     <div className="page-loading-min-height pt-header-clear pb-section">
@@ -175,7 +100,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
             <span aria-hidden="true">·</span>
             <TextButton
               className="pointer-fine:hover:text-danger min-h-control-sm duration-fast ease-standard inline-flex cursor-pointer items-center transition-colors"
-              isDisabled={isClearingAll}
+              isDisabled={clear.isPending}
               onPress={() => setIsClearDialogOpen(true)}
               type="button"
             >
@@ -188,30 +113,17 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
           <div className="grid gap-6 lg:col-span-8">
             {/* Flat language: space separates the lines, not cards or hairlines. */}
             <ul aria-label="کالاهای سبد" className="grid gap-8">
-              {cart.items.map((item) => {
-                const isItemPending =
-                  pendingItemIds.has(item.variant.id) ||
-                  pendingItemIds.has(item.id);
-
-                return (
-                  <li key={String(item.id)}>
-                    <CartItemRow
-                      error={rows.errorOf(item.id)}
-                      isPending={isItemPending}
-                      item={item}
-                      onRemoveItem={(itemId, variantId) =>
-                        void rows.track(itemId, removeItem(itemId, variantId))
-                      }
-                      onUpdateQuantity={(variantId, quantity, itemId) =>
-                        void rows.track(
-                          item.id,
-                          updateQuantity(variantId, quantity, itemId),
-                        )
-                      }
-                    />
-                  </li>
-                );
-              })}
+              {lines.map(({ error, isPending, item, remove, setQuantity }) => (
+                <li key={String(item.id)}>
+                  <CartItemRow
+                    error={error}
+                    isPending={isPending}
+                    item={item}
+                    onQuantityChange={setQuantity}
+                    onRemove={remove}
+                  />
+                </li>
+              ))}
             </ul>
 
             <Link
@@ -226,17 +138,10 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
           {/* The column itself sticks: a sticky child of a column only as tall as the child never moves. */}
           <div className="lg:sticky lg:top-header-sticky lg:col-span-4">
             <CartOrderSummary
-              applyDiscount={applyDiscount}
-              appliedDiscount={shownDiscount?.applied ?? null}
-              checkoutHref={checkoutHref}
-              discountCode={discountCode}
-              discountPending={discountPending}
-              feedback={shownDiscount?.feedback ?? null}
-              flushPendingUpdates={flushPendingUpdates}
+              checkout={checkout}
+              discount={discount}
               notes={notes}
-              onSignInCheckout={guestCheckout}
-              savings={cartSavings(cart.items)}
-              setDiscountCode={setDiscountCode}
+              savings={savings}
               subtotal={cart.subtotal}
               totalQuantity={itemCount}
             />
@@ -244,23 +149,18 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
         </div>
       </div>
 
-      <CartCheckoutBar
-        checkoutHref={checkoutHref}
-        flushPendingUpdates={flushPendingUpdates}
-        onSignInCheckout={guestCheckout}
-        payable={payable}
-      />
+      <CartCheckoutBar checkout={checkout} payable={payable} />
 
       {/* Confirmation Dialog for Safe Cart Clearing */}
       <LatePart isOpen={isClearDialogOpen} load={loadClearDialog} onUnavailable={() => setIsClearDialogOpen(false)}>
         {(CartClearDialog) => (
           <CartClearDialog
-            error={clearError}
+            error={clear.error}
             isOpen={isClearDialogOpen}
-            isPending={isClearingAll}
+            isPending={clear.isPending}
             onConfirm={handleClearCart}
             onOpenChange={(isOpen) => {
-              setClearError(null);
+              clear.dismissError();
               setIsClearDialogOpen(isOpen);
             }}
           />

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { formatNumber } from "@/shared/lib";
 import { CdnImage, Money, SectionHeader } from "@/shared/ui";
 
-import type { CheckoutCart } from "./_state.service";
+import type { CheckoutCart } from "./_state.types";
 
 type CheckoutItemsReviewProps = {
   cart: CheckoutCart;

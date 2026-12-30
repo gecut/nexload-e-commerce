@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/shared/ui";
 
 import type { AwaitedCatalogFacets } from "./awaited.types";
 
-import { AddressState } from "./_address-state.comp.client";
+import { AddressState } from "./_address-state.provider.client";
 
 type ListingHeadingProps = { categories: AwaitedCatalogFacets["categories"] };
 

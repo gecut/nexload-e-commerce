@@ -2,13 +2,13 @@
 
 import { Button } from "@heroui/react";
 
+import { resultSummary } from "./_result-summary.util";
+import { catalogSortOptions } from "./_sort-options.constants";
 import {
   useCatalogCommands,
   useCatalogData,
   useCatalogStatus,
-} from "./_context.hook.client";
-import { resultSummary } from "./_result-summary.util";
-import { catalogSortOptions } from "./_sort-options.constants";
+} from "./listing.feature.client";
 
 /** The results head: the count, summarising the quantity and category steps above, on the start side; sort as chips on the end side. It shares its height with the filter column head; space, not a hairline, sets it off from the grid. */
 export function CatalogToolbar() {

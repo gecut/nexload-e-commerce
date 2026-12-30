@@ -3,32 +3,26 @@
 import type { FocusEvent, FormEvent, KeyboardEvent, MouseEvent } from "react";
 
 import { SearchField } from "@heroui/react";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Autocomplete } from "react-aria-components";
 import { match, P } from "ts-pattern";
 
-import { catalogResultsHref, catalogResultsPath } from "@/shared/lib";
+import { catalogResultsPath } from "@/shared/lib";
 
 import type { SearchCategory } from "./_category-tiles.comp";
 import type { SuggestionState } from "./_suggestions.util";
 
 import { SearchAnnouncement, SearchBody } from "./_body.comp.client";
-import { desktopFieldGroupClassName, desktopFieldIconClassName, desktopFieldInputClassName } from "./_desktop-field.constants";
+import { desktopFieldGroupClassName, desktopFieldIconClassName, desktopFieldInputClassName } from "./_desktop-field-look.constants";
 import {
   closedPanel,
   dismissToField,
   nextPanel,
   type PanelEvent,
 } from "./_panel.util";
-import {
-  addRecentSearch,
-  clearRecentSearches,
-  readRecentSearches,
-} from "./_recent-searches.util";
 import { useSearchShortcut } from "./_shortcut.hook.client";
-import { useSuggestions } from "./_suggestions.hook.client";
 import { isVisible } from "./_visibility.util";
+import { useSearchField } from "./field.feature.client";
 
 export type DesktopSearchProps = {
   categories: readonly SearchCategory[];
@@ -59,20 +53,17 @@ const viewOf = (state: SuggestionState) =>
  * it: `/`, ⌘K, Ctrl+K, Tab and typing open it instantly.
  */
 export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
-  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState(takeOver?.query ?? "");
   const [panel, setPanel] = useState(closedPanel);
-  const [recent, setRecent] = useState<string[]>([]);
-  const state = useSuggestions(query, 6);
+  const { chooseSuggestion, query, recent, setQuery, submit, suggestions: state } = useSearchField({ initialQuery: takeOver?.query, pageSize: 6 });
   const view = viewOf(state);
   const isOpen =
     panel.open &&
-    (view === "results" || recent.length > 0 || categories.length > 0);
+    (view === "results" || recent.terms.length > 0 || categories.length > 0);
 
   // Whether it opens, and with or without motion, is decided in `nextPanel`.
   const send = (event: PanelEvent) => {
-    if (!panel.open) setRecent(readRecentSearches());
+    if (!panel.open) recent.read();
     setPanel((current) => nextPanel(current, event));
   };
 
@@ -136,12 +127,8 @@ export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    const term = query.trim();
-
-    addRecentSearch(term);
+    submit();
     send({ type: "dismiss" });
-    router.push(term === "" ? "/shop" : catalogResultsHref({ q: term }));
   };
 
   // Rows and tiles are links: following one closes the panel, and a suggestion also saves the query.
@@ -149,7 +136,7 @@ export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
     const target = event.target as Element;
 
     if (target.closest("a[href]") === null) return;
-    if (target.closest('[role="option"]') !== null) addRecentSearch(query);
+    if (target.closest('[role="option"]') !== null) chooseSuggestion();
 
     send({ type: "leave" });
   };
@@ -210,8 +197,7 @@ export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
               <SearchBody
                 categories={categories}
                 onClearRecent={() => {
-                  clearRecentSearches();
-                  setRecent([]);
+                  recent.clear();
                   inputRef.current?.focus();
                 }}
                 onPickRecent={(term) => {
@@ -219,7 +205,7 @@ export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
                   inputRef.current?.focus();
                 }}
                 query={query}
-                recent={recent}
+                recent={recent.terms}
                 state={state}
                 variant="panel"
               />

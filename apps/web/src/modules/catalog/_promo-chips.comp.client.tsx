@@ -2,9 +2,9 @@
 
 import { CheckboxGroup } from "@heroui/react";
 
-import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./_context.hook.client";
 import { TagChip } from "./_tag-chip.comp.client";
 import { promoTags } from "./_tag-groups.util";
+import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./listing.feature.client";
 
 /**
  * The promotional tags as quick chips under the toolbar (owner decision 2026-12-09): «پرفروش»,

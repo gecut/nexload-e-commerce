@@ -2,7 +2,7 @@
 
 import { StatusRegion } from "@/shared/ui";
 
-import type { OtpSignIn } from "./_otp-sign-in.hook.client";
+import type { OtpSignIn } from "./_otp-sign-in.feature.client";
 
 import { AuthCodeField } from "./code-field.comp.client";
 import { PhoneField } from "./phone-field.comp.client";
@@ -16,40 +16,43 @@ export type OtpFormProps = {
 /** The two OTP steps: the phone number, then the code, which verifies itself once complete. */
 export function OtpForm({ otp }: OtpFormProps) {
   const {
+    changeCode,
     code,
-    countdown,
-    handleCodeChange,
-    handleRequestOtp,
-    handleResendOtp,
-    handleVerifyOtp,
-    isOtpPending,
-    otpMessage,
-    otpStep,
+    isPending,
+    notice,
     phone,
+    requestCode,
+    resendCode,
+    secondsLeft,
     setPhone,
+    step,
+    verify,
   } = otp;
-  const message = otpMessage
-    ? { text: otpMessage, tone: "danger" as const }
-    : null;
 
-  return otpStep === "phone" ? (
-    <form className="grid gap-5" onSubmit={(e) => void handleRequestOtp(e)}>
+  return step === "phone" ? (
+    <form
+      className="grid gap-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void requestCode();
+      }}
+    >
       {/* The field and its error share one block: an empty live region adds no gap. */}
       <div className="grid">
         <PhoneField
-          disabled={isOtpPending}
+          disabled={isPending}
           label="شماره موبایل"
           onChange={setPhone}
           value={phone}
         />
         <StatusRegion
-          className={message ? "mt-3" : undefined}
-          message={message}
+          className={notice ? "mt-3" : undefined}
+          message={notice}
         />
       </div>
 
       <AuthSubmitButton
-        isPending={isOtpPending}
+        isPending={isPending}
         pendingLabel="در حال ارسال کد…"
         size="lg"
       >
@@ -60,17 +63,17 @@ export function OtpForm({ otp }: OtpFormProps) {
     <div className="grid gap-5">
       <AuthCodeField
         code={code}
-        countdown={countdown}
-        error={otpMessage}
+        countdown={secondsLeft}
+        error={notice?.text ?? null}
         id="otp-input"
-        isPending={isOtpPending}
-        onChange={handleCodeChange}
-        onResend={() => void handleResendOtp()}
+        isPending={isPending}
+        onChange={changeCode}
+        onResend={() => void resendCode()}
       />
 
       <AuthSubmitButton
-        isPending={isOtpPending}
-        onPress={() => void handleVerifyOtp(code)}
+        isPending={isPending}
+        onPress={() => void verify()}
         pendingLabel="در حال بررسی کد…"
         size="lg"
       >

@@ -15,7 +15,7 @@ import {
   TomanIcon,
 } from "@/shared/ui";
 
-import type { CartItemData } from "./cart.provider.client";
+import type { CartItemData } from "./_state.types";
 
 import { lineDiscountText } from "./_line-discount.util";
 import { nextTierHint } from "./_next-tier.util";
@@ -25,15 +25,8 @@ export type CartItemRowProps = {
   error?: string | null;
   isPending: boolean;
   item: CartItemData;
-  onRemoveItem: (
-    itemId: CartItemData["id"],
-    variantId?: CartItemData["variant"]["id"],
-  ) => void;
-  onUpdateQuantity: (
-    variantId: CartItemData["variant"]["id"],
-    quantity: number,
-    itemId?: CartItemData["id"],
-  ) => void;
+  onQuantityChange: (next: number) => void;
+  onRemove: () => void;
 };
 
 /**
@@ -45,8 +38,8 @@ export function CartItemRow({
   error = null,
   isPending,
   item,
-  onRemoveItem,
-  onUpdateQuantity,
+  onQuantityChange,
+  onRemove,
 }: CartItemRowProps) {
   const hint = nextTierHint(item);
   const discountText = lineDiscountText(item);
@@ -89,7 +82,7 @@ export function CartItemRow({
             aria-label={`حذف ${item.product.title} از سبد`}
             className="text-muted pointer-fine:hover:text-danger size-control-sm rounded-soft duration-fast ease-standard grid shrink-0 cursor-pointer place-items-center transition-colors"
             isDisabled={isPending}
-            onPress={() => onRemoveItem(item.id, item.variant.id)}
+            onPress={() => onRemove()}
             type="button"
           >
             <TrashBinTrash aria-hidden="true" className="size-4.5" />
@@ -141,10 +134,8 @@ export function CartItemRow({
           <QuantityStepper
             isDisabled={isPending}
             label={`تعداد ${item.product.title}`}
-            onChange={(next) =>
-              onUpdateQuantity(item.variant.id, next, item.id)
-            }
-            onRemove={() => onRemoveItem(item.id, item.variant.id)}
+            onChange={onQuantityChange}
+            onRemove={onRemove}
             value={item.quantity}
           />
           <p className="type-body text-foreground inline-flex items-center gap-1 font-semibold tabular-nums">
@@ -170,9 +161,7 @@ export function CartItemRow({
           <TextButton
             className="text-accent min-h-control-sm inline-flex shrink-0 cursor-pointer items-center gap-1 font-semibold"
             isDisabled={isPending}
-            onPress={() =>
-              onUpdateQuantity(item.variant.id, hint.targetQuantity, item.id)
-            }
+            onPress={() => onQuantityChange(hint.targetQuantity)}
             type="button"
           >
             رساندن به {formatNumber(hint.targetQuantity)} عدد

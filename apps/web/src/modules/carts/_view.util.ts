@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 
-import type { CartStatus } from "./_state.service";
+import type { CartStatus } from "./_state.types";
 
 export type CartView = "empty" | "error" | "items" | "loading";
 

@@ -4,12 +4,10 @@ import type { FormEvent, KeyboardEvent, MouseEvent } from "react";
 
 import { cn } from "@heroui/styles";
 import { useMediaQuery } from "@reactuses/core/useMediaQuery";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FocusScope, useIsSSR } from "react-aria";
 import { createPortal } from "react-dom";
 
-import { catalogResultsHref } from "@/shared/lib";
 import { useOverlay } from "@/shared/ui";
 
 import type { SearchCategory } from "./_category-tiles.comp";
@@ -21,11 +19,6 @@ import {
   type SheetOpenedBy,
 } from "./_close-focus.util";
 import { handOffFocus } from "./_focus-handoff.util";
-import {
-  addRecentSearch,
-  clearRecentSearches,
-  readRecentSearches,
-} from "./_recent-searches.util";
 import { SearchSheetField } from "./_sheet-field.comp.client";
 import {
   swallowGhostClick,
@@ -33,7 +26,7 @@ import {
 } from "./_sheet-trigger.hook.client";
 import { SearchSheetView } from "./_sheet-view.comp.client";
 import { sheetViewOf } from "./_sheet-view.util";
-import { useSuggestions } from "./_suggestions.hook.client";
+import { useSearchField } from "./field.feature.client";
 
 export type MobileSearchSheetProps = {
   categories: readonly SearchCategory[];
@@ -52,7 +45,6 @@ const EXIT_MS = 160;
  * keyboard or screen-reader close (`restoresFocusOnClose`): after a tap it would reopen the keyboard.
  */
 export function MobileSearchSheet({ categories, pathname }: MobileSearchSheetProps) {
-  const router = useRouter();
   const isSSR = useIsSSR();
   const isDesktop = useMediaQuery("(min-width: 1024px)", false);
   const { closeOverlay, isOpen, openOverlay } = useOverlay();
@@ -66,10 +58,8 @@ export function MobileSearchSheet({ categories, pathname }: MobileSearchSheetPro
   const openedByRef = useRef<SheetOpenedBy>("pointer");
   // Set by the sheet's own closes; anything else that closes it (the Back button) leaves it null.
   const closedByRef = useRef<null | SheetClosedBy>(null);
-  const [query, setQuery] = useState("");
-  const [recent, setRecent] = useState<string[]>([]);
   const [bodyShown, setBodyShown] = useState(false);
-  const state = useSuggestions(query, 8);
+  const { chooseSuggestion, query, recent, setQuery, submit, suggestions: state } = useSearchField({ pageSize: 8 });
 
   if (open && !bodyShown) setBodyShown(true);
 
@@ -85,7 +75,7 @@ export function MobileSearchSheet({ categories, pathname }: MobileSearchSheetPro
       openedByRef.current = by;
       closedByRef.current = null;
       openedOnRef.current = pathname;
-      setRecent(readRecentSearches());
+      recent.read();
       setQuery(trigger instanceof HTMLInputElement ? trigger.value : "");
       // The sheet grows out of what opened it (`.search-sheet` in globals.css).
       const origin = trigger.getBoundingClientRect();
@@ -168,12 +158,8 @@ export function MobileSearchSheet({ categories, pathname }: MobileSearchSheetPro
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    const term = query.trim();
-
-    addRecentSearch(term);
     leave();
-    router.push(term === "" ? "/shop" : catalogResultsHref({ q: term }));
+    submit();
   };
 
   // Rows, tiles and the see-all link are links: following one closes the sheet, and a row also saves the query.
@@ -181,7 +167,7 @@ export function MobileSearchSheet({ categories, pathname }: MobileSearchSheetPro
     const target = event.target as Element;
 
     if (target.closest("a[href]") === null) return;
-    if (target.closest('[role="option"]') !== null) addRecentSearch(query);
+    if (target.closest('[role="option"]') !== null) chooseSuggestion();
 
     leave();
   };
@@ -228,8 +214,7 @@ export function MobileSearchSheet({ categories, pathname }: MobileSearchSheetPro
                   <SearchBody
                     categories={categories}
                     onClearRecent={() => {
-                      clearRecentSearches();
-                      setRecent([]);
+                      recent.clear();
                       inputRef.current?.focus();
                     }}
                     onPickRecent={(term) => {
@@ -237,7 +222,7 @@ export function MobileSearchSheet({ categories, pathname }: MobileSearchSheetPro
                       inputRef.current?.focus();
                     }}
                     query={query}
-                    recent={recent}
+                    recent={recent.terms}
                     state={state}
                     variant="sheet"
                   />

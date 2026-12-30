@@ -4,12 +4,12 @@ import type { ReactNode } from "react";
 
 import { useLayoutEffect } from "react";
 
-import type { CatalogData } from "./_context.hook.client";
 import type { CatalogAction, CatalogState } from "./_state.util";
+import type { CatalogData } from "./listing.feature.client";
 
-import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./_context.hook.client";
 import { useListingNavigation } from "./_navigation.provider.client";
 import { catalogHref, nextCatalogState } from "./_state.util";
+import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./listing.feature.client";
 
 type CatalogProviderProps = CatalogData & {
   /** The state of the address: from the server around the results, from the address itself around the filter panel. */

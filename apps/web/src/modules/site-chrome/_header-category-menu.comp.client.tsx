@@ -8,7 +8,7 @@ import { StandInButton } from "@/shared/ui";
 
 import type { CategoryMenuProps } from "./_category-menu.comp.client";
 
-import { menuTriggerClassName } from "./_menu-trigger.constants";
+import { menuTriggerClassName } from "./_menu-trigger-look.constants";
 
 const loadMenu = () => import("./_category-menu.comp.client").then((module) => module.CategoryMenu);
 

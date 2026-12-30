@@ -1,5 +1,8 @@
 export const PRICE_SLIDER_STEP_TOMAN = 5_000;
 
+/** The applied price filter; null leaves an end open. */
+export type PriceRange = { max: number | null; min: number | null };
+
 type PriceSliderValuesInput = {
   minimumAvailablePrice: number;
   maximumAvailablePrice: number;

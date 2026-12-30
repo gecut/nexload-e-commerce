@@ -4,7 +4,6 @@ import { Accordion, Button, cn } from "@heroui/react";
 import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
 
 import type { ContactChannelWithIcon } from "@/modules/contact-channels";
 
@@ -15,19 +14,7 @@ import { CmsRichText, Ltr, SectionHeader } from "@/shared/ui";
 import type { LandingData } from "./_data.types";
 
 import { FaqCategoryFilter } from "./_faq-category-filter.comp.client";
-
-type FaqCategory = {
-  id: string;
-  label: string;
-};
-
-const FAQ_CATEGORIES: readonly FaqCategory[] = [
-  { id: "all", label: "همه پرسش‌ها" },
-  { id: "shipping", label: "ارسال و تحویل" },
-  { id: "orders", label: "ثبت و پیگیری" },
-  { id: "pricing", label: "قیمت و خرید تعدادی" },
-  { id: "general", label: "عمومی" },
-] as const;
+import { useLandingFaqHub } from "./faq-hub.feature.client";
 
 export type FaqHubProps = {
   faqs: LandingData["faqs"];
@@ -86,23 +73,8 @@ function SupportCard({ className = "", supportChannel }: SupportCardProps) {
   );
 }
 
-export function FaqHub({ faqs, supportChannel }: FaqHubProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-
-  const availableCategories = useMemo(() => {
-    return FAQ_CATEGORIES.filter((cat) => {
-      if (cat.id === "all") return true;
-
-      return faqs.some((faq) => faq.category === cat.id);
-    });
-  }, [faqs]);
-
-  const filteredFaqs = useMemo(() => {
-    if (selectedCategory === "all") return faqs;
-    const matches = faqs.filter((faq) => faq.category === selectedCategory);
-
-    return matches.length > 0 ? matches : faqs;
-  }, [faqs, selectedCategory]);
+export function FaqHub({ faqs: allFaqs, supportChannel }: FaqHubProps) {
+  const { categories, category, faqs, setCategory } = useLandingFaqHub(allFaqs);
 
   return (
     <div className="gap-block grid grid-cols-1 lg:grid-cols-12">
@@ -113,11 +85,11 @@ export function FaqHub({ faqs, supportChannel }: FaqHubProps) {
           title="پرسش‌های پرتکرار"
         />
 
-        {availableCategories.length > 1 ? (
+        {categories.length > 1 ? (
           <FaqCategoryFilter
-            categories={availableCategories}
-            onChange={setSelectedCategory}
-            value={selectedCategory}
+            categories={categories}
+            onChange={setCategory}
+            value={category}
           />
         ) : null}
 
@@ -134,7 +106,7 @@ export function FaqHub({ faqs, supportChannel }: FaqHubProps) {
           className="flex flex-col gap-1"
           hideSeparator
         >
-          {filteredFaqs.map((faq, index) => {
+          {faqs.map((faq, index) => {
             const formattedIndex = formatPaddedNumber(index + 1, 2);
 
             return (

@@ -1,30 +1,15 @@
 "use client";
 
-import type { Key } from "@heroui/react";
-
 import { Button, Form, Modal } from "@heroui/react";
-import { useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useRef } from "react";
 
-import { sanitizePhoneNumber } from "@/modules/auth";
-import { focusFirstInvalidField, ModalCloseTrigger } from "@/shared/ui";
-import { findProvince } from "@nexload-sdk/persian/geo";
+import { ModalCloseTrigger, submitWithFocus } from "@/shared/ui";
 
-import type {
-  AddressFieldErrors,
-  AddressFormField,
-  AddressFormValues,
-  AddressPayload,
-} from "./address.schema";
+import type { AddressPayload } from "./address.schema";
 import type { AccountAddress } from "./profile.types";
 
 import { AddressFormFields } from "./_address-form-fields.comp.client";
-import {
-  addressFormFieldErrors,
-  addressFormSchema,
-  addressFormValues,
-  toAddressPayload,
-} from "./address.schema";
+import { useAccountAddressForm } from "./address-form.feature.client";
 
 export type AddressFormDialogProps = {
   address?: AccountAddress | null;
@@ -43,38 +28,8 @@ export function AddressFormDialog({
   onOpenChange,
   onSubmit,
 }: AddressFormDialogProps) {
-  const [form, setForm] = useState<AddressFormValues>(() =>
-    addressFormValues(address),
-  );
-  const [fieldErrors, setFieldErrors] = useState<AddressFieldErrors>({});
+  const form = useAccountAddressForm({ address, onSubmit });
   const formRef = useRef<HTMLFormElement>(null);
-
-  function update(field: AddressFormField, value: string) {
-    const next =
-      field === "recipientPhone" ? sanitizePhoneNumber(value) : value;
-
-    setForm((current) => ({ ...current, [field]: next }));
-    setFieldErrors((current) => ({ ...current, [field]: undefined }));
-  }
-
-  function selectProvince(key: Key | null) {
-    update("province", findProvince(String(key))?.nameFa ?? "");
-  }
-
-  function submit() {
-    const result = addressFormSchema.safeParse(form);
-
-    if (!result.success) {
-      // Commit the errors first, then move focus to the first invalid
-      // field, so a screen reader announces it with its error text.
-      flushSync(() => setFieldErrors(addressFormFieldErrors(result.error)));
-      focusFirstInvalidField(formRef.current);
-
-      return;
-    }
-
-    void onSubmit(toAddressPayload(result.data));
-  }
 
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
@@ -97,17 +52,11 @@ export function AddressFormDialog({
             className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
-              submit();
+              submitWithFocus(formRef.current, form.submit);
             }}
             validationBehavior="aria"
           >
-            <AddressFormFields
-              error={error}
-              fieldErrors={fieldErrors}
-              form={form}
-              onSelectProvince={selectProvince}
-              onUpdate={update}
-            />
+            <AddressFormFields error={error} form={form} />
             <Modal.Footer>
               <Button slot="close" variant="tertiary">
                 انصراف

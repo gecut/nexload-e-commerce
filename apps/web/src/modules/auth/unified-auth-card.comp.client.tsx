@@ -1,21 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { match } from "ts-pattern";
 
-import { authReturnParam, getSafeReturnUrl } from "@/shared/lib";
-import { useAddressParam } from "@/shared/lib/client";
 import { Ltr, TextButton } from "@/shared/ui";
 
 import { AuthHeading } from "./_heading.comp";
 import { OtpForm } from "./_otp-form.comp.client";
-import { useOtpSignIn } from "./_otp-sign-in.hook.client";
 import { PasswordForm } from "./_password-form.comp.client";
-import { usePasswordSignIn } from "./_password-sign-in.hook.client";
-import { useSignInCompletion } from "./_sign-in-completion.hook.client";
-
-/** `otp`: the SMS code, the main path that also signs up. `password`: for a visitor who set one. */
-type SignInMode = "otp" | "password";
+import { SkippedCartNotice } from "./_skipped-cart-notice.comp.client";
+import { useUnifiedAuthCard } from "./unified-auth-card.feature.client";
 
 const switchClassName =
   "text-accent inline-flex min-h-control-sm cursor-pointer items-center font-semibold";
@@ -25,27 +18,15 @@ const switchClassName =
  * second tab of equal weight. The title follows the step, so the visitor always reads what to do now.
  */
 export function UnifiedAuthCard() {
-  const asked: SignInMode = useAddressParam("tab") === "password" ? "password" : "otp";
-  const [chosen, setMode] = useState<SignInMode | null>(null);
-  const mode = chosen ?? asked;
-  const returnUrl = getSafeReturnUrl(useAddressParam(authReturnParam));
+  const { mode, otp, passwordSignIn, skippedCart, switchTo } = useUnifiedAuthCard();
 
-  const { completeSignIn, skippedCartNotice } = useSignInCompletion();
-  // Both flows keep their state here, so switching back keeps what was typed.
-  const otp = useOtpSignIn({ completeSignIn, returnUrl });
-  const passwordSignIn = usePasswordSignIn({ completeSignIn, returnUrl });
-
-  function switchTo(next: SignInMode) {
-    setMode(next);
-    otp.setOtpMessage(null);
-    passwordSignIn.setPasswordMessage(null);
+  if (skippedCart) {
+    return <SkippedCartNotice items={skippedCart.items} onContinue={skippedCart.proceed} />;
   }
-
-  if (skippedCartNotice) return skippedCartNotice;
 
   return match(mode)
     .with("otp", () =>
-      otp.otpStep === "phone" ? (
+      otp.step === "phone" ? (
         <>
           <AuthHeading
             description="کد تأیید به این شماره پیامک می‌شود. اگر حساب نداشته باشید، با همین شماره ساخته می‌شود."
@@ -77,8 +58,8 @@ export function UnifiedAuthCard() {
                 پیامک شد.{" "}
                 <TextButton
                   className={switchClassName}
-                  isDisabled={otp.isOtpPending}
-                  onPress={otp.handleEditPhone}
+                  isDisabled={otp.isPending}
+                  onPress={otp.editPhone}
                   type="button"
                 >
                   ویرایش شماره
@@ -99,7 +80,7 @@ export function UnifiedAuthCard() {
           title="ورود با رمز عبور"
         />
         <div className="grid gap-6">
-          <PasswordForm passwordSignIn={passwordSignIn} returnUrl={returnUrl} />
+          <PasswordForm passwordSignIn={passwordSignIn} />
           <p className="type-caption text-muted text-center">
             رمز ندارید؟{" "}
             <TextButton

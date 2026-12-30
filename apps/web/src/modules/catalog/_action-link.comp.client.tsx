@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import type { CatalogAction } from "./_state.util";
 
-import { useCatalogCommands } from "./_context.hook.client";
+import { useCatalogCommands } from "./listing.feature.client";
 
 type CatalogActionLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onClick"> & {
   action: CatalogAction;

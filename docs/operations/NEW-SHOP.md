@@ -61,7 +61,11 @@ pnpm --filter web assets:build
 
 Commit the sources, `apps/web/public/_assets` and the manifest. More in [IMAGE-GUIDELINES.md](../architecture/IMAGE-GUIDELINES.md).
 
-## 5. Texts in code
+## 5. A look of its own
+
+The features of the shops are the same; the look is not. In `apps/web` the two stand in different files, so a new design of any size rewrites only the files of the look and keeps every feature and its tests: [STOREFRONT-FEATURES.md](../architecture/STOREFRONT-FEATURES.md) says which files, and lists the features that a page must keep.
+
+## 6. Texts in code
 
 The home page is closed: staff change the order, the variant and the visibility of its sections and the photo of the banner, and nothing else. Its words are code:
 
@@ -73,7 +77,7 @@ The home page is closed: staff change the order, the variant and the visibility 
 
 Legal texts, questions, contact channels, menu and articles are content of the panel.
 
-## 6. Addresses and secrets
+## 7. Addresses and secrets
 
 Copy the `.env.example` of the root and fill it in; those of the apps are for work on a machine. `docker-compose.prod.yml` is written for Dokploy (type Compose): it says at its top which service gets which domain and port. It stops with the name of the variable when a required one is missing, except for `CMS_SERVICE_AUTHORIZATION`, which you can fill only after step 7 of the release. These belong to the shop and have no default:
 
@@ -85,7 +89,7 @@ Copy the `.env.example` of the root and fill it in; those of the apps are for wo
 
 In GitHub run the workflow "Mirror Base Images" once by hand: the images are built from its copies. Set the secret `DOKPLOY_DEPLOY_WEBHOOK_URL` when a push to `main` should deploy. Then set two repository variables. `NEXT_PUBLIC_API_URL` (for example `https://api.example.com/rpc`) is built into the web image, and the workflow that publishes the images stops without it. `SITE_URL` (the public address of the shop) stands in the pages of the image until the running storefront has filled them; without it they name `http://localhost:3000` for those first seconds. Statistics are optional: [ANALYTICS.md](./ANALYTICS.md).
 
-## 7. Data
+## 8. Data
 
 Follow [V2-RELEASE.md](./V2-RELEASE.md) with an empty database. The levels of the seed:
 
@@ -95,7 +99,7 @@ Follow [V2-RELEASE.md](./V2-RELEASE.md) with an empty database. The levels of th
 
 The phone number and the e-mail address that `essential` writes are placeholders. Change them in the panel before the shop opens, with the shipping prices, the legal texts, the return rules, the SMS provider and the payment method.
 
-## 8. Check
+## 9. Check
 
 ```bash
 pnpm brand:check

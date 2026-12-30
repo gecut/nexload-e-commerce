@@ -1,0 +1,119 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { match } from "ts-pattern";
+
+import { loginRedirect } from "@/shared/lib";
+import { browserApi, readableApiError, useAccountGate } from "@/shared/lib/client";
+
+import { type CartDiscount, cartQuoteKey, currentCartDiscount, requestCartDiscount } from "./_discount.service";
+import { useCartLines } from "./_lines.feature.client";
+import { cartSavings } from "./_savings.util";
+import { cartView } from "./_view.util";
+import { useCart } from "./cart.provider.client";
+
+/** `isEmpty`: the visitor has no cart cookie, so the empty cart is known before any script runs. */
+export type CartPageInitial = { isAuthenticated: boolean; isEmpty: boolean };
+
+export type CartPageFeature = ReturnType<typeof useCartPage>;
+
+/** The cart page: the lines, emptying the cart, a discount code and the way to the checkout. */
+export function useCartPage(initial: CartPageInitial) {
+  const { cart, clearCart, flushPendingUpdates, itemCount, pendingItemIds, refreshCart, status } = useCart();
+  const lines = useCartLines();
+  const [discount, setDiscount] = useState<CartDiscount | null>(null);
+  const [discountCode, setDiscountCode] = useState("");
+  const [isDiscountPending, setDiscountPending] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
+  const router = useRouter();
+  const openAccountGate = useAccountGate();
+  const shownDiscount = cart && currentCartDiscount(discount, cartQuoteKey(cart));
+
+  async function applyDiscount() {
+    if (!cart) return;
+    const code = discountCode.trim();
+    setDiscountPending(true);
+    try {
+      setDiscount(
+        await requestCartDiscount(code, cartQuoteKey(cart), {
+          flushPendingUpdates,
+          quote: (value) =>
+            browserApi.cart.quote(value ? { discountCode: value } : {}),
+          readableError: readableApiError,
+        }),
+      );
+    } finally {
+      setDiscountPending(false);
+    }
+  }
+
+  /** True when the cart is empty now. */
+  async function clear(): Promise<boolean> {
+    return match(await clearCart())
+      .with({ ok: true }, () => {
+        setClearError(null);
+
+        return true;
+      })
+      .with({ ok: false }, ({ message }) => {
+        setClearError(message);
+
+        return false;
+      })
+      .exhaustive();
+  }
+
+  /** For a press on the link to the checkout: true when the browser may follow the link. */
+  function followCheckout(): boolean {
+    if (initial.isAuthenticated) {
+      void flushPendingUpdates();
+
+      return true;
+    }
+    // A guest signs in inside the account gate, then goes on to the checkout with the cart flushed.
+    openAccountGate({
+      onSignedIn: () => {
+        void flushPendingUpdates().then(() => router.push("/checkout"));
+      },
+      reason: "checkout",
+    });
+
+    return false;
+  }
+
+  return {
+    cart,
+    checkout: {
+      follow: followCheckout,
+      /** Leads a guest to the sign-in page when no script runs. */
+      href: initial.isAuthenticated ? "/checkout" : loginRedirect("/checkout"),
+      needsSignIn: !initial.isAuthenticated,
+    },
+    clear: {
+      dismissError: () => setClearError(null),
+      error: clearError,
+      isPending: pendingItemIds.has("all"),
+      run: clear,
+    },
+    discount: {
+      /** The discount the server quoted for the cart as it is now. */
+      applied: shownDiscount?.applied ?? null,
+      apply: applyDiscount,
+      canApply: discountCode.trim() !== "",
+      /** The text in the discount field. */
+      code: discountCode,
+      /** The answer to the last discount request. */
+      feedback: shownDiscount?.feedback ?? null,
+      isPending: isDiscountPending,
+      setCode: setDiscountCode,
+    },
+    itemCount,
+    lines,
+    payable: shownDiscount?.applied?.discountedSubtotal ?? cart?.subtotal ?? 0,
+    reload: refreshCart,
+    /** What the sales and the quantity tiers already take off the normal prices of the lines. */
+    savings: cartSavings(cart?.items ?? []),
+    view: status === "idle" && initial.isEmpty ? ("empty" as const) : cartView(status, cart?.items.length ?? 0),
+  };
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import type { CartData, CartVariantId } from "./_state.service";
+import type { CartData, CartVariantId } from "./_state.types";
 
 import { createCartLineQueue } from "./_sync.service";
 

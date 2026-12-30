@@ -7,7 +7,7 @@ import { AuthCodeField, AuthField } from "@/modules/auth";
 import { formatMobile } from "@/shared/lib";
 import { Ltr } from "@/shared/ui";
 
-import type { PasswordChange } from "./_password-change.hook.client";
+import type { PasswordChange } from "./password-change.feature.client";
 
 import { ChangeActions } from "./_change-actions.comp.client";
 import { PasswordProof } from "./_password-proof.comp.client";

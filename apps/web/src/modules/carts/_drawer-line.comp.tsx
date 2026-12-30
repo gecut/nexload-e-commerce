@@ -12,7 +12,7 @@ import {
   TextButton,
 } from "@/shared/ui";
 
-import type { CartItemData } from "./_state.service";
+import type { CartItemData } from "./_state.types";
 
 import { nextTierHint } from "./_next-tier.util";
 

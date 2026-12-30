@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { PhoneChange } from "./_phone-change.hook.client";
+import type { PhoneChange } from "./phone-change.feature.client";
 
 import { PhoneChangeForm } from "./_phone-change-form.comp.client";
 

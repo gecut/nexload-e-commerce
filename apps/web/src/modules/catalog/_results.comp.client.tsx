@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { useCatalogStatus } from "./_context.hook.client";
+import { useCatalogStatus } from "./listing.feature.client";
 
 /**
  * While a filter, sort or quantity change loads, one thin line sweeps above the grid and the old

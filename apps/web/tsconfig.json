@@ -12,7 +12,8 @@
     "ignoreDeprecations": "6.0",
     "paths": {
       "@/*": ["./src/*"],
-      "#/*": ["./public/*"]
+      "#/*": ["./public/*"],
+      "@test/*": ["./test/*"]
     },
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
@@ -26,6 +27,8 @@
     "playwright.config.ts",
     "cache-handler.test.ts",
     "e2e/**/*.ts",
+    "test/**/*.ts",
+    "test/**/*.tsx",
     ".next/types/**/*.ts"
   ],
   "exclude": ["node_modules"]

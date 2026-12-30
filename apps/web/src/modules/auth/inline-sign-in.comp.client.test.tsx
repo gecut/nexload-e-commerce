@@ -7,7 +7,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { authDestination } from "./_destination.util";
-import { useInlineSignInCompletion } from "./_inline-sign-in-completion.hook.client";
+import { useInlineSignInCompletion } from "./_inline-sign-in-completion.feature.client";
 import { InlineSignIn } from "./inline-sign-in.comp.client";
 
 type Completion = ReturnType<typeof useInlineSignInCompletion>;

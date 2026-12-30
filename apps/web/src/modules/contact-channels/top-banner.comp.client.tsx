@@ -4,7 +4,7 @@ import { BellBing } from "@solar-icons/react-perf/category/notifications/Linear"
 
 import { PathnameBoundary } from "@/shared/ui";
 
-import type { ContactChannelWithIcon } from "./contact-channel.types";
+import type { ContactChannelWithIcon } from "./channels-with-icons.comp";
 
 import { ChannelLink } from "./channel-link.comp";
 import { isCheckoutFlowPath } from "./chrome-routes.util";

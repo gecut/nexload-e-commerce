@@ -10,7 +10,7 @@ import { FileTrigger } from "react-aria-components";
 import { formatNumber } from "@/shared/lib";
 import { CdnImage, StatusRegion } from "@/shared/ui";
 
-import type { ReturnPhotos } from "./_return-photos.hook.client";
+import type { ReturnPhotos } from "./_return.types";
 
 export type ReturnPhotoPickerProps = {
   isDisabled: boolean;
@@ -20,7 +20,7 @@ export type ReturnPhotoPickerProps = {
 /** Up to three photos with their previews. The three places keep their size, so nothing moves while a photo is prepared. */
 export function ReturnPhotoPicker({
   isDisabled,
-  photos: { add, error, photos, remove },
+  photos: { add, notice, photos, remove },
 }: ReturnPhotoPickerProps) {
   const labelId = useId();
 
@@ -83,7 +83,7 @@ export function ReturnPhotoPicker({
           </li>
         ) : null}
       </ul>
-      <StatusRegion message={error ? { text: error, tone: "danger" } : null} />
+      <StatusRegion message={notice} />
     </div>
   );
 }

@@ -29,19 +29,19 @@ const options: ReturnOptions = {
   refusal: null,
 };
 
-const later = async () => undefined;
-
 const render = (next: Partial<ReturnOptions> = {}) =>
   renderToStaticMarkup(
     <ReturnForm
-      knownReturnIds={[]}
-      onCancel={() => undefined}
-      onOutdated={later}
-      onSent={later}
-      onUnanswered={() => undefined}
+      context={{
+        knownReturnIds: [],
+        onOutdated: async () => true,
+        onSent: async () => undefined,
+        onUnanswered: () => undefined,
+        orderId: 7,
+        unanswered: null,
+      }}
+      onClose={() => undefined}
       options={{ ...options, ...next }}
-      orderId={7}
-      unanswered={null}
     />,
   );
 

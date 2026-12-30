@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import type { CartData } from "./_state.types";
+
 import { createCartLoader } from "./_loader.service";
-import { type CartAction, type CartData, cartReducer, type CartState, initialCartState } from "./_state.service";
+import { type CartAction, cartReducer, type CartState, initialCartState } from "./_state.service";
 
 const cartOf = (id: string) => ({ id, items: [], subtotal: 0 }) as unknown as CartData;
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));

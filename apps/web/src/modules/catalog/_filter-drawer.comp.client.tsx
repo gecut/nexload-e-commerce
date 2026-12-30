@@ -10,10 +10,10 @@ import type { CatalogDrawerProps } from "./_drawer.types";
 import { CatalogAvailabilityFields } from "./_availability-fields.comp.client";
 import { CatalogBrandFields } from "./_brand-fields.comp.client";
 import { CatalogCategoryFields } from "./_category-fields.comp.client";
-import { useCatalogData } from "./_context.hook.client";
 import { useCatalogDraft } from "./_filter-draft.provider.client";
 import { CatalogPriceField } from "./_price-field.comp.client";
 import { CatalogTagFields } from "./_tag-fields.comp.client";
+import { useCatalogData } from "./listing.feature.client";
 
 function SheetCard({ children, title }: { children: ReactNode; title: string }) {
   return (

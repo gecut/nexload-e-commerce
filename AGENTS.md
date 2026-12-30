@@ -39,6 +39,7 @@ Load the skill before the work starts. Load only the skills whose scope matches 
 | TypeScript and React: file roles and names, module layout, helpers, exports, trust boundaries, components, hooks, Server/Client boundaries | `nexload-way`                                                                                                                                                                                                                                  |
 | Package boundaries, exports, dependencies                                                                                                  | `nexload-package`                                                                                                                                                                                                                              |
 | Visual system, tokens, layout, RTL, CSS                                                                                                    | `nexload-design`; `nexload-design-context` before a new surface                                                                                                                                                                                |
+| Any change to `apps/web`: what stands in a feature and what in the look | `docs/architecture/STOREFRONT-FEATURES.md` first |
 | Storefront design, redesign, critique, polish                                                                                             | `impeccable`, then `frontend-design` for visual decisions inside the system                                                                                                                                                                    |
 | Interaction polish: press, hover, popover, transition                                                                                      | `emil-design-eng`                                                                                                                                                                                                                              |
 | Building motion: one animation, or a group that moves together                                                                             | `animate`, `choreograph`; `review-animations` on every motion diff                                                                                                                                                                             |
@@ -84,6 +85,10 @@ Detail: `docs/design/DESIGN-SKILLS.md` §1.1 and §5.
 ### Shop identity
 
 The name, the texts and the two colours of the shop stand in `packages/schema/src/modules/content/shop-identity.constants.ts`, the logo in `brand/mark.svg` (`pnpm brand:build`), the pictures of the site in `apps/web/assets/source/shop`. Never write a shop name, a domain or a brand colour anywhere else. Keep `docs/operations/NEW-SHOP.md` true when one of these places changes.
+
+### Storefront features and look
+
+In `apps/web` the look (`.page`, `.layout`, `.skeleton`, `.comp`, `.hook`, `shared/ui`, CSS) and the functionality (`.feature` and every other role, `shared/lib`) stand in different files. For a new look edit only the look; for new behaviour edit only the functionality. Rules, recipes and the list of features: [STOREFRONT-FEATURES.md](docs/architecture/STOREFRONT-FEATURES.md).
 
 ### Storefront speed
 

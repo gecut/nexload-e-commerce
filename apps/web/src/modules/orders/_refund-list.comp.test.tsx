@@ -3,7 +3,9 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { type OrderRefund, RefundList } from "./_refund-list.comp";
+import type { OrderRefund } from "./_api.types";
+
+import { RefundList } from "./_refund-list.comp";
 
 // Literal fixtures: the list reads only the order detail contract.
 const pendingRefund: OrderRefund = {

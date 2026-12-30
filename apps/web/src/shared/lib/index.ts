@@ -17,6 +17,7 @@ export {
 } from "./format.util";
 export { BRAND_NAME } from "./labels.constants";
 export { loginRedirect } from "./login-redirect.util";
+export type { Notice, NoticeTone } from "./notice.types";
 export { readPageParam } from "./page-param.util";
 export {
   notificationsPageSize,

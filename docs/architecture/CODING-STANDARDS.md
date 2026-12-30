@@ -2,7 +2,7 @@
 
 These rules apply to every workspace. The agent contract is [AGENTS.md](../../AGENTS.md). Which SDK package is adopted where is in [NEXLOAD-SDK-ADOPTION.md](./NEXLOAD-SDK-ADOPTION.md).
 
-File roles, file names, module layout, helpers and exports follow the `nexload-way` skill (`.claude/skills/nexload-way/`); this file does not restate them.
+File roles, file names, module layout, helpers and exports follow the `nexload-way` skill (`.claude/skills/nexload-way/`); this file does not restate them. One role is added here: `.feature.client.ts` in `apps/web`, the functionality of a page without its look ([STOREFRONT-FEATURES.md](./STOREFRONT-FEATURES.md)); `scripts/check-doctrine-names.mjs` knows it.
 
 `pnpm check-nexload-adoption` enforces the rules marked **checked**.
 

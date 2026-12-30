@@ -10,7 +10,7 @@ import { QuantityStepper, TextButton, TomanIcon } from "@/shared/ui";
 import type { PurchaseVariant } from "./_purchase-state.util";
 import type { UnitPriceProps } from "./_unit-price.comp";
 
-import { LOW_STOCK_THRESHOLD } from "./_purchase-state.util";
+import { isLowStock } from "./_purchase-state.util";
 import { SaleEnd } from "./_sale-end.comp";
 import { UnitPrice } from "./_unit-price.comp";
 
@@ -52,7 +52,7 @@ export function PurchaseSummary({
   variant,
 }: PurchaseSummaryProps) {
   const isInCart = inCartQuantity > 0;
-  const isLowStock = variant.stockQuantity <= LOW_STOCK_THRESHOLD;
+  const isRunningOut = isLowStock(variant);
 
   return (
     <div className="grid gap-4">
@@ -73,9 +73,9 @@ export function PurchaseSummary({
             </dd>
             {/* The event colour marks the one moment that asks for a quick decision: little stock left. */}
             <dd
-              className={`type-caption ${isLowStock ? "text-event-soft-foreground font-semibold" : "text-muted"}`}
+              className={`type-caption ${isRunningOut ? "text-event-soft-foreground font-semibold" : "text-muted"}`}
             >
-              {isLowStock
+              {isRunningOut
                 ? `فقط ${formatNumber(variant.stockQuantity)} عدد باقی مانده`
                 : `${formatNumber(variant.stockQuantity)} عدد موجود`}
             </dd>

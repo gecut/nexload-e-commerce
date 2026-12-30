@@ -1,7 +1,7 @@
 import { Button } from "@heroui/react";
 
-import type { LegalLink } from "@/modules/content/client";
-import type { StatusMessageState } from "@/shared/ui";
+import type { LegalLink } from "@/modules/content/features";
+import type { Notice } from "@/shared/lib";
 
 import {
   FormField,
@@ -14,49 +14,52 @@ import {
   TaxLine,
 } from "@/shared/ui";
 
-import type { CheckoutPreview } from "./_state.service";
+import type { CheckoutPreview } from "./_state.types";
+import type { CheckoutPanelFeature } from "./panel.feature.client";
 
 import { CheckoutLegalConsent } from "./_legal-consent.comp";
 import { CheckoutMessage } from "./_message.comp.client";
 
+const discountButtonText: Record<CheckoutPanelFeature["discount"]["action"], string> = {
+  apply: "اعمال",
+  change: "تغییر",
+  remove: "حذف",
+};
+
+type CheckoutPaymentSummaryProps = {
+  /** False once the order is placed: its code stays. */
+  canChoose: boolean;
+  canPay: boolean;
+  discount: CheckoutPanelFeature["discount"];
+  isPending: boolean;
+  isPreviewPending: boolean;
+  legalLinks: ReadonlyArray<LegalLink>;
+  message: null | Notice;
+  onPay: () => Promise<void>;
+  preview: CheckoutPreview;
+  shippingPaymentMode: CheckoutPreview["availableShippingMethods"][number]["paymentMode"] | null;
+  unpaidOrderId: null | number | string;
+};
+
 export function CheckoutPaymentSummary({
-  appliedDiscountCode,
-  discountError,
-  discountInput,
-  discountNotice,
+  canChoose,
+  canPay,
+  discount,
+  isPending,
+  isPreviewPending,
   legalLinks,
   message,
-  onApplyDiscount,
-  onDiscountInputChange,
   onPay,
-  pending,
   preview,
-  previewPending,
-  selectedShippingMethod,
+  shippingPaymentMode,
   unpaidOrderId,
-}: {
-  appliedDiscountCode: string | undefined;
-  discountError: string | undefined;
-  discountInput: string;
-  discountNotice: string | null;
-  legalLinks: ReadonlyArray<LegalLink>;
-  message: null | StatusMessageState;
-  onApplyDiscount: (event: React.FormEvent<HTMLFormElement>) => Promise<void>;
-  onDiscountInputChange: (value: string) => void;
-  onPay: () => Promise<void>;
-  pending: boolean;
-  preview: CheckoutPreview;
-  previewPending: boolean;
-  selectedShippingMethod:
-    CheckoutPreview["availableShippingMethods"][number] | undefined;
-  unpaidOrderId: null | number | string;
-}) {
+}: CheckoutPaymentSummaryProps) {
   return (
     <aside className="form-card rounded-surface bg-surface-secondary text-surface-foreground p-5 md:p-7 lg:sticky lg:top-header-sticky">
       <SectionHeader title="خلاصه پرداخت" />
       <dl
-        aria-busy={previewPending}
-        className={`type-body mt-6 grid gap-3 transition-opacity ${previewPending ? "opacity-45" : ""}`}
+        aria-busy={isPreviewPending}
+        className={`type-body mt-6 grid gap-3 transition-opacity ${isPreviewPending ? "opacity-45" : ""}`}
       >
         <div className="flex justify-between">
           <dt className="text-muted">جمع کالاها</dt>
@@ -77,7 +80,7 @@ export function CheckoutPaymentSummary({
           <dd className="font-semibold">
             <ShippingAmount
               amount={preview.shippingAmount}
-              paymentMode={selectedShippingMethod?.paymentMode ?? null}
+              paymentMode={shippingPaymentMode}
             />
           </dd>
         </div>
@@ -94,43 +97,42 @@ export function CheckoutPaymentSummary({
       </dl>
       <form
         className="mt-6 grid gap-2"
-        onSubmit={(event) => void onApplyDiscount(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void discount.submit();
+        }}
       >
         <FormField
-          error={discountError}
-          isDisabled={unpaidOrderId !== null}
+          error={discount.error}
+          isDisabled={!canChoose}
           label="کد تخفیف"
-          onChange={onDiscountInputChange}
-          value={discountInput}
+          onChange={discount.setInput}
+          value={discount.input}
         >
           <div className="flex gap-2">
             <FormInput className="min-w-0 flex-1" />
             <Button
               className="shrink-0 font-semibold"
-              isDisabled={previewPending || unpaidOrderId !== null}
+              isDisabled={isPreviewPending || !canChoose}
               type="submit"
               variant="secondary"
             >
-              {appliedDiscountCode
-                ? discountInput.trim() === appliedDiscountCode
-                  ? "حذف"
-                  : "تغییر"
-                : "اعمال"}
+              {discountButtonText[discount.action]}
             </Button>
           </div>
         </FormField>
       </form>
-      {discountNotice ? (
+      {discount.notice ? (
         <StatusMessage className="mt-4" tone="success">
-          {discountNotice}
+          {discount.notice}
         </StatusMessage>
       ) : null}
       <CheckoutMessage message={message} unpaidOrderId={unpaidOrderId} />
       <CheckoutLegalConsent legalLinks={legalLinks} />
       <SubmitButton
         className="mt-6 w-full"
-        isDisabled={previewPending || !selectedShippingMethod}
-        isPending={pending}
+        isDisabled={!canPay}
+        isPending={isPending}
         onPress={() => void onPay()}
         pendingLabel="در حال انتقال به درگاه…"
         type="button"

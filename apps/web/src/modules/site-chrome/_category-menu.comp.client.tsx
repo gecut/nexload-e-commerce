@@ -12,7 +12,7 @@ import { CdnImage } from "@/shared/ui";
 
 import type { HeaderCategory } from "./_navigation.types";
 
-import { menuTriggerClassName } from "./_menu-trigger.constants";
+import { menuTriggerClassName } from "./_menu-trigger-look.constants";
 
 export type CategoryMenuProps = {
   categories: readonly HeaderCategory[];

@@ -14,3 +14,17 @@ export function authDestination({
 
   return returnUrl ?? "/profile";
 }
+
+/** The page for a forgotten password, which goes to the return url afterwards. */
+export function passwordResetHref(returnUrl: string | null): string {
+  return returnUrl
+    ? `/auth/reset-password?return=${encodeURIComponent(returnUrl)}`
+    : "/auth/reset-password";
+}
+
+/** The sign-in page, which goes to the return url afterwards. */
+export function signInHref(returnUrl: string | null): string {
+  return returnUrl
+    ? `/auth?return=${encodeURIComponent(returnUrl)}`
+    : "/auth";
+}

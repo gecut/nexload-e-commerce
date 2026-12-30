@@ -3,9 +3,9 @@ import type { ApiContract } from "@repo/contracts/api";
 
 import { match } from "ts-pattern";
 
-import type { StatusMessageState } from "@/shared/ui";
+import type { Notice } from "@/shared/lib";
 
-import type { CartData } from "./_state.service";
+import type { CartData } from "./_state.types";
 
 export type CartQuote =
   InferContractRouterOutputs<ApiContract>["cart"]["quote"];
@@ -16,7 +16,7 @@ export type CartDiscount = {
   applied: { code: string; discountedSubtotal: number } | null;
   /** `cartQuoteKey` of the cart the server priced, or of the visible cart when the request failed. */
   cartKey: string;
-  feedback: StatusMessageState | null;
+  feedback: Notice | null;
 };
 
 /** Identifies the cart a quote was made for: its subtotal and each line's quantity. */

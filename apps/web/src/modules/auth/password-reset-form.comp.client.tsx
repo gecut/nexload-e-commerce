@@ -4,107 +4,55 @@ import { InputOTP, Label } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
-import { useState } from "react";
 
-import type { StatusMessageTone } from "@/shared/ui";
-
-import { authReturnParam, formatNumber, getSafeReturnUrl } from "@/shared/lib";
-import { browserApi, useAddressParam } from "@/shared/lib/client";
+import { formatNumber } from "@/shared/lib";
 import { StatusMessage } from "@/shared/ui";
-import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
-import { authDestination } from "./_destination.util";
 import { OtpSlots } from "./_otp-slots.comp";
-import { useSignInCompletion } from "./_sign-in-completion.hook.client";
-import { signInRefusal } from "./_sign-in-refusal.util";
+import { SkippedCartNotice } from "./_skipped-cart-notice.comp.client";
 import { AuthField } from "./field.comp.client";
 import { OTP_LENGTH } from "./otp-length.constants";
+import { usePasswordResetForm } from "./password-reset-form.feature.client";
 import { PhoneField } from "./phone-field.comp.client";
 import { AuthSubmitButton } from "./submit-button.comp.client";
 
 export function PasswordResetForm() {
-  const returnUrl = getSafeReturnUrl(useAddressParam(authReturnParam));
+  const {
+    code,
+    isPending,
+    notice,
+    password,
+    phone,
+    setCode,
+    setPassword,
+    setPhone,
+    signInHref,
+    skippedCart,
+    step,
+    submit,
+  } = usePasswordResetForm();
+  const isCodeSent = step === "code";
 
-  const [phone, setPhone] = useState("");
-  const [challengeToken, setChallengeToken] = useState<string | null>(null);
-  const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<{
-    text: string;
-    tone: StatusMessageTone;
-  } | null>(null);
-  const { completeSignIn, skippedCartNotice } = useSignInCompletion();
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setMessage(null);
-    setPending(true);
-
-    try {
-      if (!challengeToken) {
-        if (!isValidIranMobile(phone)) {
-          setMessage({
-            text: "لطفاً شماره موبایل خود را به طور کامل وارد کنید.",
-            tone: "danger",
-          });
-          setPending(false);
-
-          return;
-        }
-
-        const result = await browserApi.auth.requestPasswordReset({ phone });
-        setChallengeToken(result.challengeToken);
-        setMessage({
-          text: "کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.",
-          tone: "info",
-        });
-        setPending(false);
-
-        return;
-      }
-
-      if (code.length !== OTP_LENGTH || password.length < 8) {
-        setMessage({
-          text: "کد پیامک‌شده و رمز جدید (دست‌کم ۸ کاراکتر) را وارد کنید.",
-          tone: "danger",
-        });
-        setPending(false);
-
-        return;
-      }
-
-      const result = await browserApi.auth.resetPassword({
-        challengeToken,
-        code,
-        password,
-        phone,
-      });
-
-      const destination = authDestination({
-        requiresProfileCompletion: result.requiresProfileCompletion,
-        returnUrl,
-      });
-
-      completeSignIn(destination, result.skippedCartItems);
-    } catch (error) {
-      setMessage({ text: signInRefusal(error, "code"), tone: "danger" });
-      setPending(false);
-    }
+  if (skippedCart) {
+    return <SkippedCartNotice items={skippedCart.items} onContinue={skippedCart.proceed} />;
   }
 
-  if (skippedCartNotice) return skippedCartNotice;
-
   return (
-    <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
+    <form
+      className="grid gap-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
       <PhoneField
-        disabled={Boolean(challengeToken) || pending}
+        disabled={isCodeSent || isPending}
         label="شماره موبایل"
         onChange={setPhone}
         value={phone}
       />
 
-      {challengeToken ? (
+      {isCodeSent ? (
         <>
           <div className="grid gap-2">
             {/* The field label the phone and password fields wear, so the three read as one form. */}
@@ -116,7 +64,7 @@ export function PasswordResetForm() {
                 autoFocus
                 id="reset-otp-input"
                 inputMode="numeric"
-                isDisabled={pending}
+                isDisabled={isPending}
                 maxLength={OTP_LENGTH}
                 onChange={setCode}
                 value={code}
@@ -136,7 +84,7 @@ export function PasswordResetForm() {
               type: "password",
               value: password,
             }}
-            isDisabled={pending}
+            isDisabled={isPending}
             isRequired
             label="رمز عبور جدید"
             prefixIcon={<Lock className="size-5" />}
@@ -145,26 +93,22 @@ export function PasswordResetForm() {
         </>
       ) : null}
 
-      {message ? (
-        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
+      {notice ? (
+        <StatusMessage tone={notice.tone}>{notice.text}</StatusMessage>
       ) : null}
 
       <AuthSubmitButton
-        isPending={pending}
+        isPending={isPending}
         pendingLabel="در حال پردازش…"
         size="lg"
       >
-        {challengeToken ? "ذخیره رمز جدید و ورود" : "دریافت کد تأیید"}
+        {isCodeSent ? "ذخیره رمز جدید و ورود" : "دریافت کد تأیید"}
       </AuthSubmitButton>
 
       <div className="flex justify-center">
         <Link
           className="group type-caption text-muted pointer-fine:hover:text-foreground min-h-control-sm duration-fast ease-standard flex items-center gap-1.5 font-semibold transition-colors"
-          href={
-            returnUrl
-              ? `/auth?return=${encodeURIComponent(returnUrl)}`
-              : "/auth"
-          }
+          href={signInHref}
         >
           <ArrowRight
             aria-hidden="true"

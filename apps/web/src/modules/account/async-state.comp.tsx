@@ -4,6 +4,8 @@ import { Skeleton } from "@heroui/react";
 
 import { AccountAccessState, StatusMessage } from "@/shared/ui";
 
+import { asksForSignIn } from "./_sign-in-message.util";
+
 export type AccountAsyncStateProps = {
   /** Receives the message container, so a failed page change can focus it. */
   focusRef?: Ref<HTMLDivElement>;
@@ -11,7 +13,7 @@ export type AccountAsyncStateProps = {
 };
 
 export function AccountAsyncState({ focusRef, message }: AccountAsyncStateProps) {
-  if (message?.includes("ابتدا وارد") || message?.includes("وارد حساب")) {
+  if (message && asksForSignIn(message)) {
     return (
       <div ref={focusRef} tabIndex={-1}>
         <AccountAccessState message={message} />

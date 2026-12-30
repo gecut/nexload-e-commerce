@@ -2,10 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
-import { LinkButton, type StatusMessageState, StatusRegion } from "@/shared/ui";
+import type { Notice } from "@/shared/lib";
+
+import { LinkButton, StatusRegion } from "@/shared/ui";
 
 export type CheckoutMessageProps = {
-  message: null | StatusMessageState;
+  message: null | Notice;
   /** The placed order whose payment did not start; the message leads to it. */
   unpaidOrderId: null | number | string;
 };

@@ -12,7 +12,7 @@ import {
   desktopFieldGroupClassName,
   desktopFieldIconClassName,
   desktopFieldInputClassName,
-} from "./_desktop-field.constants";
+} from "./_desktop-field-look.constants";
 
 const loadDesktopSearch = () => import("./desktop-search.comp.client").then((module) => module.DesktopSearch);
 

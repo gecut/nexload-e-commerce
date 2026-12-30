@@ -1,4 +1,4 @@
-import type { CartItemData } from "./_state.service";
+import type { CartItemData } from "./_state.types";
 
 /** What the cart already takes off the normal prices, by its reason. */
 export type CartSavings = { sale: number; tier: number };

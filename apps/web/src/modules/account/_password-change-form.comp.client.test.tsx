@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { PasswordChange } from "./_password-change.hook.client";
+import type { PasswordChange } from "./password-change.feature.client";
 
 import { PasswordChangeForm } from "./_password-change-form.comp.client";
 

@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { getArticleCategories, getArticles, searchArticles } from "@/modules/content/server";
 import { BRAND_NAME, formatNumber } from "@/shared/lib";
 import { Breadcrumbs, Pagination } from "@/shared/ui";
 
@@ -8,6 +7,7 @@ import type { BlogSearchParams } from "./_search-params.util";
 
 import { BlogEmptyState } from "./_empty-state.comp";
 import { BlogCategoryStep, BlogSearch } from "./_filters.comp";
+import { readBlogList } from "./_list.service.server";
 import { blogHref } from "./_search-params.util";
 import { BlogCard } from "./card.comp";
 
@@ -17,29 +17,9 @@ type BlogListProps = {
   isResults?: boolean;
 };
 
-const pageSize = 13;
-const cachedPageLimit = 20;
-
-/** A page of the whole magazine, `null` past the last one. As for the shop, only a page that exists becomes a cache key. */
-async function readStoredPage(page: number) {
-  const first = await getArticles({ page: 1, pageSize });
-
-  if (page === 1) return first;
-
-  return page <= first.totalPages ? getArticles({ page, pageSize }) : null;
-}
-
-/** Only what visitors share is cached: free text, a made-up category or a page number without end is a new key each time. */
-function readResults({ category, page, q }: BlogSearchParams, categories: ReadonlyArray<{ slug: string }>) {
-  const isShared = q === undefined && page <= cachedPageLimit && (!category || categories.some((item) => item.slug === category));
-
-  return isShared ? getArticles({ category, page, pageSize }) : searchArticles({ category, page, pageSize, q });
-}
-
 export async function BlogListPage({ applied, isResults = false }: BlogListProps) {
-  const { category, page, q } = applied;
-  const categories = await getArticleCategories();
-  const result = isResults ? await readResults(applied, categories) : await readStoredPage(page);
+  const { category, q } = applied;
+  const { categories, result } = await readBlogList({ applied, isResults });
 
   if (!result) notFound();
   const [featured, ...articles] = result.items;
