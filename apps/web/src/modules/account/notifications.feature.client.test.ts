@@ -93,6 +93,8 @@ test("a page that does not load tells why", async () => {
 
   assert.equal(page.now.result, null);
   assert.deepEqual(page.now.notice, { text: "ابتدا وارد حساب شوید.", tone: "danger" });
+  // The way to the sign-in depends on what happened, not on the words of the shop.
+  assert.equal(page.now.needsSignIn, true);
   assert.equal(page.now.can.markAllRead, false);
   await page.close();
 });
@@ -102,5 +104,21 @@ test("a notification leads to what it is about, and one without an address leads
 
   assert.deepEqual(page.now.linkOf({ actionUrl: "/profile/orders/7", type: "return-approved" }), { href: "/profile/orders/7#returns", label: "مشاهده پاسخ" });
   assert.equal(page.now.linkOf({ actionUrl: null, type: "return-approved" }), null);
+  await page.close();
+});
+
+test("a mark that ends after another page was opened leaves that page", async () => {
+  let answer = (_: unknown) => {};
+  const page = await run(list(1, notification(1)), {
+    "GET /notifications": ({ path }: { path: string }) => (path.includes("page=2") ? list(2, notification(9, read)) : list(1, notification(1, read))),
+    "POST /notifications/1/read": new Promise((resolve) => { answer = resolve; }),
+  });
+
+  await page.act(({ markRead }) => void markRead(1));
+  await page.act(({ showPage }) => showPage(2));
+  await page.act(() => answer({ success: true }));
+
+  assert.equal(page.now.page, 2);
+  assert.deepEqual(page.now.result?.items.map(({ id }) => id), [9]);
   await page.close();
 });

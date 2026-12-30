@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import type { CheckoutPreview } from "./_state.types";
 
-import { CheckoutPaymentSummary } from "./_payment-summary.comp";
+import { CheckoutPaymentSummary } from "./_payment-summary.comp.client";
 
 type Props = ComponentProps<typeof CheckoutPaymentSummary>;
 

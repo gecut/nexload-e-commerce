@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { refusal, runFeature } from "@test/run-feature";
 
+import { tooManyCodeTries } from "@/modules/auth/features";
+
 import { useIdentityCode } from "./_identity-code.feature.client";
 import { useAccountPhoneChange } from "./phone-change.feature.client";
 
@@ -237,5 +239,23 @@ test("a password that no account can have is wrong without a request", async () 
 
   assert.deepEqual(page.now.change.errors, { proof: "رمز فعلی درست نیست." });
   assert.deepEqual(page.calls, []);
+  await page.close();
+});
+
+test("too many wrong codes to the new number say that the code is used up, also after a password", async () => {
+  const { page } = await run({
+    answers: { "POST /auth/phone/change": refusal(429, "RATE_LIMITED", "Too many requests."), "POST /auth/phone/change/request": sent },
+    hasPassword: true,
+  });
+
+  await page.act(({ change }) => {
+    change.setPhone("09121111111");
+    change.setPassword("current password");
+  });
+  await page.act(({ change }) => change.submit());
+  await page.act(({ change }) => change.typeConfirmCode("111111"));
+
+  assert.equal(page.now.change.step, "confirm");
+  assert.equal(page.now.change.errors.form, tooManyCodeTries);
   await page.close();
 });

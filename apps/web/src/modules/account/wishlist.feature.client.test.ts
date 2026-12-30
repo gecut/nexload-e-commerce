@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { refusal, runFeature } from "@test/run-feature";
+import { type FeatureShop, keptPage, refusal, runFeature } from "@test/run-feature";
 
 import { useWishedProducts } from "@/shared/lib/client";
 
@@ -13,13 +13,14 @@ const member = { displayName: "مریم رضایی", hasPassword: true, id: 1, p
 const product = (id: number) => ({ id, title: `محصول ${id}` }) as unknown as WishlistProduct;
 
 /** The page of a member whose list the shop keeps. */
-async function run(initial: WishlistProduct[], onList: Set<number>, answers: Record<string, unknown> = {}) {
+async function run(initial: WishlistProduct[], onList: Set<number>, answers: Record<string, unknown> = {}, within?: FeatureShop["within"]) {
   // The hearts of a tab outlive a page: a visit without a member leaves no list of the test before.
   await (await runFeature(useWishedProducts)).close();
 
   return runFeature(() => useAccountWishlist(initial), {
     answers: { "GET /auth/me": member, "GET /wishlist": () => [...onList].map(product), ...answers },
     cookie: "nexload_sid_set=1",
+    within,
   });
 }
 const ids = (products: WishlistProduct[]) => products.map(({ id }) => id);
@@ -93,6 +94,36 @@ test("a visitor whose session ended is sent to the server, which asks for the si
 
   assert.equal(isDone, true);
   assert.deepEqual(page.router, ["refresh"]);
+  assert.equal(page.now.notice, null);
+  await page.close();
+});
+
+test("a list that is read again and names the same missing product asks the server no second time", async () => {
+  const onList = new Set([451, 452]);
+  const { hide, Kept, show } = keptPage();
+  const page = await run([product(451)], onList, {}, Kept);
+  // Every visit reads the list again.
+  const visitAgain = async () => {
+    await page.act(hide);
+    await page.act(show);
+  };
+
+  assert.deepEqual(page.router, ["refresh"]);
+  await visitAgain();
+  assert.deepEqual(page.router, ["refresh"]);
+  onList.add(453);
+  await visitAgain();
+
+  assert.deepEqual(page.router, ["refresh", "refresh"]);
+  await page.close();
+});
+
+test("the message of a refused removal goes when the visitor asks about another product", async () => {
+  const page = await run([product(461)], new Set([461]), { "DELETE /wishlist/461": refusal(503, "SERVICE_UNAVAILABLE", "بعداً تلاش کنید.") });
+
+  await page.act(({ remove }) => remove(461));
+  await page.act(({ clearNotice }) => clearNotice());
+
   assert.equal(page.now.notice, null);
   await page.close();
 });

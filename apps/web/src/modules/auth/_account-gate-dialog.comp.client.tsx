@@ -23,7 +23,8 @@ export type AccountGateDialogProps = {
   sentCodesRef: InlineSignInProps["sentCodesRef"];
 };
 
-type Step = "invite" | "sign-in";
+/** `member`: signed in, with only a notice or the name left, so the invitation makes no sense any more. */
+type Step = "invite" | "member" | "sign-in";
 
 /**
  * The account gate (owner decision 2026-12-09). Step one invites: why this action needs an
@@ -57,18 +58,20 @@ export function AccountGateDialog({ isOpen, onOpenChange, onPasswordSignIn, onSi
           ) : (
             <>
               <Modal.Header className="flex flex-row items-center gap-2 px-6 pt-5 pb-2">
-                <TextButton
-                  aria-label="بازگشت"
-                  className="text-muted pointer-fine:hover:text-foreground rounded-soft -ms-2 grid size-9 cursor-pointer place-items-center"
-                  onPress={() => setStep("invite")}
-                  type="button"
-                >
-                  <ArrowRight aria-hidden="true" className="size-5" />
-                </TextButton>
+                {step === "sign-in" ? (
+                  <TextButton
+                    aria-label="بازگشت"
+                    className="text-muted pointer-fine:hover:text-foreground rounded-soft -ms-2 grid size-9 cursor-pointer place-items-center"
+                    onPress={() => setStep("invite")}
+                    type="button"
+                  >
+                    <ArrowRight aria-hidden="true" className="size-5" />
+                  </TextButton>
+                ) : null}
                 <Modal.Heading className="type-section-title text-foreground font-semibold">ورود یا ثبت‌نام</Modal.Heading>
               </Modal.Header>
               <Modal.Body className="px-6 pt-2 pb-6">
-                <InlineSignIn onSignedIn={onSignedIn} sentCodesRef={sentCodesRef} />
+                <InlineSignIn onRecognised={() => setStep("member")} onSignedIn={onSignedIn} sentCodesRef={sentCodesRef} />
               </Modal.Body>
             </>
           )}

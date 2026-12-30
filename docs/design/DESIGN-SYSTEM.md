@@ -165,7 +165,7 @@ A value that no scale token can express (a `max(…, env(safe-area-inset-bottom)
 
 ### Loading states
 
-- A skeleton mirrors its page: the same container, grid, card geometry and fold at each breakpoint, so nothing moves when the content arrives. What is known before the data (a breadcrumb, a fixed title) stands as text.
+- A skeleton mirrors its page: the same container, grid, card geometry and fold at each breakpoint, so nothing moves when the content arrives. What is known before the data (a breadcrumb, a fixed title) stands as text. A path that is not known yet is `BreadcrumbsSkeleton`; the shape of one line of text is `type-<step> h-lh`, so it follows the type scale.
 - A skeleton that can be shorter than the screen takes `page-loading-min-height`, so the footer never shows under it and then jumps away. A state that replaces the skeleton in the open page (the empty cart) keeps the same class.
 - The shapes are fills (`surface-secondary`, `bg-default/<n>`) with `motion-safe:animate-pulse` and `aria-hidden`; one `sr-only` sentence with `role="status"` says what loads.
 - A control whose code comes later is drawn at once by a plain stand-in with the same classes (`useLazyPart` in `shared/lib`, `StandInButton` and `StandInSearchInput` in `shared/ui`).

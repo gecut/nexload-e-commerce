@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/client";
 import { match } from "ts-pattern";
 
-import { passwordLength } from "@/modules/auth/features";
+import { passwordLength, tooManyCodeTries } from "@/modules/auth/features";
 import { formatNumber } from "@/shared/lib";
 import { readableApiError } from "@/shared/lib/client";
 import {
@@ -88,6 +88,12 @@ export function refusedChange(
         place: "phone" as const,
         text,
       }))
+      // Too many tries. With a code, that code is good no more, and the general text does not say so.
+      .with("RATE_LIMITED", () => ({
+        isProofSpent: false,
+        place: "form" as const,
+        text: proofKind === "code" ? tooManyCodeTries : text,
+      }))
       .with("SMS_DELIVERY_FAILED", () => ({
         isProofSpent: proofKind === "code",
         place: "form" as const,
@@ -96,7 +102,7 @@ export function refusedChange(
             ? "پیامک به شماره تازه فرستاده نشد. برای تلاش دوباره، یک کد تازه به شماره فعلی می‌فرستیم."
             : text,
       }))
-      // Open: any other API code (too many tries, an ended session), and an error without a response.
+      // Open: any other API code (an ended session), and an error without a response.
       .otherwise(() => ({ isProofSpent: false, place: "form" as const, text }))
   );
 }

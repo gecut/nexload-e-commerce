@@ -62,7 +62,7 @@ export function MobilePurchaseBar({
               whose work the stepper of the page does too. */}
           <div className="max-[22.5rem]:hidden">
             <QuantityStepper
-              isDisabled={isItemPending}
+              isPending={isItemPending}
               label="تعداد در سبد خرید"
               max={max}
               onChange={onQuantityChange}

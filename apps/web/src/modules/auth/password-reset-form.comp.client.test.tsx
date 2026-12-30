@@ -94,8 +94,8 @@ test("the browser can save the new password for the number, and one button sends
 test("nothing can be pressed while the new password is saved", () => {
   const html = renderCodeStep({ isPending: true, secondsLeft: 0 });
 
-  assert.match(html, /<button[^>]*\sdisabled(="")?[^>]*>ویرایش شماره<\/button>/);
-  assert.match(html, /<button[^>]*\sdisabled(="")?[^>]*>ارسال دوباره<\/button>/);
+  assert.match(html, /<button[^>]*aria-disabled="true"[^>]*>ویرایش شماره<\/button>/);
+  assert.match(html, /<button[^>]*aria-disabled="true"[^>]*>ارسال دوباره<\/button>/);
 });
 
 test("the code step leads back to the number and asks for another code after the wait", async () => {

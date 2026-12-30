@@ -5,7 +5,6 @@ import { useState } from "react";
 import { type Notice, notificationsPageSize } from "@/shared/lib";
 import {
   browserApi,
-  readableApiError,
   usePagedList,
 } from "@/shared/lib/client";
 
@@ -16,7 +15,7 @@ import { notificationLink } from "./_notification-link.util";
 /** The notifications of the member, page by page, and marking them as read. */
 export function useAccountNotifications(initial: NotificationsResult) {
   // Page 1 comes from the server.
-  const { focusRefFor, message, page, refresh, result, setMessage, showPage } =
+  const { focusRefFor, message, needsSignIn, page, refresh, result, showError, showPage } =
     usePagedList(initial, (nextPage) =>
       browserApi.notifications.list({
         page: nextPage,
@@ -27,12 +26,13 @@ export function useAccountNotifications(initial: NotificationsResult) {
   const notice: Notice | null = message ? { text: message, tone: "danger" } : null;
 
   async function mark(request: () => Promise<unknown>) {
+    if (isPending) return;
     setPending(true);
     try {
       await request();
       await refresh();
     } catch (error) {
-      setMessage(readableApiError(error));
+      showError(error);
     } finally {
       setPending(false);
     }
@@ -49,6 +49,8 @@ export function useAccountNotifications(initial: NotificationsResult) {
     markAllRead: () => mark(() => browserApi.notifications.markAllRead({})),
     markRead: (notificationId: NotificationsResult["items"][number]["id"]) =>
       mark(() => browserApi.notifications.markRead({ notificationId })),
+    /** The session ended: lead to the sign-in in place of the error. */
+    needsSignIn,
     notice,
     page,
     /** Null while another page loads, and after it failed. */

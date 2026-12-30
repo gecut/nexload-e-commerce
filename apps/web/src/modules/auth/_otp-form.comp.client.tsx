@@ -1,6 +1,6 @@
 "use client";
 
-import { StatusRegion } from "@/shared/ui";
+import { StatusRegion, useReturnedFocus } from "@/shared/ui";
 
 import type { OtpSignIn } from "./_otp-sign-in.feature.client";
 
@@ -29,9 +29,12 @@ export function OtpForm({ otp }: OtpFormProps) {
     verify,
   } = otp;
 
+  const phoneForm = useReturnedFocus<HTMLFormElement>(isPending);
+
   return step === "phone" ? (
     <form
       className="grid gap-5"
+      ref={phoneForm}
       onSubmit={(event) => {
         event.preventDefault();
         void requestCode();

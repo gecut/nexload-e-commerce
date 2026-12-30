@@ -116,7 +116,7 @@ export function ReturnForm({ context, onClose, options }: ReturnFormProps) {
             <span className="type-label">تعداد</span>
             <div className="tone-on-soft flex flex-wrap items-center gap-3">
               <QuantityStepper
-                isDisabled={isPending}
+                isPending={isPending}
                 label="تعداد کالایی که بازمی‌گردانید"
                 max={item.returnableQuantity}
                 onChange={setQuantity}

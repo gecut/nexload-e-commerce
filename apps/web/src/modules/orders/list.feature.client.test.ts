@@ -48,3 +48,16 @@ test("a late answer for an earlier page does not replace the page that was asked
   assert.deepEqual(page.now.result, pageOf(3));
   await page.close();
 });
+
+test("only an ended session leads to the sign-in, whatever words the shop uses", async () => {
+  let answer = refusal(401, "UNAUTHORIZED", "متن دیگری از فروشگاه.");
+  const page = await runFeature(() => useOrderList(initial), { answers: { "GET /orders": () => answer } });
+
+  await page.act(({ showPage }) => showPage(2));
+  assert.equal(page.now.needsSignIn, true);
+  answer = refusal(400, "BAD_REQUEST", "ابتدا وارد شوید.");
+  await page.act(({ showPage }) => showPage(2));
+
+  assert.equal(page.now.needsSignIn, false);
+  await page.close();
+});

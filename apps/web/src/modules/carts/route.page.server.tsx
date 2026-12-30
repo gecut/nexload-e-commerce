@@ -9,10 +9,10 @@ import { Suspense } from "react";
 import { getSiteChrome } from "@/modules/content/server";
 import { forwardedCookieHeader, hasSessionCookie } from "@/shared/lib";
 import { logWebError, serverApi, webTraceId } from "@/shared/lib/server";
-import { RouteLoading } from "@/shared/ui";
 
 import type { CartData } from "./_state.types";
 
+import { CartPageSkeleton } from "./_page.skeleton";
 import { CartPage } from "./cart.page.client";
 import { CartSeed } from "./seed.comp.client";
 
@@ -90,7 +90,7 @@ export function CartRoutePage() {
       <Suspense fallback={null}>
         <ServerCart />
       </Suspense>
-      <Suspense fallback={<RouteLoading />}>
+      <Suspense fallback={<CartPageSkeleton />}>
         <CartWithSessionState />
       </Suspense>
     </>

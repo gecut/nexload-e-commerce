@@ -103,12 +103,20 @@ export function readCatalogState(input: URLSearchParams): CatalogState {
   return normalizeCatalogState(loadCatalog(input));
 }
 
-/** The state after one press. Everything but a page number starts again at the first page. */
+/** Other results start at their first page. The sort or the filter that is already on gives the same ones, and the page stays. */
+function narrowed(current: CatalogState, patch: Partial<CatalogState>): CatalogState {
+  const next = { ...current, ...patch };
+  const isSame = serializeCatalogState(normalizeCatalogState(next)) === serializeCatalogState(normalizeCatalogState(current));
+
+  return isSame ? current : { ...next, page: 1 };
+}
+
+/** The state after one press. A press that changes the results starts at their first page; any other keeps the page. */
 export function nextCatalogState(current: CatalogState, action: CatalogAction): CatalogState {
   const next = match(action)
-    .with({ type: "filters" }, ({ patch }) => ({ ...current, ...patch, page: 1 }))
-    .with({ type: "search" }, ({ query }) => ({ ...current, q: query, page: 1 }))
-    .with({ type: "sort" }, ({ sort }) => ({ ...current, sort, page: 1 }))
+    .with({ type: "filters" }, ({ patch }) => narrowed(current, patch))
+    .with({ type: "search" }, ({ query }) => narrowed(current, { q: query }))
+    .with({ type: "sort" }, ({ sort }) => narrowed(current, { sort }))
     .with({ type: "page" }, ({ page }) => ({ ...current, page: Number.isSafeInteger(page) ? page : 1 }))
     // The quantity changes only the prices shown, so the visitor keeps their page.
     .with({ type: "quantity" }, ({ quantity }) => ({ ...current, qty: Number.isSafeInteger(quantity) ? quantity : 1 }))

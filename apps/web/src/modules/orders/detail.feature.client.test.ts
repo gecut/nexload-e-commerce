@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { refusal, runFeature } from "@test/run-feature";
+import { keptPage, refusal, runFeature } from "@test/run-feature";
 
 import type { OrderDetail } from "./_api.types";
 
@@ -81,9 +81,13 @@ test("a refused cancellation keeps the reason and the order", async () => {
   });
 
   assert.equal(isDone, false);
-  assert.deepEqual(page.now.notice, { text: "سفارش ارسال شده است.", tone: "danger" });
+  // For the open question: a message on the page would stand behind it.
+  assert.equal(page.now.cancel.refusal, "سفارش ارسال شده است.");
+  assert.equal(page.now.notice, null);
   assert.equal(page.now.cancel.reason, "پشیمان شدم");
   assert.equal(page.now.order, order);
+  await page.act(({ cancel }) => cancel.start());
+  assert.equal(page.now.cancel.refusal, null);
   await page.close();
 });
 
@@ -149,3 +153,87 @@ test("a sent account for a refund is confirmed, and the order is read again", as
   assert.deepEqual(page.calls.map(({ method, path }) => [method, path]), [["GET", "/orders/7"]]);
   await page.close();
 });
+
+test("a payment that ended at the gateway is started anew for the same order", async () => {
+  const ended = new Set<string>();
+  const page = await run({
+    "POST /payments/attempts": ({ body }: { body: unknown }) => {
+      const { idempotencyKey } = body as { idempotencyKey: string };
+
+      if (ended.has(idempotencyKey)) return refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست.");
+      ended.add(idempotencyKey);
+
+      return ended.size === 1
+        ? refusal(503, "SERVICE_UNAVAILABLE", "درگاه پاسخ نمی‌دهد.")
+        : { redirectUrl: "https://gateway.test/2" };
+    },
+  });
+
+  await page.act(({ pay }) => pay.run());
+  await page.act(({ pay }) => pay.run());
+
+  assert.deepEqual(page.left, ["https://gateway.test/2"]);
+  await page.close();
+});
+
+test("an order that cannot be paid any more is read again, and its note says why", async () => {
+  const page = await run({
+    "GET /orders/7": { ...order, availableActions: [], paidAt: "2026-12-02T08:00:00.000Z", status: "paid" },
+    "POST /payments/attempts": refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست."),
+  });
+
+  await page.act(({ pay }) => pay.run());
+
+  assert.equal(page.now.can.pay, false);
+  assert.deepEqual(page.now.pay.note, { paid: true, text: "این سفارش نیاز به پرداخت ندارد." });
+  assert.equal(page.now.pay.error, null);
+  assert.equal(page.now.isPending, false);
+  await page.close();
+});
+
+test("an order that is still open but refuses a payment says so", async () => {
+  const page = await run({
+    "GET /orders/7": order,
+    "POST /payments/attempts": refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست."),
+  });
+
+  await page.act(({ pay }) => pay.run());
+
+  assert.equal(page.now.pay.error, "اکنون نمی‌توان این سفارش را پرداخت کرد. چند دقیقه بعد دوباره تلاش کنید.");
+  await page.close();
+});
+
+test("two presses in the same moment ask for one payment", async () => {
+  const page = await run({ "POST /payments/attempts": { redirectUrl: "https://gateway.test/1" } });
+
+  await page.act(({ pay }) => {
+    void pay.run();
+
+    return pay.run();
+  });
+
+  assert.equal(page.calls.length, 1);
+  await page.close();
+});
+
+for (const way of ["the same page", "another page of the shop"]) {
+  test(`a customer who comes back from the gateway to ${way} can pay again and sees what became of the order`, async () => {
+    const { hide, Kept, show } = keptPage();
+    const page = await runFeature(() => useOrderDetail(order), {
+      answers: { "GET /orders/7": order, "POST /payments/attempts": { redirectUrl: "https://gateway.test/1" } },
+      within: Kept,
+    });
+
+    await page.act(({ pay }) => pay.run());
+    assert.equal(page.now.isPending, true);
+    await page.act(() => {
+      if (way === "the same page") window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+      else hide();
+    });
+    await page.act(() => show());
+
+    assert.equal(page.now.isPending, false);
+    assert.deepEqual(page.calls.map(({ method, path }) => `${method} ${path}`), ["POST /payments/attempts", "GET /orders/7"]);
+    await page.close();
+  });
+}

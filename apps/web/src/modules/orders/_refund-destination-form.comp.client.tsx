@@ -89,7 +89,7 @@ export function RefundDestinationForm(options: RefundDestinationOptions) {
         <Card.Footer>
           <Button
             className="w-full"
-            isDisabled={isPending}
+            isPending={isPending}
             type="submit"
             variant="primary"
           >

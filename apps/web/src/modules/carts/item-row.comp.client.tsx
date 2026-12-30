@@ -76,7 +76,7 @@ export function CartItemRow({
           <TextButton
             aria-label={`حذف ${item.product.title} از سبد`}
             className="text-muted pointer-fine:hover:text-danger size-control-sm rounded-soft duration-fast ease-standard grid shrink-0 cursor-pointer place-items-center transition-colors"
-            isDisabled={isPending}
+            isPending={isPending}
             onPress={() => onRemove()}
             type="button"
           >
@@ -127,7 +127,7 @@ export function CartItemRow({
       <div className="col-span-2 grid gap-2 sm:col-span-1 sm:col-start-2">
         <div className="flex items-center justify-between gap-3">
           <QuantityStepper
-            isDisabled={isPending}
+            isPending={isPending}
             label={`تعداد ${item.product.title}`}
             onChange={onQuantityChange}
             onRemove={onRemove}
@@ -155,7 +155,7 @@ export function CartItemRow({
           </p>
           <TextButton
             className="text-accent min-h-control-sm inline-flex shrink-0 cursor-pointer items-center gap-1 font-semibold"
-            isDisabled={isPending}
+            isPending={isPending}
             onPress={() => onQuantityChange(nextTier.targetQuantity)}
             type="button"
           >

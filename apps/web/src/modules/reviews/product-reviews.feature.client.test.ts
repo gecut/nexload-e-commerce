@@ -78,6 +78,16 @@ test("a guest signs in first; then the form opens and nothing is sent", async ()
   await page.close();
 });
 
+test("a lost answer about the visitor opens the form; only a guest signs in first", async () => {
+  const page = await run(23, { "GET /auth/me": refusal(503, "SERVICE_UNAVAILABLE", "بعداً تلاش کنید.") }, { cookie: member });
+
+  await page.act(({ form }) => form.open());
+
+  assert.deepEqual(page.gates, []);
+  assert.equal(page.now.form.isOpen, true);
+  await page.close();
+});
+
 test("a member writes a review that is published at once: the form closes and the list is read again", async () => {
   const page = await run(16, {
     "GET /auth/me": { user: { id: 1 } },
@@ -103,6 +113,7 @@ test("a member writes a review that is published at once: the form closes and th
   assert.deepEqual(page.now.notice, { text: "دیدگاه شما منتشر شد.", tone: "success" });
   assert.equal(page.now.form.isOpen, false);
   assert.equal(page.now.form.body, "");
+  assert.equal(page.now.form.rating, 5);
   assert.deepEqual(page.now.reviews.map(({ id }) => id), [9, 1]);
   assert.equal(page.now.totalItems, 4);
 
@@ -146,6 +157,10 @@ test("a refused review says why inside the form and keeps what was written", asy
   assert.equal(page.now.form.isOpen, true);
   assert.equal(page.now.form.body, "خیلی خوب بود");
   assert.equal(page.now.form.isPending, false);
+  // The reason belongs to that attempt: a form that opens again starts without it.
+  await page.act(({ form }) => form.close());
+  await page.act(({ form }) => form.open());
+  assert.equal(page.now.form.notice, null);
   await page.close();
 });
 

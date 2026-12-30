@@ -18,7 +18,7 @@ import { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
 import { useAccountWishlist } from "./wishlist.feature.client";
 
 export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
-  const { isPending, notice, products, remove } = useAccountWishlist(initial);
+  const { clearNotice, isPending, notice, products, remove } = useAccountWishlist(initial);
   const [deletingProduct, setDeletingProduct] =
     useState<WishlistProduct | null>(null);
 
@@ -38,8 +38,11 @@ export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
             <li key={String(product.id)} className="flex flex-col gap-2">
               <ProductCard product={product} />
               <Button
-                isDisabled={isPending}
-                onPress={() => setDeletingProduct(product)}
+                isPending={isPending}
+                onPress={() => {
+                  setDeletingProduct(product);
+                  clearNotice();
+                }}
                 size="sm"
                 variant="danger"
               >
@@ -64,6 +67,7 @@ export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
       <ConfirmActionDialog
         actionLabel="حذف از فهرست"
         description="این محصول از علاقه‌مندی‌های شما حذف می‌شود."
+        error={notice?.tone === "danger" ? notice.text : null}
         isOpen={deletingProduct !== null}
         isPending={isPending}
         onConfirm={removeProduct}

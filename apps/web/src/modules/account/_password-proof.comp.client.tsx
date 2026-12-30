@@ -41,7 +41,7 @@ export function PasswordProof({
       />
       <TextButton
         className="text-accent type-caption min-h-control-sm font-semibold"
-        isDisabled={isPending}
+        isPending={isPending}
         onPress={onForgotten}
         type="button"
       >

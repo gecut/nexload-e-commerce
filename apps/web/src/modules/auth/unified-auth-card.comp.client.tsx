@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 
 import { Ltr, TextButton } from "@/shared/ui";
 
+import { EditPhoneButton } from "./_edit-phone-button.comp.client";
 import { AuthHeading } from "./_heading.comp";
 import { OtpForm } from "./_otp-form.comp.client";
 import { PasswordForm } from "./_password-form.comp.client";
@@ -57,14 +58,7 @@ export function UnifiedAuthCard() {
                   <Ltr>{otp.phone}</Ltr>
                 </span>{" "}
                 پیامک شد.{" "}
-                <TextButton
-                  className={switchClassName}
-                  isDisabled={otp.isPending}
-                  onPress={otp.editPhone}
-                  type="button"
-                >
-                  ویرایش شماره
-                </TextButton>
+                <EditPhoneButton isPending={otp.isPending} onEdit={otp.editPhone} />
               </>
             }
             title="کد تأیید را وارد کنید"

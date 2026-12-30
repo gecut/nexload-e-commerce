@@ -47,8 +47,9 @@ export function useAccountPhoneChange({
   const { secondsLeft, start } = useResendTimer();
   const { isPending, run } = useSingleRun();
 
-  function refuse(error: unknown) {
-    const refusal = refusedChange(error, proofKind);
+  /** `tried` is what the shop refused: the proof of the member, or the code to the new number. */
+  function refuse(error: unknown, tried: ProofKind = proofKind) {
+    const refusal = refusedChange(error, tried);
     const turn = turnAfterRefusal(refusal, proofKind);
 
     setErrors({ [refusal.place]: refusal.text });
@@ -89,7 +90,7 @@ export function useAccountPhoneChange({
       setConfirmCode("");
       start();
       setStep("confirm");
-    }, refuse);
+    }, (error) => refuse(error));
   }
 
   async function submitDetails() {
@@ -128,7 +129,7 @@ export function useAccountPhoneChange({
         onChanged(
           (await browserApi.auth.confirmPhoneChange({ code, phone })).phone,
         ),
-      refuse,
+      (error) => refuse(error, "code"),
     );
   }
 

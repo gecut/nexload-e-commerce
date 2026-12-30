@@ -41,7 +41,7 @@ const { can, cancel, isPending, notice, order, pay } = useOrderDetail(initial);
 | Belongs to the feature | Belongs to the look |
 | --- | --- |
 | Calls, retries, idempotency keys, optimistic changes, races | Which dialog, sheet or tab is open |
-| Values of a form, its checks, the errors of its fields | Where the focus goes: `submitWithFocus`, `useStepFocus` |
+| Values of a form, its checks, the errors of its fields | Where the focus goes: `submitWithFocus`, `useStepFocus`, `useReturnedFocus` |
 | What may be done now: `can.cancel`, `isPending` | Hidden, disabled or explained |
 | `Notice`: the text and the tone of a message about an action | Where and how it appears: `StatusMessage`, `StatusRegion` |
 | Texts that say what happened or what is wrong | Titles, labels, buttons, empty states |
@@ -77,7 +77,12 @@ Some features need a place in the page, and nothing fails when it is missing:
 - **Reviews.** The feature opens and closes the form (`form.isOpen`), because a sign-in and a sent review do it too.
 - **Return of goods.** `useOrderReturnForm` has `check()` beside `send()`: a missing item leads the focus to the group of items. The look follows `asksForItem` and `asksForQuantity` and never counts the items itself: after a conflict a single item can still wait to be chosen.
 - **Account gate.** It passes `sentCodesRef` of `useAccountGateRequest` to the sign-in inside it. Without it a gate that is opened again cannot use the code that was already sent, and the shop refuses another one for a minute.
-- **Requests that lock the page.** The feature refuses a change while a payment or a sign-in is on its way; `can.choose` and `canSwitch` tell the look, so that it shows it. The button to pay stays enabled with `isPending`, or it loses the focus.
+- **Requests that lock the page.** The feature refuses a change while a payment or a sign-in is on its way; `can.choose` and `canSwitch` tell the look, so that it shows it.
+- **Focus during a request.** The pressed button gets `isPending`, not `isDisabled`: it takes no second press and keeps the focus. The block that holds fields, or a button that the answer can take away, gets the ref of `useReturnedFocus(isPending)`, or the next Tab starts at the top of the page. A row whose button goes away has `tabIndex={-1}` and a ref of its own, so the focus stays in the list.
+- **Need of a sign-in.** A list gives `needsSignIn` beside its message, also when it still shows its items. The look offers the sign-in by that and never by the words of the message.
+- **Inline sign-in.** `onRecognised` comes as soon as the visitor is a member, before the name is asked. From then on the look shows no way back to the question before.
+- **An open question.** What the shop refuses stands in the dialog (`cancel.refusal` of an order, `error` of `ConfirmActionDialog`); a message on the page is hidden behind it. Call `cancel.start()` when the question opens.
+- **Checkout.** With an empty cart and a `waitingOrderId` the look leads to that order, not to the shop.
 
 ## What keeps the line
 
@@ -91,7 +96,7 @@ Some features need a place in the page, and nothing fails when it is missing:
 | --- | --- | --- | --- |
 | `account` | `address-form.feature.client.ts` | `useAccountAddressForm` | fills in one address and gets an error at every wrong field |
 |  | `addresses.feature.client.ts` | `useAccountAddresses` | saves, deletes and picks the default of their addresses |
-|  | `notifications.feature.client.ts` | `useAccountNotifications` | reads notifications page by page and marks one or all as read |
+|  | `notifications.feature.client.ts` | `useAccountNotifications` | reads notifications page by page and marks one or all as read; a press during a request does nothing |
 |  | `overview.feature.client.ts` | `useAccountOverview` | sees the account summary with the latest name and phone, and signs out |
 |  | `password-change.feature.client.ts` | `useAccountPasswordChange` | changes the password, or sets a first one with a code |
 |  | `phone-change.feature.client.ts` | `useAccountPhoneChange` | changes the phone number with a password or a code, then a code to the new number |
@@ -107,7 +112,7 @@ Some features need a place in the page, and nothing fails when it is missing:
 | `carts` | `cart.feature.client.ts` | `useCartPage` | changes or empties the cart, applies, changes or takes off a discount code and goes on to the checkout; a guest signs in first |
 |  | `cart.provider.client.tsx` | `useCart` | has the cart on every page: adds, changes, removes and clears products, and asks the look to show the cart |
 |  | `checkout-link.feature.client.ts` | `useCartCheckoutLink` | goes from a product straight to the checkout when the cart is saved; a guest signs in first |
-|  | `drawer.feature.client.ts` | `useCartDrawer` | changes the cart beside any page and goes to the checkout from there; a guest signs in first |
+|  | `drawer.feature.client.ts` | `useCartDrawer` | changes the cart beside any page and goes to the checkout from there; a guest signs in first, and a failed question about the account counts as unknown, not as a guest |
 |  | `seed.feature.client.ts` | `useCartSeed` | sees the cart that the server sent with the cart page, without waiting for a call |
 | `catalog` | `_filter-draft.provider.client.tsx` | `useCatalogDraft` | collects filters in the phone sheet and applies them together |
 |  | `filters.feature.client.ts` | `useCatalogFilters` | narrows the list with the filter panel; a dragged price is applied when the visitor stops |
@@ -118,14 +123,15 @@ Some features need a place in the page, and nothing fails when it is missing:
 |  | `search.feature.client.ts` | `useCatalogSearch` | searches inside a category and clears the search |
 |  | `sort.feature.client.ts` | `useCatalogSort` | chooses the order of the list in the phone sheet |
 |  | `stock-alert.feature.client.ts` | `useStockAlert` | asks for a message when a sold-out model is back, or cancels it; a guest signs in first |
-| `checkout` | `panel.feature.client.ts` | `useCheckoutPanel` | chooses the address and the way of sending, applies, changes or takes off a discount code, sees the amounts and pays once; after the way back from the gateway pays the same order |
+| `checkout` | `panel.feature.client.ts` | `useCheckoutPanel` | chooses the address and the way of sending, applies, changes or takes off a discount code, sees the amounts and pays once; after the way back from the gateway pays the same order, also when the cart is empty by then |
 |  | `purchase-event.feature.client.ts` | `usePurchaseEvent` | has a paid order counted once in the statistics on the payment result page |
 | `inquiries` | `contact-form.feature.client.ts` | `useInquiryContactForm` | sends a message to the shop |
 |  | `supplier-form.feature.client.ts` | `useInquirySupplierForm` | applies to work with the shop as a supplier |
 | `landing` | `faq-hub.feature.client.ts` | `useLandingFaqHub` | filters the questions of the home page by topic |
 |  | `preview-bridge.feature.client.ts` | `useLandingPreviewBridge` | staff see the home page draft update after each save, and nothing in the preview can leave the page or change data |
-| `orders` | `detail.feature.client.ts` | `useOrderDetail` | pays or cancels an order |
+| `orders` | `detail.feature.client.ts` | `useOrderDetail` | pays or cancels an order, and pays again after the way back from the gateway |
 |  | `list.feature.client.ts` | `useOrderList` | pages through their orders |
+|  | `payment-visit.feature.client.ts` | `usePaymentVisit` | leaves for the gateway and can pay again after the way back; for the order page and the checkout |
 |  | `refund-destination.feature.client.ts` | `useOrderRefundDestination` | gives the bank account a pending refund should be paid to |
 |  | `return-form.feature.client.ts` | `useOrderReturnForm` | fills in and sends one return request with photos |
 |  | `returns.feature.client.ts` | `useOrderReturns` | sees whether goods of an order can go back, and opens a request |

@@ -2,7 +2,7 @@
 
 import { AlertDialog, Button } from "@heroui/react";
 
-import { AlertDialogCloseTrigger, FormField, FormTextArea } from "@/shared/ui";
+import { AlertDialogCloseTrigger, FormField, FormTextArea, StatusMessage } from "@/shared/ui";
 
 import { cancelReasonBounds } from "./_cancel-reason.util";
 
@@ -18,6 +18,8 @@ export type OrderCancelDialogProps = {
   onOpenChange: (open: boolean) => void;
   onReasonChange: (reason: string) => void;
   reason: string;
+  /** Why the shop did not cancel the order. */
+  refusal: null | string;
 };
 
 export function OrderCancelDialog({
@@ -30,6 +32,7 @@ export function OrderCancelDialog({
   onOpenChange,
   onReasonChange,
   reason,
+  refusal,
 }: OrderCancelDialogProps) {
   return (
   <AlertDialog.Backdrop
@@ -61,13 +64,19 @@ export function OrderCancelDialog({
               value={reason}
             />
           </FormField>
+          {refusal ? (
+            <StatusMessage className="mt-4" tone="danger">
+              {refusal}
+            </StatusMessage>
+          ) : null}
         </AlertDialog.Body>
         <AlertDialog.Footer>
           <Button slot="close" variant="tertiary">
             انصراف
           </Button>
           <Button
-            isDisabled={!canConfirm}
+            isDisabled={!canConfirm && !isPending}
+            isPending={isPending}
             onPress={() => void onConfirm()}
             variant="danger"
           >

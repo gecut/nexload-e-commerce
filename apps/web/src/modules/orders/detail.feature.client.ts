@@ -10,6 +10,8 @@ import type { OrderDetail } from "./_api.types";
 
 import { cancelReasonError } from "./_cancel-reason.util";
 import { orderPaymentNote } from "./_payment-note.util";
+import { isPaymentRefused, startPayment } from "./payment-start.service";
+import { usePaymentVisit } from "./payment-visit.feature.client";
 
 const refundDestinationSaved = {
   text: "بازگشت وجه پس از بررسی واحد مالی به همین حساب واریز می‌شود.",
@@ -24,61 +26,83 @@ export function useOrderDetail(initial: OrderDetail) {
   const [paymentError, setPaymentError] = useState<null | string>(null);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<null | string>(null);
-  const [isPending, setPending] = useState(false);
+  const [cancelRefusal, setCancelRefusal] = useState<null | string>(null);
   const [isRefundDestinationSaved, setRefundDestinationSaved] = useState(false);
-  const paymentKey = useRef<string | null>(null);
+  // One key for every try, so a payment that is still open is found again and not made twice.
+  const payment = useRef<{ paymentKey: string } | null>(null);
   const canPay = order.availableActions.includes("pay");
 
-  const refresh = useCallback(async () => {
+  /** The order as it is now, or null when it could not be read. */
+  const read = useCallback(async () => {
     try {
-      setOrder(await browserApi.orders.detail({ orderId }));
+      const next = await browserApi.orders.detail({ orderId });
+
+      setOrder(next);
       setNotice(null);
+
+      return next;
     } catch (error) {
       setNotice({ text: readableApiError(error), tone: "danger" });
+
+      return null;
     }
   }, [orderId]);
+  const refresh = useCallback(async () => {
+    await read();
+  }, [read]);
+  // The payment may have been made at the gateway, so the order is read again on the way back.
+  const { begin: beginAction, end, isBusy, isPending, leaveFor } = usePaymentVisit(useCallback(() => void read(), [read]));
 
+  /** One action at a time; false while another one is on its way. */
   function begin() {
-    setPending(true);
+    if (!beginAction()) return false;
     setNotice(null);
     setPaymentError(null);
+    setCancelRefusal(null);
+
+    return true;
   }
 
   /** Leads to the gateway, and stays pending on the way there. */
   async function pay() {
-    if (isPending) return;
-    begin();
+    if (!begin()) return;
     try {
-      // One key for every try, so a payment that was made is found again and not made twice.
-      paymentKey.current ??= crypto.randomUUID();
-      const attempt = await browserApi.payments.createAttempt({ idempotencyKey: paymentKey.current, orderId });
-
-      window.location.assign(attempt.redirectUrl);
+      payment.current ??= { paymentKey: crypto.randomUUID() };
+      leaveFor((await startPayment(browserApi, payment.current, orderId)).redirectUrl);
     } catch (error) {
-      setPaymentError(readableApiError(error));
-      setPending(false);
+      if (isPaymentRefused(error)) await explainRefusal();
+      else setPaymentError(readableApiError(error));
+      end();
+    }
+  }
+
+  /** An order that cannot be paid any more says so in its note as soon as it is read again. */
+  async function explainRefusal() {
+    const now = await read();
+
+    if (now?.availableActions.includes("pay") !== false) {
+      setPaymentError("اکنون نمی‌توان این سفارش را پرداخت کرد. چند دقیقه بعد دوباره تلاش کنید.");
     }
   }
 
   async function readCancelled() {
-    await refresh();
-    setNotice({ text: "سفارش لغو شد و موجودی اقلام بازگردانده شد.", tone: "success" });
-    setPending(false);
+    if (await read()) setNotice({ text: "سفارش لغو شد و موجودی اقلام بازگردانده شد.", tone: "success" });
+    else setNotice({ text: "سفارش لغو شد، اما وضعیت تازهٔ آن خوانده نشد. صفحه را دوباره باز کنید.", tone: "warning" });
+    end();
   }
 
   /** True as soon as the order is cancelled; the page reads it again after that. */
   async function cancel(): Promise<boolean> {
-    if (isPending) return false;
+    if (isBusy()) return false;
     const wrongReason = cancelReasonError(reason);
 
     setReasonError(wrongReason);
-    if (wrongReason) return false;
-    begin();
+    if (wrongReason || !begin()) return false;
     try {
       await browserApi.orders.cancel({ orderId, reason });
     } catch (error) {
-      setNotice({ text: readableApiError(error), tone: "danger" });
-      setPending(false);
+      setCancelRefusal(readableApiError(error));
+      end();
 
       return false;
     }
@@ -103,10 +127,17 @@ export function useOrderDetail(initial: OrderDetail) {
       /** What a cancellation does, to read before the press. */
       explanation: "با تأیید شما، سفارش لغو و موجودی اقلام بازگردانده می‌شود.",
       reason,
+      /** Why the shop did not cancel the order. For the open question: a message on the page would stand behind it. */
+      refusal: cancelRefusal,
       run: cancel,
       setReason: (next: string) => {
         setReasonError(null);
         setReason(next);
+      },
+      /** Call it when the question opens: what the last try left is gone, the written reason stays. */
+      start: () => {
+        setReasonError(null);
+        setCancelRefusal(null);
       },
     },
     /** A payment or a cancellation is on its way. */

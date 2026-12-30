@@ -61,7 +61,7 @@ export function AddressFormDialog({
               <Button slot="close" variant="tertiary">
                 انصراف
               </Button>
-              <Button isDisabled={isPending} type="submit" variant="primary">
+              <Button isPending={isPending} type="submit" variant="primary">
                 {isPending ? "در حال ذخیره…" : "ذخیره نشانی"}
               </Button>
             </Modal.Footer>

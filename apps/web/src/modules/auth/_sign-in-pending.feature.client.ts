@@ -12,13 +12,22 @@ export function useSignInPending(
 ) {
   const [isPending, setPending] = useState(false);
   const isSignedInRef = useRef(false);
+  const isLeftRef = useRef(false);
 
-  useEffect(() => () => {
-    if (!isSignedInRef.current) return;
+  const makeReady = useCallback(() => {
     isSignedInRef.current = false;
     setPending(false);
     clearForm();
   }, [clearForm]);
+
+  useEffect(() => {
+    isLeftRef.current = false;
+
+    return () => {
+      isLeftRef.current = true;
+      if (isSignedInRef.current) makeReady();
+    };
+  }, [makeReady]);
 
   return {
     isPending,
@@ -26,6 +35,8 @@ export function useSignInPending(
     /** Call it when the shop has signed the visitor in. */
     waitUntilLeft: useCallback(() => {
       isSignedInRef.current = true;
-    }, []),
+      // The answer came after the visitor left the page.
+      if (isLeftRef.current) makeReady();
+    }, [makeReady]),
   };
 }

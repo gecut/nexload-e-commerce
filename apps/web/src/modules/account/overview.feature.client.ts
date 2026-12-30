@@ -1,11 +1,10 @@
 "use client";
 
-import { ORPCError } from "@orpc/client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { announceSignedOut, type Notice } from "@/shared/lib";
-import { browserApi } from "@/shared/lib/client";
+import { browserApi, isSignedOutError } from "@/shared/lib/client";
 
 import type { ProfileOverviewData } from "./profile.types";
 
@@ -23,7 +22,7 @@ export function useAccountOverview(initial: ProfileOverviewData) {
       await browserApi.auth.signOut({});
     } catch (error) {
       // A session that had ended before is no failure. After any other error the cookie may still work, and the visitor must know.
-      if (!(error instanceof ORPCError && error.code === "UNAUTHORIZED")) {
+      if (!isSignedOutError(error)) {
         setSignOutNotice({ text: "خروج انجام نشد و ممکن است هنوز در حساب خود باشید. دوباره تلاش کنید.", tone: "danger" });
 
         return;

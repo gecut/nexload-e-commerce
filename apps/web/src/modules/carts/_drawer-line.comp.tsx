@@ -66,7 +66,7 @@ export function CartDrawerLine({
             aria-label="حذف از سبد"
             className="text-muted hover:text-danger size-control-sm min-w-control-sm grid shrink-0 cursor-pointer place-items-center transition-colors hover:bg-transparent disabled:opacity-30"
             data-base-ui-swipe-ignore
-            isDisabled={isPending}
+            isPending={isPending}
             onPress={() => onRemove()}
             type="button"
             isIconOnly
@@ -93,7 +93,7 @@ export function CartDrawerLine({
 
           <div data-base-ui-swipe-ignore>
             <QuantityStepper
-              isDisabled={isPending}
+              isPending={isPending}
               label={`تعداد ${item.product.title}`}
               onChange={onQuantityChange}
               onRemove={onRemove}
@@ -115,7 +115,7 @@ export function CartDrawerLine({
             <TextButton
               className="text-accent min-h-control-sm inline-flex cursor-pointer items-center font-semibold"
               data-base-ui-swipe-ignore
-              isDisabled={isPending}
+              isPending={isPending}
               onPress={() => onQuantityChange(nextTier.targetQuantity)}
               type="button"
             >

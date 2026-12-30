@@ -1,6 +1,6 @@
 "use client";
 
-import { StatusMessage } from "@/shared/ui";
+import { StatusMessage, useReturnedFocus } from "@/shared/ui";
 
 import { useCompleteProfileForm } from "./complete-profile-form.feature.client";
 import { NameFields } from "./name-fields.comp.client";
@@ -9,9 +9,12 @@ import { AuthSubmitButton } from "./submit-button.comp.client";
 export function CompleteProfileForm() {
   const { firstName, isPending, lastName, notice, save, setFirstName, setLastName } = useCompleteProfileForm();
 
+  const form = useReturnedFocus<HTMLFormElement>(isPending);
+
   return (
     <form
       className="grid gap-5"
+      ref={form}
       onSubmit={(event) => {
         event.preventDefault();
         void save();

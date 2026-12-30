@@ -97,7 +97,7 @@ export function PhoneChangeForm({
                   کد به شماره تازه (<Ltr>{change.phone}</Ltr>) پیامک شد.{" "}
                   <TextButton
                     className="text-accent min-h-control-sm inline-flex items-center font-semibold"
-                    isDisabled={isPending}
+                    isPending={isPending}
                     onPress={change.editPhone}
                     type="button"
                   >

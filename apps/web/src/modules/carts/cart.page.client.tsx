@@ -1,6 +1,5 @@
 "use client";
 
-import { Skeleton } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
 import { useState } from "react";
@@ -10,6 +9,8 @@ import { LatePart, TextButton } from "@/shared/ui";
 
 import { CartCheckoutBar } from "./_checkout-bar.comp.client";
 import { CartLoadError } from "./_load-error.comp";
+import { CartPageSkeleton } from "./_page.skeleton";
+import { CartTitle } from "./_title.comp";
 import { type CartPageInitial, useCartPage } from "./cart.feature.client";
 import { CartEmptyState, type CartEmptyStateProps } from "./empty-state.comp";
 import { CartItemRow } from "./item-row.comp.client";
@@ -17,9 +18,6 @@ import { CartOrderSummary } from "./order-summary.comp.client";
 
 // Closed when the page opens, so it comes after the page or with the first opening.
 const loadClearDialog = () => import("./clear-dialog.comp.client").then((module) => module.CartClearDialog);
-
-const cartTitle = "سبد خرید";
-const titleClass = "type-section-title lg:type-page-title text-foreground";
 
 export type CartPageProps = {
   categories: CartEmptyStateProps["categories"];
@@ -40,39 +38,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
     if (await clear.run()) setIsClearDialogOpen(false);
   }
 
-  if (view === "loading") {
-    return (
-      <div className="page-loading-min-height pt-header-clear pb-section">
-        {/* Mirrors the loaded page (title, lines, summary) so nothing shifts when the cart arrives. */}
-        <div className="site-container">
-          <header className="mb-8 grid gap-1">
-            <h1 className={titleClass}>{cartTitle}</h1>
-            <Skeleton className="rounded-soft-sm h-5 w-40" />
-          </header>
-          <div className="gap-block grid items-start lg:grid-cols-12">
-            <div className="grid gap-8 lg:col-span-8">
-              {[0, 1].map((index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-[5.5rem_1fr] gap-x-4 sm:grid-cols-[7rem_1fr] sm:gap-x-5"
-                >
-                  <Skeleton className="rounded-card aspect-square" />
-                  <div className="grid content-start gap-2">
-                    <Skeleton className="rounded-soft-sm h-6 w-3/4" />
-                    <Skeleton className="rounded-soft-sm h-4 w-1/2" />
-                    <Skeleton className="rounded-soft mt-3 h-11 w-36" />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="lg:col-span-4">
-              <Skeleton className="rounded-surface h-96" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (view === "loading") return <CartPageSkeleton />;
 
   if (view === "error") {
     return (
@@ -91,7 +57,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
     <div className="page-loading-min-height pt-header-clear pb-section">
       <div className="site-container">
         <header className="mb-8 grid gap-1">
-          <h1 className={titleClass}>{cartTitle}</h1>
+          <CartTitle />
           <p className="text-muted type-caption flex flex-wrap items-center gap-x-2">
             <span>
               {formatNumber(cart.items.length)} کالا، {formatNumber(itemCount)}{" "}
@@ -100,7 +66,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
             <span aria-hidden="true">·</span>
             <TextButton
               className="pointer-fine:hover:text-danger min-h-control-sm duration-fast ease-standard inline-flex cursor-pointer items-center transition-colors"
-              isDisabled={clear.isPending}
+              isPending={clear.isPending}
               onPress={() => setIsClearDialogOpen(true)}
               type="button"
             >

@@ -1,6 +1,7 @@
 export { AccountAccessState } from "./account-access-state.comp";
 export type { BreadcrumbItem } from "./breadcrumbs.comp";
 export { Breadcrumbs } from "./breadcrumbs.comp";
+export { BreadcrumbsSkeleton } from "./breadcrumbs.skeleton";
 export { CardPrice } from "./card-price.comp.client";
 export type { MediaLike } from "./cdn-image.comp.client";
 export { CdnImage } from "./cdn-image.comp.client";
@@ -36,6 +37,7 @@ export { ProductCard } from "./product-card.comp";
 export { ProgressiveBlur } from "./progressive-blur.comp.client";
 export { QuantityStepper } from "./quantity-stepper.comp.client";
 export { RadioTile } from "./radio-tile.comp";
+export { useReturnedFocus } from "./returned-focus.hook.client";
 export type { RouteErrorProps } from "./route-error.comp.client";
 export { RouteError } from "./route-error.comp.client";
 export { RouteLoading } from "./route-loading.comp";

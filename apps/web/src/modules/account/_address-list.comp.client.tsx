@@ -62,7 +62,7 @@ export function AddressList({
                 <Card.Footer className="gap-inline flex flex-wrap">
                   {!address.isDefault ? (
                     <Button
-                      isDisabled={pendingAddressId !== null}
+                      isPending={pendingAddressId !== null}
                       onPress={() => onSetDefault(address.id)}
                       size="sm"
                       variant="secondary"
@@ -78,7 +78,7 @@ export function AddressList({
                     ویرایش
                   </Button>
                   <Button
-                    isDisabled={pendingAddressId !== null}
+                    isPending={pendingAddressId !== null}
                     onPress={() => onDelete(address)}
                     size="sm"
                     variant="danger"

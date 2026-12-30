@@ -49,6 +49,44 @@ test.describe("a click shows the frame of the next page at once", () => {
   }
 });
 
+test.describe("the page takes the place of its skeleton without a jump", () => {
+  // The first block under the title or the path, in the skeleton and in the page alike.
+  const blockTop = (page: Page) =>
+    page.locator("main .gap-block").filter({ visible: true }).first().evaluate((element) => Math.round(element.getBoundingClientRect().top + scrollY));
+
+  for (const [name, size] of [["phone", phone], ["desktop", { viewport: { height: 900, width: 1280 } }]] as const) {
+    test.describe(name, () => {
+      test.use(size);
+
+      for (const [from, to] of [["/shop", sample.product], ["/blogs", sample.article], ["/", "/cart"]] as const) {
+        test(to, async ({ page }) => {
+          if (to === "/cart") {
+            await arrive(page, sample.product);
+            await page.getByRole("button", { name: /افزودن به سبد/u }).filter({ visible: true }).first().click();
+            // The line stands in the cart.
+            await expect(page.getByRole("dialog").getByRole("button", { exact: true, name: "حذف از سبد" })).toBeVisible();
+            await page.waitForLoadState("networkidle");
+          }
+          await arrive(page, from);
+          const link = page.locator(`main a[href="${to}"], footer a[href="${to}"]`).filter({ visible: true }).first();
+          const skeleton = page.locator("main [aria-busy=true] .gap-block").filter({ visible: true });
+          let expected = 0;
+
+          await instant(page, async () => {
+            // A click without a touch before it, which would bring the page itself.
+            await link.evaluate((element: HTMLElement) => element.click());
+            await page.waitForURL(`**${to}`);
+            await expect(skeleton).toBeVisible();
+            expected = await blockTop(page);
+          });
+          await expect(skeleton).toHaveCount(0);
+          expect(await blockTop(page)).toBe(expected);
+        });
+      }
+    });
+  }
+});
+
 test("a press that starts far down the page lands at the top of the next one, without a glide", async ({ page }) => {
   await arrive(page, "/shop");
   await page.evaluate(() => window.scrollTo({ behavior: "instant", top: 1200 }));

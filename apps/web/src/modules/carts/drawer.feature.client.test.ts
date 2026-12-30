@@ -64,6 +64,32 @@ test("a guest signs in after the drawer is closed and then goes to the checkout"
   await page.close();
 });
 
+test("a lost answer about the visitor makes no guest of a member: the press asks again", async () => {
+  let isLost = true;
+  const page = await run({
+    answers: { "GET /auth/me": () => (isLost ? refusal(503, "SERVICE_UNAVAILABLE", "بعداً تلاش کنید.") : member) },
+    cookie: "nexload_sid_set=1",
+  });
+
+  assert.equal(page.now.drawer.checkout.isGuest, false);
+  isLost = false;
+  await page.act(({ drawer }) => drawer.checkout.run());
+
+  assert.deepEqual(page.gates, []);
+  assert.deepEqual(page.router, ["push /checkout"]);
+  await page.close();
+});
+
+test("a visitor who cannot be recognised goes to the checkout, where the server asks for the sign-in", async () => {
+  const page = await run({ answers: { "GET /auth/me": refusal(503, "SERVICE_UNAVAILABLE", "بعداً تلاش کنید.") }, cookie: "nexload_sid_set=1" });
+
+  await page.act(({ drawer }) => drawer.checkout.run());
+
+  assert.deepEqual(page.gates, []);
+  assert.deepEqual(page.router, ["push /checkout"]);
+  await page.close();
+});
+
 test("a press before it is known who the visitor is asks for that first", async () => {
   const page = await run({ answers: { "GET /auth/me": member }, cookie: "nexload_sid_set=1", isOpen: false });
 

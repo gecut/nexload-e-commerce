@@ -3,7 +3,7 @@
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
 
-import { StatusRegion } from "@/shared/ui";
+import { StatusRegion, useReturnedFocus } from "@/shared/ui";
 
 import type { PasswordSignIn } from "./_password-sign-in.feature.client";
 
@@ -29,9 +29,12 @@ export function PasswordForm({ passwordSignIn }: PasswordFormProps) {
     signIn,
   } = passwordSignIn;
 
+  const form = useReturnedFocus<HTMLFormElement>(isPending);
+
   return (
     <form
       className="grid gap-5"
+      ref={form}
       onSubmit={(event) => {
         event.preventDefault();
         void signIn();

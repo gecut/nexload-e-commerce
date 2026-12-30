@@ -1,6 +1,8 @@
+import { BreadcrumbsSkeleton } from "@/shared/ui";
+
 /** The path of the listing while it loads. */
 export function ListingHeadingSkeleton() {
-  return <div aria-hidden="true" className="bg-default/60 rounded-soft-sm h-5 w-36 motion-safe:animate-pulse" />;
+  return <BreadcrumbsSkeleton className="motion-safe:animate-pulse" />;
 }
 
 /** The navy ground of the filter panel; a phone has no panel. */

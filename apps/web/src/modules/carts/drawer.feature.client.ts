@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import { fetchCurrentUser, useAccountGate } from "@/shared/lib/client";
+import { fetchCurrentUser, isSignedOutError, useAccountGate, useSessionChange } from "@/shared/lib/client";
 
 import { useCartLines } from "./_lines.feature.client";
 import { cartView } from "./_view.util";
@@ -15,6 +15,17 @@ type CartDrawerInput = {
   onLeave: () => void;
 };
 
+/** Null when the question failed: a lost connection makes no guest of a member. */
+async function isMember(): Promise<boolean | null> {
+  try {
+    await fetchCurrentUser();
+
+    return true;
+  } catch (error) {
+    return isSignedOutError(error) ? false : null;
+  }
+}
+
 /** The cart beside every page: its lines and the way to the checkout. */
 export function useCartDrawer({ isOpen, onLeave }: CartDrawerInput) {
   const { cart, flushPendingUpdates, itemCount, refreshCart, status } = useCart();
@@ -22,37 +33,32 @@ export function useCartDrawer({ isOpen, onLeave }: CartDrawerInput) {
   const router = useRouter();
   const openAccountGate = useAccountGate();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [sessionChanges, countSessionChange] = useState(0);
+
+  // Somebody signed in or out, here or in another tab: what was known is about the visitor before.
+  useSessionChange(useCallback(() => {
+    setIsAuthenticated(null);
+    countSessionChange((count) => count + 1);
+  }, []));
 
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
-    fetchCurrentUser()
-      .then(() => {
-        if (active) setIsAuthenticated(true);
-      })
-      .catch(() => {
-        if (active) setIsAuthenticated(false);
-      });
+
+    void isMember().then((answer) => {
+      if (active) setIsAuthenticated(answer);
+    });
 
     return () => {
       active = false;
     };
-  }, [isOpen]);
+  }, [isOpen, sessionChanges]);
 
   async function goToCheckout() {
     await flushPendingUpdates();
     onLeave();
-    let authed = isAuthenticated;
-
-    if (authed === null) {
-      try {
-        await fetchCurrentUser();
-        authed = true;
-      } catch {
-        authed = false;
-      }
-    }
-    if (authed) {
+    // Still unknown after a second question: the page of the checkout checks the session on the server.
+    if ((isAuthenticated ?? (await isMember())) !== false) {
       router.push("/checkout");
 
       return;

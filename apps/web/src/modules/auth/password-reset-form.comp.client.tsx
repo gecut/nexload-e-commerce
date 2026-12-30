@@ -4,8 +4,9 @@ import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
 
-import { HiddenUsername, Ltr, StatusMessage, TextButton } from "@/shared/ui";
+import { HiddenUsername, Ltr, StatusMessage, useReturnedFocus } from "@/shared/ui";
 
+import { EditPhoneButton } from "./_edit-phone-button.comp.client";
 import { SkippedCartNotice } from "./_skipped-cart-notice.comp.client";
 import { AuthCodeField } from "./code-field.comp.client";
 import { AuthField } from "./field.comp.client";
@@ -45,10 +46,12 @@ export function PasswordResetSteps({ reset }: { reset: PasswordReset }) {
     submit,
   } = reset;
   const isCodeSent = step === "code";
+  const form = useReturnedFocus<HTMLFormElement>(isPending);
 
   return (
     <form
       className="grid gap-5"
+      ref={form}
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -62,14 +65,7 @@ export function PasswordResetSteps({ reset }: { reset: PasswordReset }) {
               <Ltr>{phone}</Ltr>
             </span>{" "}
             پیامک شد.{" "}
-            <TextButton
-              className="text-accent min-h-control-sm inline-flex cursor-pointer items-center font-semibold"
-              isDisabled={isPending}
-              onPress={editPhone}
-              type="button"
-            >
-              ویرایش شماره
-            </TextButton>
+            <EditPhoneButton isPending={isPending} onEdit={editPhone} />
           </p>
           <HiddenUsername value={phone} />
           <AuthCodeField

@@ -99,7 +99,7 @@ export function PurchaseSummary({
 
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:gap-2">
         <QuantityStepper
-          isDisabled={isInCart && isItemPending}
+          isPending={isInCart && isItemPending}
           label={isInCart ? "تعداد در سبد خرید" : "تعداد"}
           max={max}
           onChange={onQuantityChange}

@@ -12,7 +12,7 @@ import type { CheckoutState } from "./_state.types";
 import { CheckoutAddressOptions } from "./_address-options.comp.client";
 import { CheckoutItemsReview } from "./_items-review.comp";
 import { CheckoutNotice } from "./_notice.comp";
-import { CheckoutPaymentSummary } from "./_payment-summary.comp";
+import { CheckoutPaymentSummary } from "./_payment-summary.comp.client";
 import { CheckoutShippingOptions } from "./_shipping-options.comp.client";
 import { useCheckoutPanel } from "./panel.feature.client";
 
@@ -23,12 +23,21 @@ export function CheckoutPanel({
   initial: CheckoutState;
   legalLinks: ReadonlyArray<LegalLink>;
 }) {
-  const { address, can, cart, discount, failure, isLoading, isPending, isPreviewPending, notice, pay, preview, reload, shipping, unpaidOrderId } =
+  const { address, can, cart, discount, failure, isLoading, isPending, isPreviewPending, notice, pay, preview, reload, shipping, unpaidOrderId, waitingOrderId } =
     useCheckoutPanel(initial);
 
   if (isLoading)
     return (
       <div className="rounded-surface bg-overlay h-96 motion-safe:animate-pulse" />
+    );
+  if (cart.items.length === 0 && waitingOrderId !== null)
+    return (
+      <CheckoutNotice
+        actionHref={`/profile/orders/${waitingOrderId}`}
+        actionLabel="دیدن سفارش"
+        message="اگر هنوز پرداخت نکرده‌اید، از صفحهٔ سفارش پرداخت کنید."
+        title="سفارش شما ثبت شده است"
+      />
     );
   if (cart.items.length === 0)
     return (

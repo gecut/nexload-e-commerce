@@ -37,6 +37,7 @@ function stateOf(preview = previewOf()): CheckoutState {
     preview,
     previewFailure: null,
     shippingMethodId: String(preview.selectedShippingMethodId ?? ""),
+    waitingOrderId: null,
   } as unknown as CheckoutState;
 }
 
@@ -378,7 +379,7 @@ test("a code that is typed or applied stays as it is while the payment is on its
   assert.equal(page.now.discount.notice, null);
 
   // Applied: a press does not take it off any more.
-  await page.act(() => presses[0]?.answer(refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست.")));
+  await page.act(() => presses[0]?.answer(refusal(403, "FORBIDDEN", "اجازهٔ این کار را ندارید.")));
   await page.act(({ discount }) => discount.submit());
   assert.equal(amountOf(page), 900_000);
   await page.act(({ pay }) => pay());
@@ -685,5 +686,58 @@ test("an empty field without an applied code sends nothing and says nothing", as
 
   assert.equal(page.now.discount.notice, null);
   assert.deepEqual(bodiesOf(page.calls, "/checkout/preview"), []);
+  await page.close();
+});
+
+/** The order was placed, but its answer was lost: the shop has it, and the cart is empty. */
+const lostOrder = {
+  "GET /cart": emptyCart,
+  "GET /orders": { items: [{ id: 7, status: "pending-payment" }] },
+  "POST /checkout/preview": refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست."),
+};
+
+test("another choice after a lost answer leads to the order that was placed", async () => {
+  const page = await run({ ...lostOrder, "POST /checkout/orders": () => Promise.reject(new TypeError("fetch failed")) });
+
+  await page.act(({ pay }) => pay());
+  assert.equal(page.now.waitingOrderId, null);
+  await page.act(({ address }) => address.choose("12"));
+
+  assert.equal(page.now.waitingOrderId, 7);
+  assert.equal(page.now.cart.items.length, 0);
+  assert.equal(page.now.notice, null);
+  // The cart of the shop is read again too, or the next add would count on top of the ordered goods.
+  assert.deepEqual(page.calls.slice(-2).map(({ path }) => path), ["/orders?page=1&pageSize=10", "/cart"]);
+  await page.close();
+});
+
+test("a code after a lost answer leads to the placed order too, and is not called wrong", async () => {
+  const page = await run(lostOrder);
+
+  await page.act(({ discount }) => discount.setInput("WELCOME"));
+  await page.act(({ discount }) => discount.submit());
+
+  assert.equal(page.now.waitingOrderId, 7);
+  assert.equal(page.now.discount.error, undefined);
+  await page.close();
+});
+
+test("a press to pay for a cart that became an order elsewhere leads to that order", async () => {
+  const page = await run({ ...lostOrder, "POST /checkout/orders": refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست.") });
+
+  await page.act(({ pay }) => pay());
+
+  assert.equal(page.now.waitingOrderId, 7);
+  assert.equal(page.now.isPending, false);
+  await page.close();
+});
+
+test("a cart that is empty for another reason leads to no order", async () => {
+  const page = await run({ ...lostOrder, "GET /orders": { items: [{ id: 7, status: "paid" }] } });
+
+  await page.act(({ address }) => address.choose("12"));
+
+  assert.equal(page.now.cart.items.length, 0);
+  assert.equal(page.now.waitingOrderId, null);
   await page.close();
 });

@@ -29,8 +29,8 @@ export function SubmitButton({
   return (
     <Button
       className={`w-full font-semibold ${className}`.trim()}
-      // A caller's isDisabled adds to the pending state; it never re-enables a pending button.
-      isDisabled={isPending || isDisabled}
+      isDisabled={isDisabled}
+      // Pending takes the press away and not the focus, which a disabled button loses.
       isPending={isPending}
       type={type}
       variant={variant}

@@ -98,7 +98,7 @@ test("a FormTextArea min-height from the caller replaces the default one", () =>
   assert.doesNotMatch(textarea, /\bmin-h-32\b/);
 });
 
-test("a pending submit button stays disabled when the caller passes isDisabled={false}", () => {
+test("a pending submit button takes no press and keeps its focus", () => {
   const html = renderToStaticMarkup(
     <SubmitButton isDisabled={false} isPending pendingLabel="در حال ارسال…">
       ارسال
@@ -106,6 +106,7 @@ test("a pending submit button stays disabled when the caller passes isDisabled={
   );
   const button = html.match(/<button\b[^>]*>/)?.[0] ?? "";
 
-  assert.match(button, /\sdisabled(="")?[\s/>]/);
+  assert.match(button, /aria-disabled="true"/);
+  assert.doesNotMatch(button, /\sdisabled(="")?[\s/>]/);
   assert.match(html, /در حال ارسال…/);
 });

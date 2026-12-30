@@ -41,7 +41,7 @@ test("a new address is saved, the form may close, and the list is read again", a
   assert.deepEqual(requests(page.calls), ["POST /customers/addresses", "GET /customers/addresses"]);
   assert.deepEqual(page.calls[0]?.body, payload);
   assert.deepEqual(page.now.addresses.map(({ id }) => id), [3, 4]);
-  assert.deepEqual(page.now.notice, { text: "نشانی با موفقیت ذخیره شد.", tone: "success" });
+  assert.deepEqual(page.now.notice, { text: "نشانی ذخیره شد.", tone: "success" });
   assert.equal(page.now.isSaving, false);
   await page.close();
 });
@@ -173,3 +173,22 @@ test("the member can read what the default address is for", async () => {
   assert.equal(page.now.explanation, "نشانی پیش‌فرض در شروع تسویه حساب انتخاب می‌شود.");
   await page.close();
 });
+
+const outOfReach = refusal(503, "SERVICE_UNAVAILABLE", "بعداً تلاش کنید.");
+
+for (const [what, change, done] of [
+  ["saved", "POST /customers/addresses", "نشانی ذخیره شد"],
+  ["deleted", "DELETE /customers/addresses/4", "نشانی حذف شد"],
+  ["default", "POST /customers/addresses/4/default", "نشانی پیش‌فرض تغییر کرد"],
+] as const) {
+  test(`a ${what} address whose list could not be read again says both`, async () => {
+    const page = await run([home, work], { [change]: work, "GET /customers/addresses": outOfReach });
+
+    await page.act(({ remove, save, setDefault }) => (what === "saved" ? save(null, payload) : what === "deleted" ? remove(4) : setDefault(4)));
+
+    assert.deepEqual(page.now.notice, { text: `${done}، اما فهرست تازه خوانده نشد. صفحه را دوباره باز کنید.`, tone: "warning" });
+    assert.equal(page.now.isSaving, false);
+    assert.equal(page.now.pendingAddressId, null);
+    await page.close();
+  });
+}

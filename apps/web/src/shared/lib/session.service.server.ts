@@ -1,7 +1,6 @@
 import type { InferContractRouterOutputs } from "@orpc/contract";
 import type { ApiContract } from "@repo/contracts/api";
 
-import { ORPCError } from "@orpc/client";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -10,12 +9,9 @@ import "server-only";
 import { serverApi } from "./api.adapter.server";
 import { loginRedirect, withAuthReturn } from "./login-redirect.util";
 import { hasSessionCookie } from "./session-cookie.util";
+import { isSignedOutError } from "./signed-out-error.util";
 
 export type SessionUser = InferContractRouterOutputs<ApiContract>["auth"]["me"];
-
-export function isUnauthorizedError(error: unknown): boolean {
-  return error instanceof ORPCError && error.code === "UNAUTHORIZED";
-}
 
 /** The signed-in user of this request, or `null`. No API call without a session cookie; one `auth.me` per request. */
 export const getSession = cache(async (): Promise<SessionUser | null> => {
@@ -27,7 +23,7 @@ export const getSession = cache(async (): Promise<SessionUser | null> => {
     return await (await serverApi()).auth.me({});
   } catch (error) {
     // A revoked or expired session is an expected answer, not a failure: the caller shows the signed-out state.
-    if (isUnauthorizedError(error)) return null;
+    if (isSignedOutError(error)) return null;
     throw error;
   }
 });

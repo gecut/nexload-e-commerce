@@ -1,6 +1,6 @@
-import { ORPCError } from "@orpc/client";
 import { match } from "ts-pattern";
 
+import { isSignedOutError } from "./signed-out-error.util";
 import { singleFlight } from "./single-flight.util";
 
 type ProductId = number | string;
@@ -28,8 +28,6 @@ export type WishlistClient = {
 
 export type WishlistResult = "added" | "removed" | "signed-out";
 
-const isSignedOut = (error: unknown) => error instanceof ORPCError && error.code === "UNAUTHORIZED";
-
 /** The wishlist of one visitor, for every heart and the list page. */
 export function createWishlistStore(client: WishlistClient) {
   let wishlist: Wishlist = { kind: "loading" };
@@ -52,7 +50,7 @@ export function createWishlistStore(client: WishlistClient) {
       return { kind: "ready", productIds: new Set((await client.list()).productIds) };
     } catch (error) {
       // The API client logged the failure.
-      return { kind: isSignedOut(error) ? "guest" : "failed" };
+      return { kind: isSignedOutError(error) ? "guest" : "failed" };
     }
   }
 
@@ -92,7 +90,7 @@ export function createWishlistStore(client: WishlistClient) {
 
       return wished ? "added" : "removed";
     } catch (error) {
-      if (!isSignedOut(error)) throw error;
+      if (!isSignedOutError(error)) throw error;
       signedOut();
 
       return "signed-out";

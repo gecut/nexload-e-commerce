@@ -18,6 +18,9 @@ type PhoneFieldProps = {
   variant?: "primary" | "secondary";
 };
 
+/** Finds the field of a sign-in form. */
+export const phoneFieldSelector = 'input[name="phone"]';
+
 /**
  * The mobile number, the whole task of its step: the tall control (control-lg), a larger digit size
  * and icon, left to right as the number is written, and the numeric keypad on a phone.

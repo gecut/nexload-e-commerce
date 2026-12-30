@@ -4,7 +4,7 @@ import { InputOTP, Label } from "@heroui/react";
 import { useId } from "react";
 
 import { formatNumber } from "@/shared/lib";
-import { StatusRegion, TextButton } from "@/shared/ui";
+import { StatusRegion, TextButton, useReturnedFocus } from "@/shared/ui";
 import { toPersianDigits } from "@nexload-sdk/persian/digits";
 
 import { OtpSlots } from "./_otp-slots.comp";
@@ -47,9 +47,11 @@ export function AuthCodeField({
   onResend,
 }: AuthCodeFieldProps) {
   const errorId = useId();
+  // A check locks the field, and a sent code takes the button away.
+  const place = useReturnedFocus<HTMLDivElement>(isPending);
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3" ref={place}>
       <Label className={isLabelVisible ? undefined : "sr-only"} htmlFor={id}>
         کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
       </Label>
@@ -88,7 +90,7 @@ export function AuthCodeField({
               کد نرسید؟
               <TextButton
                 className="text-accent min-h-control-sm inline-flex cursor-pointer items-center font-semibold"
-                isDisabled={isPending}
+                isPending={isPending}
                 onPress={onResend}
                 type="button"
               >

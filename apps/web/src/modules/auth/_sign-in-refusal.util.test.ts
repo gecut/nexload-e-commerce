@@ -20,7 +20,7 @@ test("a wrong password or code never answers with the general text that asks the
 test("any other refusal keeps the message of the API", () => {
   assert.equal(
     signInRefusal(refusal("RATE_LIMITED"), "code"),
-    "پیام RATE_LIMITED",
+    "تعداد تلاش‌ها بیش از حد مجاز است. چند دقیقه صبر کنید و با یک کد تازه دوباره تلاش کنید.",
   );
 });
 

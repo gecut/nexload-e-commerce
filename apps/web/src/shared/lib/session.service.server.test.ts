@@ -55,7 +55,7 @@ mock.module("./api.adapter.server", () => ({
 // React `cache()` only memoizes inside a server request, so every call below reaches the stub.
 const { forwardedCookieHeader } = await import("./session-cookie.util");
 const { loginRedirect } = await import("./login-redirect.util");
-const { getSession, isUnauthorizedError, requireSession } = await import("./session.service.server");
+const { getSession, requireSession } = await import("./session.service.server");
 
 const member: MeResult = { displayName: "مریم", id: 7, phone: "09120000000", requiresProfileCompletion: false };
 
@@ -89,12 +89,6 @@ test("loginRedirect replaces a foreign or protocol-relative return path with /",
   assert.equal(loginRedirect("//evil.example"), "/auth?return=%2F");
   assert.equal(loginRedirect("https://evil.example"), "/auth?return=%2F");
   assert.equal(loginRedirect("/\\evil.example"), "/auth?return=%2F");
-});
-
-test("isUnauthorizedError recognizes only an UNAUTHORIZED oRPC error", () => {
-  assert.equal(isUnauthorizedError(new ORPCError("UNAUTHORIZED")), true);
-  assert.equal(isUnauthorizedError(new ORPCError("NOT_FOUND")), false);
-  assert.equal(isUnauthorizedError(new TypeError("fetch failed")), false);
 });
 
 test("getSession makes no API call when only a guest cookie exists", async () => {

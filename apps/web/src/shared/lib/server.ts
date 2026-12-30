@@ -7,4 +7,4 @@ export { knownListings, productSlugOf, rememberListing, rememberProductAddress }
 export { logWebError, logWebWarn, webLogger, webTraceId } from "./logging.service.server";
 export { articleSeo, contentPageSeo, getSeoSite, productSeo, seoLogger } from "./seo.service.server";
 export type { SessionUser } from "./session.service.server";
-export { getSession, isUnauthorizedError, requireSession } from "./session.service.server";
+export { getSession, requireSession } from "./session.service.server";

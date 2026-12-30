@@ -110,3 +110,12 @@ test("a second press before the answer keeps the first one, and the results of t
   assert.equal(page.now.pending, false);
   await page.close();
 });
+
+test("the sort that is already on leads nowhere, also from a later page", async () => {
+  const page = await run({ category: "bags", page: 3 });
+
+  await page.act(({ commit }) => commit({ sort: "newest", type: "sort" }));
+
+  assert.deepEqual(page.router, []);
+  await page.close();
+});

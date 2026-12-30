@@ -17,4 +17,6 @@ export type CheckoutState = {
   preview: CheckoutPreview | null
   previewFailure: CheckoutPreviewFailure | null
   shippingMethodId: string
+  /** With an empty cart: the order that still waits for its payment, because the cart may have become that order. */
+  waitingOrderId: null | number | string
 };

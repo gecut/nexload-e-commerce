@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import type { Notice } from "@/shared/lib";
 
@@ -20,24 +20,24 @@ export function useAccountAddresses(initial: AccountAddress[]) {
   );
   const [notice, setNotice] = useState<Notice | null>(null);
 
-  const refresh = useCallback(async () => {
+  /** Tells what was done as soon as the list is read again; when that fails, the page still shows the old list. */
+  async function readAfter(done: string) {
     try {
       setAddresses(await browserApi.customers.listAddresses({}));
-      setNotice(null);
-    } catch (error) {
-      setNotice({ text: readableApiError(error), tone: "danger" });
+      setNotice({ text: `${done}.`, tone: "success" });
+    } catch {
+      // The API client logged the failure.
+      setNotice({ text: `${done}، اما فهرست تازه خوانده نشد. صفحه را دوباره باز کنید.`, tone: "warning" });
     }
-  }, []);
+  }
 
   async function readSaved() {
-    await refresh();
-    setNotice({ text: "نشانی با موفقیت ذخیره شد.", tone: "success" });
+    await readAfter("نشانی ذخیره شد");
     setSaving(false);
   }
 
   async function readRemoved() {
-    await refresh();
-    setNotice({ text: "نشانی حذف شد.", tone: "success" });
+    await readAfter("نشانی حذف شد");
     setPendingAddressId(null);
   }
 
@@ -87,8 +87,7 @@ export function useAccountAddresses(initial: AccountAddress[]) {
     setNotice(null);
     try {
       await browserApi.customers.setDefaultAddress({ addressId });
-      await refresh();
-      setNotice({ text: "نشانی پیش‌فرض تغییر کرد.", tone: "success" });
+      await readAfter("نشانی پیش‌فرض تغییر کرد");
     } catch (error) {
       setNotice({ text: readableApiError(error), tone: "danger" });
     } finally {

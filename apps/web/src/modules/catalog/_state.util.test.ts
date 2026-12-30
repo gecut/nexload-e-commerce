@@ -160,3 +160,12 @@ test("the state of an address is the one that made it", () => {
   }
   assert.deepEqual(readCatalogAddress("/shop/felt-hat", new URLSearchParams()), wholeShop());
 });
+
+test("a press that changes nothing keeps the page", () => {
+  const search = "q=hat&sort=price-asc&brand=nex&page=3";
+
+  assert.equal(go(search, { sort: "price-asc", type: "sort" }), catalogHref(readCatalogState(new URLSearchParams(search))));
+  assert.equal(go(search, { patch: { brand: ["nex"] }, type: "filters" }), catalogHref(readCatalogState(new URLSearchParams(search))));
+  assert.equal(go(search, { query: " hat ", type: "search" }), catalogHref(readCatalogState(new URLSearchParams(search))));
+  assert.doesNotMatch(go(search, { sort: "newest", type: "sort" }), /page=/);
+});

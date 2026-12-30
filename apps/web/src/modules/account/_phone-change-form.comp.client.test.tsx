@@ -83,5 +83,5 @@ test("a pending step cannot be sent again", () => {
   const [button = ""] =
     /<button[^>]*button--primary[^>]*>/.exec(render({ isPending: true })) ?? [];
 
-  assert.match(button, /disabled=""/);
+  assert.match(button, /aria-disabled="true"/);
 });

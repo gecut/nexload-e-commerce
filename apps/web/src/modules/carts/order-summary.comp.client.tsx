@@ -7,7 +7,7 @@ import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { formatNumber } from "@/shared/lib";
-import { CodeText, LinkButton, StatusMessage, TomanIcon } from "@/shared/ui";
+import { CodeText, LinkButton, StatusMessage, TomanIcon, useReturnedFocus } from "@/shared/ui";
 
 import type { CartPageFeature } from "./cart.feature.client";
 
@@ -71,6 +71,8 @@ export function CartOrderSummary({
   totalQuantity,
 }: CartOrderSummaryProps) {
   const { applied, feedback } = discount;
+  // After a code was taken off there is nothing to press, and the button is disabled.
+  const discountForm = useReturnedFocus<HTMLFormElement>(discount.isPending);
   // Open while a code is applied, typed or answered, so the visitor never loses sight of it.
   const isCodeOpen =
     applied !== null || feedback !== null || discount.code.trim() !== "";
@@ -138,6 +140,7 @@ export function CartOrderSummary({
         </summary>
         <form
           className="mt-2 grid gap-2"
+          ref={discountForm}
           onSubmit={(event) => {
             event.preventDefault();
             void discount.apply();

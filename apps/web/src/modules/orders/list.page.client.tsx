@@ -17,11 +17,11 @@ import { OrderListRow } from "./_list-row.comp";
 import { useOrderList } from "./list.feature.client";
 
 export function OrdersPage({ initial }: { initial: OrderPage }) {
-  const { focusRefFor, message, page, result, showPage } = useOrderList(initial);
+  const { focusRefFor, message, needsSignIn, page, result, showPage } = useOrderList(initial);
 
   if (!result) {
     return (
-      <AccountAsyncState focusRef={focusRefFor("status")} message={message} />
+      <AccountAsyncState focusRef={focusRefFor("status")} message={message} needsSignIn={needsSignIn} />
     );
   }
 

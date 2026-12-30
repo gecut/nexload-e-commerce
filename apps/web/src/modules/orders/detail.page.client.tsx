@@ -135,7 +135,10 @@ export function OrderDetailPage({
           {can.cancel ? (
             <Button
               className="w-full"
-              onPress={() => setCancelOpen(true)}
+              onPress={() => {
+                cancel.start();
+                setCancelOpen(true);
+              }}
               variant="danger"
             >
               لغو سفارش
@@ -156,6 +159,7 @@ export function OrderDetailPage({
         onOpenChange={setCancelOpen}
         onReasonChange={cancel.setReason}
         reason={cancel.reason}
+        refusal={cancel.refusal}
       />
     </div>
   );

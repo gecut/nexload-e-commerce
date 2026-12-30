@@ -1,6 +1,6 @@
 "use client";
 
-import { StatusRegion } from "@/shared/ui";
+import { StatusRegion, useReturnedFocus } from "@/shared/ui";
 
 import type { NewCustomerName } from "./_new-customer-name.feature.client";
 
@@ -16,9 +16,12 @@ export type InlineNameFormProps = {
 export function InlineNameForm({ name }: InlineNameFormProps) {
   const { firstName, isPending, lastName, notice, save, setFirstName, setLastName } = name;
 
+  const form = useReturnedFocus<HTMLFormElement>(isPending);
+
   return (
     <form
       className="grid gap-5"
+      ref={form}
       onSubmit={(event) => {
         event.preventDefault();
         void save();

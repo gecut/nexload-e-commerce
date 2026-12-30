@@ -31,8 +31,11 @@ const profileCompletionDestination = authDestination({
  * A visitor who closes this sign-in halfway may be a member by then, so the page follows also in that case.
  */
 export function useInlineSignInCompletion({
+  onRecognised,
   onSignedIn,
 }: {
+  /** The shop knows the visitor now, and a notice or the name still comes before `onSignedIn`: there is no way back. */
+  onRecognised?: () => void;
   onSignedIn: () => void;
 }) {
   const [stage, setStage] = useState<InlineSignInStage>({ kind: "otp" });
@@ -72,17 +75,19 @@ export function useInlineSignInCompletion({
       isUntoldRef.current = true;
       if (skippedCartItems && skippedCartItems.length > 0) {
         setStage({ items: skippedCartItems, kind: "skipped-cart", needsName });
+        onRecognised?.();
 
         return;
       }
       if (needsName) {
         setStage({ kind: "name" });
+        onRecognised?.();
 
         return;
       }
       finish();
     },
-    [finish],
+    [finish, onRecognised],
   );
 
   const continueAfterNotice = useCallback(() => {

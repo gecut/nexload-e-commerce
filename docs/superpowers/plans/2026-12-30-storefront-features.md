@@ -115,3 +115,15 @@ texts, classes and markup stay as they are.
 - Discount code: an emptied field takes the code off, in the cart and in the checkout, by one rule (`discount-step.util.ts`). The last request wins.
 - Purchase panel: a message and a wait belong to their model.
 - Header: the last sign-in or sign-out wins over a late answer, and a read that starts after it never joins an older one.
+
+**A second round of repairs**, also with a test each where the behaviour stands in a feature:
+
+- Payment: the order page and the checkout can pay again after the way back from the gateway, and an empty cart leads to the waiting order. The CMS refuses another choice for a cart that already became an order.
+- Sign-in: too many wrong codes have their own message; an answer that comes after the visitor left the page moves nobody; no way back is offered once the visitor is a member.
+- Errors: only a refused session counts as a guest. Addresses, wishlist, cart, reviews and lists keep what they show when a request fails, and say so.
+- Listing: a press that changes nothing keeps the page of the results.
+- Focus: a pressed button keeps it during a request, and a form gives it back after one.
+- Skeletons of product, article, magazine, listing, cart and account are as high as what replaces them.
+- Order: a refused cancellation is told inside the open question.
+
+After this round 3,620 tests (1,402 of them in `apps/web`) and 53 browser tests stand.

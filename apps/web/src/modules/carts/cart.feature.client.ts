@@ -43,6 +43,7 @@ export function useCartPage(initial: CartPageInitial) {
 
     setDiscountPending(true);
     const answer = await requestCartDiscount(nextDiscountCode, cartQuoteKey(cart), {
+      applied: shownDiscount?.applied ?? null,
       flushPendingUpdates,
       quote: (code) => browserApi.cart.quote(code === null ? {} : { discountCode: code }),
       readableError: readableApiError,
@@ -51,8 +52,8 @@ export function useCartPage(initial: CartPageInitial) {
     if (request !== lastDiscountRequest.current) return;
     setDiscount(answer);
     setDiscountPending(false);
-    // A code that was typed meanwhile stays.
-    if (nextDiscountCode === null) setDiscountCode((now) => (now === discountCode ? "" : now));
+    // The code was taken off, not merely asked to go. One that was typed meanwhile stays.
+    if (nextDiscountCode === null && answer.applied === null) setDiscountCode((now) => (now === discountCode ? "" : now));
   }
 
   /** True when the cart is empty now. */

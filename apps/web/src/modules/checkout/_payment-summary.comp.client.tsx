@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@heroui/react";
 
 import type { LegalLink } from "@/modules/content/features";
@@ -11,7 +13,9 @@ import {
   SectionHeader,
   ShippingAmount,
   StatusMessage,
+  SubmitButton,
   TaxLine,
+  useReturnedFocus,
 } from "@/shared/ui";
 
 import type { CheckoutPreview } from "./_state.types";
@@ -48,6 +52,9 @@ export function CheckoutPaymentSummary({
   shippingPaymentMode,
   unpaidOrderId,
 }: CheckoutPaymentSummaryProps) {
+  // The button of the code rests while the amounts are read, and is gone from the keyboard when no code is left.
+  const discountForm = useReturnedFocus<HTMLFormElement>(isPreviewPending);
+
   return (
     <aside className="form-card rounded-surface bg-surface-secondary text-surface-foreground p-5 md:p-7 lg:sticky lg:top-header-sticky">
       <SectionHeader title="خلاصه پرداخت" />
@@ -91,6 +98,7 @@ export function CheckoutPaymentSummary({
       </dl>
       <form
         className="mt-6 grid gap-2"
+        ref={discountForm}
         onSubmit={(event) => {
           event.preventDefault();
           void discount.submit();
@@ -123,22 +131,16 @@ export function CheckoutPaymentSummary({
       ) : null}
       <CheckoutMessage message={message} unpaidOrderId={unpaidOrderId} />
       <CheckoutLegalConsent legalLinks={legalLinks} />
-      {/* Not a `SubmitButton`: that one is disabled while it is pending, which takes the keyboard focus away. */}
-      <Button
-        className="mt-6 w-full font-semibold"
+      <SubmitButton
+        className="mt-6"
         isDisabled={!canPay}
         isPending={isPending}
         onPress={() => void onPay()}
-        variant="primary"
+        pendingLabel="در حال انتقال به درگاه…"
+        type="button"
       >
-        {isPending ? (
-          "در حال انتقال به درگاه…"
-        ) : (
-          <>
-            پرداخت <Money amount={preview.finalAmount} />
-          </>
-        )}
-      </Button>
+        پرداخت <Money amount={preview.finalAmount} />
+      </SubmitButton>
       <p className="type-caption text-muted mt-3 text-center">
         موجودی، قیمت و شرایط تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود.
       </p>

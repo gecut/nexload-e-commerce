@@ -103,6 +103,20 @@ test("a wrong code says so at the code, and keeps the code and the new password 
   await page.close();
 });
 
+test("a code that was tried too often says at the code that a new one is needed", async () => {
+  const page = await run({
+    "POST /auth/password/reset": refusal(429, "RATE_LIMITED", "تعداد درخواست‌ها بیش از حد مجاز است."),
+    "POST /auth/password/reset/request": challenge,
+  });
+
+  await askForCode(page);
+  await sendPassword(page, "111111", "new-secret");
+
+  assert.match(page.now.codeError ?? "", /کد تازه/);
+  assert.equal(page.now.notice, null);
+  await page.close();
+});
+
 test("a new password that could not be saved for another reason says so beside the form", async () => {
   const page = await run({
     "POST /auth/password/reset": refusal(503, "SERVICE_UNAVAILABLE", "فروشگاه پاسخ نمی‌دهد."),

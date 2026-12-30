@@ -71,13 +71,14 @@ function cartDiscountRemoved(quote: CartQuote): CartDiscount {
   };
 }
 
-/** A failed request drops any earlier quote, so the summary never shows money from it. */
+/** A failed request changes nothing: a code that was applied to this cart still counts. */
 export function cartDiscountFromError(
   message: string,
   cartKey: string,
+  applied: CartDiscount["applied"] = null,
 ): CartDiscount {
   return {
-    applied: null,
+    applied,
     cartKey,
     feedback: { text: message, tone: "danger" },
   };
@@ -92,6 +93,8 @@ export function currentCartDiscount(
 }
 
 export type CartDiscountRequestDeps = {
+  /** The discount of the visible cart, which stays when the request fails. */
+  applied: CartDiscount["applied"];
   /** Settles every queued line change, so the server prices the quantities the shopper chose. */
   flushPendingUpdates: () => Promise<void>;
   quote: (code: null | string) => Promise<CartQuote>;
@@ -114,6 +117,6 @@ export async function requestCartDiscount(
 
     return code === null ? cartDiscountRemoved(quote) : cartDiscountFromQuote(code, quote);
   } catch (error) {
-    return cartDiscountFromError(deps.readableError(error), visibleCartKey);
+    return cartDiscountFromError(deps.readableError(error), visibleCartKey, deps.applied);
   }
 }

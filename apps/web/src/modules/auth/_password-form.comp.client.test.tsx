@@ -58,6 +58,8 @@ function submitButton(html: string): string {
 }
 
 const DISABLED = /\sdisabled(="")?[\s/>]/;
+// Takes no press and keeps the focus.
+const PENDING = /aria-disabled="true"/;
 
 test("the auth form sits in one flat two-tone card: the accent brand panel beside the form", () => {
   const html = renderToStaticMarkup(
@@ -104,14 +106,15 @@ test("an invalid phone keeps the primary submit button enabled, so the press exp
   assert.doesNotMatch(button, DISABLED);
 });
 
-test("a pending request renders a disabled primary submit button with its label", () => {
+test("a pending request takes no press, shows its label and keeps the focus on the button", () => {
   const html = renderToStaticMarkup(
     <OtpForm otp={otpState({ isPending: true, phone: "09123456789" })} />,
   );
   const button = submitButton(html);
 
   assert.match(button, /button--primary/);
-  assert.match(button, DISABLED);
+  assert.match(button, PENDING);
+  assert.doesNotMatch(button, DISABLED);
   assert.match(html, /در حال ارسال کد…/);
 });
 

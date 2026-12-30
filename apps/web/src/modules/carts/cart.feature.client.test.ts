@@ -235,6 +235,25 @@ test("an applied code is taken off with an empty field, or with a field that sti
   }
 });
 
+test("a code stays applied when the shop cannot be reached to change it", async () => {
+  let isLost = false;
+  const page = await run({ answers: { "POST /cart/quote": (call: QuoteCall) => (isLost ? refusal(503, "SERVICE_UNAVAILABLE", "بعداً تلاش کنید.") : quoteFor(call)) } });
+
+  await page.act(({ discount }) => discount.setCode("OFF10"));
+  await page.act(({ discount }) => discount.apply());
+  isLost = true;
+  for (const code of ["OFF10", "OFF20"]) {
+    await page.act(({ discount }) => discount.setCode(code));
+    await page.act(({ discount }) => discount.apply());
+
+    assert.deepEqual(page.now.discount.feedback, { text: "بعداً تلاش کنید.", tone: "danger" });
+    assert.equal(page.now.discount.applied?.code, "OFF10");
+    assert.equal(page.now.discount.code, code);
+    assert.equal(page.now.amounts.payable, 1_800);
+  }
+  await page.close();
+});
+
 test("another code takes the place of the applied one", async () => {
   const page = await run({ answers: { "POST /cart/quote": quoteFor } });
 

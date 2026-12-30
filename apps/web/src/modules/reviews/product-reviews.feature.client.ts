@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Notice } from "@/shared/lib";
 
 import { reviewsPageSize } from "@/shared/lib";
-import { browserApi, fetchCurrentUser, readableApiError, useAccountGate } from "@/shared/lib/client";
+import { browserApi, fetchCurrentUser, isSignedOutError, readableApiError, useAccountGate } from "@/shared/lib/client";
 
 import type { ReviewItem, ReviewPage } from "./_api.types";
 
@@ -20,6 +20,8 @@ export type ProductReviewsOptions = {
   productId: number | string;
 };
 
+const startRating: GivenRating = 5;
+
 /** The published reviews of a product, and the form for a new one. */
 export function useProductReviews({ initial, productId }: ProductReviewsOptions) {
   const [reviews, setReviews] = useState<ReviewItem[]>(initial?.items ?? []);
@@ -33,7 +35,7 @@ export function useProductReviews({ initial, productId }: ProductReviewsOptions)
   const [body, setBody] = useState("");
   const [bodyError, setBodyError] = useState<string>();
   const [titleError, setTitleError] = useState<string>();
-  const [rating, setRating] = useState<GivenRating>(5);
+  const [rating, setRating] = useState<GivenRating>(startRating);
   const [formNotice, setFormNotice] = useState<Notice | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [isPending, setPending] = useState(false);
@@ -106,6 +108,7 @@ export function useProductReviews({ initial, productId }: ProductReviewsOptions)
 
       setBody("");
       setTitle("");
+      setRating(startRating);
       const refreshed = await refreshFirstPage();
 
       setNotice(reviewSubmitMessage(submitted.id, refreshed?.items ?? null));
@@ -119,17 +122,21 @@ export function useProductReviews({ initial, productId }: ProductReviewsOptions)
 
   function showForm() {
     setNotice(null);
+    setFormNotice(null);
     setFormOpen(true);
   }
 
-  // A guest meets the account gate first; signing in there opens the form and submits nothing.
+  // A guest meets the account gate first; signing in there opens the form and submits nothing. When the question itself
+  // fails, the visitor may well be a member: the form opens, and the shop checks the session when the review comes.
   async function openForm() {
     try {
       await fetchCurrentUser();
-    } catch {
-      openAccountGate({ onSignedIn: showForm, reason: "review" });
+    } catch (error) {
+      if (isSignedOutError(error)) {
+        openAccountGate({ onSignedIn: showForm, reason: "review" });
 
-      return;
+        return;
+      }
     }
     showForm();
   }

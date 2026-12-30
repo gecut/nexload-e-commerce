@@ -37,6 +37,11 @@ test("each refusal stands at the field it is about", () => {
   );
 });
 
+test("a code that was tried too often is good no more, and the customer reads that a new one is needed", () => {
+  assert.match(refusedChange(refusal("RATE_LIMITED"), "code").text, /کد تازه/);
+  assert.doesNotMatch(refusedChange(refusal("RATE_LIMITED"), "password").text, /کد تازه/);
+});
+
 test("a wrong password and a wrong code read differently", () => {
   assert.notEqual(
     refusedChange(refusal("WRONG_PROOF"), "password").text,

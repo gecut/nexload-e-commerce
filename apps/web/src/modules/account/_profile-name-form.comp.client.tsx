@@ -1,7 +1,7 @@
 "use client";
 
 import { AuthSubmitButton, NameFields } from "@/modules/auth";
-import { StatusRegion } from "@/shared/ui";
+import { StatusRegion, useReturnedFocus } from "@/shared/ui";
 
 import { useAccountProfileName } from "./profile-name.feature.client";
 
@@ -16,9 +16,12 @@ export function ProfileNameForm({
 }: ProfileNameFormProps) {
   const { firstName, isPending, lastName, notice, setFirstName, setLastName, submit } = useAccountProfileName({ onUpdated });
 
+  const form = useReturnedFocus<HTMLFormElement>(isPending);
+
   return (
     <form
       className="space-y-4"
+      ref={form}
       onSubmit={(event) => {
         event.preventDefault();
         void submit();

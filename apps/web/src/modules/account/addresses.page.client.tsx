@@ -39,6 +39,9 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
     clearNotice();
   }
 
+  // An open question or form covers the page, so it shows the refusal itself.
+  const refusal = notice?.tone === "danger" ? notice.text : null;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -58,11 +61,11 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
 
       <AddressList
         addresses={addresses}
-        onAdd={() => {
-          setEditingAddress(null);
-          setModalOpen(true);
+        onAdd={() => openForm(null)}
+        onDelete={(address) => {
+          setDeletingAddress(address);
+          clearNotice();
         }}
-        onDelete={setDeletingAddress}
         onEdit={openForm}
         onSetDefault={(addressId) => void setDefault(addressId)}
         pendingAddressId={pendingAddressId}
@@ -71,7 +74,7 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
       <AddressFormDialog
         key={`${modalOpen}-${editingAddress?.id ?? "new"}`}
         address={editingAddress}
-        error={notice?.tone === "danger" ? notice.text : null}
+        error={refusal}
         isOpen={modalOpen}
         isPending={isSaving}
         onOpenChange={setModalOpen}
@@ -81,6 +84,7 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
       <ConfirmActionDialog
         actionLabel="حذف نشانی"
         description="این نشانی برای همیشه حذف می‌شود و قابل بازگردانی نیست."
+        error={refusal}
         isOpen={deletingAddress !== null}
         isPending={pendingAddressId !== null}
         onConfirm={removeAddress}

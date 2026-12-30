@@ -1,13 +1,14 @@
 "use client";
 
 import { AlertDialog, Button } from "@heroui/react";
-import { useState } from "react";
 
 import { AlertDialogCloseTrigger, StatusMessage } from "@/shared/ui";
 
 export type ConfirmActionDialogProps = {
   actionLabel: string;
   description: string;
+  /** Why the shop refused it; the question stays open then. */
+  error: null | string;
   isOpen: boolean;
   isPending?: boolean;
   onConfirm: () => Promise<void>;
@@ -18,14 +19,13 @@ export type ConfirmActionDialogProps = {
 export function ConfirmActionDialog({
   actionLabel,
   description,
+  error,
   isOpen,
   isPending = false,
   onConfirm,
   onOpenChange,
   title,
 }: ConfirmActionDialogProps) {
-  const [error, setError] = useState<string | null>(null);
-
   return (
     <AlertDialog.Backdrop
       isDismissable={false}
@@ -50,13 +50,10 @@ export function ConfirmActionDialog({
             <Button isDisabled={isPending} slot="close" variant="tertiary">
               انصراف
             </Button>
+            {/* Pending and not disabled: a disabled button loses the focus. The feature ignores another press. */}
             <Button
-              isDisabled={isPending}
-              onPress={() =>
-                void onConfirm().catch(() =>
-                  setError("عملیات انجام نشد. دوباره تلاش کنید."),
-                )
-              }
+              isPending={isPending}
+              onPress={() => void onConfirm()}
               variant="danger"
             >
               {isPending ? "در حال انجام…" : actionLabel}

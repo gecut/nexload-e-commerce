@@ -27,10 +27,22 @@ export function BlogListSkeleton() {
             className="bg-surface-secondary rounded-soft min-h-control-sm md:w-80 md:shrink-0"
           />
         </div>
+        {/* The topics and, below, the count. */}
+        <div aria-hidden="true" className="motion-safe:animate-pulse">
+          <div className="type-caption bg-default/40 rounded-soft-sm mb-2 h-lh w-40" />
+          <div className="flex flex-wrap gap-2">
+            {[0, 1, 2, 3, 4].map((index) => (
+              <div key={index} className="bg-surface-secondary rounded-soft min-h-control-sm w-20" />
+            ))}
+          </div>
+        </div>
       </header>
+      <div aria-hidden="true" className="type-body mt-8 pb-6 motion-safe:animate-pulse">
+        <div className="bg-default/40 rounded-soft-sm h-lh w-32" />
+      </div>
       <div
         aria-hidden="true"
-        className="mt-8 grid gap-4 motion-safe:animate-pulse md:grid-cols-2 xl:grid-cols-3"
+        className="grid gap-4 motion-safe:animate-pulse md:grid-cols-2 xl:grid-cols-3"
       >
         {Array.from({ length: 6 }, (_, index) => (
           <div key={index} className="@container">

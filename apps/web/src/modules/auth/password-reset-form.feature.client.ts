@@ -13,7 +13,7 @@ import { passwordError, passwordRule } from "./_password-error.util";
 import { useSentCode } from "./_sent-code.feature.client";
 import { useSignInCompletion } from "./_sign-in-completion.feature.client";
 import { useSignInPending } from "./_sign-in-pending.feature.client";
-import { codeRequestRefusal, isWrongProof, signInRefusal } from "./_sign-in-refusal.util";
+import { codeRequestRefusal, isCodeRefusal, signInRefusal } from "./_sign-in-refusal.util";
 import { sanitizeOtpCode } from "./otp-code.util";
 import { OTP_LENGTH } from "./otp-length.constants";
 import { sanitizePhoneNumber } from "./phone-number.util";
@@ -100,7 +100,7 @@ export function usePasswordResetForm() {
     } catch (error) {
       const text = signInRefusal(error, "code");
 
-      if (isWrongProof(error)) setCodeError(text);
+      if (isCodeRefusal(error)) setCodeError(text);
       else setNotice({ text, tone: "danger" });
       setPending(false);
     }

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { runLook } from "@test/run-look";
+import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { CartOrderSummary, type CartOrderSummaryProps } from "./order-summary.comp.client";
@@ -137,4 +139,36 @@ test("the discount button says what a press does, and can be pressed with an emp
   assert.equal(remove, "حذف");
   assert.doesNotMatch(removable ?? "", /\sdisabled=""/);
   assert.equal(buttonOf({ action: "change", canApply: true, code: "OFF20" })[1], "تغییر");
+});
+
+test("a code that was taken off leaves the focus on its field, because the button has nothing to do any more", async () => {
+  function Summary() {
+    const [step, setStep] = useState<"applied" | "off" | "pending">("applied");
+
+    return (
+      <>
+        <CartOrderSummary
+          amounts={amountsOf(100000)}
+          checkout={checkout}
+          discount={{
+            ...noDiscount,
+            action: step === "off" ? "apply" : "remove",
+            apply: async () => setStep("pending"),
+            canApply: step !== "off",
+            isPending: step === "pending",
+          }}
+          totalQuantity={1}
+        />
+        <button onClick={() => setStep("off")} type="button">پاسخ</button>
+      </>
+    );
+  }
+  const page = await runLook(<Summary />);
+
+  await page.act(() => page.button("حذف").focus());
+  await page.act(() => document.querySelector("form")?.requestSubmit());
+  await page.press("پاسخ");
+
+  assert.equal(document.activeElement?.closest("form")?.querySelector("input"), document.activeElement);
+  await page.close();
 });

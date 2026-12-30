@@ -1,11 +1,12 @@
 "use client";
 
+import { ORPCError } from "@orpc/client";
 import { useRef, useState } from "react";
 import { match } from "ts-pattern";
 
 import type { Notice } from "@/shared/lib";
 
-import { discountStep } from "@/modules/carts/features";
+import { discountStep, useCart } from "@/modules/carts/features";
 import { browserApi, readableApiError, useVisitEvent } from "@/shared/lib/client";
 
 import type { ConfirmedOrder } from "./_place-and-pay.service";
@@ -13,7 +14,7 @@ import type { CheckoutAddress, CheckoutCart, CheckoutPreview, CheckoutPreviewFai
 
 import { useCheckoutPayment } from "./_payment.feature.client";
 import { previewFailure } from "./_preview-failure.util";
-import { readCheckoutState, resolveCheckoutState } from "./_state.service";
+import { emptyCheckoutState, readCheckoutState, resolveCheckoutState } from "./_state.service";
 
 const danger = (text: string): Notice => ({ text, tone: "danger" });
 
@@ -42,6 +43,8 @@ export function useCheckoutPanel(initial: CheckoutState) {
   const [message, setMessage] = useState<Notice | null>(null);
   const [discountError, setDiscountError] = useState<string | undefined>();
   const [discountNotice, setDiscountNotice] = useState<string | null>(null);
+  const [waitingOrderId, setWaitingOrderId] = useState(initial.waitingOrderId);
+  const { refreshCart } = useCart();
   const lastRead = useRef(0);
   // A ref beside `reading`, because a press can come before the page is drawn again.
   const isReading = useRef(false);
@@ -53,6 +56,30 @@ export function useCheckoutPanel(initial: CheckoutState) {
     setPreview(state.preview);
     setLoadFailure(state.previewFailure);
     setShippingMethodId(state.shippingMethodId);
+    setWaitingOrderId(state.waitingOrderId);
+  }
+
+  /**
+   * Shows the empty cart when that is why the shop refused. The cart may have become an order: in another tab, or by a
+   * press to pay whose answer was lost. False when the refusal is about something else.
+   */
+  async function showEmptiedCart(error: unknown, isLast: () => boolean = () => true): Promise<boolean> {
+    if (!(error instanceof ORPCError) || error.code !== "CONFLICT") return false;
+    try {
+      const nextCart = await browserApi.cart.get({});
+
+      if (nextCart.items.length > 0) return false;
+      // The rest of the shop still shows the ordered goods, and the next add would count on top of them.
+      void refreshCart();
+      const state = await emptyCheckoutState(browserApi, nextCart);
+
+      if (isLast()) applyCheckoutState(state);
+
+      return true;
+    } catch {
+      // The API client logged the failure; the refusal itself is told then.
+      return false;
+    }
   }
 
   /** The last read wins: the answer to an earlier one is dropped, and only the last one ends the waiting. */
@@ -132,7 +159,7 @@ export function useCheckoutPanel(initial: CheckoutState) {
 
       return nextState.preview;
     } catch (error) {
-      if (read.isLast()) {
+      if (!(await showEmptiedCart(error, read.isLast)) && read.isLast()) {
         // A new code the preview rejects keeps the last valid preview and marks only the field.
         const failure = previewFailure(error, {
           isNewDiscountCode: requireAppliedDiscount && Boolean(nextDiscountCode),
@@ -205,7 +232,7 @@ export function useCheckoutPanel(initial: CheckoutState) {
 
   const selectedAddress = addresses.find((item) => String(item.id) === addressId);
   const selectedShipping = preview?.availableShippingMethods.find((item) => String(item.id) === shippingMethodId);
-  const { isLocked, pay, pending, resetCheckoutIntent, unpaidOrderId } = useCheckoutPayment({
+  const { isLocked, isPending, pay, resetCheckoutIntent, unpaidOrderId } = useCheckoutPayment({
     confirmed: preview && selectedAddress && selectedShipping
       ? {
           addressId: selectedAddress.id,
@@ -215,6 +242,7 @@ export function useCheckoutPanel(initial: CheckoutState) {
         }
       : null,
     onPriceChanged: showNewAmounts,
+    onRefused: showEmptiedCart,
     setMessage,
   });
 
@@ -230,7 +258,7 @@ export function useCheckoutPanel(initial: CheckoutState) {
   );
 
   // The placed order keeps its address, method and code, and its cart is gone, so no new preview can be read.
-  const canChoose = !pending && unpaidOrderId === null;
+  const canChoose = !isPending && unpaidOrderId === null;
 
   /** The amounts on the page may belong to an earlier choice while new ones are read, so nothing is paid then. */
   async function payShownAmount() {
@@ -286,7 +314,7 @@ export function useCheckoutPanel(initial: CheckoutState) {
     /** The whole checkout is read again. */
     isLoading: reading === "all",
     /** A payment is on its way; it stays so while the browser leaves for the gateway. */
-    isPending: pending,
+    isPending,
     /** The amounts for a new choice are on their way. */
     isPreviewPending: reading === "amounts",
     notice: message,
@@ -295,6 +323,8 @@ export function useCheckoutPanel(initial: CheckoutState) {
     shipping: { choose: chooseShipping, id: shippingMethodId, selected: selectedShipping },
     /** The placed order whose payment did not start. */
     unpaidOrderId,
+    /** With an empty cart: the order that waits for its payment, because the cart may have become that order. */
+    waitingOrderId,
     // Either the amounts, or why there are none.
     ...(preview ? { failure: null, preview } : { failure: failureNow(), preview: null }),
   };

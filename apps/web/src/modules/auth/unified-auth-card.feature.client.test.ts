@@ -622,3 +622,47 @@ test("a visitor who looks at another page while a code is on its way finds the f
   assert.equal(page.now.otp.step, "code");
   await page.close();
 });
+
+test("a sign-in that ends after the visitor went to another page leaves them there, and the page is told", async () => {
+  const { hide, Kept, show } = keptPage();
+  let give: (answer: unknown) => void = () => {};
+  const page = await runFeature(() => useUnifiedAuthCard(), {
+    answers: { "POST /auth/otp/request": challenge, "POST /auth/otp/verify": () => new Promise((resolve) => { give = resolve; }) },
+    url: "http://localhost:3000/auth",
+    within: Kept,
+  });
+
+  recordSignIn(page);
+  await askForCode(page);
+  await page.act(({ otp }) => otp.changeCode("123456"));
+  await page.act(hide);
+  await page.act(() => give(member));
+
+  assert.deepEqual(page.router, ["signed in"]);
+  // The form does not wait for a page that was left long ago.
+  await page.act(show);
+  assert.equal(page.now.otp.isPending, false);
+  assert.equal(page.now.otp.step, "phone");
+  await page.close();
+});
+
+test("products that could not join the cart wait for a visitor who went to another page", async () => {
+  const { hide, Kept, show } = keptPage();
+  let give: (answer: unknown) => void = () => {};
+  const page = await runFeature(() => useUnifiedAuthCard(), {
+    answers: { "POST /auth/otp/request": challenge, "POST /auth/otp/verify": () => new Promise((resolve) => { give = resolve; }) },
+    url: "http://localhost:3000/auth",
+    within: Kept,
+  });
+
+  recordSignIn(page);
+  await askForCode(page);
+  await page.act(({ otp }) => otp.changeCode("123456"));
+  await page.act(hide);
+  await page.act(() => give({ ...member, skippedCartItems: [{ reason: "out-of-stock", title: "کلاه", variantId: 7 }] }));
+  assert.deepEqual(page.router, ["signed in"]);
+  await page.act(show);
+
+  assert.equal(page.now.skippedCart?.items.length, 1);
+  await page.close();
+});
