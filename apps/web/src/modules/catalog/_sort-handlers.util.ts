@@ -1,7 +1,6 @@
 import { type CatalogSort, catalogSortOptions } from "./_sort-options.constants";
 
 export type CatalogSortHandlerOptions = {
-  isDisabled: boolean;
   onCommit: (sort: CatalogSort) => void;
   onFocusChange: (sort: CatalogSort) => void;
 };
@@ -12,7 +11,7 @@ export type CatalogSortHandlerOptions = {
  * fires no click, so it commits here. Arrow keys only move the focused choice
  * through the group's change.
  */
-export function catalogSortHandlers({ isDisabled, onCommit, onFocusChange }: CatalogSortHandlerOptions) {
+export function catalogSortHandlers({ onCommit, onFocusChange }: CatalogSortHandlerOptions) {
   return {
     groupChange(next: string) {
       const option = catalogSortOptions.find((item) => item.value === next);
@@ -20,10 +19,10 @@ export function catalogSortHandlers({ isDisabled, onCommit, onFocusChange }: Cat
       if (option) onFocusChange(option.value);
     },
     optionClick(sort: CatalogSort) {
-      if (!isDisabled) onCommit(sort);
+      onCommit(sort);
     },
     optionKeyDown(sort: CatalogSort, event: { key: string; preventDefault(): void }) {
-      if (isDisabled || event.key !== "Enter") return;
+      if (event.key !== "Enter") return;
       event.preventDefault();
       onCommit(sort);
     },

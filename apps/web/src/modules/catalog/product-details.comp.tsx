@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Fragment } from "react";
 
-import { formatNumber } from "@/shared/lib";
+import { catalogResultsHref, formatNumber } from "@/shared/lib";
 import { CmsRichText, CodeText } from "@/shared/ui";
 
 import type { AwaitedProduct } from "./awaited.types";
@@ -37,7 +37,7 @@ function TagLinks({ tags }: TagLinksProps) {
   return tags.map((tag, index) => (
     <Fragment key={String(tag.id)}>
       {index > 0 ? "، " : null}
-      <Link className={linkClassName} href={`/shop?tag=${encodeURIComponent(tag.slug)}`}>
+      <Link className={linkClassName} href={catalogResultsHref({ tag: tag.slug })}>
         {tag.title}
       </Link>
     </Fragment>
@@ -76,7 +76,7 @@ export function ProductDetails({ careGuide, product }: ProductDetailsProps) {
           <dl className="type-body mt-4 grid gap-3">
             {product.brand ? (
               <SpecRow label="برند">
-                <Link className={linkClassName} href={`/shop?brand=${encodeURIComponent(product.brand.slug)}`}>
+                <Link className={linkClassName} href={catalogResultsHref({ brand: product.brand.slug })}>
                   {product.brand.title}
                 </Link>
               </SpecRow>

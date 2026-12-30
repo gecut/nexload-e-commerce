@@ -117,3 +117,12 @@ test("the api fetch records an expected 401 on auth.me as a trace, not an error"
   assert.equal(call.fields.status, 401);
   assert.equal(call.fields.outcome, "error");
 });
+
+test("a call that Next.js ends with its prerender passes through without a log line", async () => {
+  const { calls, log } = recorder();
+  const ended = Object.assign(new Error("fetch() rejects when the prerender is complete"), { digest: "HANGING_PROMISE_REJECTION" });
+  const apiFetch = createApiFetch({ fetch: () => Promise.reject(ended), log, timeoutMs: 5_000, traceId: "trace-1" });
+
+  await assert.rejects(apiFetch(request(), {}, {}, ["cart", "get"], {}), ended);
+  assert.deepEqual(calls, []);
+});

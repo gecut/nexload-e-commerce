@@ -14,7 +14,7 @@ type CatalogDraftContextValue = {
   draft: CatalogFilterValues;
   update: (patch: Partial<CatalogFilterValues>) => void;
   clear: () => void;
-  apply: () => boolean;
+  apply: () => void;
 };
 const CatalogDraftContext = createContext<CatalogDraftContextValue | null>(null);
 type CatalogFilterDraftProviderProps = { scope: CatalogDraftScope; children: ReactNode; resetOnNavigation?: boolean };
@@ -22,15 +22,14 @@ type CatalogFilterDraftProviderProps = { scope: CatalogDraftScope; children: Rea
 function DraftSession({ scope, children }: CatalogFilterDraftProviderProps) {
   const { filters } = useCatalogStatus();
   const { commit } = useCatalogCommands();
-  const [initial] = useState(() => filterDraft(filters));
-  const [draft, setDraft] = useState(initial);
+  const [draft, setDraft] = useState(() => filterDraft(filters));
 
   return (
     <CatalogDraftContext value={{
       draft,
       update: (patch) => setDraft((current) => ({ ...current, ...patch })),
       clear: () => setDraft((current) => emptyDraft(scope, current)),
-      apply: () => commit({ type: "filters", patch: draftPatch(scope, draft, initial) }),
+      apply: () => commit({ type: "filters", patch: draftPatch(scope, draft) }),
     }}>
       {children}
     </CatalogDraftContext>

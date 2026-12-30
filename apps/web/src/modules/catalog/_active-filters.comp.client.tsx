@@ -26,7 +26,7 @@ export function CatalogActiveFilters() {
           key={filter.key}
           action={filter.remove}
           aria-label={`برداشتن فیلتر ${filter.label}`}
-          className="group min-h-control-sm inline-flex max-w-full items-center aria-disabled:opacity-50"
+          className="group min-h-control-sm inline-flex max-w-full items-center"
         >
           <Chip
             className="h-control-sm rounded-soft bg-accent/10 type-label text-accent duration-fast pointer-fine:group-hover:bg-accent/20 max-w-full gap-2 px-3 py-1 transition-colors"
@@ -45,7 +45,7 @@ export function CatalogActiveFilters() {
         action={{ type: "reset" }}
         className={buttonVariants({
           className:
-            "min-h-control-sm type-caption text-muted hover:text-foreground active:scale-95 aria-disabled:opacity-50",
+            "min-h-control-sm type-caption text-muted hover:text-foreground active:scale-95",
           size: "sm",
           variant: "tertiary",
         })}

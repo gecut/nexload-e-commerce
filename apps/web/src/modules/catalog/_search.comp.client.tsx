@@ -42,7 +42,6 @@ function SearchForm({ className, placeholder }: CatalogSearchProps) {
       <SearchField
         aria-label="جست‌وجوی محصول"
         className="w-full"
-        isDisabled={pending}
         onChange={setQuery}
         onClear={handleClear}
         onSubmit={handleSearch}
@@ -53,7 +52,6 @@ function SearchForm({ className, placeholder }: CatalogSearchProps) {
           <Button
             aria-label="جست‌وجو"
             className="text-muted hover:text-foreground focus-visible:ring-focus size-control-sm min-w-control-sm ms-1 inline-flex shrink-0 items-center justify-center rounded-xs transition-colors hover:bg-transparent focus-visible:ring-1 focus-visible:outline-none"
-            isDisabled={pending}
             type="submit"
             isIconOnly
             slot={null}

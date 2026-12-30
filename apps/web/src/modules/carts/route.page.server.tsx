@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { navigation } from "next/cache";
 import { cookies, headers } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 
 import { getSiteChrome } from "@/modules/content/server";
@@ -28,6 +29,7 @@ async function loadSeedCart(traceId: string): Promise<CartData | null> {
   try {
     return await (await serverApi()).cart.get({});
   } catch (error) {
+    unstable_rethrow(error);
     logWebError(
       {
         component: "cart",

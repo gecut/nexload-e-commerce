@@ -3,7 +3,7 @@ import { defaultHomePage } from "@repo/contracts/cms";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { BRAND_NAME, buildPlaceholderSlug, fallbackNavigation, safeDecodeSlug } from "@/shared/lib";
+import { buildPlaceholderSlug, safeDecodeSlug } from "@/shared/lib";
 import { cms, isProductionBuild, logWebError } from "@/shared/lib/server";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
@@ -24,26 +24,24 @@ let lastSiteChrome: SiteChrome | null = null;
 const buildLanding: Landing = {
   brands: [],
   categories: [],
-  contactChannels: [],
   faqs: [],
   featuredProducts: [],
   home: defaultHomePage,
   latestArticles: [],
-  navigation: [...fallbackNavigation],
-  storeName: BRAND_NAME,
 };
 
 export async function getLandingData() {
   "use cache";
 
   cacheTag(
-    CACHE_TAGS.content,
-    CACHE_TAGS.catalog,
-    CACHE_TAGS.products,
-    CACHE_TAGS.categories,
-    CACHE_TAGS.brands,
-    CACHE_TAGS.contactChannels,
+    CACHE_TAGS.storefront,
     CACHE_TAGS.global("home-page"),
+    CACHE_TAGS.products,
+    CACHE_TAGS.brands,
+    CACHE_TAGS.categories,
+    CACHE_TAGS.articles,
+    CACHE_TAGS.articleCategories,
+    CACHE_TAGS.faqs,
   );
 
   const startedAt = performance.now();
@@ -51,6 +49,7 @@ export async function getLandingData() {
   try {
     lastLanding = await cms.operations.content.getLanding({});
     cacheLife("catalog");
+    cacheTag(...lastLanding.featuredProducts.map((product) => CACHE_TAGS.productCard(product.id)));
 
     return lastLanding;
   } catch (error) {
@@ -105,6 +104,7 @@ export async function getSiteChrome(): Promise<SiteChrome> {
   "use cache";
 
   cacheTag(
+    CACHE_TAGS.storefront,
     CACHE_TAGS.categories,
     CACHE_TAGS.contactChannels,
     CACHE_TAGS.global("legal-pages"),
@@ -144,7 +144,7 @@ export async function getLegalPage(key: LegalPageKey) {
   "use cache";
 
   cacheLife("content");
-  cacheTag(CACHE_TAGS.global("legal-pages"));
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.global("legal-pages"));
 
   try {
     return await cms.operations.content.getLegalPage({ key });
@@ -160,7 +160,7 @@ export async function getContentPage(slug: string) {
 
   cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
-  cacheTag(CACHE_TAGS.content, CACHE_TAGS.page(cleanSlug));
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.page(cleanSlug));
   if (cleanSlug === buildPlaceholderSlug) return null;
 
   try {
@@ -177,7 +177,7 @@ export async function getArticle(slug: string) {
 
   cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
-  cacheTag(CACHE_TAGS.content, CACHE_TAGS.article(cleanSlug));
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.article(cleanSlug), CACHE_TAGS.articleCategories);
   if (cleanSlug === buildPlaceholderSlug) return null;
 
   try {
@@ -188,26 +188,29 @@ export async function getArticle(slug: string) {
   }
 }
 
-export async function getArticles(
-  page = 1,
-  pageSize = 12,
-  categorySlug?: string,
-  query?: string,
-) {
+type ArticlesQuery = { category?: string; page?: number; pageSize?: number };
+
+/** A list of articles for callers with a closed set of queries, as `getCatalog` is for products. */
+export async function getArticles(query: ArticlesQuery = {}) {
   "use cache";
 
   cacheLife("content");
-  cacheTag(CACHE_TAGS.content, CACHE_TAGS.articles);
-  const cleanCategorySlug = categorySlug
-    ? safeDecodeSlug(categorySlug)
-    : undefined;
-  const cleanQuery = query?.trim();
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.articles, CACHE_TAGS.articleCategories);
 
+  return readArticles(query);
+}
+
+/** The articles of a view that nobody else asks for. Not cached: free text of a visitor is no cache key. */
+export function searchArticles(query: ArticlesQuery & { q?: string }) {
+  return readArticles(query);
+}
+
+function readArticles({ category, page = 1, pageSize = 12, q }: ArticlesQuery & { q?: string }) {
   return cms.operations.content.listArticles({
     page,
     pageSize,
-    ...(cleanCategorySlug ? { categorySlug: cleanCategorySlug } : {}),
-    ...(cleanQuery ? { query: cleanQuery } : {}),
+    ...(category ? { categorySlug: category } : {}),
+    ...(q ? { query: q } : {}),
   });
 }
 
@@ -215,7 +218,7 @@ export async function getArticleCategories() {
   "use cache";
 
   cacheLife("content");
-  cacheTag(CACHE_TAGS.content, CACHE_TAGS.articles);
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.articles, CACHE_TAGS.articleCategories);
 
   return cms.operations.content.listArticleCategories({});
 }

@@ -166,6 +166,8 @@ const articles = new Map<string, unknown>([
 const catalogPages = [[productWithSeo], [productWithoutSeo]];
 
 mock.module("server-only", () => ({}));
+const realNextServer = await import("next/server");
+mock.module("next/server", () => ({ ...realNextServer, connection: () => Promise.resolve() }));
 // The robots and sitemap mounts load the site-chrome server door, whose root layout calls the Next.js font loader.
 mock.module("next/font/google", () => ({ Vazirmatn: () => ({ variable: "" }) }));
 mock.module("./env.constants.server", () => ({
@@ -194,11 +196,12 @@ mock.module("@/modules/catalog/storefront.service.server", () => ({
 mock.module("@/modules/content/cms-reads.service.server", () => ({
   getArticle: async (slug: string) => articles.get(slug) ?? null,
   getArticleCategories: async () => [],
-  getArticles: async (page: number) => ({
+  getArticles: async ({ page = 1 }: { page?: number }) => ({
     items: page === 1 ? [articleWithSeo, articleWithoutSeo] : [],
     totalPages: 1,
   }),
   getContentPage: async () => null,
+  searchArticles: async () => ({ items: [], totalPages: 1 }),
   getLandingData: async () => null,
   getLandingPreview: async () => ({ state: "unavailable" }),
   getLegalPage: async () => null,
@@ -242,7 +245,7 @@ const productRoute = (await import("@/app/(storefront)/shop/[slug]/page")) as {
 const blogRoute = (await import("@/app/(storefront)/blogs/[slug]/page")) as {
   generateMetadata: GenerateMetadata;
 };
-const { categoryPageMetadata } =
+const { listingMetadata } =
   await import("@/modules/catalog/metadata.service.server");
 const { default: sitemap } = await import("@/app/sitemap");
 const { default: robots } = await import("@/app/robots");
@@ -379,9 +382,9 @@ test("article metadata without seo fields matches the recorded snapshot", async 
 
 test("category metadata on page 2 matches the recorded snapshot", async () => {
   assert.deepEqual(
-    snapshotKeys(await categoryPageMetadata("fedora", {}, "2")),
+    snapshotKeys(await listingMetadata({ category: "fedora", page: 2 })),
     {
-      canonical: "/shop/c/fedora?page=2",
+      canonical: "/shop/c/fedora/page/2",
       description: "کلاه‌های فدورا با لبه پهن.",
       openGraphDescription: undefined,
       openGraphImages: undefined,
@@ -396,18 +399,18 @@ test("category metadata on page 2 matches the recorded snapshot", async () => {
 });
 
 test("category metadata takes the seoTitle and seoDescription of the panel, with the page number after them", async () => {
-  const first = await categoryPageMetadata("cap", {});
-  const second = await categoryPageMetadata("cap", {}, "2");
+  const first = await listingMetadata({ category: "cap", page: 1 });
+  const second = await listingMetadata({ category: "cap", page: 2 });
 
   assert.equal(first.title, "خرید کلاه کپ");
   assert.equal(first.description, "خرید کلاه کپ با ارسال سریع.");
   assert.equal(second.title, "خرید کلاه کپ - صفحه ۲");
 });
 
-test("filtered category metadata matches the recorded snapshot", async () => {
+test("a category without texts of its own gets the automatic ones", async () => {
   assert.deepEqual(
     snapshotKeys(
-      await categoryPageMetadata("کلاه-بافتنی", { sort: "price-asc" }),
+      await listingMetadata({ category: "کلاه-بافتنی", page: 1 }),
     ),
     {
       canonical:
@@ -419,7 +422,7 @@ test("filtered category metadata matches the recorded snapshot", async () => {
       openGraphTitle: undefined,
       openGraphType: undefined,
       openGraphUrl: undefined,
-      robots: { follow: true, index: false },
+      robots: undefined,
       title: "کلاه بافتنی",
       twitter: undefined,
     },

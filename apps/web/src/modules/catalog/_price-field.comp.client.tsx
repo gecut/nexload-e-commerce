@@ -24,7 +24,6 @@ type CatalogPriceFieldProps = {
   minimumPrice?: number | null;
   maximumPrice?: number | null;
   onChange?: (range: { min: number | null; max: number | null }) => void;
-  disabled?: boolean;
   hideHeader?: boolean;
 };
 
@@ -34,7 +33,6 @@ export function CatalogPriceField({
   maximumPrice,
   minimumPrice,
   onChange = () => undefined,
-  disabled,
   hideHeader = false,
 }: CatalogPriceFieldProps) {
   const sliderMaximum = priceSliderMaximumToman(
@@ -123,7 +121,6 @@ export function CatalogPriceField({
           <FormNumberInput
             aria-label="حداقل قیمت به تومان"
             className="h-control-sm type-label w-full px-3 font-semibold tabular-nums"
-            disabled={disabled}
             onBlur={handleMinBlur}
             onChange={(e) => setEditingMin(e.target.value)}
             onKeyDown={(e) => {
@@ -142,7 +139,6 @@ export function CatalogPriceField({
           <FormNumberInput
             aria-label="حداکثر قیمت به تومان"
             className="h-control-sm type-label w-full px-3 font-semibold tabular-nums"
-            disabled={disabled}
             onBlur={handleMaxBlur}
             onChange={(e) => setEditingMax(e.target.value)}
             onKeyDown={(e) => {
@@ -159,7 +155,7 @@ export function CatalogPriceField({
           aria-label="بازه قیمت به تومان"
           className="catalog-price-slider w-full py-2"
           dir="rtl"
-          isDisabled={disabled || maximumAvailablePrice === undefined}
+          isDisabled={maximumAvailablePrice === undefined}
           maxValue={sliderMaximum}
           minValue={sliderMinimum}
           onChange={(value) => {

@@ -24,13 +24,13 @@ function render() {
   );
 }
 
-test("DesktopSearch renders a GET form to /shop with an input named q", () => {
+test("DesktopSearch renders a GET form to /shop/results with an input named q", () => {
   const html = render();
   const form = /<form[^>]*>/.exec(html)?.[0] ?? "";
   const inputs = html.match(/<input[^>]*>/g) ?? [];
 
   assert.match(form, /role="search"/);
-  assert.match(form, /action="\/shop"/);
+  assert.match(form, /action="\/shop\/results"/);
   assert.match(form, /method="get"/);
   assert.equal(inputs.length, 1);
   assert.match(inputs.join(""), /name="q"/);

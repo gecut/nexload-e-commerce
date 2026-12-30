@@ -15,6 +15,7 @@ import { useOverlay } from "@/shared/ui";
 import { useCatalogData, useCatalogStatus } from "./_context.hook.client";
 import { CatalogFilterDraftProvider } from "./_filter-draft.provider.client";
 import { activeFilters } from "./_filter-labels.util";
+import { ListingPlaceContext } from "./_listing-place.hook.client";
 import { sheetLostToOtherOverlay } from "./_sheet-lifecycle.util";
 import { catalogSortOptions } from "./_sort-options.constants";
 
@@ -30,7 +31,7 @@ export function CatalogMobileFilters() {
   const { activeOverlay, closeOverlay, isOpen, openOverlay } = useOverlay();
   const [active, setActive] = useState<Kind | null>(null);
   const { facets } = useCatalogData();
-  const { filters, pending, identity } = useCatalogStatus();
+  const { filters, identity } = useCatalogStatus();
 
   useUpdateEffect(() => {
     if (activeOverlay === "sort-sheet" || activeOverlay === "filter-sheet") {
@@ -79,7 +80,6 @@ export function CatalogMobileFilters() {
     (item) => item.value === filters.sort,
   )?.label;
   const press = (kind: Kind) => {
-    if (pending) return;
     setActive(kind);
     openOverlay(kind === "sort" ? "sort-sheet" : "filter-sheet");
   };
@@ -93,7 +93,6 @@ export function CatalogMobileFilters() {
         className="z-sticky-bar bg-surface shadow-overlay rounded-soft-lg mobile-filter-bar-safe-offset fixed inset-x-6 mx-auto flex max-w-sm overflow-hidden"
       >
         <Button
-          aria-disabled={pending}
           aria-haspopup="dialog"
           className="type-body min-h-12 flex-1 rounded-none font-semibold"
           onPress={() => press("filters")}
@@ -109,7 +108,6 @@ export function CatalogMobileFilters() {
         </Button>
         {/* Flat language: the two halves of the bar need no divider; each label centres in its half. */}
         <Button
-          aria-disabled={pending}
           aria-haspopup="dialog"
           className="type-body min-h-12 flex-1 rounded-none font-semibold"
           onPress={() => press("sort")}
@@ -122,9 +120,12 @@ export function CatalogMobileFilters() {
       {active === "sort" ? (
         <CatalogSortDrawer close={close} finish={finish} open={open} />
       ) : active ? (
-        <CatalogFilterDraftProvider resetOnNavigation={false} scope="all">
-          <CatalogFilterDrawer close={close} finish={finish} open={open} />
-        </CatalogFilterDraftProvider>
+        // The sheet opens folded each time: what the visitor opened in the panel of the desktop does not count here.
+        <ListingPlaceContext value={null}>
+          <CatalogFilterDraftProvider resetOnNavigation={false} scope="all">
+            <CatalogFilterDrawer close={close} finish={finish} open={open} />
+          </CatalogFilterDraftProvider>
+        </ListingPlaceContext>
       ) : null}
     </div>
   );

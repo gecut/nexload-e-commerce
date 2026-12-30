@@ -1,5 +1,11 @@
 export { authReturnParam, getSafeReturnUrl } from "./auth-return-url.util";
-export { buildPlaceholderParams, buildPlaceholderSlug } from "./build-placeholder.constants";
+export {
+  buildPlaceholderPageParams,
+  buildPlaceholderParams,
+  buildPlaceholderSlug,
+  buildPlaceholderSlugPageParams,
+} from "./build-placeholder.constants";
+export { catalogResultsHref, catalogResultsPath } from "./catalog-results.util";
 export { type CategoryBranch, categoryTree } from "./category-tree.util";
 export { clampQuantity } from "./clamp-quantity.util";
 export {
@@ -12,6 +18,7 @@ export {
 } from "./format.util";
 export { BRAND_NAME } from "./labels.constants";
 export { loginRedirect } from "./login-redirect.util";
+export { readPageParam } from "./page-param.util";
 export {
   notificationsPageSize,
   ordersPageSize,

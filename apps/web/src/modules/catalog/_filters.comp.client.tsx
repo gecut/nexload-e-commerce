@@ -36,7 +36,7 @@ function FilterSection({ children, title }: FilterSectionProps) {
 
 export function CatalogFilters() {
   const { facets } = useCatalogData();
-  const { filters, pending } = useCatalogStatus();
+  const { filters } = useCatalogStatus();
   const { commit } = useCatalogCommands();
 
   // The slider moves ahead of the debounced commit. The draft is shown only while the applied
@@ -84,7 +84,6 @@ export function CatalogFilters() {
         {hasActiveFilters ? (
           <TextButton
             className="text-accent type-caption cursor-pointer font-semibold"
-            isDisabled={pending}
             onPress={handleReset}
             type="button"
           >
@@ -97,7 +96,6 @@ export function CatalogFilters() {
         <FilterSection title="دسته‌بندی">
           <CatalogCategoryFields
             categories={facets.categories}
-            disabled={pending}
             onChange={(category) => commit({ patch: { category }, type: "filters" })}
             value={filters.category}
           />
@@ -108,7 +106,6 @@ export function CatalogFilters() {
         <FilterSection title="برند">
           <CatalogBrandFields
             brands={facets.brands}
-            disabled={pending}
             onChange={(brand) => commit({ patch: { brand }, type: "filters" })}
             selectedBrands={filters.brand}
           />
@@ -117,7 +114,6 @@ export function CatalogFilters() {
 
       <FilterSection title="نمایش">
         <CatalogAvailabilityFields
-          disabled={pending}
           hasSale={facets.hasSale}
           inStock={filters.inStock}
           onChange={(availability) => commit({ patch: availability, type: "filters" })}
@@ -127,7 +123,6 @@ export function CatalogFilters() {
 
       <FilterSection title="قیمت هر عدد (تومان)">
         <CatalogPriceField
-          disabled={pending}
           hideHeader
           maximumAvailablePrice={facets.priceRange?.maximumPrice}
           maximumPrice={shownPrice.max}
@@ -139,7 +134,6 @@ export function CatalogFilters() {
 
       <FilterSection title="ویژگی‌ها">
         <CatalogTagFields
-          disabled={pending}
           onChange={(tag) => commit({ patch: { tag }, type: "filters" })}
           selectedTags={filters.tag}
           tags={facets.tags}

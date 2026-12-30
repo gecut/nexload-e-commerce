@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { activeFilters } from "./_filter-labels.util";
-import { catalogNavigation, readCatalogState } from "./_state.util";
+import { nextCatalogState, readCatalogState } from "./_state.util";
 
 const facets = {
   brands: [{ count: 12, slug: "borsalino", title: "بورسالینو" }],
@@ -34,7 +34,7 @@ test("taking one filter off keeps the others", () => {
 
     assert.ok(filter);
 
-    return catalogNavigation("/shop", search, filter.remove).state;
+    return nextCatalogState(readCatalogState(new URLSearchParams(search)), filter.remove);
   };
 
   const before = readCatalogState(new URLSearchParams(search));

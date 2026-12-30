@@ -1,23 +1,29 @@
 import type { Metadata } from "next";
 
-import { safeDecodeSlug } from "@/shared/lib";
+import { notFound } from "next/navigation";
 
-import { categoryPageMetadata } from "./metadata.service.server";
-import { ShopPage } from "./shop.page.server";
+import { buildPlaceholderSlug, readPageParam, safeDecodeSlug } from "@/shared/lib";
 
-type CategoryPageProps = {
-  params: Promise<{ slug: string }>
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-};
+import { wholeShop } from "./_state.util";
+import { ListingPage } from "./listing.page.server";
+import { listingMetadata } from "./metadata.service.server";
 
-export async function generateCategoryRouteMetadata({ params, searchParams }: CategoryPageProps): Promise<Metadata> {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
+type CategoryRouteProps = { params: Promise<{ page?: string; slug: string }> };
 
-  return categoryPageMetadata(safeDecodeSlug(slug), query);
+export async function generateCategoryRouteMetadata({ params }: CategoryRouteProps): Promise<Metadata> {
+  const { page, slug } = await params;
+
+  if (slug === buildPlaceholderSlug) return {};
+
+  return listingMetadata(wholeShop({ category: safeDecodeSlug(slug), page: readPageParam(page) ?? 1 }));
 }
 
-export async function CategoryRoutePage({ params, searchParams }: CategoryPageProps) {
-  const { slug } = await params;
+/** `/shop/c/<slug>` and `/shop/c/<slug>/page/<n>`. */
+export async function CategoryRoutePage({ params }: CategoryRouteProps) {
+  const { page: rawPage, slug } = await params;
+  const page = readPageParam(rawPage);
 
-  return <ShopPage categorySlug={safeDecodeSlug(slug)} pathname={`/shop/c/${slug}`} searchParams={searchParams} />;
+  if (page === null || slug === buildPlaceholderSlug) notFound();
+
+  return <ListingPage applied={wholeShop({ category: safeDecodeSlug(slug), page })} />;
 }

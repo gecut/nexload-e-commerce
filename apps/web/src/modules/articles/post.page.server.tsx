@@ -14,6 +14,8 @@ import {
   SectionHeader,
 } from "@/shared/ui";
 
+import { blogHref } from "./_search-params.util";
+
 type BlogPostProps = { params: Promise<{ slug: string }> };
 
 async function BlogPostContent({ params }: BlogPostProps) {
@@ -35,7 +37,7 @@ async function BlogPostContent({ params }: BlogPostProps) {
               ? [
                   {
                     label: article.category.title,
-                    href: `/blogs?category=${encodeURIComponent(article.category.slug)}`,
+                    href: blogHref({ category: article.category.slug, page: 1 }),
                   },
                 ]
               : []),
@@ -125,7 +127,7 @@ export function BlogPostPage(props: BlogPostProps) {
   return (
     <Suspense
       fallback={
-        <div className="site-container page-state-min-height pt-header-clear">
+        <div className="site-container page-loading-min-height pt-header-clear">
           <div className="rounded-surface bg-overlay h-96 motion-safe:animate-pulse" />
         </div>
       }

@@ -15,14 +15,14 @@ export type CatalogData = {
   resultPage: number;
 };
 export type CatalogStatus = {
+  /** What the controls show: already the last press while its results load. */
   filters: CatalogState;
-  routeCategory: string | null;
+  /** The address of the listing on the screen: it changes when the results of a press arrive, not with the press. */
   identity: string;
   pending: boolean;
-  error: string | null;
 };
 export type CatalogCommands = {
-  commit: (action: CatalogAction) => boolean;
+  commit: (action: CatalogAction) => void;
   href: (action: CatalogAction) => string;
 };
 export const CatalogDataContext = createContext<CatalogData | null>(null);

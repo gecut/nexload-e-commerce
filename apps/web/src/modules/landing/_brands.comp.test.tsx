@@ -18,8 +18,8 @@ const html = renderToStaticMarkup(<BrandsSection brands={brands} />);
 const links = html.match(/<a\b[^>]*>/g) ?? [];
 
 test("every brand opens the shop with its own filter, also with a Persian slug", () => {
-  assert.match(html, /href="\/shop\?brand=north-cap"/);
-  assert.ok(html.includes(`href="/shop?brand=${encodeURIComponent("نمدمال")}"`));
+  assert.match(html, /href="\/shop\/results\?brand=north-cap"/);
+  assert.ok(html.includes(`href="/shop/results?brand=${encodeURIComponent("نمدمال")}"`));
 });
 
 test("the moving copies are no extra stops: the keyboard reaches each brand once", () => {

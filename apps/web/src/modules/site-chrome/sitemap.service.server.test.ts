@@ -9,9 +9,12 @@ type ModuleMocker = {
 
 // "bun:test" is loaded through a variable so the web tsconfig needs no Bun types.
 const bunTestSpecifier = "bun:test";
+let cmsFailure: Error | null = null;
 const { mock } = (await import(bunTestSpecifier)) as { mock: ModuleMocker };
 
 mock.module("server-only", () => ({}));
+const realNextServer = await import("next/server");
+mock.module("next/server", () => ({ ...realNextServer, connection: () => Promise.resolve() }));
 mock.module("next/font/google", () => ({ Vazirmatn: () => ({ variable: "" }) }));
 mock.module("@/shared/lib/env.constants.server", () => ({
   webEnv: {
@@ -29,7 +32,11 @@ const realContent = await import("@/modules/content/server");
 
 mock.module("@/modules/catalog/server", () => ({
   ...realCatalog,
-  getCatalog: async () => ({ items: [], totalPages: 1 }),
+  getCatalog: async () => {
+    if (cmsFailure) throw cmsFailure;
+
+    return { items: [], totalPages: 1 };
+  },
   getCatalogFacets: async () => ({
     categories: [],
     priceRange: { maximumPrice: 0, minimumPrice: 0 },
@@ -50,4 +57,13 @@ test("generateSitemap includes the /cooperation entry", async () => {
     entries.some((entry) => entry.url === "https://shop.example/cooperation"),
     true,
   );
+});
+
+test("a CMS that does not answer is an error, never a sitemap without products", async () => {
+  cmsFailure = new Error("CMS unavailable");
+  try {
+    await assert.rejects(generateSitemap(), /CMS unavailable/);
+  } finally {
+    cmsFailure = null;
+  }
 });

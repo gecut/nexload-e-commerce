@@ -11,11 +11,9 @@ function render(qty: number, quantityOptions = [{ quantity: 6, savingPercent: 10
     <CatalogDataContext value={{ facets: { brands: [], categories: [], hasSale: false, priceRange: null, tags: [] }, quantityOptions, resultPage: 1, totalItems: 3, totalPages: 1 }}>
       <CatalogStatusContext
         value={{
-          error: null,
           filters: { brand: [], category: null, inStock: false, max: null, min: null, onSale: false, page: 1, q: "", qty, sort: "newest", tag: [] },
           identity: "test",
           pending: false,
-          routeCategory: null,
         }}
       >
         <CatalogCommandsContext value={{ commit: () => true, href: () => "/shop" }}>

@@ -6,6 +6,10 @@ import { buildPlaceholderSlug, safeDecodeSlug } from "@/shared/lib";
 import { cms } from "@/shared/lib/server";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
+import type { CatalogState } from "./_state.util";
+
+import { isSharedView, listTags } from "./_list-cache.util";
+
 export type CatalogQuery = {
   brands?: string[]
   category?: string
@@ -20,12 +24,11 @@ export type CatalogQuery = {
   tags?: string[]
 };
 
-export async function getCatalog(query: CatalogQuery = {}) {
-  "use cache";
+type Facets = Awaited<ReturnType<typeof getCatalogFacets>>;
 
-  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.products);
-
-  const result = await cms.operations.catalog.listStorefrontProducts({
+/** The CMS checks and limits the query; an absent value means no filter. */
+function readCatalog(query: CatalogQuery) {
+  return cms.operations.catalog.listStorefrontProducts({
     brands: query.brands ?? [],
     inStock: query.inStock ?? false,
     onSale: query.onSale ?? false,
@@ -38,12 +41,51 @@ export async function getCatalog(query: CatalogQuery = {}) {
     ...(query.minimumPrice === undefined ? {} : { minimumPrice: query.minimumPrice }),
     ...(query.query ? { query: query.query } : {}),
   });
+}
 
-  // A text search without facets came from the Postgres fallback: a short life lets one Meilisearch blip pass.
-  if (query.query && result.facets === null) cacheLife("fallback");
-  else cacheLife("catalog");
+/** Next.js takes at most 128 tags for one entry; the pages of the sitemap hold more products than that. */
+const maximumTaggedCards = 100;
+
+/**
+ * A list of products for callers with a closed set of queries: the arguments are the cache key, so nothing that a visitor
+ * types may reach it. A view with free input goes through `getListing`.
+ */
+export async function getCatalog(query: CatalogQuery = {}) {
+  "use cache";
+
+  cacheLife("catalog");
+  cacheTag(
+    CACHE_TAGS.storefront,
+    CACHE_TAGS.products,
+    CACHE_TAGS.brands,
+    CACHE_TAGS.categories,
+    CACHE_TAGS.tags,
+    ...listTags(query),
+  );
+  const result = await readCatalog(query);
+
+  if (result.items.length < maximumTaggedCards) cacheTag(...result.items.map((item) => CACHE_TAGS.productCard(item.id)));
 
   return result;
+}
+
+/** One view of the shop. The views that visitors share are cached; every other one costs a read of its own. */
+export function getListing(state: CatalogState, facets: Facets) {
+  const query: CatalogQuery = {
+    page: state.page,
+    pageSize: 24,
+    sort: state.sort,
+    ...(state.brand.length > 0 ? { brands: state.brand } : {}),
+    ...(state.category ? { category: state.category } : {}),
+    ...(state.inStock ? { inStock: true } : {}),
+    ...(state.max === null ? {} : { maximumPrice: state.max }),
+    ...(state.min === null ? {} : { minimumPrice: state.min }),
+    ...(state.onSale ? { onSale: true } : {}),
+    ...(state.q ? { query: state.q } : {}),
+    ...(state.tag.length > 0 ? { tags: state.tag } : {}),
+  };
+
+  return isSharedView(state, facets) ? getCatalog(query) : readCatalog(query);
 }
 
 // Only a missing product becomes `null`; any other failure propagates, because an error that leaves a cached function has
@@ -53,7 +95,14 @@ export async function getProduct(slug: string) {
 
   cacheLife("catalog");
   const cleanSlug = safeDecodeSlug(slug);
-  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.products, CACHE_TAGS.product(cleanSlug));
+  cacheTag(
+    CACHE_TAGS.storefront,
+    CACHE_TAGS.product(cleanSlug),
+    CACHE_TAGS.brands,
+    CACHE_TAGS.categories,
+    CACHE_TAGS.tags,
+    CACHE_TAGS.smsSettings,
+  );
 
   if (cleanSlug === buildPlaceholderSlug) return null;
 
@@ -73,7 +122,15 @@ export async function getCatalogFacets() {
   "use cache";
 
   cacheLife("catalog");
-  cacheTag(CACHE_TAGS.catalog, CACHE_TAGS.brands, CACHE_TAGS.categories);
+  cacheTag(
+    CACHE_TAGS.storefront,
+    CACHE_TAGS.products,
+    CACHE_TAGS.productPrices,
+    CACHE_TAGS.productStock,
+    CACHE_TAGS.brands,
+    CACHE_TAGS.categories,
+    CACHE_TAGS.tags,
+  );
 
   return cms.operations.catalog.listStorefrontFacets({});
 }

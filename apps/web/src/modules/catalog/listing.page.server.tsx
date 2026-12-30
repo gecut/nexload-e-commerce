@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/shared/ui";
+
+import type { CatalogState } from "./_state.util";
 
 import { CatalogActiveFilters } from "./_active-filters.comp.client";
 import { CatalogEmptyResults } from "./_empty-results.comp.client";
@@ -14,81 +15,32 @@ import { quantityOptions } from "./_quantity-options.util";
 // import { CatalogQuantityRuler } from "./_quantity-ruler.comp.client";
 import { CatalogResults } from "./_results.comp.client";
 import { CatalogSearch } from "./_search.comp.client";
-import { ShopPageSkeleton } from "./_shop.skeleton";
-import { readCatalogState } from "./_state.util";
 import { CatalogToolbar } from "./_toolbar.comp.client";
 import { ProductGrid } from "./product-grid.comp";
-import { getCatalog, getCatalogFacets } from "./storefront.service.server";
+import { getCatalogFacets, getListing } from "./storefront.service.server";
 
-type SearchParams = Record<string, string | string[] | undefined>;
-
-type ShopPageProps = {
-  categorySlug?: string;
-  pathname?: string;
-  searchParams: Promise<SearchParams>;
+type ListingPageProps = {
+  applied: CatalogState;
+  /** A view of `/shop/results`. A page number past the end then says so; an address of its own is a missing page. */
+  isResults?: boolean;
 };
 
-function value(params: SearchParams, key: string): string | undefined {
-  const current = params[key];
-
-  return typeof current === "string" ? current : undefined;
-}
-
-async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
-  const params = await searchParams;
-  const raw = new URLSearchParams();
-
-  for (const [key, value] of Object.entries(params)) {
-    for (const item of Array.isArray(value)
-      ? value
-      : value === undefined
-        ? []
-        : [value])
-      raw.append(key, item);
-  }
-  const applied = readCatalogState(raw);
-  const { brand: brands, inStock, max, min, onSale, page, q: query, sort, tag: tags } = applied;
-  const minimumPrice = min ?? undefined;
-  const maximumPrice = max ?? undefined;
-
-  const rawCategoryParam = categorySlug ?? value(params, "category");
-  const normalizedCategorySlug = rawCategoryParam
-    ? decodeURIComponent(rawCategoryParam)
+export async function ListingPage({ applied, isResults = false }: ListingPageProps) {
+  const facets = await getCatalogFacets();
+  const selectedCategory = applied.category
+    ? facets.categories.find((category) => category.slug === applied.category)
     : undefined;
 
-  const [catalog, facets] = await Promise.all([
-    getCatalog({
-      brands,
-      category: normalizedCategorySlug,
-      inStock,
-      maximumPrice,
-      minimumPrice,
-      onSale,
-      page,
-      pageSize: 24,
-      query,
-      sort,
-      tags,
-    }),
-    getCatalogFacets(),
-  ]);
+  if (applied.category && !selectedCategory) notFound();
+  const catalog = await getListing(applied, facets);
 
-  const selectedCategory = normalizedCategorySlug
-    ? facets.categories.find(
-        (category) =>
-          category.slug === normalizedCategorySlug ||
-          decodeURIComponent(category.slug) === normalizedCategorySlug,
-      )
-    : undefined;
-
-  if (normalizedCategorySlug && !selectedCategory) notFound();
+  if (!isResults && applied.page > 1 && catalog.items.length === 0) notFound();
 
   const options = quantityOptions(catalog.items);
 
   return (
     <CatalogProvider
       applied={applied}
-      categorySlug={selectedCategory?.slug ?? normalizedCategorySlug}
       facets={facets}
       quantityOptions={options}
       resultPage={catalog.page}
@@ -135,6 +87,7 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
           {/* lg:top-header-sticky offset (sticky-aside-max-height). */}
           <aside
             aria-label="فیلتر محصولات"
+            data-filter-panel=""
             className="lg:sticky-aside-max-height hidden lg:sticky lg:top-header-sticky lg:block lg:self-start lg:overflow-y-auto lg:overscroll-contain"
           >
             <CatalogFilters />
@@ -166,13 +119,5 @@ async function ShopContent({ categorySlug, searchParams }: ShopPageProps) {
         </div>
       </div>
     </CatalogProvider>
-  );
-}
-
-export function ShopPage(props: ShopPageProps) {
-  return (
-    <Suspense fallback={<ShopPageSkeleton />}>
-      <ShopContent {...props} />
-    </Suspense>
   );
 }

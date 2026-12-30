@@ -3,6 +3,8 @@ import Link from "next/link";
 
 import { HiddenInput } from "@/shared/ui";
 
+import { blogHref, blogResultsPath } from "./_search-params.util";
+
 type BlogCategoryLink = {
   slug: string;
   title: string;
@@ -16,7 +18,7 @@ export type BlogFiltersProps = {
 };
 
 function categoryHref(slug: string): string {
-  return `/blogs?category=${encodeURIComponent(slug)}`;
+  return blogHref({ category: slug, page: 1 });
 }
 
 function CategoryLink({
@@ -46,7 +48,7 @@ function CategoryLink({
   );
 }
 
-/** The article search: a GET form to /blogs that keeps the active category, so it works before hydration. */
+/** The article search: a GET form that keeps the active category, so it works before hydration. */
 export function BlogSearch({
   activeCategory,
   className,
@@ -54,7 +56,7 @@ export function BlogSearch({
 }: Pick<BlogFiltersProps, "activeCategory" | "className" | "query">) {
   return (
     <form
-      action="/blogs"
+      action={blogResultsPath}
       className={cn("min-w-0", className)}
       method="get"
       role="search"

@@ -10,7 +10,7 @@ import type { CatalogDrawerProps } from "./_drawer.types";
 import { CatalogAvailabilityFields } from "./_availability-fields.comp.client";
 import { CatalogBrandFields } from "./_brand-fields.comp.client";
 import { CatalogCategoryFields } from "./_category-fields.comp.client";
-import { useCatalogData, useCatalogStatus } from "./_context.hook.client";
+import { useCatalogData } from "./_context.hook.client";
 import { useCatalogDraft } from "./_filter-draft.provider.client";
 import { CatalogPriceField } from "./_price-field.comp.client";
 import { CatalogTagFields } from "./_tag-fields.comp.client";
@@ -27,7 +27,6 @@ function SheetCard({ children, title }: { children: ReactNode; title: string }) 
 /** Category, brand, availability, price and features in one sheet (owner decision 2026-12-08: no category rail above the grid). */
 export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps) {
   const { facets } = useCatalogData();
-  const { pending } = useCatalogStatus();
   const { draft, update, clear, apply } = useCatalogDraft();
   const applyAfterClose = useRef(false);
   const complete = (nextOpen: boolean) => {
@@ -44,7 +43,6 @@ export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps)
         <div className="gap-inline flex">
           <Button
             className="flex-1"
-            isDisabled={pending}
             onPress={() => {
               applyAfterClose.current = true;
               close();
@@ -53,7 +51,7 @@ export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps)
           >
             نمایش نتایج
           </Button>
-          <Button isDisabled={pending} onPress={clear} variant="tertiary">
+          <Button onPress={clear} variant="tertiary">
             پاک کردن
           </Button>
         </div>
@@ -73,7 +71,6 @@ export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps)
           <SheetCard title="دسته‌بندی">
             <CatalogCategoryFields
               categories={facets.categories}
-              disabled={pending}
               onChange={(category) => update({ category })}
               value={draft.category}
             />
@@ -83,7 +80,6 @@ export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps)
           <SheetCard title="برند">
             <CatalogBrandFields
               brands={facets.brands}
-              disabled={pending}
               onChange={(brand) => update({ brand })}
               selectedBrands={draft.brand}
             />
@@ -91,7 +87,6 @@ export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps)
         ) : null}
         <SheetCard title="نمایش">
           <CatalogAvailabilityFields
-            disabled={pending}
             hasSale={facets.hasSale}
             inStock={draft.inStock}
             onCard
@@ -101,7 +96,6 @@ export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps)
         </SheetCard>
         <SheetCard title="قیمت هر عدد (تومان)">
           <CatalogPriceField
-            disabled={pending}
             hideHeader
             maximumAvailablePrice={facets.priceRange?.maximumPrice}
             maximumPrice={draft.max}
@@ -112,7 +106,6 @@ export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps)
         </SheetCard>
         <SheetCard title="ویژگی‌ها">
           <CatalogTagFields
-            disabled={pending}
             onCard
             onChange={(tag) => update({ tag })}
             selectedTags={draft.tag}

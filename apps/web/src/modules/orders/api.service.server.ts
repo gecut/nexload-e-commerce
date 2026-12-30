@@ -3,6 +3,8 @@ import "server-only";
 import type { InferContractRouterOutputs } from "@orpc/contract";
 import type { ApiContract } from "@repo/contracts/api";
 
+import { unstable_rethrow } from "next/navigation";
+
 import { isNotFoundError, ordersPageSize } from "@/shared/lib";
 import { serverApi } from "@/shared/lib/server";
 
@@ -35,7 +37,9 @@ export async function loadReturnOptions(
 
   try {
     return await (await serverApi()).returns.options({ orderId: order.id });
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
+
     return null;
   }
 }

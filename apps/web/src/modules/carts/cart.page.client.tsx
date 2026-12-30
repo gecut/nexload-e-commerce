@@ -101,7 +101,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
 
   if (view === "loading") {
     return (
-      <div className="page-state-min-height pt-header-clear pb-section">
+      <div className="page-loading-min-height pt-header-clear pb-section">
         {/* Mirrors the loaded page (title, lines, summary) so nothing shifts when the cart arrives. */}
         <div className="site-container">
           <header className="mb-8 grid gap-1">
@@ -136,7 +136,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
   if (view === "error") {
     return (
       <CartLoadError
-        className="site-container page-state-min-height pt-header-clear pb-section flex flex-col items-center justify-center gap-4 text-center"
+        className="site-container page-loading-min-height pt-header-clear pb-section flex flex-col items-center justify-center gap-4 text-center"
         onRetry={() => void refreshCart()}
       />
     );
@@ -164,7 +164,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
   const payable = shownDiscount?.applied?.discountedSubtotal ?? cart.subtotal;
 
   return (
-    <div className="page-state-min-height pt-header-clear pb-section">
+    <div className="page-loading-min-height pt-header-clear pb-section">
       <div className="site-container">
         <header className="mb-8 grid gap-1">
           <h1 className={titleClass}>{cartTitle}</h1>

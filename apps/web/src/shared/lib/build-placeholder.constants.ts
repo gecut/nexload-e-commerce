@@ -9,3 +9,13 @@ export const buildPlaceholderSlug = "__build__";
 export function buildPlaceholderParams(): { slug: string }[] {
   return [{ slug: buildPlaceholderSlug }];
 }
+
+/** The same for a route whose parameter is `page`. */
+export function buildPlaceholderPageParams(): { page: string }[] {
+  return [{ page: buildPlaceholderSlug }];
+}
+
+/** The same for a route with both. */
+export function buildPlaceholderSlugPageParams(): { page: string; slug: string }[] {
+  return [{ page: buildPlaceholderSlug, slug: buildPlaceholderSlug }];
+}

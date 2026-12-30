@@ -12,7 +12,7 @@ export async function loadProductReviews(productId: number | string, page: numbe
   "use cache";
 
   cacheLife("catalog");
-  cacheTag(CACHE_TAGS.reviews(productId));
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.reviews(productId));
 
   return cms.operations.reviews.listForProduct({ page, pageSize: reviewsPageSize, productId });
 }

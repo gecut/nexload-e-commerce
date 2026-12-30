@@ -2,47 +2,43 @@ import "server-only";
 
 import type { Metadata } from "next";
 
-import { formatNumber } from "@/shared/lib";
+import { BRAND_NAME, formatNumber } from "@/shared/lib";
 
+import type { CatalogState } from "./_state.util";
+
+import { catalogHref, wholeShop } from "./_state.util";
 import { getCatalogFacets } from "./storefront.service.server";
 
-type SearchParams = Record<string, string | string[] | undefined>;
+type Place = Pick<CatalogState, "category" | "page">;
 
-function requestedPage(params: SearchParams, pageOverride?: string): number {
-  const raw = pageOverride ?? (typeof params.page === "string" ? params.page : undefined);
-  const page = Number(raw ?? 1);
-
-  return Number.isSafeInteger(page) && page > 1 ? page : 1;
-}
-
-function hasCatalogFilters(params: SearchParams): boolean {
-  return Object.entries(params).some(([key, raw]) => (
-    key !== "page" && (Array.isArray(raw) ? raw.length > 0 : Boolean(raw))
-  ));
-}
-
-export async function categoryPageMetadata(
-  slug: string,
-  params: SearchParams,
-  pageOverride?: string,
-): Promise<Metadata> {
-  const category = await getCatalogFacets()
-    .then((facets) => facets.categories.find((item) => item.slug === slug))
-    .catch(() => undefined);
-  const page = requestedPage(params, pageOverride);
-  const filtered = hasCatalogFilters(params);
-  const path = `/shop/c/${encodeURIComponent(slug)}`;
+async function placeTexts(slug: string | null): Promise<{ description: string; title: string }> {
+  if (slug === null) {
+    return {
+      description: `محصولات منتشرشده ${BRAND_NAME} با موجودی واقعی و قیمت تکی و تعدادی شفاف.`,
+      title: "همه محصولات",
+    };
+  }
+  const { categories } = await getCatalogFacets();
+  const category = categories.find((item) => item.slug === slug);
   const name = category?.title ?? "دسته‌بندی محصولات";
-  const title = category?.seoTitle || name;
+
   // An emptied panel field can hold an empty text, so every fallback is on "nothing written".
-  const description = category?.seoDescription
-    || category?.description
-    || `محصولات دسته ${name} با موجودی واقعی و قیمت تکی و تعدادی شفاف.`;
+  return {
+    description: category?.seoDescription
+      || category?.description
+      || `محصولات دسته ${name} با موجودی واقعی و قیمت تکی و تعدادی شفاف.`,
+    title: category?.seoTitle || name,
+  };
+}
+
+/** The head of a listing. A filtered view names the unfiltered place as its canonical address; the pages of a place name themselves. */
+export async function listingMetadata(state: Place & Partial<CatalogState>): Promise<Metadata> {
+  const { category, page } = state;
+  const { description, title } = await placeTexts(category);
 
   return {
-    alternates: { canonical: !filtered && page > 1 ? `${path}?page=${page}` : path },
+    alternates: { canonical: catalogHref(wholeShop({ category, page })) },
     description,
-    robots: filtered ? { follow: true, index: false } : undefined,
     title: page > 1 ? `${title} - صفحه ${formatNumber(page)}` : title,
   };
 }

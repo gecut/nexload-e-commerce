@@ -9,8 +9,12 @@ import {
 
 type OnRequestError = Instrumentation.onRequestError;
 
-export function register (): void {
+export async function register (): Promise<void> {
   configureServiceLogger("web");
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { startWarmUp } = await import("@/modules/warm-up/server");
+
+  startWarmUp();
 }
 
 export const onRequestError: OnRequestError = async (

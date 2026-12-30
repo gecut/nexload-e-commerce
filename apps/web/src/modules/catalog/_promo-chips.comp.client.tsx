@@ -13,7 +13,7 @@ import { promoTags } from "./_tag-groups.util";
  */
 export function CatalogPromoChips() {
   const { facets } = useCatalogData();
-  const { filters, pending } = useCatalogStatus();
+  const { filters } = useCatalogStatus();
   const { commit } = useCatalogCommands();
   const tags = promoTags(facets.tags);
 
@@ -23,7 +23,6 @@ export function CatalogPromoChips() {
     <CheckboxGroup
       aria-label="مجموعه‌های ویژه"
       className="pb-2"
-      isDisabled={pending}
       name="promo-tag"
       onChange={(tag) => commit({ patch: { tag }, type: "filters" })}
       value={filters.tag}

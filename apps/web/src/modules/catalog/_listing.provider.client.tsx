@@ -2,78 +2,54 @@
 
 import type { ReactNode } from "react";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useQueryStates } from "nuqs";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useOptimistic, useTransition } from "react";
 
 import type { CatalogData } from "./_context.hook.client";
 import type { CatalogAction, CatalogState } from "./_state.util";
 
 import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./_context.hook.client";
-import { catalogNavigation, catalogParsers, normalizeCatalogState, serializeCatalogState } from "./_state.util";
+import { useListingPlace } from "./_listing-place.hook.client";
+import { catalogHref, nextCatalogState } from "./_state.util";
 
 type CatalogProviderProps = CatalogData & {
-  categorySlug?: string;
   applied: CatalogState;
   children: ReactNode;
 };
 
-function CatalogStore({ children, categorySlug, applied, ...data }: CatalogProviderProps) {
+/**
+ * The state of the listing. The address is the only store: a press computes the next address and goes there. The controls
+ * show the press at once, and a further press before the answer builds on it and replaces the navigation.
+ */
+export function CatalogProvider({ applied, children, ...data }: CatalogProviderProps) {
   const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const locked = useRef(false);
-  const [query, setQuery] = useQueryStates(catalogParsers, {
-    shallow: false,
-    history: "push",
-    scroll: false,
-    startTransition,
-  });
-  const filters = normalizeCatalogState({
-    ...query,
-    category: categorySlug ?? query.category,
-    page: /\/page\/[^/]+\/?$/.test(pathname) ? applied.page : query.page,
-  });
-  const search = serializeCatalogState(new URLSearchParams(searchParams.toString()), query);
-  const identity = `${pathname}${serializeCatalogState(filters)}`;
+  const [filters, showFilters] = useOptimistic(applied);
+  const identity = catalogHref(applied);
+  const keepPlace = useListingPlace(identity);
+  const href = (action: CatalogAction) => catalogHref(nextCatalogState(filters, action));
   const commit = (action: CatalogAction) => {
-    if (pending || locked.current) return false;
-    const destination = catalogNavigation(pathname, search, action);
+    const next = nextCatalogState(filters, action);
+    const destination = catalogHref(next);
 
-    if (destination.href === `${pathname}${search}`) return true;
-    locked.current = true;
-    setError(null);
-    startTransition(async () => {
-      try {
-        if (destination.pathname !== pathname) {
-          router.push(destination.href, { scroll: false });
-        } else {
-          await setQuery(destination.state);
-        }
-      } catch {
-        setError("به‌روزرسانی فیلترها انجام نشد. دوباره تلاش کنید.");
-      } finally {
-        locked.current = false;
-      }
+    if (destination === catalogHref(filters)) return;
+    // Another page of the results starts at its first product. Any other change stays where the visitor pressed.
+    const toTop = action.type === "page";
+
+    if (!toTop) keepPlace(destination);
+    startTransition(() => {
+      showFilters(next);
+      router.push(destination, { scroll: toTop });
     });
-
-    return true;
   };
 
   return (
     <CatalogDataContext value={data}>
-      <CatalogStatusContext value={{ filters, routeCategory: categorySlug ?? null, identity, pending, error }}>
-        <CatalogCommandsContext value={{ commit, href: (action) => catalogNavigation(pathname, search, action).href }}>
+      <CatalogStatusContext value={{ filters, identity, pending }}>
+        <CatalogCommandsContext value={{ commit, href }}>
           {children}
         </CatalogCommandsContext>
       </CatalogStatusContext>
     </CatalogDataContext>
   );
-}
-
-export function CatalogProvider(props: CatalogProviderProps) {
-  return <NuqsAdapter><CatalogStore {...props} /></NuqsAdapter>;
 }

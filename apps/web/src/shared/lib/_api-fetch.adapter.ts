@@ -1,3 +1,5 @@
+import { unstable_rethrow } from "next/navigation";
+
 import { logWebError, logWebTrace } from "./logging.service.server";
 
 type FetchLike = (request: Request, init?: RequestInit) => Promise<Response>;
@@ -49,6 +51,8 @@ export function createApiFetch({ fetch = globalThis.fetch, log = webLog, timeout
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]),
       });
     } catch (error) {
+      // Next.js ends a call that a prerender does not wait for. No failure, and a log line would break that prerender.
+      unstable_rethrow(error);
       log.error(
         { ...base, durationMs: performance.now() - startedAt, event: "web.api.call.failed" },
         error,

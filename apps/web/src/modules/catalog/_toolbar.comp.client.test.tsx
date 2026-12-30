@@ -26,7 +26,6 @@ function renderPendingToolbar() {
       >
         <CatalogStatusContext
           value={{
-            error: null,
             filters: {
               brand: [],
               category: null,
@@ -42,11 +41,10 @@ function renderPendingToolbar() {
             },
             identity: "test",
             pending: true,
-            routeCategory: null,
           }}
         >
           <CatalogCommandsContext
-            value={{ commit: () => false, href: () => "/shop" }}
+            value={{ commit: () => {}, href: () => "/shop" }}
           >
             <CatalogToolbar />
           </CatalogCommandsContext>
@@ -60,13 +58,13 @@ function buttons(html: string) {
   return html.match(/<button\b[^>]*>/g) ?? [];
 }
 
-test("a pending update keeps the sort and mobile filter buttons focusable", () => {
+test("a pending update disables no button, so the focus stays and the next press counts", () => {
   const found = buttons(renderPendingToolbar());
 
   // Four desktop sort buttons and two mobile triggers (filters, sort).
   assert.equal(found.length, 6);
   for (const button of found) {
     assert.doesNotMatch(button, /\sdisabled(="")?[\s/>]/);
-    assert.match(button, /aria-disabled="true"/);
+    assert.doesNotMatch(button, /aria-disabled/);
   }
 });

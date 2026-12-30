@@ -14,12 +14,11 @@ import { catalogSortOptions } from "./_sort-options.constants";
 /** The results head: the count, summarising the quantity and category steps above, on the start side; sort as chips on the end side. It shares its height with the filter column head; space, not a hairline, sets it off from the grid. */
 export function CatalogToolbar() {
   const { facets, quantityOptions, totalItems } = useCatalogData();
-  const { filters, pending, routeCategory } = useCatalogStatus();
+  const { filters } = useCatalogStatus();
   const { commit } = useCatalogCommands();
-  const categorySlug = filters.category ?? routeCategory;
   const summary = resultSummary({
     categoryTitle:
-      facets.categories.find((category) => category.slug === categorySlug)
+      facets.categories.find((category) => category.slug === filters.category)
         ?.title ?? null,
     quantity: filters.qty,
     stops: quantityOptions,
@@ -34,7 +33,6 @@ export function CatalogToolbar() {
           <span className="text-muted"> · {summary.detail}</span>
         ) : null}
       </h2>
-      {/* aria-disabled, not isDisabled: a disabled button drops keyboard focus to the body while the update is pending; commit ignores presses until it ends. */}
       <nav
         aria-label="مرتب‌سازی محصولات"
         className="hidden shrink-0 items-center gap-1 lg:flex xl:gap-2"
@@ -43,8 +41,9 @@ export function CatalogToolbar() {
         {catalogSortOptions.map((option) => (
           <Button
             key={option.value}
-            aria-disabled={pending}
             aria-pressed={filters.sort === option.value}
+            // The focus finds the same button in the next page of the listing (_listing-place.hook.client.ts).
+            data-focus-key={`sort:${option.value}`}
             className="text-muted aria-pressed:bg-accent-soft aria-pressed:text-accent rounded-soft type-caption px-3 font-semibold xl:px-4"
             onPress={() => commit({ type: "sort", sort: option.value })}
             size="sm"

@@ -10,7 +10,6 @@ import { FilterFold } from "./_filter-fold.comp.client";
 
 type CatalogCategoryFieldsProps = {
   categories: AwaitedCatalogFacets["categories"];
-  disabled?: boolean;
   onChange: (category: null | string) => void;
   /** The selected category slug; null is the whole shop. */
   value: null | string;
@@ -25,25 +24,24 @@ const allValue = "";
  * «کوله‌پشتی» read as one family. The tree is folded by default and opens only when the
  * visitor asks; the folded row names the current choice.
  */
-export function CatalogCategoryFields({ categories, disabled, onChange, value }: CatalogCategoryFieldsProps) {
+export function CatalogCategoryFields({ categories, onChange, value }: CatalogCategoryFieldsProps) {
   if (categories.length === 0) return null;
 
   const tree = categoryTree(categories);
   const current = categories.find((category) => category.slug === value)?.title ?? "همهٔ دسته‌ها";
 
   return (
-    <FilterFold label={current}>
-      <CategoryTree disabled={disabled} onChange={onChange} tree={tree} value={value} />
+    <FilterFold label={current} name="category">
+      <CategoryTree onChange={onChange} tree={tree} value={value} />
     </FilterFold>
   );
 }
 
 function CategoryTree({
-  disabled,
   onChange,
   tree,
   value,
-}: Pick<CatalogCategoryFieldsProps, "disabled" | "onChange" | "value"> & {
+}: Pick<CatalogCategoryFieldsProps, "onChange" | "value"> & {
   tree: ReturnType<typeof categoryTree<CatalogCategoryFieldsProps["categories"][number]>>;
 }) {
   return (
@@ -51,7 +49,6 @@ function CategoryTree({
       aria-label="دسته‌بندی"
       className="gap-1"
       data-base-ui-swipe-ignore
-      isDisabled={disabled}
       name="category"
       onChange={(next) => onChange(next === allValue ? null : next)}
       value={value ?? allValue}

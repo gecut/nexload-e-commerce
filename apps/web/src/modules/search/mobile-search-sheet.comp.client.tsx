@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { FocusScope, useIsSSR } from "react-aria";
 import { createPortal } from "react-dom";
 
+import { catalogResultsHref } from "@/shared/lib";
 import { useOverlay } from "@/shared/ui";
 
 import type { SearchCategory } from "./_category-tiles.comp";
@@ -172,7 +173,7 @@ export function MobileSearchSheet({ categories, pathname }: MobileSearchSheetPro
 
     addRecentSearch(term);
     leave();
-    router.push(term === "" ? "/shop" : `/shop?q=${encodeURIComponent(term)}`);
+    router.push(term === "" ? "/shop" : catalogResultsHref({ q: term }));
   };
 
   // Rows, tiles and the see-all link are links: following one closes the sheet, and a row also saves the query.

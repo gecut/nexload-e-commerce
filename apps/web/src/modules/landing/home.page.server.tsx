@@ -1,7 +1,9 @@
-import { getLandingData } from "@/modules/content/server";
+import { getLandingData, getSiteChrome } from "@/modules/content/server";
 
 import { LandingView } from "./_view.comp";
 
 export async function LandingPage() {
-  return <LandingView landing={await getLandingData()} />;
+  const [landing, { contactChannels }] = await Promise.all([getLandingData(), getSiteChrome()]);
+
+  return <LandingView contactChannels={contactChannels} landing={landing} />;
 }

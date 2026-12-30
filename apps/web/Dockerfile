@@ -28,6 +28,8 @@ ARG NEXT_PUBLIC_API_URL=http://localhost:3002/rpc
 ARG NEXT_PUBLIC_UMAMI_URL=
 ARG NEXT_PUBLIC_UMAMI_WEBSITE_ID=
 ARG BUILD_REV
+# The canonical addresses in the pages of the image. The running container has it too, and renders the pages again with it.
+ARG SITE_URL=http://localhost:3000
 
 COPY --from=prepare /app/out/json/ .
 COPY --from=prepare /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
@@ -42,6 +44,7 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_UMAMI_URL=$NEXT_PUBLIC_UMAMI_URL
 ENV NEXT_PUBLIC_UMAMI_WEBSITE_ID=$NEXT_PUBLIC_UMAMI_WEBSITE_ID
 ENV BUILD_REV=$BUILD_REV
+ENV SITE_URL=$SITE_URL
 
 RUN pnpm exec turbo run build --filter web --cache= --ui stream
 

@@ -4,7 +4,7 @@ import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { ListBox, ListBoxItem, Text } from "react-aria-components";
 import { match } from "ts-pattern";
 
-import { formatNumber } from "@/shared/lib";
+import { catalogResultsHref, formatNumber } from "@/shared/lib";
 import { LinkButton } from "@/shared/ui";
 
 import { type SearchCategory, SearchCategoryTiles } from "./_category-tiles.comp";
@@ -73,7 +73,7 @@ type ResultsProps = {
 function Results({ dimmed, items, query, quoted, total, variant }: ResultsProps) {
   const dim = dimmed ? "opacity-60" : "";
   const seeAllLabel = `دیدن همهٔ ${formatNumber(total)} نتیجه برای «${quoted}»`;
-  const seeAllHref = `/shop?q=${encodeURIComponent(query)}`;
+  const seeAllHref = catalogResultsHref({ q: query });
 
   return (
     <>

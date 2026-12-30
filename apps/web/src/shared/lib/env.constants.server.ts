@@ -28,11 +28,14 @@ const env = createEnv({
     API_INTERNAL_URL: z.url().default("http://localhost:3002/rpc"),
     CMS_URL: z.string().default("http://localhost:3001"),
     NODE_ENV: z.string().default("development"),
+    PORT: z.coerce.number().int().default(3000),
     SITE_URL: z.string()
       .refine(isSiteOrigin, "SITE_URL must be an https origin (http only on localhost) without path, query or hash")
       .default("http://localhost:3000"),
     WEB_HEALTHCHECK_TOKEN: z.string().default(""),
     WEB_REVALIDATION_SECRET: secretSchema(enforce),
+    /** Fills the pages after a start. `off` only for a test that looks at the pages of the image itself. */
+    WEB_WARM_UP: z.enum(["off", "on"]).default("on"),
   },
 });
 
@@ -41,6 +44,9 @@ export const webEnv = {
   cmsUrl: env.CMS_URL,
   healthcheckToken: env.WEB_HEALTHCHECK_TOKEN,
   nodeEnv: env.NODE_ENV,
+  /** The server itself, past the edge. */
+  ownOrigin: `http://127.0.0.1:${env.PORT}`,
   revalidationSecret: env.WEB_REVALIDATION_SECRET,
   siteUrl: env.SITE_URL,
+  warmUp: env.NODE_ENV === "production" && env.WEB_WARM_UP === "on",
 };

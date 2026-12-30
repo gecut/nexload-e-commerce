@@ -11,7 +11,7 @@ import { useCatalogCommands, useCatalogStatus } from "./_context.hook.client";
 import { CatalogSortRadios } from "./_sort-radios.comp.client";
 
 export function CatalogSortDrawer({ close, open, finish }: CatalogDrawerProps) {
-  const { filters, pending } = useCatalogStatus();
+  const { filters } = useCatalogStatus();
   const { commit } = useCatalogCommands();
   // The checked option follows arrow keys, but only an explicit choice
   // (a click) applies it. Dismissing the sheet discards it,
@@ -37,7 +37,6 @@ export function CatalogSortDrawer({ close, open, finish }: CatalogDrawerProps) {
       title="مرتب‌سازی"
     >
       <CatalogSortRadios
-        isDisabled={pending}
         onFocusChange={setFocused}
         onCommit={(sort) => {
           setFocused(sort);

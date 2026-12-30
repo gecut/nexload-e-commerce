@@ -1,40 +1,36 @@
-import { Suspense } from "react";
+import { notFound } from "next/navigation";
 
-import { getArticleCategories, getArticles } from "@/modules/content/server";
+import { getArticleCategories, getArticles, searchArticles } from "@/modules/content/server";
 import { BRAND_NAME, formatNumber } from "@/shared/lib";
 import { Breadcrumbs, Pagination } from "@/shared/ui";
 
+import type { BlogSearchParams } from "./_search-params.util";
+
 import { BlogEmptyState } from "./_empty-state.comp";
 import { BlogCategoryStep, BlogSearch } from "./_filters.comp";
-import { readBlogSearchParams } from "./_search-params.util";
+import { blogHref } from "./_search-params.util";
 import { BlogCard } from "./card.comp";
 
-type BlogIndexProps = {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+type BlogListProps = {
+  applied: BlogSearchParams;
+  /** A view of `/blogs/results`. A page number past the end then says so; an address of its own is a missing page. */
+  isResults?: boolean;
 };
 
-function blogPageHref(query: URLSearchParams, page: number): string {
-  const next = new URLSearchParams(query);
+const pageSize = 13;
+const cachedPageLimit = 20;
 
-  if (page <= 1) next.delete("page");
-  else next.set("page", String(page));
-  const search = next.toString();
+export async function BlogListPage({ applied, isResults = false }: BlogListProps) {
+  const { category, page, q } = applied;
+  const categories = await getArticleCategories();
+  // Only what visitors share is cached: a made-up category or page number is a new cache key each time.
+  const isShared = page <= cachedPageLimit && (!category || categories.some((item) => item.slug === category));
+  const result = q === undefined && isShared
+    ? await getArticles({ category, page, pageSize })
+    : await searchArticles({ category, page, pageSize, q });
 
-  return search ? `/blogs?${search}` : "/blogs";
-}
-
-async function BlogIndexContent({ searchParams }: BlogIndexProps) {
-  const { category, page, q } = readBlogSearchParams(await searchParams);
-  const [result, categories] = await Promise.all([
-    getArticles(page, 13, category, q),
-    getArticleCategories(),
-  ]);
+  if (!isResults && page > 1 && result.items.length === 0) notFound();
   const [featured, ...articles] = result.items;
-  const query = new URLSearchParams();
-
-  if (category) query.set("category", category);
-  if (q) query.set("q", q);
-
   const activeCategory = categories.find((item) => item.slug === category);
   // The editor's pick leads only the unfiltered first page; anywhere else every article is an equal cell.
   const leadsWithFeatured =
@@ -115,18 +111,10 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
         <Pagination
           className="mt-10"
           currentPage={result.page}
-          hrefFor={(page) => blogPageHref(query, page)}
+          hrefFor={(page) => blogHref({ ...applied, page })}
           totalPages={result.totalPages}
         />
       </section>
     </div>
-  );
-}
-
-export function BlogIndexPage(props: BlogIndexProps) {
-  return (
-    <Suspense fallback={<div className="page-state-min-height" />}>
-      <BlogIndexContent {...props} />
-    </Suspense>
   );
 }

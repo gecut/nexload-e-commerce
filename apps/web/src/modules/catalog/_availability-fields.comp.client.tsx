@@ -10,7 +10,6 @@ import { TagChip } from "./_tag-chip.comp.client";
 type Availability = Pick<CatalogFilterValues, "inStock" | "onSale">;
 
 type CatalogAvailabilityFieldsProps = Availability & {
-  disabled?: boolean;
   /** Some product is on sale now; without one the sale choice would only lead to an empty list. */
   hasSale: boolean;
   /** On the phone sheet's grey card the chips rest on white. */
@@ -20,7 +19,6 @@ type CatalogAvailabilityFieldsProps = Availability & {
 
 /** «فقط موجودها» and «فقط حراج‌ها». An active sale choice stays visible after the last sale ended, so it can be taken off. */
 export function CatalogAvailabilityFields({
-  disabled,
   hasSale,
   inStock,
   onCard = false,
@@ -33,7 +31,6 @@ export function CatalogAvailabilityFields({
     <CheckboxGroup
       aria-label="موجودی و حراج"
       data-base-ui-swipe-ignore
-      isDisabled={disabled}
       name="availability"
       onChange={(chosen) => onChange({ inStock: chosen.includes("inStock"), onSale: chosen.includes("onSale") })}
       value={[...(inStock ? ["inStock"] : []), ...(onSale ? ["onSale"] : [])]}

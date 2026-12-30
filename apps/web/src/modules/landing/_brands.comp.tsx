@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { cn } from "@heroui/styles";
 import Link from "next/link";
 
+import { catalogResultsHref } from "@/shared/lib";
 import {
   CdnImage,
   Marquee,
@@ -35,7 +36,7 @@ function BrandCard({ brand, isCopy }: BrandCardProps) {
     // Flat: the logo stands in space, with no card edge line around it (spec §1.3).
     <Link
       className="focus-visible:outline-accent rounded-card flex h-20 w-44 shrink-0 items-center justify-center p-4 focus-visible:outline-2 focus-visible:-outline-offset-2"
-      href={`/shop?brand=${encodeURIComponent(brand.slug)}`}
+      href={catalogResultsHref({ brand: brand.slug })}
       prefetch={isCopy ? false : undefined}
       tabIndex={isCopy ? -1 : undefined}
     >

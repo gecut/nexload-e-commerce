@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import { Autocomplete } from "react-aria-components";
 import { match, P } from "ts-pattern";
 
+import { catalogResultsHref, catalogResultsPath } from "@/shared/lib";
+
 import type { SearchCategory } from "./_category-tiles.comp";
 import type { SuggestionState } from "./_suggestions.util";
 
@@ -48,7 +50,7 @@ const viewOf = (state: SuggestionState) =>
     .exhaustive();
 
 /**
- * The desktop header search: a real GET form to `/shop` (it works before hydration and without
+ * The desktop header search: a real GET form to `/shop/results` (it works before hydration and without
  * JavaScript) whose field opens a suggestion panel under it. React Aria's `Autocomplete` gives the
  * field virtual focus over the panel's list, so ↑/↓ move through the rows while typing continues.
  *
@@ -139,7 +141,7 @@ export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
 
     addRecentSearch(term);
     send({ type: "dismiss" });
-    router.push(term === "" ? "/shop" : `/shop?q=${encodeURIComponent(term)}`);
+    router.push(term === "" ? "/shop" : catalogResultsHref({ q: term }));
   };
 
   // Rows and tiles are links: following one closes the panel, and a suggestion also saves the query.
@@ -157,7 +159,7 @@ export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
     // and anchored to the slot's inline end, so widening is a clip and a shift, never a reflow.
     <div className="header-search h-control relative hidden lg:block">
       <form
-        action="/shop"
+        action={catalogResultsPath}
         className="group/search pointer-events-none absolute inset-y-0 end-0"
         data-instant={panel.instant || undefined}
         method="get"

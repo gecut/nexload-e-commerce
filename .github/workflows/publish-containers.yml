@@ -114,6 +114,7 @@ jobs:
             BUILD_DATE=${{ github.event.repository.updated_at }}
             BUILD_REV=${{ github.sha }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            SITE_URL=${{ vars.SITE_URL || 'http://localhost:3000' }}
             NEXT_PUBLIC_UMAMI_URL=${{ vars.NEXT_PUBLIC_UMAMI_URL }}
             NEXT_PUBLIC_UMAMI_WEBSITE_ID=${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
 

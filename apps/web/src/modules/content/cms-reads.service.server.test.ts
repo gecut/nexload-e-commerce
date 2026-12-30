@@ -62,7 +62,7 @@ mock.module("@/shared/lib/cms.adapter.server", () => ({
 
 // Bun module mocks are process-wide and another test mocks this module, so the real one loads under a distinct specifier.
 const isolatedContentServer = "./cms-reads.service.server.ts?isolated";
-const { getArticleCategories, getArticles, getContentPage, getLandingData, getLandingPreview, getSiteChrome } = await import(isolatedContentServer) as typeof import("./cms-reads.service.server");
+const { getArticleCategories, getArticles, getContentPage, getLandingData, getLandingPreview, getSiteChrome, searchArticles } = await import(isolatedContentServer) as typeof import("./cms-reads.service.server");
 const { CMSOperationError } = await import("@nexload-sdk/payload-operations/errors");
 
 /** Runs `read` as `next build` does. */
@@ -120,7 +120,7 @@ test("a running shop that has not seen the CMS yet fails, so no neutral page is 
 });
 
 test("a CMS that stops answering leaves the last answers in place, and is asked again soon", async () => {
-  const landing = { home: { sections: ["last"] } };
+  const landing = { featuredProducts: [{ id: 7 }], home: { sections: ["last"] } };
   const chrome = { storeName: "last" };
 
   readLanding = () => Promise.resolve(landing);
@@ -134,12 +134,14 @@ test("a CMS that stops answering leaves the last answers in place, and is asked 
   assert.deepEqual(cacheLifeCalls, ["fallback", "fallback"]);
 });
 
-test("the cached landing is refreshed by a change of the home page or of a brand", async () => {
+test("the cached landing is refreshed by a change of the home page, of a brand or of a product on it", async () => {
+  readLanding = () => Promise.resolve({ featuredProducts: [{ id: 7 }], home: { sections: [] } });
   cacheTagCalls.length = 0;
   await getLandingData();
 
   assert.ok(cacheTagCalls.flat().includes("global:home-page"));
   assert.ok(cacheTagCalls.flat().includes("brands"));
+  assert.ok(cacheTagCalls.flat().includes("product-card:7"));
 });
 
 test("the preview reads the draft with its token and stays out of every cache", async () => {
@@ -187,10 +189,13 @@ test("any other CMS page failure propagates so it is never cached as a missing p
   await assert.rejects(getContentPage("about"), outage);
 });
 
-test("a search query reaches the CMS trimmed, and a blank one is not sent", async () => {
+test("a search reads the CMS without a cache; a list of articles is cached and carries its tags", async () => {
   listArticlesInputs.length = 0;
-  await getArticles(2, 13, "hats", "  نمد  ");
-  await getArticles(1, 13, undefined, "   ");
+  cacheTagCalls.length = 0;
+  await searchArticles({ category: "hats", page: 2, pageSize: 13, q: "نمد" });
+  assert.deepEqual(cacheTagCalls, []);
+  await getArticles({ pageSize: 13 });
+  assert.deepEqual(cacheTagCalls, [["storefront", "articles", "article-categories"]]);
 
   assert.deepEqual(listArticlesInputs, [
     { categorySlug: "hats", page: 2, pageSize: 13, query: "نمد" },
@@ -206,5 +211,5 @@ test("the article categories are read from the CMS under the content cache and t
   assert.deepEqual(categories, [{ description: null, id: 1, slug: "hats", title: "کلاه" }]);
   assert.deepEqual(listArticleCategoriesInputs, [{}]);
   assert.deepEqual(cacheLifeCalls, ["content"]);
-  assert.deepEqual(cacheTagCalls, [["content", "articles"]]);
+  assert.deepEqual(cacheTagCalls, [["storefront", "articles", "article-categories"]]);
 });

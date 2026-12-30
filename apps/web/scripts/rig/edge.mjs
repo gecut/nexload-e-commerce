@@ -40,6 +40,8 @@ function relay(name, port, { compress = false } = {}) {
     const headers = Object.fromEntries(Object.entries(request.headers).filter(([header]) => !header.startsWith(":") && !hopByHop.has(header)));
 
     if (compress) {
+      // The edge compresses, as a real one with Brotli would, so the services answer plain.
+      delete headers["accept-encoding"];
       client = (client + 1) % 4_000_000;
       Object.assign(headers, {
         "x-forwarded-host": request.headers[":authority"] ?? request.headers.host,

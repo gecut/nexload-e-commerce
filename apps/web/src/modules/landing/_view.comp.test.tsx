@@ -40,7 +40,6 @@ const prices = {
 const landing: LandingData = {
   brands: [1, 2, 3].map((id) => ({ id, logo, slug: `brand-${id}`, title: `برند ${id}` })),
   categories: [{ ...category, id: 1, slug: "caps", title: "کپ" }],
-  contactChannels: [],
   faqs: [{ answer: { root: { children: [] } }, category: "general", id: 1, question: "چطور سفارش بدهم؟" }],
   featuredProducts: [
     {
@@ -70,14 +69,13 @@ const landing: LandingData = {
       title: "نگهداری کلاه",
     },
   ],
-  navigation: [],
-  storeName: "فروشگاه",
 };
 
 function render(changes: Partial<LandingData> = {}, sections: HomeSection[] = landing.home.sections) {
   return renderToStaticMarkup(
     <AppRouterContext.Provider value={router}>
       <LandingView
+        contactChannels={[]}
         landing={{ ...landing, ...changes, home: { ...landing.home, sections } }}
       />
     </AppRouterContext.Provider>,

@@ -1539,10 +1539,14 @@
   }
 }
 
-/* Minimum height of a whole-page state (loading, empty, error, result): the */
-/* whole screen, so the footer never shows under a loading state and then */
-/* jumps away when the content arrives. */
+/* Minimum height of a whole-page state (empty, error, result). */
 @utility page-state-min-height {
+  min-height: 70svh;
+}
+
+/* Minimum height of a page that still loads: the whole screen, so the footer */
+/* never shows under it and then jumps away when the content arrives. */
+@utility page-loading-min-height {
   min-height: 100svh;
 }
 

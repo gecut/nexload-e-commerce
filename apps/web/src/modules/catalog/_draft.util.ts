@@ -38,17 +38,11 @@ export function emptyDraft(scope: CatalogDraftScope, state: CatalogFilterValues)
 export function draftPatch(
   scope: CatalogDraftScope,
   draft: CatalogFilterValues,
-  initial: CatalogFilterValues,
 ): Partial<CatalogFilterValues> {
   return match(scope)
     .with("category", () => ({ category: draft.category }))
     .with("price", () => ({ max: draft.max, min: draft.min }))
     .with("tags", () => ({ tag: draft.tag }))
-    .with("all", () => {
-      const { category, ...others } = draft;
-
-      // A patch with a category leaves the category route, so it is there only when the visitor changed it.
-      return category === initial.category ? others : draft;
-    })
+    .with("all", () => draft)
     .exhaustive();
 }

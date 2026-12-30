@@ -9,7 +9,7 @@ import { useCatalogStatus } from "./_context.hook.client";
  * results dim. One signal is enough: the visitor caused the change and is looking at the grid.
  */
 export function CatalogResults({ children }: { children: ReactNode }) {
-  const { pending, error } = useCatalogStatus();
+  const { pending } = useCatalogStatus();
 
   return (
     <div className="relative min-h-96">
@@ -26,15 +26,9 @@ export function CatalogResults({ children }: { children: ReactNode }) {
         <div className="catalog-progress-sweep bg-accent h-full w-1/3" />
       </div>
 
-      {error ? (
-        <p className="text-danger type-body mt-4" role="alert">
-          {error}
-        </p>
-      ) : null}
-
       <div
         aria-busy={pending}
-        className={`duration-base ease-standard transition-opacity ${pending ? "pointer-events-none opacity-50" : ""}`}
+        className={`duration-base ease-standard transition-opacity ${pending ? "opacity-50" : ""}`}
       >
         {children}
       </div>

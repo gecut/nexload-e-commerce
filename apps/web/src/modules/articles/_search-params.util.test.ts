@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { readBlogSearchParams } from "./_search-params.util";
+import { blogHref, readBlogSearchParams } from "./_search-params.util";
 
 test("the category, the search and the page are read from the query", () => {
   assert.deepEqual(
@@ -40,4 +40,11 @@ test("a value over 200 characters is ignored", () => {
   assert.deepEqual(readBlogSearchParams({ category: long, q: long }), {
     page: 1,
   });
+});
+
+test("the magazine and its pages have addresses of their own; a filter leads to the results", () => {
+  assert.equal(blogHref({ page: 1 }), "/blogs");
+  assert.equal(blogHref({ page: 3 }), "/blogs/page/3");
+  assert.equal(blogHref({ category: "hats", page: 1 }), "/blogs/results?category=hats");
+  assert.equal(blogHref({ category: "hats", page: 2, q: "a b" }), "/blogs/results?category=hats&q=a+b&page=2");
 });

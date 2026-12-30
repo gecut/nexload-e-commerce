@@ -10,6 +10,8 @@ import {
 } from "nuqs/server";
 import { match } from "ts-pattern";
 
+import { catalogResultsPath } from "@/shared/lib";
+
 const nonnegativeInteger = createParser({
   parse(value) {
     if (!/^\d+$/.test(value)) return null;
@@ -101,67 +103,38 @@ export function readCatalogState(input: URLSearchParams): CatalogState {
   return normalizeCatalogState(loadCatalog(input));
 }
 
-export function catalogNavigation(
-  pathname: string,
-  search: string,
-  action: CatalogAction,
-) {
-  const route = /^\/shop\/c\/([^/]+)(?:\/page\/[^/]+)?\/?$/.exec(pathname);
-  const current = readCatalogState(new URLSearchParams(search));
-  const base = route ? { ...current, category: null } : current;
-  const categoryPathname = route ? `/shop/c/${route[1]}` : "/shop";
+/** The state after one press. Everything but a page number starts again at the first page. */
+export function nextCatalogState(current: CatalogState, action: CatalogAction): CatalogState {
   const next = match(action)
-    .with({ type: "filters" }, ({ patch }) => {
-      const patched = { ...base, ...patch, page: 1 };
-
-      if (patch.category === undefined)
-        return { pathname: categoryPathname, state: patched };
-
-      return {
-        pathname: "/shop",
-        state: {
-          ...patched,
-          category: patch.category ? decodeURIComponent(patch.category) : null,
-        },
-      };
-    })
-    .with({ type: "search" }, ({ query }) => ({
-      pathname: categoryPathname,
-      state: { ...base, q: query.trim(), page: 1 },
-    }))
-    .with({ type: "sort" }, ({ sort }) => ({
-      pathname: categoryPathname,
-      state: { ...base, sort, page: 1 },
-    }))
-    .with({ type: "page" }, ({ page }) => ({
-      pathname: categoryPathname,
-      state: {
-        ...base,
-        page: Number.isSafeInteger(page) ? Math.max(1, page) : 1,
-      },
-    }))
+    .with({ type: "filters" }, ({ patch }) => ({ ...current, ...patch, page: 1 }))
+    .with({ type: "search" }, ({ query }) => ({ ...current, q: query, page: 1 }))
+    .with({ type: "sort" }, ({ sort }) => ({ ...current, sort, page: 1 }))
+    .with({ type: "page" }, ({ page }) => ({ ...current, page: Number.isSafeInteger(page) ? page : 1 }))
     // The quantity changes only the prices shown, so the visitor keeps their page.
-    .with({ type: "quantity" }, ({ quantity }) => ({
-      pathname: route ? pathname : "/shop",
-      state: {
-        ...current,
-        qty: Number.isSafeInteger(quantity) ? Math.max(1, quantity) : 1,
-      },
-    }))
-    .with({ type: "reset" }, () => ({
-      pathname: "/shop",
-      // The quantity is how the visitor buys, not a filter, so clearing the filters keeps it.
-      state: { ...readCatalogState(new URLSearchParams()), qty: current.qty },
-    }))
+    .with({ type: "quantity" }, ({ quantity }) => ({ ...current, qty: Number.isSafeInteger(quantity) ? quantity : 1 }))
+    // The quantity is how the visitor buys, not a filter, so clearing the filters keeps it.
+    .with({ type: "reset" }, () => ({ ...wholeShop(), qty: current.qty }))
     .exhaustive();
-  const nextPathname = next.pathname;
-  const state = normalizeCatalogState(next.state);
-  const nextSearch = serializeCatalogState(new URLSearchParams(search), state);
 
-  return {
-    pathname: nextPathname,
-    search: nextSearch,
-    href: `${nextPathname}${nextSearch}`,
-    state,
-  };
+  return normalizeCatalogState(next);
+}
+
+/** The listing that nobody narrowed yet: the whole shop, or one category of it. */
+export function wholeShop(place: Partial<Pick<CatalogState, "category" | "page">> = {}): CatalogState {
+  return { ...readCatalogState(new URLSearchParams()), ...place };
+}
+
+/**
+ * The address of a state. The whole shop and a category have addresses of their own, page by page, and their pages are
+ * stored complete. Every other view is a result of `/shop/results`, rendered for each request.
+ */
+export function catalogHref(state: CatalogState): string {
+  const { category, page } = state;
+
+  if (serializeCatalogState({ ...state, category: null, page: 1 }) !== "") {
+    return `${catalogResultsPath}${serializeCatalogState(state)}`;
+  }
+  const place = category ? `/shop/c/${encodeURIComponent(category)}` : "/shop";
+
+  return page > 1 ? `${place}/page/${page}` : place;
 }

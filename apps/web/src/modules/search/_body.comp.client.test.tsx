@@ -3,6 +3,8 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { catalogResultsHref } from "@/shared/lib";
+
 import type { SearchCategory } from "./_category-tiles.comp";
 
 import { SearchAnnouncement, SearchBody, type SearchBodyProps } from "./_body.comp.client";
@@ -63,7 +65,7 @@ test("ready state renders rows and the see-all link with the total", () => {
 
   assert.match(html, /href="\/shop\/hat-1"/);
   assert.match(html, /href="\/shop\/hat-2"/);
-  assert.match(html, /href="\/shop\?q=%D9%86%D9%82%D8%A7%D8%A8%D8%AF%D8%A7%D8%B1"/);
+  assert.match(html, /href="\/shop\/results\?q=%D9%86%D9%82%D8%A7%D8%A8%D8%AF%D8%A7%D8%B1"/);
   assert.match(html, /دیدن همهٔ ۲۴ نتیجه برای «نقابدار»/);
   assert.match(html, /۱۰۹٬۰۰۰/);
 });
@@ -74,7 +76,7 @@ test("the sheet shows the see-all link as a full-width button", () => {
     state: { items: [product(1, "کلاه نقابدار", 109000)], query: "نقابدار", status: "ready", total: 24 },
     variant: "sheet",
   });
-  const link = html.match(/<a [^>]*href="\/shop\?q=[^"]*"[^>]*>/)?.[0] ?? "";
+  const link = html.match(/<a [^>]*href="\/shop\/results\?q=[^"]*"[^>]*>/)?.[0] ?? "";
 
   assert.match(link, /class="[^"]*\bw-full\b/);
 });
@@ -144,7 +146,7 @@ test("the copy quotes what the visitor typed; the link uses the normalized query
   });
 
   assert.match(html, /دیدن همهٔ ۲۴ نتیجه برای «نقاب‌دار»/);
-  assert.ok(html.includes(`href="/shop?q=${encodeURIComponent(normalized)}"`));
+  assert.ok(html.includes(`href="${catalogResultsHref({ q: normalized })}"`));
 });
 
 test("the not-found copy quotes what the visitor typed", () => {
@@ -159,7 +161,7 @@ test("the see-all option shows the keyboard accent bar and has no divider line",
     query: "کلاه",
     state: { items: [product(1, "کلاه", 1000)], query: "کلاه", status: "ready", total: 3 },
   });
-  const option = html.match(/<a [^>]*role="option"[^>]*href="\/shop\?q=[^"]*"[^>]*>/)?.[0] ?? "";
+  const option = html.match(/<a [^>]*role="option"[^>]*href="\/shop\/results\?q=[^"]*"[^>]*>/)?.[0] ?? "";
 
   assert.match(option, /\bdata-focus-visible:before:block\b/);
   assert.doesNotMatch(option, /\bafter:border-t\b/);
@@ -225,7 +227,7 @@ test("a dimmed list's see-all label quotes the query its link and count belong t
 
   assert.match(html, /دیدن همهٔ ۲۴ نتیجه برای «نقابدار»/);
   assert.doesNotMatch(html, /نقابدار دخ/);
-  assert.ok(html.includes(`href="/shop?q=${encodeURIComponent("نقابدار")}"`));
+  assert.ok(html.includes(`href="${catalogResultsHref({ q: "نقابدار" })}"`));
 });
 
 test("a slow load's see-all label quotes the query of the list still shown", () => {
@@ -237,5 +239,5 @@ test("a slow load's see-all label quotes the query of the list still shown", () 
 
   assert.match(html, /دیدن همهٔ ۲۴ نتیجه برای «نقابدار»/);
   assert.doesNotMatch(html, /نقابدار د»/);
-  assert.ok(html.includes(`href="/shop?q=${encodeURIComponent("نقابدار")}"`));
+  assert.ok(html.includes(`href="${catalogResultsHref({ q: "نقابدار" })}"`));
 });
