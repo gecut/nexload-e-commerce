@@ -2,7 +2,6 @@
 
 import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { announceSignedIn, formatMobile } from "@/shared/lib";
@@ -84,7 +83,6 @@ export function AccountSecuritySection({
   onPhoneChanged,
   phone,
 }: AccountSecuritySectionProps) {
-  const router = useRouter();
   const identity = useIdentityCode();
   const [open, setOpen] = useState<null | SecurityDetail>(null);
   const [changed, setChanged] = useState<null | {
@@ -100,9 +98,8 @@ export function AccountSecuritySection({
   function finish(detail: SecurityDetail, text: string) {
     setOpen(null);
     setChanged({ detail, text });
-    // The session goes on with a new cookie: the header and the other member data load again with it.
+    // The session goes on with a new cookie: the header, the server tree and the other member data load again with it.
     announceSignedIn();
-    router.refresh();
   }
 
   const shared = {

@@ -1,3 +1,5 @@
+import { FreshVisit } from "@/shared/ui";
+
 import { AuthShell } from "./shell.layout";
 import { UnifiedAuthCard } from "./unified-auth-card.comp.client";
 
@@ -5,7 +7,9 @@ import { UnifiedAuthCard } from "./unified-auth-card.comp.client";
 export function SignInRoutePage() {
   return (
     <AuthShell>
-      <UnifiedAuthCard />
+      <FreshVisit>
+        <UnifiedAuthCard />
+      </FreshVisit>
     </AuthShell>
   );
 }

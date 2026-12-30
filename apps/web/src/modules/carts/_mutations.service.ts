@@ -26,7 +26,7 @@ export type CartAddItemInput = {
 export type CartMutationDeps = {
   apply: (action: CartAction) => void;
   clear: () => Promise<CartData>;
-  /** Loads the cart when it is not ready yet; `false` when that load failed. */
+  /** Loads the cart when it is not ready yet or outdated; `false` when that load failed. */
   ensureReady: () => Promise<boolean>;
   lineQueue: () => CartLineQueue;
   nextSequence: () => number;
@@ -45,6 +45,14 @@ function isStockRefusal(error: unknown): boolean {
 /** The provider's cart mutations: each one applies its actions and answers a `CartOutcome`, never a rejection. */
 export function createCartMutations(deps: CartMutationDeps) {
   const ok: CartOutcome = { ok: true };
+  const running = new Set<Promise<CartOutcome>>();
+
+  /** Notes a change from its first moment, when it may still wait for the cart and is not in the queue yet. */
+  function track(change: Promise<CartOutcome>): Promise<CartOutcome> {
+    running.add(change);
+
+    return change.finally(() => running.delete(change));
+  }
 
   function notReady(): CartOutcome {
     return {
@@ -86,15 +94,45 @@ export function createCartMutations(deps: CartMutationDeps) {
     }
   }
 
-  return {
-    async addItem(input: CartAddItemInput): Promise<CartOutcome> {
-      if (!(await deps.ensureReady())) return notReady();
+  async function addItem(input: CartAddItemInput): Promise<CartOutcome> {
+    if (!(await deps.ensureReady())) return notReady();
 
-      return setLine(
-        input.variantId,
-        cartQuantityOf(deps.readState(), input.variantId) + input.quantity,
-      );
-    },
+    return setLine(
+      input.variantId,
+      cartQuantityOf(deps.readState(), input.variantId) + input.quantity,
+    );
+  }
+
+  async function removeItem(
+    itemId: CartItemId,
+    variantId?: CartVariantId,
+  ): Promise<CartOutcome> {
+    const resolvedVariantId =
+      variantId ??
+      deps.readState().cart?.items.find((item) => item.id === itemId)?.variant
+        .id;
+
+    // The line is gone already, so there is nothing to remove.
+    if (resolvedVariantId === undefined) return ok;
+    // A sign-in or another tab may have given the line a new id.
+    if (!(await deps.ensureReady())) return notReady();
+
+    return setLine(resolvedVariantId, 0);
+  }
+
+  async function updateQuantity(
+    variantId: CartVariantId,
+    nextQuantity: number,
+  ): Promise<CartOutcome> {
+    // The number comes from the cart on the page, so a newer cart cannot correct it. Waiting for one would only hide
+    // the press, and the next press would count from the old number.
+    if (deps.readState().status !== "ready" && !(await deps.ensureReady())) return notReady();
+
+    return setLine(variantId, nextQuantity);
+  }
+
+  return {
+    addItem: (input: CartAddItemInput) => track(addItem(input)),
     async clearCart(): Promise<CartOutcome> {
       deps.onClearing(true);
 
@@ -113,28 +151,13 @@ export function createCartMutations(deps: CartMutationDeps) {
         deps.onClearing(false);
       }
     },
-    async removeItem(
-      itemId: CartItemId,
-      variantId?: CartVariantId,
-    ): Promise<CartOutcome> {
-      const resolvedVariantId =
-        variantId ??
-        deps.readState().cart?.items.find((item) => item.id === itemId)?.variant
-          .id;
-
-      // The line is gone already, so there is nothing to remove.
-      if (resolvedVariantId === undefined) return ok;
-
-      return setLine(resolvedVariantId, 0);
+    removeItem: (itemId: CartItemId, variantId?: CartVariantId) => track(removeItem(itemId, variantId)),
+    /** Resolves when every change that was asked for has settled; it never rejects. */
+    async settled(): Promise<void> {
+      while (running.size > 0) await Promise.all(running);
+      await deps.lineQueue().drain();
     },
-    async updateQuantity(
-      variantId: CartVariantId,
-      nextQuantity: number,
-    ): Promise<CartOutcome> {
-      if (!(await deps.ensureReady())) return notReady();
-
-      return setLine(variantId, nextQuantity);
-    },
+    updateQuantity: (variantId: CartVariantId, nextQuantity: number) => track(updateQuantity(variantId, nextQuantity)),
   };
 }
 

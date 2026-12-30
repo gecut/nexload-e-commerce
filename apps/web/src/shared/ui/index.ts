@@ -17,6 +17,7 @@ export { FormField } from "./form-field.comp.client";
 export { FormInput, FormNumberInput } from "./form-input.comp.client";
 export { FormSelect } from "./form-select.comp.client";
 export { FormTextArea } from "./form-text-area.comp.client";
+export { FreshVisit } from "./fresh-visit.comp.client";
 export { HiddenInput } from "./hidden-input.comp";
 export { IntentLink } from "./intent-link.comp.client";
 export { LatePart } from "./late-part.comp.client";

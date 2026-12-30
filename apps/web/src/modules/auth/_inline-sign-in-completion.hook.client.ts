@@ -2,7 +2,6 @@
 
 import type { SkippedCartItem } from "@repo/contracts/cms";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 
 import { announceSignedIn } from "@/shared/lib";
@@ -27,7 +26,7 @@ const profileCompletionDestination = authDestination({
 });
 
 /**
- * Finishes a sign-in without leaving the page: the server components refresh, then the caller
+ * Finishes a sign-in without leaving the page: the page follows the event, then the caller
  * continues. Nothing navigates; the destination only tells whether the profile still needs a name.
  */
 export function useInlineSignInCompletion({
@@ -35,15 +34,13 @@ export function useInlineSignInCompletion({
 }: {
   onSignedIn: () => void;
 }) {
-  const router = useRouter();
   const [stage, setStage] = useState<InlineSignInStage>({ kind: "otp" });
 
   const finish = useCallback(() => {
-    // Client state outlives this sign-in (nothing navigates): the header, cart and wishlist reload on this event.
+    // Nothing navigates, so the page outlives this sign-in: the header, the cart, the wishlist and the server tree follow this event.
     announceSignedIn();
-    router.refresh();
     onSignedIn();
-  }, [router, onSignedIn]);
+  }, [onSignedIn]);
 
   const completeSignIn = useCallback<SignInCompletion["completeSignIn"]>(
     (destination, skippedCartItems) => {

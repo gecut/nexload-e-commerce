@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { FreshVisit } from "@/shared/ui";
+
 import { CompleteProfileForm } from "./complete-profile-form.comp.client";
 import { AuthShell } from "./shell.layout";
 
@@ -16,7 +18,9 @@ export function CompleteProfileRoutePage() {
         title: "نام‌تان را بنویسید",
       }}
     >
-      <CompleteProfileForm />
+      <FreshVisit>
+        <CompleteProfileForm />
+      </FreshVisit>
     </AuthShell>
   );
 }

@@ -2,9 +2,10 @@
 
 import { Button } from "@heroui/react";
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
-import { useCallback, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
-import { browserApi, readableApiError } from "@/shared/lib/client";
+import { changeWishlist, readableApiError, useWishedProducts } from "@/shared/lib/client";
 import {
   EmptyState,
   LinkButton,
@@ -18,29 +19,34 @@ import type { WishlistProduct } from "./profile.types";
 import { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
 
 export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
-  const [products, setProducts] = useState(initial);
+  const router = useRouter();
+  const wished = useWishedProducts();
+  const refreshedFor = useRef<typeof wished>(null);
+  // The server knows the cards, and the hearts on the page and in the other tabs decide which of them stay.
+  const products = wished ? initial.filter(({ id }) => wished.has(id)) : initial;
   const [deletingProduct, setDeletingProduct] =
     useState<WishlistProduct | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  const refresh = useCallback(async () => {
-    try {
-      setProducts(await browserApi.wishlist.list({}));
-      setMessage(null);
-    } catch (error) {
-      setMessage(readableApiError(error));
-    }
-  }, []);
+  useEffect(() => {
+    // Once for each list: a product that the shop no longer sells is on the list but has no card.
+    if (!wished || refreshedFor.current === wished) return;
+    if ([...wished].every((id) => initial.some((product) => product.id === id))) return;
+    refreshedFor.current = wished;
+    router.refresh();
+  }, [initial, router, wished]);
 
   async function removeProduct() {
     if (!deletingProduct) return;
+    const { id } = deletingProduct;
+
     setPending(true);
     setMessage(null);
     try {
-      await browserApi.wishlist.toggle({ productId: deletingProduct.id });
+      // The server sends the visitor of an ended session to the sign-in page.
+      if ((await changeWishlist(id, false)) === "signed-out") router.refresh();
       setDeletingProduct(null);
-      await refresh();
     } catch (error) {
       setMessage(readableApiError(error));
     } finally {

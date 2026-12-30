@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { parseOrderId } from "@/shared/lib";
 import { requireSession } from "@/shared/lib/server";
+import { FreshVisit } from "@/shared/ui";
 
 import { loadOrder, loadReturnOptions } from "./api.service.server";
 import { OrderDetailPage } from "./detail.page.client";
@@ -11,10 +12,14 @@ export async function OrderDetailRoutePage({ params }: { params: Promise<{ id: s
   const orderId = parseOrderId(id);
 
   if (orderId === null) notFound();
-  await requireSession(`/profile/orders/${orderId}`);
+  const { id: memberId } = await requireSession(`/profile/orders/${orderId}`);
   const order = await loadOrder(orderId);
 
   if (order === null) notFound();
 
-  return <OrderDetailPage initial={order} returnOptions={await loadReturnOptions(order)} />;
+  return (
+    <FreshVisit memberId={memberId}>
+      <OrderDetailPage initial={order} returnOptions={await loadReturnOptions(order)} />
+    </FreshVisit>
+  );
 }

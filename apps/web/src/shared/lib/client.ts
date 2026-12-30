@@ -18,8 +18,11 @@ export { logBrowserError, logBrowserFailure } from "./browser-log.service.client
 export { type CardPrices, type PricedCard, useCardPrices } from "./card-prices.hook.client";
 export { fetchCurrentUser } from "./current-user.service.client";
 export { useLazyPart } from "./lazy-part.hook.client";
+export { onPageShown } from "./page-shown.util";
 export { usePagedList } from "./paged-list.hook.client";
 export { usePassedMoment } from "./passed-moment.hook.client";
+export { type SessionChange, useSessionChange } from "./session-change.hook.client";
+export { onOtherTab, tellOtherTabs } from "./tabs.service";
 export { useVisitEvent } from "./visit-event.hook.client";
 export { type VisitorHint, visitorHint } from "./visitor-hint.util";
-export { useWishlist, type WishlistToggleResult } from "./wishlist.hook.client";
+export { changeWishlist, useWishedProducts, useWishlist, type WishlistResult } from "./wishlist.hook.client";

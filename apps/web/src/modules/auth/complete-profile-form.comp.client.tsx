@@ -35,8 +35,9 @@ export function CompleteProfileForm() {
 
     try {
       await browserApi.customers.completeProfile({ firstName, lastName });
-      router.push(returnUrl ?? "/profile");
+      // Before the navigation: the router may keep «complete your profile first» for this address.
       router.refresh();
+      router.push(returnUrl ?? "/profile");
     } catch (error) {
       setMessage(readableApiError(error));
       setPending(false);

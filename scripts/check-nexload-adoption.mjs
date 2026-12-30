@@ -3,7 +3,7 @@ import { extname, join, relative } from "node:path";
 
 const root = new URL("../", import.meta.url).pathname;
 const extensions = new Set([".js", ".jsx", ".mjs", ".ts", ".tsx"]);
-const skippedDirectories = new Set([".next", "dist", "generated", "migrations", "node_modules"]);
+const skippedDirectories = new Set([".next", ".rig", "dist", "generated", "migrations", "node_modules"]);
 const violations = [];
 const warnings = [];
 

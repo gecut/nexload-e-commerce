@@ -22,17 +22,17 @@ export type SignInCompletion = {
   skippedCartNotice: ReactNode;
 };
 
-/** Finishes a sign-in: the storefront reloads the merged cart from the server after navigation; skipped lines wait for «ادامه». */
+/** Finishes a sign-in: the cart, the hearts and the header follow the event, also when they are hidden behind this page; skipped lines wait for «ادامه». */
 export function useSignInCompletion(): SignInCompletion {
   const router = useRouter();
   const [skippedCart, setSkippedCart] = useState<SkippedCart | null>(null);
 
   const goTo = useCallback(
     (destination: string) => {
-      // The wishlist keeps module state across client navigation; this event makes it load the member's list.
       announceSignedIn();
-      router.push(destination);
+      // Before the navigation: the router may keep «go to the sign-in page» for this address, from when the visitor was a guest.
       router.refresh();
+      router.push(destination);
     },
     [router],
   );

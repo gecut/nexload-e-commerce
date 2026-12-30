@@ -43,7 +43,9 @@ export function accountGateFallbackHref(returnTo: string): string {
  * const openAccountGate = useAccountGate();
  *
  * async function like() {
- *   if ((await toggle()) === "signed-out") {
+ *   const wish = () => changeWishlist(productId, true);
+ *
+ *   if ((await wish()) === "signed-out") {
  *     openAccountGate({ reason: "wishlist", onSignedIn: () => void wish() });
  *   }
  * }

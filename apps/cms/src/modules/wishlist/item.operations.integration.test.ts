@@ -78,8 +78,8 @@ if (!payload) {
   const database = payload;
   const { wishlistHandlers } = await import("./item.operations");
 
-  async function toggle(customerId: number, product: number) {
-    return wishlistHandlers.toggle({
+  async function change(kind: "add" | "remove", customerId: number, product: number) {
+    return wishlistHandlers[kind]({
       errors: fixtureOperationErrors,
       input: { customerId, productId: product, },
       operation,
@@ -92,7 +92,7 @@ if (!payload) {
     const product = await publishedProductId(payload);
 
     await attachPrimaryImage(payload, product);
-    assert.deepEqual(await toggle(customer.id, product), { wished: true, });
+    assert.deepEqual(await change("add", customer.id, product), { productIds: [product], });
 
     const cards = await wishlistHandlers.list({
       errors: fixtureOperationErrors,
@@ -122,7 +122,7 @@ if (!payload) {
       },
     });
 
-    await toggle(customer.id, productId(variant.product));
+    await change("add", customer.id, productId(variant.product));
     const [card] = await wishlistHandlers.list({
       errors: fixtureOperationErrors,
       input: { customerId: customer.id, },
@@ -136,24 +136,24 @@ if (!payload) {
     );
   });
 
-  test("toggling an unknown product answers 404", async () => {
+  test("adding an unknown product answers 404", async () => {
     const customer = await createFixtureCustomer(payload);
 
-    await assert.rejects(toggle(customer.id, 2_000_000_000), notFound);
+    await assert.rejects(change("add", customer.id, 2_000_000_000), notFound);
   });
 
-  test("toggling a draft product answers 404", async () => {
+  test("adding a draft product answers 404", async () => {
     const customer = await createFixtureCustomer(payload);
     const variant = await createFixtureVariant(payload, { stockQuantity: 3, });
 
-    await assert.rejects(toggle(customer.id, productId(variant.product)), notFound);
+    await assert.rejects(change("add", customer.id, productId(variant.product)), notFound);
   });
 
   test("removing the link of a product retired later succeeds", async () => {
     const customer = await createFixtureCustomer(payload);
     const product = await publishedProductId(payload);
 
-    assert.deepEqual(await toggle(customer.id, product), { wished: true, });
+    assert.deepEqual(await change("add", customer.id, product), { productIds: [product], });
     await payload.update({
       collection: "products",
       context: FIXTURE_CONTEXT,
@@ -162,6 +162,36 @@ if (!payload) {
       overrideAccess: true,
     });
 
-    assert.deepEqual(await toggle(customer.id, product), { wished: false, });
+    assert.deepEqual(await change("remove", customer.id, product), { productIds: [], });
+  });
+
+  test("adding a product twice keeps it, and the answer names the whole list, the newest first", async () => {
+    const customer = await createFixtureCustomer(payload);
+    const [first, second] = [await publishedProductId(payload), await publishedProductId(payload)];
+
+    await change("add", customer.id, first);
+    await change("add", customer.id, second);
+
+    assert.deepEqual(await change("add", customer.id, first), { productIds: [second, first], });
+  });
+
+  test("two adds of one product at the same moment both succeed", async () => {
+    const customer = await createFixtureCustomer(payload);
+    const product = await publishedProductId(payload);
+    const answers = await Promise.all([1, 2, 3, 4].map(() => change("add", customer.id, product)));
+
+    assert.deepEqual(answers, Array(4).fill({ productIds: [product], }));
+  });
+
+  test("removing a product that is not on the list leaves the list and the lists of others alone", async () => {
+    const [owner, other] = [await createFixtureCustomer(payload), await createFixtureCustomer(payload)];
+    const [kept, never] = [await publishedProductId(payload), await publishedProductId(payload)];
+
+    await change("add", owner.id, kept);
+    await change("add", other.id, never);
+
+    assert.deepEqual(await change("remove", owner.id, never), { productIds: [kept], });
+    assert.deepEqual(await change("remove", owner.id, never), { productIds: [kept], });
+    assert.deepEqual(await change("remove", other.id, kept), { productIds: [never], });
   });
 }

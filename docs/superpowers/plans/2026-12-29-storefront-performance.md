@@ -536,3 +536,20 @@ readers answered the six questions from the documents alone. They got to an answ
 that the change exists already, what CI does not measure, `publicOperationAccess` and `requireSession` in the recipes, the steps for a
 price that does not appear, and in NEW-SHOP.md the mirror of the base images, the deploy secret, the volumes with fixed names and
 what a copy has to say about itself. One gap was in the code: stored listings were cleared and not renewed; they are now.
+
+## Follow-up: state of the visitor (2026-12-30)
+
+The owner approved five repairs in the same pull request. The review of them and the tests in a browser found three more:
+
+| Defect | Repair |
+| --- | --- |
+| Two tabs overwrote each other's cart | Tabs tell each other of a change; an outdated cart is read before the next change |
+| A heart pressed before the list was known took the product off | `wishlist.add` and `wishlist.remove` replace `wishlist.toggle` |
+| The wishlist page did not know the hearts | One store for the hearts, the page and the other tabs |
+| A failed sign-out looked like one that worked | The account page says so and stays |
+| A sign-out made a guest for an empty cart | No cart request without a cookie |
+| The next member in the same tab could see the data of the member before | `FreshVisit` starts each account page anew for each visit and member |
+| A sign-in on `/auth` did not reach the cart and the hearts behind it | `useSessionChange` tells a component what it missed |
+| A second sign-in could stay at "signing in…" | The router forgets the answers for the guest before it navigates |
+
+Rules: [State of the visitor](../../architecture/STOREFRONT-PERFORMANCE.md#state-of-the-visitor). Proof: `apps/web/e2e/tabs.e2e.ts`.

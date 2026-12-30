@@ -11,7 +11,7 @@ import { match } from "ts-pattern";
 import type { StatusMessageState } from "@/shared/ui";
 
 import { cartFocusReturnProps, CheckoutLink } from "@/modules/carts";
-import { readableApiError, useAccountGate, useWishlist } from "@/shared/lib/client";
+import { changeWishlist, readableApiError, useAccountGate, useWishlist } from "@/shared/lib/client";
 import { StatusMessage, SubmitButton } from "@/shared/ui";
 
 import type { AwaitedProduct } from "./awaited.types";
@@ -45,20 +45,19 @@ export function ProductActions({
   const [wishMessage, setWishMessage] = useState<StatusMessageState | null>(
     null,
   );
-  const { toggle, wish, wished } = useWishlist(productId);
+  const wished = useWishlist(productId);
   const openAccountGate = useAccountGate();
   const isOutOfStock = mode === "out-of-stock";
 
-  // `run` is `toggle` for a press, and `wish` after a sign-in: that one only adds, so a product the
-  // member already wished elsewhere is not taken off the list.
-  async function toggleWishlist(run: typeof toggle = toggle) {
+  // After a sign-in the press still means «add», also when the member has the product on the list already.
+  async function setWished(next: boolean) {
     setWishPending(true);
     setWishMessage(null);
     try {
-      const result = await run();
+      const result = await changeWishlist(productId, next);
 
       if (result === "signed-out") {
-        openAccountGate({ onSignedIn: () => void toggleWishlist(wish), reason: "wishlist" });
+        openAccountGate({ onSignedIn: () => void setWished(true), reason: "wishlist" });
 
         return;
       }
@@ -109,7 +108,7 @@ export function ProductActions({
         {/* Flat language: a soft surface-secondary square, one step darker on a fine-pointer hover. */}
         <Button
           aria-label={isOutOfStock ? undefined : wishLabel}
-          aria-pressed={wished ?? false}
+          aria-pressed={wished}
           className={cn(
             "min-h-control-lg rounded-soft duration-fast ease-standard flex shrink-0 cursor-pointer items-center justify-center gap-2 transition-[background-color,color,scale] active:scale-[0.97]",
             isOutOfStock ? "flex-1 px-4" : "min-w-control-lg",
@@ -118,7 +117,7 @@ export function ProductActions({
               : "bg-surface-secondary text-muted pointer-fine:hover:bg-surface-tertiary pointer-fine:hover:text-danger",
           )}
           isPending={wishPending}
-          onPress={() => void toggleWishlist()}
+          onPress={() => void setWished(!wished)}
           variant="secondary"
         >
           <Heart

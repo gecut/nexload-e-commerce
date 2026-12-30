@@ -210,8 +210,9 @@ test(
       "stockAlerts.create",
       "stockAlerts.list",
       "stockAlerts.remove",
+      "wishlist.add",
       "wishlist.list",
-      "wishlist.toggle",
+      "wishlist.remove",
     ]);
   }
 );

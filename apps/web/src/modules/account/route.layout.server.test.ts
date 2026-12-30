@@ -30,3 +30,10 @@ test("every page of the account checks the session itself, because the frame aro
   assert.ok(files.length >= 6);
   for (const file of files) assert.match(readFileSync(file, "utf8"), /await requireSession\(/u, file);
 });
+
+test("every page that keeps server data in the browser starts anew for each visit and each member", () => {
+  const files = pageModules().filter((file) => /\binitial=/u.test(readFileSync(file, "utf8")));
+
+  assert.ok(files.length >= 6);
+  for (const file of files) assert.match(readFileSync(file, "utf8"), /<FreshVisit memberId=/u, file);
+});

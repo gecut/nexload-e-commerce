@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { getSiteChrome } from "@/modules/content/server";
 import { requireSession } from "@/shared/lib/server";
-import { PageHeader, RouteLoading } from "@/shared/ui";
+import { FreshVisit, PageHeader, RouteLoading } from "@/shared/ui";
 
 import { CheckoutPanel } from "./panel.comp.client";
 import { loadCheckoutPreview } from "./preview.service.server";
@@ -15,7 +15,7 @@ export const checkoutRouteMetadata: Metadata = {
 };
 
 async function SignedInCheckout() {
-  await requireSession("/checkout");
+  const { id: memberId } = await requireSession("/checkout");
   const [{ legalLinks }, initial] = await Promise.all([
     getSiteChrome(),
     loadCheckoutPreview(),
@@ -29,7 +29,9 @@ async function SignedInCheckout() {
           description="نشانی، روش ارسال و مبلغ نهایی را مرور کنید؛ سپس برای پرداخت به درگاه منتقل می‌شوید."
           title="تسویه حساب"
         />
-        <CheckoutPanel initial={initial} legalLinks={legalLinks} />
+        <FreshVisit memberId={memberId}>
+          <CheckoutPanel initial={initial} legalLinks={legalLinks} />
+        </FreshVisit>
       </div>
     </div>
   );

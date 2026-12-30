@@ -47,6 +47,39 @@ leaves the stored page, changes only the results: a half-typed price, an open fo
 - **`catch` around a call of the API needs `unstable_rethrow(error)` first.** Next.js ends calls of a prerender with an error of
   its own.
 
+## State of the visitor
+
+A stored page knows nobody, so the browser holds what belongs to the visitor. There is no state library: each kind has one owner.
+
+| State | Owner | Read by |
+| --- | --- | --- |
+| Cart | `CartProvider` (`modules/carts`) | `useCart()` |
+| Wishlist | the store behind `shared/lib/wishlist.hook.client.ts` | `useWishlist(productId)`, changed with `changeWishlist(productId, wished)` |
+| Stock alerts | the store behind `modules/catalog/_stock-alert.hook.client.ts` | the sold-out block |
+| Who the page belongs to | the browser events, passed on by `shared/lib/session-change.hook.client.ts` | `useSessionChange(listener)` |
+| Signed-in person | `fetchCurrentUser()`, not kept | header, stores |
+
+Rules:
+
+1. **Ask only when a cookie says so.** `visitorHint(document.cookie)` answers "nobody" without a call. `cart.get` without a cookie
+   makes the API create a guest.
+2. **The answer of the shop replaces the copy.** Each change answers with the whole cart or list. An answer that was on its way
+   before a newer change is thrown away and asked again (`revision` in the stores).
+3. **Say what the visitor wants**, "add" or "remove", never "the other way round": the page may not know the list yet.
+4. **The tabs of a browser share the session.** After a change call `tellOtherTabs("cart" | "wishlist")`. A message says only
+   *that* something changed; the other tab asks the shop, at once or when somebody looks at it. A tab never passes on what it
+   heard, or the tabs would answer each other without end. `announceSignedIn` and `announceSignedOut` tell the other tabs too.
+5. **A tab that comes back reads again** when it missed something: the cart after a minute or after the back/forward cache
+   (`onPageShown`). A read that fails there keeps what the page shows.
+6. **A hidden page is still alive.** Next.js keeps the last pages mounted without their effects. A component that must follow a
+   sign-in uses `useSessionChange`, which also tells what was missed, and not a window listener in an effect. A page that starts
+   `useState` with data of the server stands in `<FreshVisit memberId={…}>`, so the next visit and the next member start anew.
+7. **Refresh before the navigation.** The router keeps "go to the sign-in page" as the answer for `/profile`. After a change of
+   the session call `router.refresh()` first and `router.push()` after it.
+
+A quantity in the cart is absolute. Two devices that change the same line in the same moment end with the later number.
+`e2e/tabs.e2e.ts` proves the rules with two tabs.
+
 ## Cached reads
 
 One profile per kind of data, in `apps/web/next.config.ts`. Call `cacheLife` once per outcome: of several the shortest wins.

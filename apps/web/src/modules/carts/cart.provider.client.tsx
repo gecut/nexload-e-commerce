@@ -11,7 +11,7 @@ import {
   useState,
 } from "react";
 
-import { browserApi, readableApiError } from "@/shared/lib/client";
+import { readableApiError } from "@/shared/lib/client";
 
 import { useCartDrawerState } from "./_drawer-state.hook.client";
 import { CartFirstLoad } from "./_first-load.comp.client";
@@ -88,7 +88,7 @@ export function CartProvider({ children }: CartProviderProps) {
   const [state, dispatch] = useReducer(cartReducer, initialCartState);
   // Mirrors the reducer state synchronously, so two clicks in one frame read each other's quantity.
   const stateRef = useRef(state);
-  // The newest cart the API returned; `send` reads line ids from it, ahead of the reducer.
+  // The newest cart the API returned; `sendLine` reads line ids from it, ahead of the reducer.
   const serverCartRef = useRef<CartData | null>(null);
   const sequenceRef = useRef(0);
   const [isClearing, setIsClearing] = useState(false);
@@ -107,7 +107,7 @@ export function CartProvider({ children }: CartProviderProps) {
     dispatch(action);
   }, []);
 
-  const { ensureReady, lineQueue, loadFirst, refreshCart, seed } = useCartServerSync({
+  const { clear, ensureReady, lineQueue, loadFirst, refreshCart, seed } = useCartServerSync({
     apply,
     serverCartRef,
     stateRef,
@@ -118,7 +118,7 @@ export function CartProvider({ children }: CartProviderProps) {
   const mutations = useCallback(() => {
     mutationsRef.current ??= createCartMutations({
       apply,
-      clear: () => browserApi.cart.clear({}),
+      clear,
       ensureReady,
       lineQueue,
       nextSequence: () => (sequenceRef.current += 1),
@@ -128,7 +128,7 @@ export function CartProvider({ children }: CartProviderProps) {
     });
 
     return mutationsRef.current;
-  }, [apply, ensureReady, lineQueue]);
+  }, [apply, clear, ensureReady, lineQueue]);
 
   const addItem = useCallback(
     (input: CartAddItemInput) => {
@@ -153,10 +153,7 @@ export function CartProvider({ children }: CartProviderProps) {
 
   const clearCart = useCallback(() => mutations().clearCart(), [mutations]);
 
-  const flushPendingUpdates = useCallback(
-    () => lineQueue().drain(),
-    [lineQueue],
-  );
+  const flushPendingUpdates = useCallback(() => mutations().settled(), [mutations]);
 
   const cart = useMemo(() => visibleCart(state), [state]);
   const itemCount = useMemo(() => cartItemCount(state), [state]);

@@ -1,95 +1,56 @@
 "use client";
 
-import { ORPCError } from "@orpc/client";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { createWishlistStore } from "./_wishlist-store.service";
 import { browserApi } from "./api.adapter.client";
 import { fetchCurrentUser } from "./current-user.service.client";
+import { onPageShown } from "./page-shown.util";
 import { signedInEvent } from "./signed-in.util";
 import { signedOutEvent } from "./signed-out.util";
-import { singleFlight } from "./single-flight.util";
+import { onOtherTab, tellOtherTabs } from "./tabs.service";
+import { visitorHint } from "./visitor-hint.util";
 
-/** `null`: not known yet, or the visitor is signed out. */
-let wishedIds: ReadonlySet<number | string> | null = null;
-let loaded = false;
-const listeners = new Set<() => void>();
+export type { WishlistResult } from "./_wishlist-store.service";
 
-function emit() {
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-
-  return () => listeners.delete(listener);
-}
-
-// One list request per page, however many hearts are on it. The shared `auth.me` probe comes
-// first, so a signed-out visitor makes no list request: the hearts stay unknown.
-const load = singleFlight(async () => {
-  try {
-    await fetchCurrentUser();
-    const items = await browserApi.wishlist.list({});
-    wishedIds = new Set(items.map((item) => item.id));
-  } catch {
-    wishedIds = null;
-  }
-  loaded = true;
-  emit();
+const store = createWishlistStore({
+  add: (input) => browserApi.wishlist.add(input),
+  changed: () => tellOtherTabs("wishlist"),
+  currentUser: fetchCurrentUser,
+  isGuest: () => !visitorHint(document.cookie).session,
+  isShown: () => document.visibilityState === "visible",
+  list: async () => ({ productIds: (await browserApi.wishlist.list({})).map(({ id }) => id) }),
+  remove: (input) => browserApi.wishlist.remove(input),
 });
 
 if (typeof window !== "undefined") {
-  window.addEventListener(signedOutEvent, () => {
-    wishedIds = null;
-    emit();
-  });
-  // A guest's hearts were never loaded; the member's list replaces them as soon as the session starts.
-  window.addEventListener(signedInEvent, () => {
-    void load();
-  });
+  window.addEventListener(signedOutEvent, store.signedOut);
+  window.addEventListener(signedInEvent, store.signedIn);
+  onOtherTab("wishlist", store.changedElsewhere);
+  // A page out of the back/forward cache gets the event of a sign-in or sign-out (`session-change.hook.client.ts`).
+  onPageShown(() => store.pageShown());
 }
 
-export type WishlistToggleResult = "added" | "removed" | "signed-out";
-
 /**
- * The wished state of one product, shared by every heart on the page. `wished` is `null` until
- * the list is known or while the visitor is signed out.
+ * Puts a product on the visitor's wishlist or takes it off, for every heart on the page and in the other tabs. Say what
+ * the visitor wants, not «the other way round»: the page may not know the list yet.
  */
-export function useWishlist(productId: number | string) {
-  const ids = useSyncExternalStore(subscribe, () => wishedIds, () => null);
+export const changeWishlist = store.change;
 
-  useEffect(() => {
-    if (!loaded) void load();
-  }, []);
+/** The products on the wishlist for the list page, or null until they are known. Reads the list again when the page opens. */
+export function useWishedProducts(): null | ReadonlySet<number | string> {
+  const productIds = useSyncExternalStore(store.subscribe, store.productIds, () => null);
 
-  async function toggle(): Promise<WishlistToggleResult> {
-    try {
-      const { wished } = await browserApi.wishlist.toggle({ productId });
-      const next = new Set(wishedIds ?? []);
+  useEffect(() => store.recheck(), []);
 
-      if (wished) next.add(productId);
-      else next.delete(productId);
-      wishedIds = next;
-      emit();
+  return productIds;
+}
 
-      return wished ? "added" : "removed";
-    } catch (error) {
-      if (error instanceof ORPCError && error.code === "UNAUTHORIZED") return "signed-out";
-      throw error;
-    }
-  }
+/** Whether a product is on the wishlist; false until the list is known and while the visitor is signed out. */
+export function useWishlist(productId: number | string): boolean {
+  const isWished = useSyncExternalStore(store.subscribe, () => store.isWished(productId), () => false);
 
-  /**
-   * Adds the product and never removes it: the action to repeat after a sign-in. The API only
-   * toggles, and the member may have wished this product on another device, so the list is
-   * loaded first and a product already on it stays.
-   */
-  async function wish(): Promise<WishlistToggleResult> {
-    await load();
-    if (wishedIds?.has(productId)) return "added";
+  useEffect(() => store.ensureLoaded(), []);
 
-    return toggle();
-  }
-
-  return { toggle, wish, wished: ids ? ids.has(productId) : null };
+  return isWished;
 }

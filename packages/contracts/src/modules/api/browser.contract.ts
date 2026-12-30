@@ -189,11 +189,14 @@ export const browserApiContract = {
     ),
   },
   wishlist: {
+    add: procedure(
+      "PUT", "/wishlist/{productId}"
+    ),
     list: procedure(
       "GET", "/wishlist"
     ),
-    toggle: procedure(
-      "PUT", "/wishlist/{productId}"
+    remove: procedure(
+      "DELETE", "/wishlist/{productId}"
     ),
   },
 } as unknown as ApiContract;

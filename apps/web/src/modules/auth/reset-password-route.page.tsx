@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { FreshVisit } from "@/shared/ui";
+
 import { PasswordResetForm } from "./password-reset-form.comp.client";
 import { AuthShell } from "./shell.layout";
 
@@ -17,7 +19,9 @@ export function ResetPasswordRoutePage() {
         title: "ساختن رمز عبور",
       }}
     >
-      <PasswordResetForm />
+      <FreshVisit>
+        <PasswordResetForm />
+      </FreshVisit>
     </AuthShell>
   );
 }
