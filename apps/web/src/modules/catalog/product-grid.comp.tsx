@@ -6,8 +6,8 @@ import { ProductCard } from "@/shared/ui";
 
 import type { AwaitedCatalog } from "./awaited.types";
 
-/** The widest grid row: these cards sit in the first viewport, and one of their photos is the LCP. */
-const preloadedCardCount = 4;
+/** The first row of a phone, and one of its photos is the LCP. A wide screen finds the rest of its row in the HTML. */
+const preloadedCardCount = 2;
 
 type ProductGridProps = {
   /** Shown instead of the grid when there is no product. */

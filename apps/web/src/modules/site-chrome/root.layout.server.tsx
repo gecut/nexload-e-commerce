@@ -11,7 +11,8 @@ import { AnalyticsScript } from "./_analytics-script.comp.client";
 
 const vazirmatn = Vazirmatn({
   display: "swap",
-  subsets: ["arabic", "latin"],
+  // The Latin file still comes when a page needs it, after what the first paint waits for.
+  subsets: ["arabic"],
   variable: "--font-vazirmatn",
 });
 

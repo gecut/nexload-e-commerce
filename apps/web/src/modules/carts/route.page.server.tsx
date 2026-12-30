@@ -70,12 +70,16 @@ async function CartWithSessionState() {
     cookies(),
     getSiteChrome(),
   ]);
+  const visitorCookies = cookieStore.getAll();
 
   return (
     <CartPage
       categories={categories}
       notes={productPage.purchaseNotes}
-      initial={{ isAuthenticated: hasSessionCookie(cookieStore.getAll()) }}
+      initial={{
+        isAuthenticated: hasSessionCookie(visitorCookies),
+        isEmpty: forwardedCookieHeader(visitorCookies) === null,
+      }}
     />
   );
 }

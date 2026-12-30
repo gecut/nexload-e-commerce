@@ -1,6 +1,7 @@
 /**
  * The network of the rig in one process: a compressing HTTP/2 edge before the storefront and the API, the media host,
  * and counting relays between the services. On the control port `GET /` reads the counts, `POST /` clears them, and
+ * `POST /line?kbit=1638&latency=150` puts every browser on one slow line, `POST /line` opens it, and
  * `POST /cms-down` and `POST /cms-up` take the CMS away from the storefront and give it back.
  */
 import { createReadStream } from "node:fs";
@@ -12,6 +13,7 @@ import { pipeline } from "node:stream";
 import { constants, createBrotliCompress, createGzip } from "node:zlib";
 
 import { ports, repoRoot, rigSecrets } from "./config.mjs";
+import { latency, paced, setLine } from "./line.mjs";
 
 const { tlsCert: cert, tlsKey: key } = rigSecrets();
 const agent = new http.Agent({ keepAlive: true, maxSockets: 512 });
@@ -66,10 +68,11 @@ function relay(name, port, { compress = false } = {}) {
         out["content-encoding"] = encoding;
         out.vary = out.vary ? `${out.vary}, accept-encoding` : "accept-encoding";
         response.writeHead(answer.statusCode, out);
-        pipeline(answer, stream, response, () => {});
+        pipeline(answer, stream, paced(request), response, () => {});
       } else {
         response.writeHead(answer.statusCode, out);
-        pipeline(answer, response, () => {});
+        if (compress) pipeline(answer, paced(request), response, () => {});
+        else pipeline(answer, response, () => {});
       }
     });
 
@@ -100,10 +103,14 @@ async function media(request, response) {
     "content-length": found.size,
     "content-type": types[path.extname(file).toLowerCase()] ?? "application/octet-stream",
   });
-  pipeline(createReadStream(file), response, () => {});
+  pipeline(createReadStream(file), paced(request), response, () => {});
 }
 
-const secure = (port, handler) => http2.createSecureServer({ allowHTTP1: true, cert, key }, handler).listen(port, "127.0.0.1");
+/** The way there and back of a slow line stands before each answer. */
+const secure = (port, handler) => http2.createSecureServer({ allowHTTP1: true, cert, key }, (request, response) => {
+  if (latency() > 0) setTimeout(() => handler(request, response), latency());
+  else handler(request, response);
+}).listen(port, "127.0.0.1");
 const plain = (port, handler) => http.createServer(handler).listen(port, "127.0.0.1");
 
 secure(ports.publicWeb, relay("edge", ports.web, { compress: true }));
@@ -118,7 +125,10 @@ plain(ports.countWebToCms, (request, response) => {
 plain(ports.countWebToApi, relay("webToApi", ports.api));
 plain(ports.countApiToCms, relay("apiToCms", ports.cms));
 plain(ports.control, (request, response) => {
-  if (request.url === "/cms-down" || request.url === "/cms-up") isCmsDown = request.url === "/cms-down";
+  const { pathname, searchParams } = new URL(request.url, "http://rig");
+
+  if (pathname === "/line") setLine(Number(searchParams.get("kbit")), Number(searchParams.get("latency")));
+  else if (request.url === "/cms-down" || request.url === "/cms-up") isCmsDown = request.url === "/cms-down";
   else if (request.method === "POST") counts = {};
   response.writeHead(200, { "content-type": "application/json" });
   response.end(JSON.stringify(counts));

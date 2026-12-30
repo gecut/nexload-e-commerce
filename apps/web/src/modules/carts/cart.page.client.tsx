@@ -36,7 +36,8 @@ const titleClass = "type-section-title lg:type-page-title text-foreground";
 
 export type CartPageProps = {
   categories: CartEmptyStateProps["categories"];
-  initial: { isAuthenticated: boolean };
+  /** `isEmpty`: the visitor has no cart cookie, so the empty cart is known before any script runs. */
+  initial: { isAuthenticated: boolean; isEmpty: boolean };
   /** Store-wide purchase terms from the CMS, shown under the checkout action. */
   notes: readonly string[];
 };
@@ -97,7 +98,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
       .exhaustive();
   }
 
-  const view = cartView(status, cart?.items.length ?? 0);
+  const view = status === "idle" && initial.isEmpty ? "empty" : cartView(status, cart?.items.length ?? 0);
 
   if (view === "loading") {
     return (

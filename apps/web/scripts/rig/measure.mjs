@@ -2,9 +2,10 @@
  * Measures the running rig: `node scripts/rig/measure.mjs [part ...] [--build=plain] [--out=name] [--runs=3]`
  *
  *   pages       a new browser on a warm server: TTFB, FCP, LCP, CLS, an interaction, transferred bytes (phone, desktop)
+ *   priorities  the pages again on the phone, with a line that follows the priorities of HTTP/2 (`line.mjs`)
  *   deploy      the first visitor of each page, 5 s after a new container turned healthy (phone)
  *   navigation  a click on a link, for a visitor without cookies and one with a guest cart, and the calls behind it
- *   load        parallel requests against the web alone: latency, throughput, memory
+ *   load        parallel requests against the web alone: latency, throughput, memory; `visits` counts what a page view asks for ahead too
  *   shells      what the build stored for each route
  *
  * Without a part it runs all of them. Results go to .rig/results/<out>.json, and as tables to the output.
@@ -96,7 +97,9 @@ function observe() {
   }).observe({ buffered: true, durationThreshold: 16, type: "event" });
 }
 
-async function visitor(browser, profile, cookies = []) {
+const setLine = (query = "") => fetch(`${controlOrigin}/line${query}`, { method: "POST" });
+
+async function visitor(browser, profile, cookies = [], { isLineAtEdge = false } = {}) {
   const { context: options, cpu, network } = profiles[profile];
   const context = await browser.newContext({ ...options, ignoreHTTPSErrors: true, locale: "fa-IR" });
 
@@ -110,7 +113,7 @@ async function visitor(browser, profile, cookies = []) {
   const kinds = new Map();
 
   await devtools.send("Network.enable");
-  await devtools.send("Network.emulateNetworkConditions", network);
+  if (!isLineAtEdge) await devtools.send("Network.emulateNetworkConditions", network);
   await devtools.send("Emulation.setCPUThrottlingRate", { rate: cpu });
   devtools.on("Network.responseReceived", ({ requestId, response, type }) => {
     const rsc = response.mimeType === "text/x-component";
@@ -125,8 +128,8 @@ async function visitor(browser, profile, cookies = []) {
 }
 
 /** Opens a page as a direct visit and waits until the network is quiet. */
-async function openPage(browser, profile, url) {
-  const { bytes, close, page } = await visitor(browser, profile);
+async function openPage(browser, profile, url, options) {
+  const { bytes, close, page } = await visitor(browser, profile, [], options);
 
   await page.goto(`${publicOrigin}${url}`, { waitUntil: "load" });
   await page.waitForLoadState("networkidle");
@@ -184,6 +187,30 @@ async function measurePages(browser) {
       for (let run = 0; run < runs; run += 1) visits.push(await openPage(browser, profile, url));
       result[`${profile} ${name}`] = { ...summary(visits.map(({ values }) => values)), lcpElement: visits[0].lcpElement };
     }
+  }
+
+  return result;
+}
+
+async function measurePriorities(browser) {
+  const { downloadThroughput, latency } = profiles.phone.network;
+  const result = {};
+
+  for (const url of [...Object.values(pages), ...Object.values(pages)]) await fetchPlain(url);
+  await setLine(`?kbit=${downloadThroughput / kbit}&latency=${latency}`);
+  try {
+    for (const [name, url] of Object.entries(pages)) {
+      const rows = [];
+
+      for (let run = 0; run < runs; run += 1) {
+        const { cls, fcp, lcp, ttfb } = (await openPage(browser, "phone", url, { isLineAtEdge: true })).values;
+
+        rows.push({ cls, fcp, lcp, ttfb });
+      }
+      result[name] = summary(rows);
+    }
+  } finally {
+    await setLine();
   }
 
   return result;
@@ -327,15 +354,44 @@ function webMemory() {
   return { peakMb: read("VmHWM"), rssMb: read("VmRSS") };
 }
 
-async function measureLoad() {
+/** What one view of each page asks of the web, with everything that its links load ahead while the visitor scrolls. */
+async function pageViews(browser) {
+  const views = [];
+
+  for (const url of Object.values(pages)) {
+    const context = await browser.newContext({ ...profiles.phone.context, ignoreHTTPSErrors: true });
+    const page = await context.newPage();
+
+    page.on("request", (request) => {
+      const { origin, pathname, search } = new URL(request.url());
+
+      if (origin !== publicOrigin || pathname.startsWith("/_") || /\.\w+$/u.test(pathname)) return;
+      const headers = Object.fromEntries(Object.entries(request.headers()).filter(([name]) => name === "rsc" || name.startsWith("next-")));
+
+      views.push({ headers, url: `${pathname}${search}` });
+    });
+    await page.goto(`${publicOrigin}${url}`, { waitUntil: "networkidle" });
+    for (let step = 0; step < 12; step += 1) {
+      await page.mouse.wheel(0, 700);
+      await page.waitForTimeout(120);
+    }
+    await page.waitForLoadState("networkidle");
+    await context.close();
+  }
+
+  return views;
+}
+
+async function measureLoad(browser) {
   const urls = Object.values(pages);
   // Before the listings had `/shop/results`, the shop took the filters itself; that one now redirects.
-  const filterPath = (await fetchPlain("/shop/results")).status === 200 ? "/shop/results" : "/shop";
+  const filterPath = (await fetchPlain("/shop/results")).body.includes("data-mobile-filter-bar") ? "/shop/results" : "/shop";
   // Listing addresses that nobody opened before: each one fills a cache entry of its own.
   const filters = Array.from({ length: 200 }, (_, index) => `${filterPath}?min=${index * 1000}&sort=price-asc`);
+  const views = await pageViews(browser);
   const result = { idle: webMemory() };
 
-  for (const [name, list, seconds] of [["pages", urls, 12], ["new filters", filters, 12]]) {
+  for (const [name, list, seconds] of [["pages", urls, 12], ["new filters", filters, 12], ["visits", views, 12]]) {
     const times = [];
     let failed = 0;
     let turn = 0;
@@ -343,7 +399,8 @@ async function measureLoad() {
 
     await Promise.all(Array.from({ length: 20 }, async () => {
       while (performance.now() < until) {
-        const answer = await fetchPlain(list[turn++ % list.length]).catch(() => null);
+        const wanted = list[turn++ % list.length];
+        const answer = await (typeof wanted === "string" ? fetchPlain(wanted) : fetchPlain(wanted.url, wanted.headers)).catch(() => null);
 
         if (answer?.status === 200) times.push(answer.ms);
         else failed += 1;
@@ -353,7 +410,8 @@ async function measureLoad() {
       failed,
       p50: percentile(times, 0.5),
       p95: percentile(times, 0.95),
-      perSecond: times.length / seconds,
+      // A visit is one page with all that it loads ahead.
+      perSecond: times.length / seconds / (name === "visits" ? views.length / urls.length : 1),
       ...webMemory(),
     };
   }
@@ -388,7 +446,7 @@ function table(title, rows) {
   for (const [name, row] of Object.entries(rows)) process.stdout.write(`| ${name} | ${columns.map((column) => show(row[column])).join(" | ")} |\n`);
 }
 
-const wanted = parts.length > 0 ? parts : ["shells", "pages", "navigation", "load", "deploy"];
+const wanted = parts.length > 0 ? parts : ["shells", "pages", "priorities", "navigation", "load", "deploy"];
 const out = path.join(rigRoot, "results", `${flags.out ?? buildName}.json`);
 const results = existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : {};
 
@@ -398,7 +456,7 @@ if (wanted.some((part) => part !== "shells")) {
   await deployWeb(buildName);
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 
-  for (const [part, measure] of [["pages", measurePages], ["navigation", measureNavigation], ["load", measureLoad], ["deploy", measureDeploy]]) {
+  for (const [part, measure] of [["pages", measurePages], ["priorities", measurePriorities], ["navigation", measureNavigation], ["load", measureLoad], ["deploy", measureDeploy]]) {
     if (!wanted.includes(part)) continue;
     const startedAt = Date.now();
 
