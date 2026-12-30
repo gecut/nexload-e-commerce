@@ -14,7 +14,7 @@ Run them in this order. Steps 1 and 2 delete every earlier record and file, and 
    - Uploads: empty the volumes `cms_media` (`apps/cms/media`) and `cms_private` (`apps/cms/private`, the photos of returns). An old picture left there makes Payload rename the new upload of the same name (`-1`, `-2`, …).
    - Volume owner: the CMS runs as the user `nextjs` (uid 1001) and writes into both volumes. An empty volume takes this owner from the image; a volume that an older image made as `root` needs `chown -R 1001:1001` once.
 3. **Migrate:** `pnpm migrate:cms`, or let the service `cms-migration` of `docker-compose.prod.yml` do it. One migration runs: `20261228_161514_baseline`.
-4. **Seed** with the CMS image, before the web starts, so the web never caches an empty shop:
+4. **Seed** with the CMS image, before the web starts. The web fills its pages at its start and would fill them with an empty shop:
 
    ```bash
    docker compose -f docker-compose.prod.yml run --rm cms pnpm --filter cms seed essential
@@ -32,7 +32,9 @@ Run them in this order. Steps 1 and 2 delete every earlier record and file, and 
    - discount codes;
    - the seal key pair, the SMS provider and the payment method (operator steps in `SMS.md` section 12 and `PAYMENTS.md` section 5), the SMS settings global (master switch, event switches, admin phones, daily limit), legal pages text, support phone and email, trust codes;
    - the return rules in the commerce policy (open by default, 7 days), and the order and the banner of the home page, when the defaults do not fit.
-7. **Create the service account for `apps/api`** in the admin panel (scopes as in `CMS_SERVICE_AUTHORIZATION` of `apps/api/.env`), then start the API and the web.
+7. **Create the service account for `apps/api`** in the admin panel (scopes as in `CMS_SERVICE_AUTHORIZATION` of `apps/api/.env`), then start the API and the web. The web is ready at once and fills its pages in the background; `web.warm_up.completed` in its log says when it is done.
+
+Every later deploy needs no step for the pages: the new container fills them by itself ([STOREFRONT-PERFORMANCE.md](../architecture/STOREFRONT-PERFORMANCE.md#deploy-and-start)). The server needs Docker Engine 25 or newer for the quick health check of a starting container.
 
 ## When a step does not go as written
 

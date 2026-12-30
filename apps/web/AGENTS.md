@@ -4,12 +4,15 @@ Execution contract for AI agents working under `apps/web`.
 
 ## Scope
 
-- Applies to all changes inside `apps/web`.
-- Primary architecture reference: `apps/web/README.md`.
+- Applies to all changes inside `apps/web`. The contract of the repository ([AGENTS.md](../../AGENTS.md)) applies too.
+- This is the storefront of a template. What only one shop needs belongs in the copy of that shop.
+- Rendering, caching, tags, prefetching, warm-up, first load and measuring:
+  [STOREFRONT-PERFORMANCE.md](../../docs/architecture/STOREFRONT-PERFORMANCE.md). Read it before you touch a route, a read of the CMS,
+  a link or the layout.
 
 ## Skills
 
-Skills live under `.agents/skills`.
+Skills live under `.claude/skills` (Claude Code) and `.agents/skills` (other agents), the same set in both.
 
 Use a skill when:
 
@@ -55,6 +58,8 @@ Only installed skills are listed. Design skills run in the order given in
 | `accessibility`            | WCAG 2.2 audits/fixes                 |
 | `web-quality-audit`        | Perf/a11y/SEO/best-practice audit     |
 | `core-web-vitals`          | LCP/INP/CLS optimization              |
+| `next-cache-components-optimizer` | A route that shows too little at once |
+| `next-partial-prefetching-adoption` | Warnings about shells and prefetching |
 | `performance`              | General web performance               |
 | `performance-optimization` | Profile-driven optimization           |
 | `best-practices`           | Security, compatibility, code quality |
@@ -78,12 +83,6 @@ Only installed skills are listed. Design skills run in the order given in
 | `context-engineering`         | Context/rule quality                         |
 | `payload`                     | Payload CMS                                  |
 
-Skill path:
-
-```text
-.agents/skills/<skill>/SKILL.md
-```
-
 ## Architecture
 
 Maintain the 3-layer structure:
@@ -98,7 +97,7 @@ src/shared   → reusable primitives + infrastructure
 
 Keep routes thin:
 
-- Route files should delegate/re-export module pages/layouts.
+- Route files only export module pages, layouts, metadata, `ensureStatic` and `generateStaticParams`.
 - No business logic.
 
 ### Modules
@@ -134,12 +133,12 @@ modules/A → modules/B (public entry point only)
 
 | Scope                      | Style                                                               | Example                                                     |
 | -------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Local (same directory)     | Relative                                                            | `import { ProductPrice } from "./product-price"`            |
-| Within same module         | Relative                                                            | `import { calculatePrice } from "../model/calculate-price"` |
+| Local (same directory)     | Relative                                                            | `import { ProductPrice } from "./price.comp"`            |
+| Within same module         | Relative                                                            | `import { listTags } from "./_list-cache.util"` |
 | Another module             | `@/modules/<name>`                                                  | `import { useCart } from "@/modules/carts"`                 |
-| Another module (server)    | `@/modules/<name>/server`                                           | `import { getSession } from "@/modules/auth/server"`        |
+| Another module (server)    | `@/modules/<name>/server`                                           | `import { getCatalog } from "@/modules/catalog/server"`     |
 | Shared primitives          | `@/shared/ui`, `@/shared/lib` (or their `/server`, `/client` doors) | `import { LinkButton } from "@/shared/ui"`                  |
-| Workspace package          | package name via `exports`                                          | `import { productSchema } from "@repo/contracts/api"`       |
+| Workspace package          | package name via `exports`                                          | `import { CACHE_TAGS } from "@repo/contracts/cache-tags"`   |
 | Private intra-package path | `#...` via `package.json#imports`                                   | `import { normalize } from "#internal/normalize"`           |
 
 ### Enforced invariants (ESLint)
@@ -229,7 +228,7 @@ This especially applies to:
 - resize/intersection observers (`useResizeObserver`, `useIntersectionObserver`, `useMutationObserver`)
 - clipboard (`useClipboard`)
 - click-outside (`useClickOutside`)
-- hotkeys/events (`useEventListener`, `useKeyPress`)
+- hotkeys/events: write an effect for a plain window listener, because `useEventListener` adds 4 KB to the page
 - timers/lifecycle (`useTimeout`, `useInterval`, `useMount`, `useUnmount`)
 - other generic browser utilities
 
@@ -246,25 +245,6 @@ Rules:
 - HeroUI remains the UI layer.
 - In Next.js, keep `"use client"` at the smallest necessary boundary; never convert a Server Component merely for convenience.
 
-## Active Routes
-
-```text
-/
-/shop
-/shop/c/[slug]
-/shop/c/[slug]/page/[page]
-/shop/[slug]
-/auth
-/auth/login-password
-/auth/login-otp
-/auth/verify
-/auth/complete-profile
-/profile
-/profile/orders
-/profile/orders/[id]
-/profile/wish-list
-```
-
 ## Required Validation
 
 Before finalizing changes:
@@ -274,11 +254,15 @@ pnpm --filter web check-types
 pnpm --filter web lint
 ```
 
+and `bun test` in `apps/web`. A change that a visitor can feel also needs `pnpm --filter web e2e` against the running shop
+([how](../../docs/architecture/STOREFRONT-PERFORMANCE.md#prove-that-a-change-did-not-slow-the-storefront)).
+
 Also verify:
 
 - no legacy alias imports
 - no cross-module private imports
 - no server-only leakage into the client graph
+- no new request-time read in a layout or on a stored page
 
 ## Default Decision Rules
 

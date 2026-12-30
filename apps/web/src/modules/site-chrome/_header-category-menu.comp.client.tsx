@@ -4,6 +4,7 @@ import { AltArrowDown } from "@solar-icons/react-perf/category/arrows/Linear";
 import { useRef } from "react";
 
 import { useLazyPart } from "@/shared/lib/client";
+import { StandInButton } from "@/shared/ui";
 
 import type { CategoryMenuProps } from "./_category-menu.comp.client";
 
@@ -27,9 +28,8 @@ export function HeaderCategoryMenu({ categories, pathname }: Omit<CategoryMenuPr
   if (loaded) return <loaded.Part categories={categories} pathname={pathname} takeOver={loaded.handover} />;
 
   return (
-    <button
+    <StandInButton
       ref={triggerRef}
-      aria-expanded="false"
       className={menuTriggerClassName}
       onClick={() => {
         pressedRef.current = true;
@@ -37,10 +37,9 @@ export function HeaderCategoryMenu({ categories, pathname }: Omit<CategoryMenuPr
       }}
       onFocus={request}
       onPointerEnter={request}
-      type="button"
     >
       دسته‌بندی‌ها
       <AltArrowDown aria-hidden="true" className="size-4 transition-transform duration-fast ease-standard group-aria-expanded/menu:rotate-180" />
-    </button>
+    </StandInButton>
   );
 }

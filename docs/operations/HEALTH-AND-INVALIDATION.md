@@ -24,25 +24,27 @@ Route wiring:
 - Readiness uses `STRICT_READINESS_HTTP_STATUS_POLICY`.
 - Diagnostics require a bearer token and fail closed: without a configured token the CMS and Web routes return 503 with `HEALTHCHECK_TOKEN_MISSING`. Diagnostics output goes through `toHealthJson` with error messages and stacks removed.
 
-Not implemented: Prometheus and OpenTelemetry export (`@nexload-sdk/healthcheck-prometheus`, `@nexload-sdk/healthcheck-otel`). Planned — see `docs/superpowers/plans/2026-12-03-nexload-ecosystem-bigbang.md`.
+In `docker-compose.prod.yml` CMS, API and Web have a health check every 30 seconds, and every second while they start (`start_interval`, Docker Engine 25 or newer). A new container therefore takes visitors about a second after it can answer. The warm-up of the storefront is not part of the health: a web that waits for the CMS is healthy and shows its stored pages.
+
+Prometheus and OpenTelemetry export is not built ([roadmap](../ROADMAP.md)).
 
 ## Cache invalidation
 
-Current flow (implemented with `@nexload-sdk/payload-revalidate` 1.0.0):
+How a message travels. Which change sends which tag, which page carries it and how to add one stands in [STOREFRONT-PERFORMANCE.md](../architecture/STOREFRONT-PERFORMANCE.md).
 
-1. Collection and global hooks from the single revalidator in `apps/cms/src/modules/integration/revalidation.adapter.ts` (`revalidator.hooks()` and `revalidator.globalHooks()`) compute cache tags with the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`. Drafts and inactive documents produce no tags. Seed and bulk writes pass `context: { skipRevalidate: true }`, and so does the stored SMS credit. A save of the SMS settings sends `catalog`, because product pages offer the back-in-stock request only while that message is on.
-2. The hooks batch the tags per transaction. `afterCommitPlugin` (installed by `nexloadPreset`) sends the batch once the transaction commits; a rollback discards it.
-3. The CMS sends one signed `POST` to `${WEB_URL}/api/revalidate`. The body is signed with HMAC-SHA256 and `WEB_REVALIDATION_SECRET`.
-4. `apps/web/src/modules/content/revalidate.endpoint.server.ts` (mounted at `apps/web/src/app/api/revalidate/route.ts`) uses `createRevalidateHandler` from `@nexload-sdk/payload-revalidate/next`. It checks the method, content type, body size, signature and the 60-second timestamp window, then calls `revalidateTag(tag, "max")` for each tag.
-
-Verified end to end on 2026-12-04: a committed variant price update reached `next dev` as a signed `POST /api/revalidate` answered `200` with tags `catalog`, `products`, `product-id:<id>`; a committed product update added `product:<slug>` for the new and previous slug.
-
-The tag map shared by the CMS rules and the Web loaders is `packages/contracts/src/modules/cache/tags.constants.ts` (`@repo/contracts/cache-tags`).
+1. Collection and global hooks of the single revalidator (`apps/cms/src/modules/integration/revalidation.adapter.ts`, `@nexload-sdk/payload-revalidate`) compute tags with the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`. Drafts and inactive documents send nothing. Seed and bulk writes pass `context: { skipRevalidate: true }`, and so does the stored SMS credit. The jobs for sales and best sellers and the stock change of an order write past the hooks and send for themselves after the commit.
+2. The hooks collect the tags of a transaction. `afterCommitPlugin` (installed by `nexloadPreset`) sends them once it commits; a rollback discards them.
+3. The CMS sends one signed `POST` to `${WEB_URL}/api/revalidate`, with HMAC-SHA256 and `WEB_REVALIDATION_SECRET`. It tries three times.
+4. `apps/web/src/modules/content/revalidate.endpoint.server.ts` checks method, content type, size, signature and the 60-second window, then calls `revalidateTag(tag, "max")` for each tag. A cleared page is still sent once in its old version, which is what survives an outage of the CMS.
+5. The storefront asks for the changed pages itself about a second later, so the next customer sees the new version.
 
 Accepted risks:
 
-- Delivery is not durable. A CMS stop between the commit and the send loses the invalidation. The entry stays stale until its cache profile revalidates it, and it can be served stale up to the profile `expire`. Values from `cacheLife` in `apps/web/next.config.ts`: `catalog` revalidates after 300 seconds and expires after 3600 seconds; `content` revalidates after 3600 seconds and expires after 86400 seconds.
-- The receiver keeps no nonce replay cache. A replayed request inside the 60-second window only repeats an idempotent invalidation.
+- **Delivery is not durable.** A message that is lost, because the CMS stops between commit and send or the web is away for longer than the three tries, leaves the page old until its profile renews it: 5 minutes for everything with a price, 1 hour for texts, and then one more visit. Cart and checkout always use the current price and stock.
+- **Cleared tags live in the memory of the web.** After a restart the warm-up clears everything once, as soon as the CMS answers.
+- The receiver keeps no list of used messages. A replay inside the 60 seconds only clears the same tags again.
+
+When a change does not appear: look for `revalidate.request.sent` in the log of the CMS and `revalidate.request.handled` in the log of the web. A `401` means that the two secrets differ; no line at all means that the document was a draft or `WEB_URL` is wrong ([V2-RELEASE.md](./V2-RELEASE.md)).
 
 ## Rate limits
 

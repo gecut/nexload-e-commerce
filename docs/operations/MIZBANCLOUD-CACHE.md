@@ -9,8 +9,10 @@ minutes. Keep `Ignore Cache-Control` **off**. Keep NGINX CDN image at
 mounted at `/data/media`. Web remains the origin of its own build files.
 
 Do not create a cache-everything rule for HTML, RSC, API, `/_next/image`,
-health, payment, or `/api/revalidate`. API responses carry `private,
-no-store`; cookies and CORS headers must survive. This runbook does not
+health, payment, or `/api/revalidate`. The storefront stores its pages itself
+and clears them when the CMS changes something; no message reaches a copy at
+the CDN, which would show old prices. Pages carry `private, no-cache`, API
+responses `private, no-store`; cookies and CORS headers must survive. This runbook does not
 configure TLS, edge purge, or caching inside NGINX.
 
 ## Rules in the MizbanCloud panel
@@ -37,7 +39,8 @@ and deployments.
 
 1. Deploy CMS URL projection and Media immutability, Web generated assets,
    API no-store, and origin headers. The Web Docker build passes `BUILD_REV`
-   from the image's Git SHA into Next.js `deploymentId`.
+   from the image's Git SHA into `generateBuildId`. Files keep their address
+   across deploys, so their copies at the CDN stay useful.
 2. Before enabling panel rules, upload a real Media image. Confirm the
    projection references `/media/<encoded-filename>` and its thumbnail,
    card and large URLs. Check all four through `cdn.example.com`.
@@ -66,6 +69,23 @@ At the NGINX origin, additionally check MIME type, exactly one
 configuration and verify a real container startup with a mounted test file.
 These require a running Docker daemon and a test volume; do not infer them
 from source inspection.
+
+## What the edge must do for the first paint
+
+The origin compresses with gzip (`compress: true` in `apps/web/next.config.ts`).
+Two things at the edge are worth more than any change in the code; check both
+once per shop:
+
+- **Brotli or gzip on HTML, RSC, JavaScript and CSS:**
+
+  ```bash
+  curl -sI -H 'accept-encoding: br, gzip' https://example.com/ | rg -i content-encoding
+  ```
+
+- **HTTP/2 or HTTP/3 with priorities.** Open the shop in Chrome with a throttled
+  network ("Slow 4G"): the style sheet must finish before the scripts. On the
+  measurement rig this alone moves the largest paint of a phone from seconds to
+  about one second ([numbers](../architecture/STOREFRONT-PERFORMANCE.md#results)).
 
 ## Rollback and retention
 

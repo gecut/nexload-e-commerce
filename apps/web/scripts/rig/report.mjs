@@ -7,6 +7,7 @@ const columns = {
   load: { perSecond: "Pages/s", p50: "p50 ms", p95: "p95 ms", rssMb: "Memory MB", peakMb: "Peak MB", failed: "Failed" },
   navigation: { frame: "Frame ms", content: "Content ms", rscPrefetchKb: "RSC before click KB", rscClickKb: "RSC after click KB", apiPerPage: "API calls per page", apiPerClick: "API calls per click", cmsPerClick: "CMS calls per click" },
   pages: { ttfb: "TTFB ms", fcp: "FCP ms", lcp: "LCP ms", cls: "CLS", interaction: "Interaction ms", htmlKb: "HTML KB", rscKb: "RSC KB", scriptKb: "JS KB", cssKb: "CSS KB", fontKb: "Font KB", imageKb: "Image KB" },
+  priorities: { ttfb: "TTFB ms", fcp: "FCP ms", lcp: "LCP ms", cls: "CLS" },
   shells: { bytes: "Bytes", frame: "Frame", gzip: "gzip" },
 };
 const round = (value) => (Math.abs(value) >= 10 || Number.isInteger(value) ? Math.round(value) : Math.round(value * 1000) / 1000);

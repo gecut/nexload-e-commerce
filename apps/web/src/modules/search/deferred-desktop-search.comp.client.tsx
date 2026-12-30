@@ -4,6 +4,7 @@ import { useRef } from "react";
 
 import { catalogResultsPath } from "@/shared/lib";
 import { useLazyPart } from "@/shared/lib/client";
+import { StandInSearchInput } from "@/shared/ui";
 
 import type { SearchCategory } from "./_category-tiles.comp";
 
@@ -46,15 +47,13 @@ export function DeferredDesktopSearch({ categories }: { categories: readonly Sea
                 fillRule="evenodd"
               />
             </svg>
-            <input
+            <StandInSearchInput
               ref={inputRef}
               aria-label="جست‌وجو در محصولات"
-              autoComplete="off"
               className={`search-field__input ${desktopFieldInputClassName}`}
               name="q"
               onFocus={request}
               placeholder="جست‌وجو در محصولات"
-              type="search"
             />
           </div>
         </div>

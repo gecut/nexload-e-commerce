@@ -4,7 +4,7 @@ import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear"
 import { useRef } from "react";
 
 import { useLazyPart } from "@/shared/lib/client";
-import { PathnameBoundary } from "@/shared/ui";
+import { PathnameBoundary, StandInButton } from "@/shared/ui";
 
 import type { ContactChannelWithIcon } from "./contact-channel.types";
 
@@ -68,18 +68,16 @@ function DeferredContactMenu({ channels }: ContactFabProps) {
   if (loaded) return <loaded.Part channels={channels} takeOver={loaded.handover} />;
 
   return (
-    <button
+    <StandInButton
       ref={buttonRef}
-      aria-expanded="false"
       aria-label={MENU_LABEL}
       className={`button button--primary button--icon-only ${fabShapeClassName}`}
       onClick={() => {
         pressedRef.current = true;
         request();
       }}
-      type="button"
     >
       <ChatRoundDots aria-hidden className="size-6" />
-    </button>
+    </StandInButton>
   );
 }

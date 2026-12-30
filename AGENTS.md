@@ -2,13 +2,15 @@
 
 Execution contract for AI agents in this repository. `CLAUDE.md` imports this file.
 
+**This repository is a template, not a shop.** A shop is a copy of it with its own remote ([NEW-SHOP.md](docs/operations/NEW-SHOP.md)). What every shop needs belongs here; what one shop needs belongs in its copy. What to work on next: [ROADMAP.md](docs/ROADMAP.md).
+
 ## 1. Source of truth
 
 Use this priority order:
 
 1. Explicit task or user requirements.
 2. The matching skill in `.claude/skills/` (Claude Code) or `.agents/skills/` (other agents). Both directories hold the same set; `skills-lock.json` records the sources.
-3. Project documentation under `docs/`.
+3. Project documentation: `docs/architecture`, `docs/design`, `docs/operations` and `docs/ROADMAP.md`. `docs/superpowers`, `docs/product`, `docs/migration` and `output` are history: they say why something was built, not how it works now.
 4. Current source code and configuration, for actual runtime behavior.
 5. enola (`.enola/`) and Graphify (`graphify-out/`), for discovery and dependency navigation only.
 
@@ -27,6 +29,7 @@ Load the skill before the work starts. Load only the skills whose scope matches 
 | Any change to what staff see in the admin panel: forms, lists, menu, start page, order actions, panel texts and CSS                        | `payload-support-panel`, then `docs/architecture/ADMIN-PANEL.md` for the files, recipes and settled decisions of this repository                                                                                                               |
 | Side effects after a transaction commits, audit                                                                                            | `payload-hooks`                                                                                                                                                                                                                                |
 | Cache invalidation from Payload to Next.js                                                                                                 | `payload-revalidate`                                                                                                                                                                                                                           |
+| Rendering, caching, prefetching, loading states or speed of `apps/web` | `docs/architecture/STOREFRONT-PERFORMANCE.md` first, then `next-cache-components-optimizer`, `next-partial-prefetching-adoption` |
 | Collection and relationship design                                                                                                         | `payload-collection-design`, `payload`                                                                                                                                                                                                         |
 | Payload field factories                                                                                                                    | `payload-fields-core`, `payload-fields-slug`, `payload-fields-money`, `payload-fields-jalali-date`, `payload-fields-iranian-fields`                                                                                                            |
 | Entities in `packages/schema`                                                                                                              | `payload-schema-use`                                                                                                                                                                                                                           |
@@ -52,7 +55,7 @@ Load the skill before the work starts. Load only the skills whose scope matches 
 
 The order of the design skills, what each one decides and the rules they enforce are in `docs/design/DESIGN-SKILLS.md`.
 
-There is no Nexload skill for Next.js, oRPC, security, performance, accessibility or CI/CD. For these domains use the installed third-party skill if one matches, plus `docs/` and the source.
+There is no Nexload skill for Next.js, oRPC, security, accessibility or CI/CD. For these domains use the installed third-party skill if one matches, plus `docs/` and the source.
 
 ## 3. Mandatory rules
 
@@ -80,7 +83,11 @@ Detail: `docs/design/DESIGN-SKILLS.md` §1.1 and §5.
 
 ### Shop identity
 
-This repository is a neutral template. The name, the texts and the two colours of the shop stand in `packages/schema/src/modules/content/shop-identity.constants.ts`, the logo in `brand/mark.svg` (`pnpm brand:build`), the pictures of the site in `apps/web/assets/source/shop`. Never write a shop name, a domain or a brand colour anywhere else. Keep `docs/operations/NEW-SHOP.md` true when one of these places changes.
+The name, the texts and the two colours of the shop stand in `packages/schema/src/modules/content/shop-identity.constants.ts`, the logo in `brand/mark.svg` (`pnpm brand:build`), the pictures of the site in `apps/web/assets/source/shop`. Never write a shop name, a domain or a brand colour anywhere else. Keep `docs/operations/NEW-SHOP.md` true when one of these places changes.
+
+### Storefront speed
+
+Public pages of `apps/web` are stored complete and cleared by tags. Before you add a route, a cached read, a `catch` around a read, a link that loads ahead or a client component of the layout, read [STOREFRONT-PERFORMANCE.md](docs/architecture/STOREFRONT-PERFORMANCE.md): it has the rules, the recipes and the way to prove that nothing got slower.
 
 ### SDK ownership
 
@@ -118,7 +125,7 @@ apps/* → packages/contracts → packages/schema
 
 - `apps/cms` owns Payload CMS, PostgreSQL, transactions, durable state and data integrity. It owns SMS state (providers, queue, log, settings, daily limit) and queues every SMS, the login code included, through `@nexload-sdk/sms`; it sends none itself. Only this app initializes Payload or accesses PostgreSQL.
 - `apps/api` is the Bun + oRPC BFF. It owns sessions, public mutation APIs, abuse protection and payment gateways. It sends every SMS (the SDK worker for queued messages, `sendNow` for the login code) and holds the only seal private key that opens provider credentials; it owns no SMS or payment state. It does not access the database.
-- `apps/web` is the Next.js storefront. It owns presentation, RTL/localization, Server/Client boundaries and storefront caching. Public reads may use CMS service endpoints. Customer mutations go through `apps/api`.
+- `apps/web` is the Next.js storefront. It owns presentation, RTL/localization, Server/Client boundaries, stored pages and their warm-up. Public reads may use CMS service endpoints. Customer mutations go through `apps/api`.
 - `packages/schema` owns canonical framework-independent entity definitions and schemas.
 - `packages/contracts` owns network/service contracts and end-to-end type boundaries.
 - `packages/observability` owns shared logging, metrics and tracing.
@@ -166,11 +173,12 @@ pnpm check-cycles
 pnpm check-payload-schema-coverage
 pnpm check-nexload-adoption
 pnpm check-doctrine-names
+pnpm check-design-tokens
 pnpm brand:check
 pnpm build:ci
 ```
 
-Tests use the Bun runner: run `bun test` inside `apps/api`, `apps/cms`, `apps/web`, `packages/schema`, `packages/contracts` or `packages/observability`.
+Tests use the Bun runner: run `bun test` inside `apps/api`, `apps/cms`, `apps/web`, `packages/schema`, `packages/contracts` or `packages/observability`. A change that a visitor can feel also needs the regression tests of the storefront, against the running shop: [how](docs/architecture/STOREFRONT-PERFORMANCE.md#prove-that-a-change-did-not-slow-the-storefront).
 
 Architectural changes must verify at least type correctness and workspace boundaries. Do not claim runtime behavior, compatibility or successful validation unless you ran the command or inspected the source.
 

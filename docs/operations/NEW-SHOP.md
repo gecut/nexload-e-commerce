@@ -5,6 +5,8 @@ This repository is a neutral shop. Copy it, then work through this page from top
 ## 1. Copy the repository
 
 1. Copy the repository into a new folder and give it its own Git remote. Do not push the copy to the remote of the template: a push to `main` publishes container images.
+
+   The template holds what every shop needs. The copy holds one shop: its name, colours, logo, pictures, texts, addresses, secrets and features that only it has. A repair or a speed-up that helps every shop goes into the template first and then into the copies.
 2. In `package.json` change `name`. The names of the workspaces (`web`, `api`, `cms`, `@repo/*`) and of the packages `@nexload-sdk/*` stay.
 
 ## 2. Name, words and colours
@@ -76,7 +78,7 @@ Copy `.env.example` and fill it in. `docker-compose.prod.yml` stops with the nam
 - `IMAGE_PREFIX`: the container images of this shop, `ghcr.io/<owner>/<repository>`. The images of the template would show the template.
 - every secret. Never take one over from another shop.
 
-In GitHub set the repository variable `NEXT_PUBLIC_API_URL` (for example `https://api.example.com/rpc`). It is built into the web image, and the workflow that publishes the images stops without it. Statistics are optional: [ANALYTICS.md](./ANALYTICS.md).
+In GitHub set two repository variables. `NEXT_PUBLIC_API_URL` (for example `https://api.example.com/rpc`) is built into the web image, and the workflow that publishes the images stops without it. `SITE_URL` (the public address of the shop) stands in the pages of the image until the running storefront has filled them; without it they name `http://localhost:3000` for those first seconds. Statistics are optional: [ANALYTICS.md](./ANALYTICS.md).
 
 ## 7. Data
 
@@ -98,4 +100,4 @@ pnpm check-design-tokens
 pnpm build:ci
 ```
 
-Run the tests of `apps/web`. Then search the repository for «فروشگاه نمونه» and `example.com`: what is left stands in tests, examples and documentation.
+Run the tests of `apps/web`, and the regression tests of the storefront ([how](../architecture/STOREFRONT-PERFORMANCE.md#prove-that-a-change-did-not-slow-the-storefront)). After the first deploy check the edge: compression and priorities ([MIZBANCLOUD-CACHE.md](./MIZBANCLOUD-CACHE.md#what-the-edge-must-do-for-the-first-paint)). Then search the repository for «فروشگاه نمونه» and `example.com`: what is left stands in tests, examples and documentation.

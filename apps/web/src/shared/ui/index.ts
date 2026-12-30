@@ -38,6 +38,7 @@ export { RouteError } from "./route-error.comp.client";
 export { RouteLoading } from "./route-loading.comp";
 export { SectionHeader } from "./section-header.comp";
 export { ShippingAmount } from "./shipping-amount.comp";
+export { StandInButton, StandInSearchInput } from "./stand-in.comp.client";
 export { StaticImage } from "./static-image.comp.client";
 export type { StatusMessageState, StatusMessageTone } from "./status-message.comp";
 export { StatusMessage } from "./status-message.comp";
