@@ -532,7 +532,7 @@ cache of `"use cache"` kept a shared block of 64 KB alive (`Buffer.poolSize` of 
 ## Phase 7 results
 
 34 living documents read against the code. A script checks every link, anchor, path and `pnpm` command in them: no miss. Six fresh
-readers answered the six questions from the documents alone. They got to an answer each time, but named about 110 gaps and some wrong lines. Repaired from their lists: a rule for "slower", the case
+readers answered the six questions from the documents alone. They got to an answer each time, but named 134 gaps and some wrong lines. Repaired from their lists, the ones that mislead or block first: a rule for "slower", the case
 that the change exists already, what CI does not measure, `publicOperationAccess` and `requireSession` in the recipes, the steps for a
 price that does not appear, and in NEW-SHOP.md the mirror of the base images, the deploy secret, the volumes with fixed names and
 what a copy has to say about itself. One gap was in the code: stored listings were cleared and not renewed; they are now.
