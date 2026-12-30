@@ -810,3 +810,23 @@ for (const path of otpRoutePaths) {
     }
   );
 }
+
+test(
+  "a browser may keep the answer to its preflight for two hours", async () => {
+    const [origin] = apiEnv.allowedOrigins;
+
+    assert.ok(origin);
+    const { response, } = await rpcHandler.handle(
+      new Request(
+        "http://localhost/rpc/cart/items", {
+          headers: { "access-control-request-method": "PUT", origin, },
+          method: "OPTIONS",
+        }
+      ), { context: { clientAddress: "127.0.0.1", }, prefix: "/rpc", }
+    );
+
+    assert.ok(response);
+    assert.equal(response.headers.get("access-control-allow-origin"), origin);
+    assert.equal(response.headers.get("access-control-max-age"), "7200");
+  }
+);
