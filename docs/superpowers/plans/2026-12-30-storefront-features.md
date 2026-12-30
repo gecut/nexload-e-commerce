@@ -74,7 +74,7 @@ texts, classes and markup stay as they are.
 
 - [x] Two independent reviews: did behaviour change; does the line hold for a shop with a new look.
 - [x] A trial: a second look of one page, written with only the doc and the features, then thrown away.
-- [ ] All checks, `build:ci`, all browser tests, and the weight of the pages against the budgets.
+- [x] All checks, `build:ci`, all browser tests, and the weight of the pages against the budgets.
 
 ## 4. Risks
 
@@ -101,6 +101,8 @@ texts, classes and markup stay as they are.
 - the way from a product to the checkout, the money rows of the cart, the next quantity price, the price and stock of each model;
 - the explanations of the stock request and other promises of the shop;
 - the cleaning of codes and phone numbers from a Persian keyboard, and the checks of the contact, supplier, review and name forms.
+
+**Checks on the final code.** All repository checks, `build:ci`, 3,474 tests (1,257 of them in `apps/web`) and the 47 browser tests with the weight budgets passed, here and in CI.
 
 **What a visitor can notice.** The code of a password reset may be typed with a Persian keyboard; before, it was refused. The contact and supplier forms show an error at each wrong field and move the focus to the first one; before, some wrong fields ended in a message without a field. A password that no account can have is refused at its field without a call.
 
