@@ -14,6 +14,8 @@ import {
 } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
+import { rejectReservedProductSlug } from "./_reserved-slug.before-validate";
+
 const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   data,
   operation,
@@ -85,5 +87,6 @@ export const Products: CollectionConfig = {
       tags: ({ doc, previousDoc, },) => productDocumentTags(doc, previousDoc,),
     },),
     beforeChange: [enforcePublishInvariant],
+    beforeValidate: [rejectReservedProductSlug],
   }, productSearchHooks()),
 };

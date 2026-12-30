@@ -12,6 +12,7 @@ import {
 } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
+import { rejectReservedArticleSlug } from "./_reserved-slug.before-validate";
 import { articlePublicationHooks } from "./article-publication.before-change";
 
 const articleFields = payloadFields(articleEntity).all();
@@ -57,6 +58,7 @@ export const Articles: CollectionConfig = {
     ...revalidator.hooks("articles", {
       tags: ({ doc, previousDoc, },) => articleTags(doc, previousDoc,),
     },),
+    beforeValidate: [rejectReservedArticleSlug],
   },
   versions: {
     drafts: {
