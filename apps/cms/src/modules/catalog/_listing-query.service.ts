@@ -79,6 +79,60 @@ function listingOrder(sort: ListingInput["sort"]): SQL {
   return sql.join([...first, sql`created_at DESC`, sql`id DESC`], sql`, `);
 }
 
+/** Whether a filter or the order asks what the variants cost or whether there are any. */
+function needsOffers(input: ListingInput): boolean {
+  return input.inStock
+    || input.onSale
+    || input.minimumPrice !== undefined
+    || input.maximumPrice !== undefined
+    || input.sort === "price-asc"
+    || input.sort === "price-desc";
+}
+
+/** What the variants of each product offer at `now`, as `offer`. */
+function productOffers(input: ListingInput, now: Date): SQL {
+  return sql`
+    offer AS (
+      SELECT
+        product_id,
+        min(unit_price) AS minimum_price,
+        bool_or(in_stock) AS in_stock,
+        bool_or(in_stock AND on_sale) AS on_sale,
+        bool_or(unit_price >= ${input.minimumPrice ?? 0}::numeric
+          AND unit_price <= coalesce(${input.maximumPrice ?? null}::numeric, unit_price)) AS in_price_range
+      FROM (${variantOffers(now)}) AS variant_offer
+      GROUP BY product_id
+    )
+  `;
+}
+
+/**
+ * The products that fit, as `listed`, which the statement reads twice: for the number and for the page. Offers, words
+ * and tags are worked out for every product of the shop, so those lists are built once. In every other list each read
+ * stands alone, and the page comes straight from the index of its order.
+ */
+function listedProducts(input: ListingInput, fits: SQL, now: Date): SQL {
+  if (needsOffers(input)) {
+    return sql`
+      ${productOffers(input, now)}, listed AS MATERIALIZED (
+        SELECT product.id, product.created_at, product.sales_score, offer.minimum_price
+        FROM products AS product
+        LEFT JOIN offer ON offer.product_id = product.id
+        WHERE ${fits}
+      )
+    `;
+  }
+  const isBuiltOnce = input.tags.length > 0 || input.query !== undefined;
+
+  return sql`
+    listed AS ${isBuiltOnce ? sql`MATERIALIZED` : sql`NOT MATERIALIZED`} (
+      SELECT product.id, product.created_at, product.sales_score
+      FROM products AS product
+      WHERE ${fits}
+    )
+  `;
+}
+
 /**
  * The ids of one page of the shop list, in order, and the number of all products that fit; one statement. A search by
  * words reads the names of the brands before it.
@@ -91,22 +145,7 @@ export async function findListedProducts(
   const patterns = searchKeyPatterns(input.query);
   const brandKeys = patterns.length === 0 ? [] : await readBrandKeys(req);
   const [page] = await readPostgres<{ ids: number[]; totalItems: number }>(req.payload, sql`
-    WITH offer AS (
-      SELECT
-        product_id,
-        min(unit_price) AS minimum_price,
-        bool_or(in_stock) AS in_stock,
-        bool_or(in_stock AND on_sale) AS on_sale,
-        bool_or(unit_price >= ${input.minimumPrice ?? 0}::numeric
-          AND unit_price <= coalesce(${input.maximumPrice ?? null}::numeric, unit_price)) AS in_price_range
-      FROM (${variantOffers(now)}) AS variant_offer
-      GROUP BY product_id
-    ), listed AS (
-      SELECT product.id, product.created_at, product.sales_score, offer.minimum_price
-      FROM products AS product
-      LEFT JOIN offer ON offer.product_id = product.id
-      WHERE ${sql.join(conditions(input, patterns, brandKeys), sql` AND `)}
-    )
+    WITH ${listedProducts(input, sql.join(conditions(input, patterns, brandKeys), sql` AND `), now)}
     SELECT
       (SELECT count(*)::int FROM listed) AS "totalItems",
       ARRAY(
