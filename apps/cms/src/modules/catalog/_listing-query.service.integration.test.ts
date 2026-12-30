@@ -150,6 +150,49 @@ if (!payload) {
     assert.deepEqual(await idsOf({ brands, sort: "best-selling", }), [best, newer, older]);
   });
 
+  test("every order finds the same products with a filter by price or stock as without one", async () => {
+    const { add, brands } = await shelf();
+
+    for (const [salesScore, price] of [[3, 100_000], [9, 90_000], [3, 90_000], [0, 120_000]] as const) {
+      await add({ product: { salesScore, }, variant: { price, }, });
+    }
+    for (const sort of ["newest", "best-selling", "price-asc", "price-desc"] as const) {
+      for (const page of [1, 2]) {
+        const input = { brands, page, pageSize: 3, sort, };
+        const plain = await list(input);
+
+        assert.equal(plain.totalItems, 4);
+        // Every product fits these filters, so only the form of the query differs.
+        for (const filter of [{ minimumPrice: 0, }, { maximumPrice: 500_000, }, { inStock: true, }]) {
+          const filtered = await list({ ...input, ...filter, });
+
+          assert.deepEqual(
+            [filtered.items.map(({ id }) => id), filtered.totalItems],
+            [plain.items.map(({ id }) => id), plain.totalItems],
+          );
+        }
+      }
+    }
+  });
+
+  test("a product without a model that is for sale still stands in a list that asks for no price, and last by price", async () => {
+    const { add, brands } = await shelf();
+    const priced = await add();
+    const without = await add();
+
+    await database.update({
+      collection: "product-variants",
+      context,
+      data: { active: false, },
+      overrideAccess: true,
+      where: { product: { equals: without, }, },
+    });
+
+    assert.deepEqual(await idsOf({ brands, }), [without, priced]);
+    assert.deepEqual(await idsOf({ brands, sort: "price-asc", }), [priced, without]);
+    assert.deepEqual(await idsOf({ brands, sort: "price-desc", }), [priced, without]);
+  });
+
   test("a parent category lists the products of its children, and a hidden category lists nothing", async () => {
     const { add, brands } = await shelf();
     const id = await add();

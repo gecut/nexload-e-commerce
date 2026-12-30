@@ -22,14 +22,14 @@ test("each category links to its filter, and only the active one has aria-curren
 
   assert.ok(anchors.some((link) => link.includes('href="/blogs"')));
   assert.ok(
-    anchors.some((link) => link.includes('href="/blogs?category=care%20tips"')),
+    anchors.some((link) => link.includes('href="/blogs/results?category=care+tips"')),
   );
   const current = anchors.filter((link) =>
     link.includes('aria-current="true"'),
   );
 
   assert.equal(current.length, 1);
-  assert.match(current[0] ?? "", /href="\/blogs\?category=hats"/);
+  assert.match(current[0] ?? "", /href="\/blogs\/results\?category=hats"/);
   for (const link of anchors)
     assert.match(link, /class="[^"]*\bmin-h-control-sm\b/);
 });
@@ -61,13 +61,13 @@ test("no category list is rendered without categories", () => {
   assert.equal(html, "");
 });
 
-test("the search is a GET form to /blogs with the q field and its current value", () => {
+test("the search is a GET form to the results with the q field and its current value", () => {
   const html = renderToStaticMarkup(<BlogSearch query="نمد" />);
   const form = /<form[^>]*>/.exec(html)?.[0] ?? "";
   const inputs = html.match(/<input[^>]*>/g) ?? [];
 
   assert.match(form, /role="search"/);
-  assert.match(form, /action="\/blogs"/);
+  assert.match(form, /action="\/blogs\/results"/);
   assert.match(form, /method="get"/);
   const [input] = inputs;
 

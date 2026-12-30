@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import "@heroui/styles";
+/* HeroUI, with only the components that the storefront uses (scripts/heroui-styles.mjs). */
+@import "./heroui.css";
 @import "../shared/ui/drawer.css";
 
 /* -------------------------------------------------------------------------- */
@@ -1538,10 +1539,15 @@
   }
 }
 
-/* Minimum height of a whole-page state (loading, empty, error, result), so */
-/* the footer does not ride up under a short message. */
+/* Minimum height of a whole-page state (empty, error, result). */
 @utility page-state-min-height {
   min-height: 70svh;
+}
+
+/* Minimum height of a page that still loads: the whole screen, so the footer */
+/* never shows under it and then jumps away when the content arrives. */
+@utility page-loading-min-height {
+  min-height: 100svh;
 }
 
 /* Minimum height of a page hero band below the header. */

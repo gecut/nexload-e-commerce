@@ -2,6 +2,8 @@ import { SearchField } from "@heroui/react";
 import { cn } from "@heroui/styles";
 import { match } from "ts-pattern";
 
+import { catalogResultsPath } from "@/shared/lib";
+
 type HeaderSearchFormProps = {
   /**
    * What the field sits on. On the white header it is a white field with the 3:1 field edge (the
@@ -14,7 +16,7 @@ type HeaderSearchFormProps = {
 
 /**
  * The header's search row below `lg`, and the server fallback's search slot from `lg`: a real GET
- * form to `/shop`, so it searches before hydration and without JavaScript. The input carries
+ * form to `/shop/results`, so it searches before hydration and without JavaScript. The input carries
  * `data-search-trigger` for the mobile search sheet to take focus from.
  */
 export function HeaderSearchForm({
@@ -33,7 +35,7 @@ export function HeaderSearchForm({
 
   return (
     <form
-      action="/shop"
+      action={catalogResultsPath}
       className={cn("min-w-0", className)}
       method="get"
       role="search"

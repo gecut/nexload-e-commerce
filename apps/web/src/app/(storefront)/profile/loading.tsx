@@ -1,5 +1,1 @@
-import { RouteLoading } from "@/shared/ui";
-
-export default function Loading() {
-  return <RouteLoading />;
-}
+export { AccountContentSkeleton as default } from "@/modules/account";

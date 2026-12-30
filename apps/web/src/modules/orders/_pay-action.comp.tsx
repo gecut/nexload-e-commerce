@@ -19,7 +19,7 @@ export function OrderPayAction({
     <div>
       <Button
         className="w-full"
-        isDisabled={isPending}
+        isPending={isPending}
         onPress={onPay}
         variant="primary"
       >

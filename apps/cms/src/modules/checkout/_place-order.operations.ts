@@ -19,7 +19,7 @@ import {
 import type { Order } from "../../generated/payload-types";
 import type { CheckoutHandlers } from "./order-placement.types";
 
-import { toOrderData, toOrderItemData } from "./_order-snapshot.mapper";
+import { toAddressSnapshot, toOrderData, toOrderItemData } from "./_order-snapshot.mapper";
 import { checkoutTotals, findShippingOption, resolveCheckout } from "./_resolve.service";
 import { checkoutOperationError } from "./conflict.errors";
 
@@ -72,6 +72,22 @@ async function nextOrderNumber(req: PayloadRequest, prefix: string): Promise<str
 
 type PlaceOrderArgs = Parameters<CheckoutHandlers["placeOrder"]>[0];
 
+/**
+ * Whether `input` asks for what `order` already is: this total, this address and this shipping method. With another choice
+ * the customer would pay for an order that they did not confirm, so they have to see that one first.
+ */
+async function hasSameChoices(req: PayloadRequest, order: Order, input: PlaceOrderArgs["input"]): Promise<boolean> {
+  if (order.finalAmount !== input.expectedTotal) return false;
+  const known = { depth: 0, disableErrors: true, overrideAccess: false, req, } as const;
+  const address = await req.payload.findByID({ ...known, collection: "addresses", id: input.addressId, });
+  const method = await req.payload.findByID({ ...known, collection: "shipping-methods", id: input.shippingMethodId, });
+
+  if (!address || method?.code !== order.shippingMethodSnapshot.code) return false;
+  const kept = order.shippingAddressSnapshot;
+
+  return Object.entries(toAddressSnapshot(address)).every(([name, value]) => (kept[name as keyof typeof kept] ?? null) === value);
+}
+
 /** Places the order with the prices of `now`, the moment the call arrived: waiting for a lock changes no price. */
 export async function placeOrderAt({ errors, input, req }: PlaceOrderArgs, now: Date) {
   await requireCustomer(req, errors, input.customerId);
@@ -97,7 +113,7 @@ export async function placeOrderAt({ errors, input, req }: PlaceOrderArgs, now: 
       .with("converted", async () => {
         const order = await findOrderBySourceCart(req, customerId, cart.id);
 
-        if (!order) throw errors.CONFLICT();
+        if (!order || !(await hasSameChoices(req, order, input))) throw errors.CONFLICT();
 
         return order;
       })

@@ -5,10 +5,11 @@ import { ORPCError } from "@orpc/client";
 
 import { readableApiError } from "@/shared/lib/client";
 
+import type { CartData } from "./_state.types";
+
 import { createCartMutations } from "./_mutations.service";
 import {
   type CartAction,
-  type CartData,
   cartReducer,
   type CartState,
   initialCartState,
@@ -27,7 +28,8 @@ const emptyCart = {
 
 function mutations(options: {
   clear?: () => Promise<CartData>;
-  ready?: boolean;
+  /** `false`: the cart cannot be read. A promise: it is being read again. */
+  ready?: boolean | Promise<boolean>;
   send?: () => Promise<CartData>;
   state?: CartState;
 }) {
@@ -112,4 +114,30 @@ test("a clear the API rejects answers the readable failure", async () => {
     message: "درخواست با وضعیت فعلی سازگار نیست.",
     ok: false,
   });
+});
+
+test("a press on the quantity shows at once while the cart is read again, so the next press counts from it", async () => {
+  const { cart, state } = mutations({ ready: new Promise(() => {}) });
+
+  void cart.updateQuantity(7, 3);
+  await Promise.resolve();
+
+  assert.equal(state().pending[7]?.quantity, 3);
+});
+
+test("the checkout waits for an add that waits for the cart", async () => {
+  let isRead = (_: boolean) => {};
+  const sent: string[] = [];
+  const { cart } = mutations({
+    ready: new Promise((resolve) => { isRead = resolve; }),
+    send: () => (sent.push("add"), Promise.resolve(emptyCart)),
+  });
+
+  void cart.addItem({ quantity: 1, variantId: 7 });
+  const settled = cart.settled().then(() => sent.push("checkout"));
+
+  isRead(true);
+  await settled;
+
+  assert.deepEqual(sent, ["add", "checkout"]);
 });

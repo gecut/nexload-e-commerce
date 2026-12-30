@@ -1,6 +1,7 @@
 "use client";
 
 import { AuthField } from "./field.comp.client";
+import { NAME_MAX_LENGTH } from "./name-length.constants";
 
 type NameFieldsProps = {
   firstName: string;
@@ -25,7 +26,7 @@ export function NameFields({
       <AuthField
         inputProps={{
           autoComplete: "given-name",
-          maxLength: 100,
+          maxLength: NAME_MAX_LENGTH,
           onChange: (event) => onFirstNameChange(event.target.value),
           placeholder: "مثال: علی",
           value: firstName,
@@ -38,7 +39,7 @@ export function NameFields({
       <AuthField
         inputProps={{
           autoComplete: "family-name",
-          maxLength: 100,
+          maxLength: NAME_MAX_LENGTH,
           onChange: (event) => onLastNameChange(event.target.value),
           placeholder: "مثال: محمدی",
           value: lastName,

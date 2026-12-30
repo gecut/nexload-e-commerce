@@ -7,13 +7,12 @@ import test, { after, before } from "node:test";
 import { captureLogs } from "@repo/observability/testing";
 import { createLocalReq } from "payload";
 
-import { createTestRevalidator } from "@nexload-sdk/payload-revalidate/testing";
-
 import type { ProductSearchDocument } from "./product-document.mapper";
 import type { ProductIndexPort } from "./product-index.types";
 
 import { createFixtureVariant } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
+import { storefrontMessages } from "../../../test/storefront-fixtures";
 
 const payload = await integrationPayload();
 
@@ -109,13 +108,8 @@ if (!payload) {
   const { runSearchSync } = await import("./sync.job");
   const database = payload;
 
-  async function runOnce(port: ProductIndexPort, options?: Parameters<typeof runSearchSync>[4]) {
-    const { calls, revalidator } = createTestRevalidator();
-    const result = await runSearchSync(await jobReq(database), port, randomUUID(), revalidator, options);
-
-    await revalidator.flush();
-
-    return { calls, result };
+  async function runOnce(port: ProductIndexPort, options?: Parameters<typeof runSearchSync>[3]) {
+    return { result: await runSearchSync(await jobReq(database), port, randomUUID(), options) };
   }
 
   async function publishedProduct(): Promise<number> {
@@ -139,15 +133,15 @@ if (!payload) {
     for (const run of cleanup.reverse()) await run();
   });
 
-  test("a published product is upserted with its active price, then the catalog is revalidated once", async () => {
+  test("a published product is upserted with its active price, and the storefront, which stores no search, hears nothing", async (t) => {
     const productId = await publishedProduct();
     const index = fakeIndex();
-    const { calls, result } = await runOnce(index.port);
+    const messages = await storefrontMessages(t);
+    const { result } = await runOnce(index.port);
 
     assert.equal(index.docs.get(productId)?.minPrice, 100_000);
     assert.ok(result.synced >= 1);
-    assert.equal(calls.length, 1);
-    assert.deepEqual([...(calls[0]?.tags ?? [])].sort(), ["catalog", "products"]);
+    assert.deepEqual(messages, []);
     for (const row of await productRows(payload, productId)) assert.equal(row.status, "delivered");
   });
 
@@ -185,14 +179,13 @@ if (!payload) {
         return checks === 1;
       },
     });
-    const { calls, result } = await runOnce(index.port);
+    const { result } = await runOnce(index.port);
 
     assert.equal(index.calls.replaceAll, 1);
     assert.equal(index.calls.upsert, 0);
     assert.equal(result.rebuilt, true);
     assert.ok(index.docs.has(publishedId));
     assert.equal(index.docs.has(draftId), false);
-    assert.equal(calls.length, 1);
   });
 
   test("drift that persists after a rebuild warns once and stops drift rebuilds for the process", async () => {
@@ -223,7 +216,7 @@ if (!payload) {
     assert.equal(job.queue, "search");
   });
 
-  test("a failed index write fails every claimed event, revalidates nothing, and retries later", async () => {
+  test("a failed index write fails every claimed event and retries later", async () => {
     const productId = await publishedProduct();
     const failing = fakeIndex({
       upsert: async () => {
@@ -234,7 +227,6 @@ if (!payload) {
     const rows = await productRows(payload, productId);
 
     assert.ok(failedRun.result.failed >= 1);
-    assert.equal(failedRun.calls.length, 0);
     assert.ok(rows.length > 0);
     for (const row of rows) {
       assert.equal(row.status, "failed");
@@ -300,7 +292,6 @@ if (!payload) {
     const first = await runOnce(down.port);
 
     assert.deepEqual(first.result, { failed: 0, rebuilt: false, removed: 0, synced: 0, });
-    assert.equal(first.calls.length, 0);
     assert.equal(unavailable().length, 1);
     assert.equal(unavailable()[0]?.level, "warn");
     for (const row of await productRows(payload, productId)) {
@@ -394,7 +385,7 @@ if (!payload) {
   test("one run keeps claiming until fewer than the claim limit are due", async () => {
     const productIds = [await publishedProduct(), await publishedProduct(), await publishedProduct()];
     const index = fakeIndex();
-    const { calls, result } = await runOnce(index.port, { claimLimit: 2, });
+    const { result } = await runOnce(index.port, { claimLimit: 2, });
 
     assert.ok(index.calls.upsert >= 2, "more than one batch");
     for (const productId of productIds) {
@@ -402,7 +393,6 @@ if (!payload) {
       for (const row of await productRows(payload, productId)) assert.equal(row.status, "delivered");
     }
     assert.ok(result.synced >= productIds.length);
-    assert.equal(calls.length, 1, "one revalidation after the loop");
   });
 
   test("a second run while one is in progress returns without claiming", async () => {

@@ -3,19 +3,18 @@ import type { ApiContract } from "@repo/contracts/api";
 
 import { ORPCError } from "@orpc/client";
 
+import { isPaymentRefused, type PaymentStartClient, startPayment } from "@/modules/orders/features";
+
 type ApiClient = ContractRouterClient<ApiContract>;
 
 /** The two calls of a pay press. */
-export type PaymentClient = {
-  checkout: Pick<ApiClient["checkout"], "placeOrder">
-  payments: Pick<ApiClient["payments"], "createAttempt">
-};
+export type PaymentClient = PaymentStartClient & { checkout: Pick<ApiClient["checkout"], "placeOrder"> };
 
 /** What the customer confirmed, with `expectedTotal` as the amount on the pay button. */
 export type ConfirmedOrder = Omit<InferContractRouterInputs<ApiContract>["checkout"]["placeOrder"], "idempotencyKey">;
 
 /**
- * One checkout the customer pays for. Every retry sends the same keys, so an order whose answer was lost is found
+ * One checkout the customer pays for. Every retry sends the same order key, so an order whose answer was lost is found
  * again and never placed twice; a new address, shipping method or code starts a new intent.
  */
 export type PaymentIntent = {
@@ -24,9 +23,13 @@ export type PaymentIntent = {
   placedOrderId: null | number | string
 };
 
-/** `payment-not-started`: the order is placed and waits for its payment, but the gateway gave no address. */
+/**
+ * `payment-not-started`: the order is placed and waits for its payment, but the gateway gave no address.
+ * `payment-refused`: the order is placed, and the shop takes no payment for it now, such as one that is paid already.
+ */
 export type PaymentStep =
   | { kind: "payment-not-started"; orderId: number | string }
+  | { kind: "payment-refused"; orderId: number | string }
   | { kind: "price-changed" }
   | { kind: "redirect"; url: string };
 
@@ -55,14 +58,9 @@ export async function placeAndPay(
     onPlaced?.();
   }
   try {
-    const attempt = await client.payments.createAttempt({
-      idempotencyKey: intent.paymentKey,
-      orderId: intent.placedOrderId,
-    });
-
-    return { kind: "redirect", url: attempt.redirectUrl };
-  } catch {
+    return { kind: "redirect", url: (await startPayment(client, intent, intent.placedOrderId)).redirectUrl };
+  } catch (error) {
     // The API client logged the failure; the customer hears that the order exists and where to pay it.
-    return { kind: "payment-not-started", orderId: intent.placedOrderId };
+    return { kind: isPaymentRefused(error) ? "payment-refused" : "payment-not-started", orderId: intent.placedOrderId };
   }
 }

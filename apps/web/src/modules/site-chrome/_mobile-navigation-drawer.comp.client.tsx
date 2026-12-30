@@ -6,7 +6,7 @@ import { CloseButton } from "@heroui/react";
 import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import { CLOSE_MENU_LABEL, Drawer, DrawerSide } from "@/shared/ui";
 
@@ -21,6 +21,7 @@ type MobileNavigationDrawerProps = {
   onClose: (options?: { isNavigating?: boolean }) => void;
   onOpen: () => void;
   open: boolean;
+  pathname: string | null;
   storeName: string;
   userName: string | null;
 };
@@ -32,10 +33,10 @@ export function MobileNavigationDrawer({
   onClose,
   onOpen,
   open,
+  pathname,
   storeName,
   userName,
 }: MobileNavigationDrawerProps) {
-  const pathname = usePathname();
   const router = useRouter();
 
   function handleNavigate(

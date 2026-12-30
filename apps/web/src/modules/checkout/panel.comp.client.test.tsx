@@ -3,11 +3,11 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CartProvider } from "@/modules/carts";
+import { CartProvider } from "@/modules/carts/features";
 import { radioInputs } from "@/shared/lib";
 import { OverlayProvider } from "@/shared/ui";
 
-import type { CheckoutState } from "./_state.service";
+import type { CheckoutState } from "./_state.types";
 
 import { CheckoutPanel } from "./panel.comp.client";
 
@@ -61,6 +61,7 @@ function state(options: {
     },
     previewFailure: null,
     shippingMethodId: options.shippingMethodId,
+    waitingOrderId: null,
   } as unknown as CheckoutState;
 }
 
@@ -149,4 +150,13 @@ test("a conflicting first preview explains itself and links back to the cart", (
   assert.ok(html.includes("درخواست با وضعیت فعلی سازگار نیست."));
   assert.match(html, /<a[^>]*href="\/cart"[^>]*>[\s\S]*بازگشت به سبد خرید/);
   assert.ok(!html.includes("نشانی تحویل ثبت نشده است"));
+});
+
+test("a cart that became an order leads to the order and not to an empty cart", () => {
+  const paid = state({ methods: [], shippingAmount: 0, shippingMethodId: "" });
+  const html = render({ ...paid, cart: { ...paid.cart, items: [] }, waitingOrderId: 42 });
+
+  assert.match(html, /سفارش شما ثبت شده است/);
+  assert.match(html, /href="\/profile\/orders\/42"/);
+  assert.doesNotMatch(html, /سبد خرید شما خالی است/);
 });

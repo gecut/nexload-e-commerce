@@ -9,13 +9,19 @@
     "HOSTNAME",
     "LOG_LEVEL",
     "NODE_ENV",
-    "PORT"
+    "PORT",
+    "SITE_URL",
+    "WEB_TESTING_API"
   ],
   "globalPassThroughEnv": [
+    "CHROME_PATH",
+    "CI",
     "CMS_TEST_OTP_ENABLED",
     "DATABASE_URL",
     "MEILISEARCH_TEST_KEY",
     "MEILISEARCH_TEST_URL",
+    "NEXT_PHASE",
+    "NEXT_RUNTIME",
     "NEXLOAD_SEAL_PUBLIC_KEY",
     "PAYMENT_SERVICE_TOKEN",
     "SMS_SERVICE_TOKEN",

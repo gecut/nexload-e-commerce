@@ -154,12 +154,12 @@ export function CdnImage({
       )}
       style={!isFill && width && height ? { width, height } : undefined}
     >
-      {/* 1. Skeleton Shimmer Overlay. radius-inherit follows the image */}
-      {/* frame's radius (see globals.css). */}
+      {/* 1. Skeleton, behind the image: the image of the server HTML shows as soon as it arrives, before any script */}
+      {/* runs. radius-inherit follows the image frame's radius (see globals.css). */}
       {showSkeleton && status === "loading" && (
         <div
           aria-hidden="true"
-          className="bg-surface-secondary/70 absolute inset-0 z-10 motion-safe:animate-pulse radius-inherit"
+          className="bg-surface-secondary/70 absolute inset-0 -z-10 motion-safe:animate-pulse radius-inherit"
         />
       )}
 
@@ -173,11 +173,7 @@ export function CdnImage({
         <Image
           ref={imageRefCallback}
           alt={resolvedAlt}
-          className={cn(
-            "transition-opacity duration-base ease-standard motion-reduce:transition-none",
-            status === "loaded" ? "opacity-100" : "opacity-0",
-            className,
-          )}
+          className={className}
           fill={fill}
           height={height}
           onError={handleError}

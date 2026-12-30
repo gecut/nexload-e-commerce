@@ -1,9 +1,8 @@
 import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
-import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { BRAND_NAME, formatNumber, siteAssets } from "@/shared/lib";
-import { logWebWarn } from "@/shared/lib/server";
+import { skipInBuild } from "@/shared/lib/server";
 import {
   CmsRichText,
   LinkButton,
@@ -97,33 +96,10 @@ export function AboutPage() {
   );
 }
 
-// The CMS is read at request time (`connection()`), so `next build` needs no reachable CMS and the
-// static marketing shell holds no CMS copy; `"use cache"` in `getContentPage` still caches the read.
-// The section is optional: a CMS failure is caught here, outside the cached reader (which still throws, so
-// the failure is never cached), and the static part of the page stays.
-async function readAboutCmsPage() {
-  const startedAt = performance.now();
-
-  try {
-    return await getContentPage("about-us");
-  } catch (error) {
-    logWebWarn(
-      {
-        component: "content",
-        durationMs: Math.round(performance.now() - startedAt),
-        event: "content.about_section.failed",
-      },
-      error,
-      "About page CMS section unavailable; rendering the static part only",
-    );
-
-    return null;
-  }
-}
-
+// Not caught: the page is stored, and a caught failure would store it without this section over the good one.
 async function AboutCmsSection() {
-  await connection();
-  const cmsPage = await readAboutCmsPage();
+  await skipInBuild();
+  const cmsPage = await getContentPage("about-us");
 
   if (!cmsPage) return null;
 

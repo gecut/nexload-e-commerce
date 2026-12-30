@@ -22,7 +22,6 @@ const landing: LandingData = {
       title: "کپ",
     },
   ],
-  contactChannels: [],
   faqs: [{ answer: { root: {} }, category: "general", id: 1, question: "چطور سفارش بدهم؟" }],
   featuredProducts: [
     {
@@ -59,8 +58,6 @@ const landing: LandingData = {
       title: "راهنما",
     },
   ],
-  navigation: [],
-  storeName: "فروشگاه",
 };
 
 const allSections: HomeSection[] = [

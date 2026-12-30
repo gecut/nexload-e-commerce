@@ -292,14 +292,3 @@ test("the site chrome carries the banner text, null when empty", async () => {
   assert.equal((await siteChrome({ "contact-channels": { bannerText: "ارسال رایگان", channels: [], }, },)).bannerText, "ارسال رایگان",);
   assert.equal((await siteChrome({},)).bannerText, null,);
 },);
-
-test("the landing carries the contact channels and no support phone or email", async () => {
-  const landing = await contentHandlers.getLanding({
-    input: {},
-    req: requestServing({ "contact-channels": { channels: channelRows, }, },),
-  } as unknown as Handler<"getLanding">,);
-
-  assert.deepEqual(landing.contactChannels, expectedChannels,);
-  assert.equal("supportPhone" in landing, false,);
-  assert.equal("supportEmail" in landing, false,);
-},);

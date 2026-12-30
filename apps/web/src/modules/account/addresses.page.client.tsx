@@ -1,11 +1,8 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
-import type { StatusMessageState } from "@/shared/ui";
-
-import { browserApi, readableApiError } from "@/shared/lib/client";
 import { PageHeader, StatusMessage } from "@/shared/ui";
 
 import type { AddressPayload } from "./address.schema";
@@ -13,10 +10,11 @@ import type { AccountAddress } from "./profile.types";
 
 import { AddressList } from "./_address-list.comp.client";
 import { AddressFormDialog } from "./address-form-dialog.comp.client";
+import { useAccountAddresses } from "./addresses.feature.client";
 import { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
 
 export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
-  const [addresses, setAddresses] = useState(initial);
+  const { addresses, clearNotice, explanation, isSaving, notice, pendingAddressId, remove, save, setDefault } = useAccountAddresses(initial);
   const [editingAddress, setEditingAddress] = useState<AccountAddress | null>(
     null,
   );
@@ -24,81 +22,25 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
     null,
   );
   const [modalOpen, setModalOpen] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [pendingAddressId, setPendingAddressId] = useState<
-    AccountAddress["id"] | null
-  >(null);
-  const [message, setMessage] = useState<StatusMessageState | null>(null);
-
-  const refresh = useCallback(async () => {
-    try {
-      setAddresses(await browserApi.customers.listAddresses({}));
-      setMessage(null);
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    }
-  }, []);
 
   async function saveAddress(payload: AddressPayload) {
-    setPending(true);
-    setMessage(null);
-    try {
-      if (editingAddress) {
-        await browserApi.customers.updateAddress({
-          addressId: editingAddress.id,
-          ...payload,
-        });
-      } else {
-        await browserApi.customers.createAddress(payload);
-      }
-      setModalOpen(false);
-      setEditingAddress(null);
-      await refresh();
-      setMessage({ text: "نشانی با موفقیت ذخیره شد.", tone: "success" });
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setPending(false);
-    }
+    if (!(await save(editingAddress?.id ?? null, payload))) return;
+    setModalOpen(false);
+    setEditingAddress(null);
   }
 
   async function removeAddress() {
-    if (!deletingAddress) return;
-    setPendingAddressId(deletingAddress.id);
-    setMessage(null);
-    try {
-      await browserApi.customers.removeAddress({
-        addressId: deletingAddress.id,
-      });
-      setDeletingAddress(null);
-      await refresh();
-      setMessage({ text: "نشانی حذف شد.", tone: "success" });
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setPendingAddressId(null);
-    }
-  }
-
-  async function setDefault(addressId: AccountAddress["id"]) {
-    setPendingAddressId(addressId);
-    setMessage(null);
-    try {
-      await browserApi.customers.setDefaultAddress({ addressId });
-      await refresh();
-      setMessage({ text: "نشانی پیش‌فرض تغییر کرد.", tone: "success" });
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setPendingAddressId(null);
-    }
+    if (deletingAddress && (await remove(deletingAddress.id))) setDeletingAddress(null);
   }
 
   function openForm(address: AccountAddress | null) {
     setEditingAddress(address);
     setModalOpen(true);
-    setMessage(null);
+    clearNotice();
   }
+
+  // An open question or form covers the page, so it shows the refusal itself.
+  const refusal = notice?.tone === "danger" ? notice.text : null;
 
   return (
     <div className="space-y-6">
@@ -109,21 +51,21 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
             افزودن نشانی
           </Button>
         }
-        description="نشانی پیش‌فرض در شروع تسویه حساب انتخاب می‌شود."
+        description={explanation}
         title="نشانی‌های من"
       />
 
-      {message ? (
-        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
+      {notice ? (
+        <StatusMessage tone={notice.tone}>{notice.text}</StatusMessage>
       ) : null}
 
       <AddressList
         addresses={addresses}
-        onAdd={() => {
-          setEditingAddress(null);
-          setModalOpen(true);
+        onAdd={() => openForm(null)}
+        onDelete={(address) => {
+          setDeletingAddress(address);
+          clearNotice();
         }}
-        onDelete={setDeletingAddress}
         onEdit={openForm}
         onSetDefault={(addressId) => void setDefault(addressId)}
         pendingAddressId={pendingAddressId}
@@ -132,9 +74,9 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
       <AddressFormDialog
         key={`${modalOpen}-${editingAddress?.id ?? "new"}`}
         address={editingAddress}
-        error={message?.tone === "danger" ? message.text : null}
+        error={refusal}
         isOpen={modalOpen}
-        isPending={pending}
+        isPending={isSaving}
         onOpenChange={setModalOpen}
         onSubmit={saveAddress}
       />
@@ -142,6 +84,7 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
       <ConfirmActionDialog
         actionLabel="حذف نشانی"
         description="این نشانی برای همیشه حذف می‌شود و قابل بازگردانی نیست."
+        error={refusal}
         isOpen={deletingAddress !== null}
         isPending={pendingAddressId !== null}
         onConfirm={removeAddress}

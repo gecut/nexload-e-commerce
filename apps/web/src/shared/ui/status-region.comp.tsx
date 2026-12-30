@@ -1,11 +1,11 @@
-import type { StatusMessageState } from "./status-message.comp";
+import type { Notice } from "@/shared/lib";
 
 import { StatusMessage } from "./status-message.comp";
 
 export type StatusRegionProps = {
   className?: string;
   /** The message to announce; `null` leaves both containers empty. */
-  message: StatusMessageState | null;
+  message: Notice | null;
 };
 
 /**

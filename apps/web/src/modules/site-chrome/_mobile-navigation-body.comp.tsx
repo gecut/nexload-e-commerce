@@ -17,7 +17,7 @@ export type MobileNavigationBodyProps = {
     event?: MouseEvent<HTMLAnchorElement>,
     isExternal?: boolean,
   ) => void;
-  pathname: string;
+  pathname: string | null;
   userName: string | null;
 };
 

@@ -16,7 +16,7 @@ export async function generateProductRouteMetadata({
 }: ProductRouteProps): Promise<Metadata> {
   const { slug } = await params;
 
-  const product = await getProduct(slug).catch(() => null);
+  const product = await getProduct(slug);
 
   if (!product) return {};
 
@@ -30,7 +30,11 @@ export function ProductRoutePage(props: ProductRouteProps) {
       <Suspense fallback={null}>
         <JsonLdScript
           input={props.params}
-          load={async ({ slug }) => productSeo(await getProduct(slug), await getStorefrontSeoSite()).jsonLd}
+          load={async ({ slug }) => {
+            const product = await getProduct(slug);
+
+            return product && productSeo(product, await getStorefrontSeoSite()).jsonLd;
+          }}
         />
       </Suspense>
       <ProductPage {...props} />

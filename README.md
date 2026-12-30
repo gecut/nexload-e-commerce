@@ -1,6 +1,6 @@
 # Nexload Commerce Kit
 
-Neutral Persian/RTL shop template. To start a shop from it, follow [NEW-SHOP.md](docs/operations/NEW-SHOP.md). pnpm 10 + Turborepo workspace, built on the `@nexload-sdk/*` packages.
+Neutral Persian/RTL shop template. It is not a shop: a shop is a copy of it with its own remote, made with [NEW-SHOP.md](docs/operations/NEW-SHOP.md). What every shop needs belongs here, what one shop needs in its copy. pnpm 10 + Turborepo workspace, built on the `@nexload-sdk/*` packages.
 
 ```text
 apps/web -> apps/api -> apps/cms -> PostgreSQL
@@ -22,7 +22,7 @@ apps/* -> packages/contracts -> packages/schema
 
 - `apps/cms` is the only Payload/PostgreSQL runtime. It owns access, transactions, snapshots, state transitions, database constraints, and the durable outbox.
 - `apps/api` is the public Bun/oRPC BFF. It owns sessions, CORS, abuse protection, SMS sending, and payment providers.
-- `apps/web` is the Next.js storefront. It owns Persian RTL presentation, URL state, interaction, and Cache Components policy.
+- `apps/web` is the Next.js storefront. It owns Persian RTL presentation, URL state, interaction, and the stored pages: complete on the server, filled by a warm-up, cleared by tags of the CMS ([how](docs/architecture/STOREFRONT-PERFORMANCE.md)).
 - `packages/schema` owns canonical project data fields through `defineEntity`.
 - `packages/contracts` owns browser/API and service/CMS communication contracts.
 - `packages/observability` owns shared logging and tracing primitives.
@@ -68,7 +68,7 @@ pnpm --filter api dev
 pnpm --filter web dev
 ```
 
-Copy each app’s `.env.example` into the deployment environment. PostgreSQL must start empty: the migrations are one baseline. `seed` fills a demo shop and needs `CMS_SEED_ADMIN_PASSWORD`; the levels `essential` and `catalog` are for a real shop ([release runbook](docs/operations/V2-RELEASE.md)).
+For work on your machine copy the `.env.example` of each app to `.env`; the one in the root is for the server ([new shop](docs/operations/NEW-SHOP.md)). Node 24 and Bun 1.4 are needed. PostgreSQL must start empty: the migrations are one baseline. `seed` fills a demo shop and needs `CMS_SEED_ADMIN_PASSWORD`; the levels `essential` and `catalog` are for a real shop ([release runbook](docs/operations/V2-RELEASE.md)).
 
 ## Verification
 
@@ -88,13 +88,13 @@ pnpm brand:check
 pnpm build:ci
 ```
 
-Tests: run `bun test` inside `apps/api`, `apps/cms`, `apps/web`, `packages/schema`, `packages/contracts` or `packages/observability`. The CMS integration tests need a disposable PostgreSQL database in both `DATABASE_URL` and `TEST_DATABASE_URL`; without `TEST_DATABASE_URL` they are skipped. CI runs all suites with a database.
+Tests: run `bun test` inside `apps/api`, `apps/cms`, `apps/web`, `packages/schema`, `packages/contracts` or `packages/observability`. The CMS integration tests need a disposable PostgreSQL database in both `DATABASE_URL` and `TEST_DATABASE_URL`; without `TEST_DATABASE_URL` they are skipped. CI runs all suites with a database, and the regression tests of the storefront against the whole running shop ([how](docs/architecture/STOREFRONT-PERFORMANCE.md#prove-that-a-change-did-not-slow-the-storefront)).
 
 ## Documentation
 
 - Agent contract: [AGENTS.md](AGENTS.md)
-- Architecture: [knowledge base](docs/architecture/PROJECT-KNOWLEDGE-BASE.md), [service boundaries](docs/architecture/SERVICE-BOUNDARIES.md), [SDK adoption](docs/architecture/NEXLOAD-SDK-ADOPTION.md), [coding standards](docs/architecture/CODING-STANDARDS.md), [currency and pricing](docs/architecture/CURRENCY-AND-PRICING.md), [schema exceptions](docs/architecture/PAYLOAD-SCHEMA-EXCEPTIONS.md), [image guidelines](docs/architecture/IMAGE-GUIDELINES.md), [admin panel](docs/architecture/ADMIN-PANEL.md)
+- Next work: [roadmap](docs/ROADMAP.md)
+- Architecture: [knowledge base](docs/architecture/PROJECT-KNOWLEDGE-BASE.md), [service boundaries](docs/architecture/SERVICE-BOUNDARIES.md), [storefront performance](docs/architecture/STOREFRONT-PERFORMANCE.md), [storefront features and look](docs/architecture/STOREFRONT-FEATURES.md), [SDK adoption](docs/architecture/NEXLOAD-SDK-ADOPTION.md), [coding standards](docs/architecture/CODING-STANDARDS.md), [currency and pricing](docs/architecture/CURRENCY-AND-PRICING.md), [schema exceptions](docs/architecture/PAYLOAD-SCHEMA-EXCEPTIONS.md), [image guidelines](docs/architecture/IMAGE-GUIDELINES.md), [admin panel](docs/architecture/ADMIN-PANEL.md)
 - Design: [design system](docs/design/DESIGN-SYSTEM.md), [design skills and owner rules](docs/design/DESIGN-SKILLS.md)
 - Operations: [new shop](docs/operations/NEW-SHOP.md), [release](docs/operations/V2-RELEASE.md), [SMS](docs/operations/SMS.md), [payments](docs/operations/PAYMENTS.md), [search](docs/operations/meilisearch.md), [health and invalidation](docs/operations/HEALTH-AND-INVALIDATION.md), [MizbanCloud cache](docs/operations/MIZBANCLOUD-CACHE.md), [statistics](docs/operations/ANALYTICS.md)
-- Migration: [reference-kit cutover](docs/migration/REFERENCE-KIT-CUTOVER.md)
-- Plans and specs: `docs/superpowers/plans/`, `docs/superpowers/specs/`
+- History, not current rules: `docs/superpowers`, `docs/product`, `docs/migration`, `output`

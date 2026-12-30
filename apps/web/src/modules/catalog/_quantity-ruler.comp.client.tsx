@@ -5,7 +5,7 @@ import { SelectionIndicator } from "react-aria-components";
 
 import { formatNumber } from "@/shared/lib";
 
-import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./_context.hook.client";
+import { useCatalogQuantity } from "./listing.feature.client";
 
 /**
  * «قیمت‌ها را برای خرید چند عدد ببینم؟»: a segmented control from a single unit to the deepest
@@ -17,13 +17,9 @@ import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./_context
  * in globals.css.
  */
 export function CatalogQuantityRuler() {
-  const { quantityOptions } = useCatalogData();
-  const { filters } = useCatalogStatus();
-  const { commit } = useCatalogCommands();
+  const { choose, stops } = useCatalogQuantity();
 
-  if (quantityOptions.length === 0) return null;
-  const stops = [{ quantity: 1, savingPercent: 0 }, ...quantityOptions];
-  const current = stops.findLast((stop) => stop.quantity <= filters.qty)?.quantity ?? 1;
+  if (stops.length === 0) return null;
 
   return (
     <div className="w-full lg:w-104">
@@ -35,13 +31,13 @@ export function CatalogQuantityRuler() {
         className="quantity-ruler"
         disallowEmptySelection
         fullWidth
-        // While an update is pending, commit ignores the press and the controlled keys keep the old stop.
+        // While an update is pending, `choose` ignores the press and the controlled keys keep the old stop.
         onSelectionChange={(keys) => {
           const [key] = keys;
 
-          if (key !== undefined) commit({ type: "quantity", quantity: Number(key) });
+          if (key !== undefined) choose(Number(key));
         }}
-        selectedKeys={[String(current)]}
+        selectedKeys={stops.filter((stop) => stop.isCurrent).map((stop) => String(stop.quantity))}
         selectionMode="single"
       >
         {stops.map((stop) => (

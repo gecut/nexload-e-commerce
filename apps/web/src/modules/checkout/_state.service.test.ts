@@ -7,6 +7,8 @@ import { type CheckoutClient, resolveCheckoutState } from "./_state.service";
 
 function fakeClient(options: {
   items: unknown[];
+  /** The newest first; without them the shop does not answer. */
+  orders?: { id: number; status: string }[];
   preview: {
     addresses: Array<{ id: number }>;
     selectedAddressId: number | null;
@@ -24,6 +26,7 @@ function fakeClient(options: {
         return Promise.resolve(options.preview);
       },
     },
+    orders: { list: () => (options.orders ? Promise.resolve({ items: options.orders }) : Promise.reject(new TypeError("fetch failed"))) },
   } as unknown as CheckoutClient;
 
   return { cart, client, previews };
@@ -43,6 +46,7 @@ test("resolveCheckoutState makes one preview call and keeps the server's selecti
     preview,
     previewFailure: null,
     shippingMethodId: "9",
+    waitingOrderId: null,
   });
 });
 
@@ -52,7 +56,7 @@ test("resolveCheckoutState makes no preview for an empty cart", async () => {
 
   const state = await resolveCheckoutState(client);
 
-  assert.deepEqual(state, { addressId: "", addresses: [], cart, preview: null, previewFailure: null, shippingMethodId: "" });
+  assert.deepEqual(state, { addressId: "", addresses: [], cart, preview: null, previewFailure: null, shippingMethodId: "", waitingOrderId: null });
   assert.equal(previews.length, 0);
 });
 
@@ -93,6 +97,7 @@ test("a conflicting first preview keeps the cart and answers the readable confli
     preview: null,
     previewFailure: { kind: "conflict", message: "درخواست با وضعیت فعلی سازگار نیست." },
     shippingMethodId: "",
+    waitingOrderId: null,
   });
 });
 
@@ -110,4 +115,12 @@ test("an undefined preview error still rejects", async () => {
   const { client } = rejectingClient(new TypeError("fetch failed"));
 
   await assert.rejects(resolveCheckoutState(client), TypeError);
+});
+
+test("an empty cart leads to the order that still waits for its payment: the cart may have become that order", async () => {
+  const preview = { addresses: [], selectedAddressId: null, selectedShippingMethodId: null };
+  const read = (orders: { id: number; status: string }[]) => resolveCheckoutState(fakeClient({ items: [], orders, preview }).client);
+
+  assert.equal((await read([{ id: 9, status: "cancelled" }, { id: 8, status: "pending-payment" }, { id: 7, status: "paid" }])).waitingOrderId, 8);
+  assert.equal((await read([{ id: 7, status: "paid" }])).waitingOrderId, null);
 });

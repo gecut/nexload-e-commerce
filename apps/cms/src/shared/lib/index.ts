@@ -58,6 +58,7 @@ export {
 } from "./private-files.service";
 export { quietFileFields } from "./quiet-file-fields.util";
 export { relationId } from "./relation-id.util";
+export { rejectReservedSlugs } from "./reserved-slug.util";
 export { configureRichTextEditor, createShopEditor } from "./rich-text-editor.util";
 export { type StaffActor, staffActor } from "./staff-actor.util";
 export { formatStaffNumber } from "./staff-format.util";

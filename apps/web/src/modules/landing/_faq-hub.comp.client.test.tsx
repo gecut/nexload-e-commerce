@@ -4,7 +4,7 @@ import test from "node:test";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { ContactChannel } from "@/modules/contact-channels";
+import { channelsWithIcons, type ContactChannel } from "@/modules/contact-channels";
 
 import { FaqHub } from "./_faq-hub.comp.client";
 
@@ -26,9 +26,11 @@ const phone: ContactChannel = {
 };
 
 function render(support: ContactChannel | null) {
+  const [channel = null] = channelsWithIcons(support ? [support] : []);
+
   return renderToStaticMarkup(
     <AppRouterContext.Provider value={router}>
-      <FaqHub faqs={[]} supportChannel={support} />
+      <FaqHub faqs={[]} supportChannel={channel} />
     </AppRouterContext.Provider>,
   );
 }

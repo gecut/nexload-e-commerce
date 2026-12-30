@@ -2,9 +2,8 @@
 
 import { Button } from "@heroui/react";
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
-import { browserApi, readableApiError } from "@/shared/lib/client";
 import {
   EmptyState,
   LinkButton,
@@ -16,43 +15,22 @@ import {
 import type { WishlistProduct } from "./profile.types";
 
 import { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
+import { useAccountWishlist } from "./wishlist.feature.client";
 
 export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
-  const [products, setProducts] = useState(initial);
+  const { clearNotice, isPending, notice, products, remove } = useAccountWishlist(initial);
   const [deletingProduct, setDeletingProduct] =
     useState<WishlistProduct | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
-  const refresh = useCallback(async () => {
-    try {
-      setProducts(await browserApi.wishlist.list({}));
-      setMessage(null);
-    } catch (error) {
-      setMessage(readableApiError(error));
-    }
-  }, []);
 
   async function removeProduct() {
-    if (!deletingProduct) return;
-    setPending(true);
-    setMessage(null);
-    try {
-      await browserApi.wishlist.toggle({ productId: deletingProduct.id });
-      setDeletingProduct(null);
-      await refresh();
-    } catch (error) {
-      setMessage(readableApiError(error));
-    } finally {
-      setPending(false);
-    }
+    if (deletingProduct && (await remove(deletingProduct.id))) setDeletingProduct(null);
   }
 
   return (
     <div className="space-y-6">
       <PageHeader className="pb-2" title="علاقه‌مندی‌ها" />
 
-      {message ? <StatusMessage tone="danger">{message}</StatusMessage> : null}
+      {notice ? <StatusMessage tone={notice.tone}>{notice.text}</StatusMessage> : null}
 
       {products.length > 0 ? (
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -60,8 +38,11 @@ export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
             <li key={String(product.id)} className="flex flex-col gap-2">
               <ProductCard product={product} />
               <Button
-                isDisabled={pending}
-                onPress={() => setDeletingProduct(product)}
+                isPending={isPending}
+                onPress={() => {
+                  setDeletingProduct(product);
+                  clearNotice();
+                }}
                 size="sm"
                 variant="danger"
               >
@@ -86,8 +67,9 @@ export function WishlistPage({ initial }: { initial: WishlistProduct[] }) {
       <ConfirmActionDialog
         actionLabel="حذف از فهرست"
         description="این محصول از علاقه‌مندی‌های شما حذف می‌شود."
+        error={notice?.tone === "danger" ? notice.text : null}
         isOpen={deletingProduct !== null}
-        isPending={pending}
+        isPending={isPending}
         onConfirm={removeProduct}
         onOpenChange={(open) => {
           if (!open) setDeletingProduct(null);

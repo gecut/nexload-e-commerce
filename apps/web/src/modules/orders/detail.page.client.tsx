@@ -5,13 +5,10 @@ import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Printer } from "@solar-icons/react-perf/category/devices/Linear";
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
-
-import type { StatusMessageState } from "@/shared/ui";
+import { useState } from "react";
 
 import { AccountSurface } from "@/modules/account";
 import { formatDate, formatMobile } from "@/shared/lib";
-import { browserApi, readableApiError } from "@/shared/lib/client";
 import {
   CodeText,
   LinkButton,
@@ -21,17 +18,18 @@ import {
 } from "@/shared/ui";
 
 import type { OrderDetail, ReturnOptions } from "./_api.types";
+import type { OrderPaymentNote } from "./_payment-note.util";
 
 import { OrderBreakdown } from "./_breakdown.comp";
 import { OrderCancelDialog } from "./_cancel-dialog.comp.client";
 import { OrderItems } from "./_items.comp";
 import { OrderPayAction } from "./_pay-action.comp";
-import { orderPaymentNote } from "./_payment-note.util";
 import { RefundDestinationForm } from "./_refund-destination-form.comp.client";
 import { RefundDestinationSaved } from "./_refund-destination-saved.comp.client";
 import { RefundList } from "./_refund-list.comp";
 import { OrderReturnsSection } from "./_returns-section.comp.client";
 import { OrderShipment } from "./_shipment.comp";
+import { useOrderDetail } from "./detail.feature.client";
 import { OrderStatusChip } from "./status-chip.comp";
 
 export type OrderDetailPageProps = {
@@ -43,60 +41,11 @@ export function OrderDetailPage({
   initial,
   returnOptions,
 }: OrderDetailPageProps) {
-  const [order, setOrder] = useState(initial);
-  const orderId = initial.id;
-  const [message, setMessage] = useState<StatusMessageState | null>(null);
-  const [paymentError, setPaymentError] = useState<null | string>(null);
-  const [reason, setReason] = useState("");
-  const [pending, setPending] = useState(false);
+  const { can, cancel, isPending, notice, order, pay, refresh, refundDestination } = useOrderDetail(initial);
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [refundDestinationSaved, setRefundDestinationSaved] = useState(false);
-  const paymentKey = useRef<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    try {
-      setOrder(await browserApi.orders.detail({ orderId }));
-      setMessage(null);
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    }
-  }, [orderId]);
-
-  async function pay() {
-    setPending(true);
-    setMessage(null);
-    setPaymentError(null);
-    try {
-      paymentKey.current ??= crypto.randomUUID();
-      const attempt = await browserApi.payments.createAttempt({
-        idempotencyKey: paymentKey.current,
-        orderId: order.id,
-      });
-      window.location.assign(attempt.redirectUrl);
-    } catch (error) {
-      setPaymentError(readableApiError(error));
-      setPending(false);
-    }
-  }
-
-  async function cancel() {
-    setPending(true);
-    setMessage(null);
-    setPaymentError(null);
-    try {
-      await browserApi.orders.cancel({ orderId: order.id, reason });
-      setReason("");
-      setCancelOpen(false);
-      await refresh();
-      setMessage({
-        text: "سفارش لغو شد و موجودی اقلام بازگردانده شد.",
-        tone: "success",
-      });
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setPending(false);
-    }
+  async function confirmCancel() {
+    if (await cancel.run()) setCancelOpen(false);
   }
 
   return (
@@ -136,16 +85,15 @@ export function OrderDetailPage({
               <OrderBreakdown order={order} />
             </Card.Content>
             <Card.Footer className="flex-col items-stretch gap-4">
-              {order.availableActions.includes("pay") ? (
+              {can.pay ? (
                 <OrderPayAction
-                  error={paymentError}
-                  isPending={pending}
-                  onPay={() => void pay()}
+                  error={pay.error}
+                  isPending={isPending}
+                  onPay={() => void pay.run()}
                 />
-              ) : (
-                <OrderPaymentNoteLine status={order.status} />
-              )}
-              {order.paidAt === null ? null : (
+              ) : null}
+              {pay.note ? <OrderPaymentNoteLine note={pay.note} /> : null}
+              {can.openReceipt ? (
                 <LinkButton
                   className="w-full"
                   href={`/profile/orders/${order.id}/receipt`}
@@ -154,22 +102,19 @@ export function OrderDetailPage({
                   <Printer aria-hidden="true" className="size-5" />
                   چاپ فاکتور
                 </LinkButton>
-              )}
+              ) : null}
             </Card.Footer>
           </AccountSurface>
           <OrderShipment order={order} />
           <RefundList refunds={order.refunds} />
-          {order.availableActions.includes("submit-refund-destination") ? (
+          {can.submitRefundDestination ? (
             <RefundDestinationForm
-              onSubmitted={async () => {
-                setRefundDestinationSaved(true);
-                await refresh();
-              }}
+              onSubmitted={refundDestination.saved}
               orderId={order.id}
               refunds={order.refunds}
             />
-          ) : refundDestinationSaved ? (
-            <RefundDestinationSaved />
+          ) : refundDestination.confirmation ? (
+            <RefundDestinationSaved {...refundDestination.confirmation} />
           ) : null}
           <AccountSurface>
             <Card.Header>
@@ -187,10 +132,13 @@ export function OrderDetailPage({
               </p>
             </Card.Content>
           </AccountSurface>
-          {order.availableActions.includes("cancel") ? (
+          {can.cancel ? (
             <Button
               className="w-full"
-              onPress={() => setCancelOpen(true)}
+              onPress={() => {
+                cancel.start();
+                setCancelOpen(true);
+              }}
               variant="danger"
             >
               لغو سفارش
@@ -198,24 +146,26 @@ export function OrderDetailPage({
           ) : null}
         </aside>
       </div>
-      {message ? (
-        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
+      {notice ? (
+        <StatusMessage tone={notice.tone}>{notice.text}</StatusMessage>
       ) : null}
       <OrderCancelDialog
+        canConfirm={cancel.canRun}
+        error={cancel.error}
+        explanation={cancel.explanation}
         isOpen={cancelOpen}
-        isPending={pending}
-        onConfirm={cancel}
+        isPending={isPending}
+        onConfirm={confirmCancel}
         onOpenChange={setCancelOpen}
-        onReasonChange={setReason}
-        reason={reason}
+        onReasonChange={cancel.setReason}
+        reason={cancel.reason}
+        refusal={cancel.refusal}
       />
     </div>
   );
 }
 
-function OrderPaymentNoteLine({ status }: { status: OrderDetail["status"] }) {
-  const note = orderPaymentNote(status);
-
+function OrderPaymentNoteLine({ note }: { note: OrderPaymentNote }) {
   return (
     <div className="type-caption text-muted flex items-center gap-2">
       {note.paid ? (

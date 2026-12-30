@@ -7,7 +7,7 @@ import type { PricedCard } from "@/shared/lib/client";
 import { CardPrice, CdnImage, type MediaLike } from "@/shared/ui";
 
 import { highlightParts } from "./_highlight.util";
-import { optionClassName } from "./_option.constants";
+import { optionClassName } from "./_option-look.constants";
 
 export type SearchResultProduct = PricedCard & {
   id: number | string;

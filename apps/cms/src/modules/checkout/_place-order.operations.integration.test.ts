@@ -305,10 +305,33 @@ if (!payload) {
     assert.deepEqual([item.unitPrice, item.lineTotal], [70_000, 140_000]);
 
     const sameKey = await placeOrder(payload, input, END);
-    // The cart became this order, so another key answers it too, whatever total it names.
-    const otherKey = await placeOrder(payload, { ...input, expectedTotal: 1, idempotencyKey: randomUUID(), }, END);
+    // The cart became this order, so another key for the same choices answers it too.
+    const otherKey = await placeOrder(payload, { ...input, idempotencyKey: randomUUID(), }, END);
 
     assert.deepEqual([sameKey.id, otherKey.id], [placed.id, placed.id]);
+    assert.equal((await ordersOf(customer)).length, 1);
+  });
+
+  test("a cart that became an order answers no other choice with it: the customer would pay for what they did not confirm", async () => {
+    const { address, customer, shipping, } = await checkoutFixture(payload);
+    const otherAddress = await createFixtureAddress(payload, customer);
+    const otherShipping = await createFixtureShippingMethod(payload);
+    const input = { addressId: address.id, customer, shippingMethodId: shipping.id, };
+
+    await database.update({
+      collection: "addresses",
+      data: { addressLine: "خیابان دیگر", },
+      id: otherAddress.id,
+      overrideAccess: true,
+    });
+    const placed = await placeOrder(payload, { ...input, idempotencyKey: randomUUID(), });
+    const again = (change: Partial<PlaceOrderInput>) => placeOrder(payload, { ...input, ...change, idempotencyKey: randomUUID(), });
+    const refused = { code: "CONFLICT", status: 409, };
+
+    await assert.rejects(again({ addressId: otherAddress.id, }), refused);
+    await assert.rejects(again({ shippingMethodId: otherShipping.id, }), refused);
+    await assert.rejects(again({ expectedTotal: FULL_TOTAL - 1, }), refused);
+    assert.equal((await again({})).id, placed.id);
     assert.equal((await ordersOf(customer)).length, 1);
   });
 }

@@ -1,99 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 
-import type { StatusMessageState } from "@/shared/ui";
-
-import { browserApi, readableApiError } from "@/shared/lib/client";
 import {
   FormField,
   FormInput,
   FormTextArea,
   StatusMessage,
   SubmitButton,
+  submitWithFocus,
 } from "@/shared/ui";
-import {
-  MOBILE_ERROR_MESSAGES_FA,
-  validateIranMobile,
-} from "@nexload-sdk/persian/mobile";
 
-const initialForm = {
-  businessName: "",
-  city: "",
-  email: "",
-  fullName: "",
-  message: "",
-  monthlyCapacity: "",
-  phone: "",
-  productCategories: "",
-  website: "",
-};
+import { inquiryBounds } from "./_bounds.constants";
+import { useInquirySupplierForm } from "./supplier-form.feature.client";
 
 export function SupplierForm() {
-  const [form, setForm] = useState(initialForm);
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<StatusMessageState | null>(null);
-  const [phoneError, setPhoneError] = useState<string | null>(null);
-
-  function update(key: keyof typeof form, value: string) {
-    setForm((current) => ({ ...current, [key]: value }));
-  }
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setMessage(null);
-
-    // The SDK's mobile rule (Persian digits, +98, 0098 and 9xxxxxxxxx are accepted).
-    const mobile = validateIranMobile(form.phone);
-
-    if (!mobile.ok) {
-      setPhoneError(MOBILE_ERROR_MESSAGES_FA[mobile.reason]);
-
-      return;
-    }
-
-    setPhoneError(null);
-    setPending(true);
-    try {
-      await browserApi.inquiries.submitSupplierApplication({
-        ...form,
-        phone: mobile.value,
-      });
-      setForm(initialForm);
-      setMessage({
-        text: "درخواست همکاری شما ثبت شد. نتیجه بررسی از طریق اطلاعات تماس اعلام می‌شود.",
-        tone: "success",
-      });
-    } catch (error) {
-      setMessage({ text: readableApiError(error), tone: "danger" });
-    } finally {
-      setPending(false);
-    }
-  }
+  const form = useRef<HTMLFormElement>(null);
+  const { errors, isPending, notice, set, submit, values } = useInquirySupplierForm();
 
   return (
     <form
+      ref={form}
       className="form-card rounded-surface bg-surface-secondary md:p-block grid gap-4 p-5 md:grid-cols-2"
-      onSubmit={(event) => void submit(event)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        submitWithFocus(form.current, submit);
+      }}
     >
-      <FormField isRequired label="نام و نام خانوادگی">
+      <FormField error={errors.fullName} isRequired label="نام و نام خانوادگی">
         <FormInput
           autoComplete="name"
-          maxLength={160}
-          onChange={(event) => update("fullName", event.target.value)}
-          value={form.fullName}
+          maxLength={inquiryBounds.fullName.maxLength}
+          onChange={(event) => set("fullName", event.target.value)}
+          value={values.fullName}
         />
       </FormField>
-      <FormField isRequired label="نام مجموعه یا کارگاه">
+      <FormField error={errors.businessName} isRequired label="نام مجموعه یا کارگاه">
         <FormInput
-          maxLength={180}
-          minLength={2}
-          onChange={(event) => update("businessName", event.target.value)}
-          value={form.businessName}
+          maxLength={inquiryBounds.businessName.maxLength}
+          minLength={inquiryBounds.businessName.minLength}
+          onChange={(event) => set("businessName", event.target.value)}
+          value={values.businessName}
         />
       </FormField>
       <FormField
-        error={phoneError ?? undefined}
+        error={errors.phone}
         isRequired
         label="شماره موبایل"
       >
@@ -101,77 +52,74 @@ export function SupplierForm() {
           autoComplete="tel"
           dir="ltr"
           inputMode="tel"
-          onChange={(event) => {
-            setPhoneError(null);
-            update("phone", event.target.value);
-          }}
+          onChange={(event) => set("phone", event.target.value)}
           placeholder="09123456789"
-          value={form.phone}
+          value={values.phone}
         />
       </FormField>
-      <FormField isRequired label="شهر">
+      <FormField error={errors.city} isRequired label="شهر">
         <FormInput
-          maxLength={120}
-          minLength={2}
-          onChange={(event) => update("city", event.target.value)}
-          value={form.city}
+          maxLength={inquiryBounds.city.maxLength}
+          minLength={inquiryBounds.city.minLength}
+          onChange={(event) => set("city", event.target.value)}
+          value={values.city}
         />
       </FormField>
-      <FormField label="ایمیل (اختیاری)">
+      <FormField error={errors.email} label="ایمیل (اختیاری)">
         <FormInput
           autoComplete="email"
           dir="ltr"
-          maxLength={320}
-          onChange={(event) => update("email", event.target.value)}
+          maxLength={inquiryBounds.email.maxLength}
+          onChange={(event) => set("email", event.target.value)}
           type="email"
-          value={form.email}
+          value={values.email}
         />
       </FormField>
-      <FormField label="وب‌سایت (اختیاری)">
+      <FormField error={errors.website} label="وب‌سایت (اختیاری)">
         <FormInput
           dir="ltr"
-          maxLength={500}
-          onChange={(event) => update("website", event.target.value)}
+          maxLength={inquiryBounds.website.maxLength}
+          onChange={(event) => set("website", event.target.value)}
           placeholder="https://example.com"
           type="url"
-          value={form.website}
+          value={values.website}
         />
       </FormField>
-      <FormField isRequired label="گروه محصولات قابل تأمین">
+      <FormField error={errors.productCategories} isRequired label="گروه محصولات قابل تأمین">
         <FormTextArea
           className="min-h-28"
-          maxLength={1000}
-          minLength={2}
-          onChange={(event) => update("productCategories", event.target.value)}
-          value={form.productCategories}
+          maxLength={inquiryBounds.productCategories.maxLength}
+          minLength={inquiryBounds.productCategories.minLength}
+          onChange={(event) => set("productCategories", event.target.value)}
+          value={values.productCategories}
         />
       </FormField>
-      <FormField label="ظرفیت تقریبی ماهانه (اختیاری)">
+      <FormField error={errors.monthlyCapacity} label="ظرفیت تقریبی ماهانه (اختیاری)">
         <FormInput
-          maxLength={120}
-          onChange={(event) => update("monthlyCapacity", event.target.value)}
-          value={form.monthlyCapacity}
+          maxLength={inquiryBounds.monthlyCapacity.maxLength}
+          onChange={(event) => set("monthlyCapacity", event.target.value)}
+          value={values.monthlyCapacity}
         />
       </FormField>
-      <FormField className="md:col-span-2" isRequired label="توضیحات همکاری">
+      <FormField className="md:col-span-2" error={errors.message} isRequired label="توضیحات همکاری">
         <FormTextArea
           className="min-h-40"
-          maxLength={4000}
-          minLength={3}
-          onChange={(event) => update("message", event.target.value)}
-          value={form.message}
+          maxLength={inquiryBounds.message.maxLength}
+          minLength={inquiryBounds.message.minLength}
+          onChange={(event) => set("message", event.target.value)}
+          value={values.message}
         />
       </FormField>
       <SubmitButton
         className="md:col-span-2"
-        isPending={pending}
+        isPending={isPending}
         pendingLabel="در حال ارسال…"
       >
         ثبت درخواست همکاری
       </SubmitButton>
-      {message ? (
-        <StatusMessage className="md:col-span-2" tone={message.tone}>
-          {message.text}
+      {notice ? (
+        <StatusMessage className="md:col-span-2" tone={notice.tone}>
+          {notice.text}
         </StatusMessage>
       ) : null}
     </form>

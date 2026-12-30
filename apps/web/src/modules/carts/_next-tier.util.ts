@@ -1,4 +1,4 @@
-import type { CartItemData } from "./_state.service";
+import type { CartItemData } from "./_state.types";
 
 /** The next quantity break of a cart line: how many more units reach it and the discount it gives. */
 export type NextTierHint = {

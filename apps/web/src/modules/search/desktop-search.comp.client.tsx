@@ -3,32 +3,31 @@
 import type { FocusEvent, FormEvent, KeyboardEvent, MouseEvent } from "react";
 
 import { SearchField } from "@heroui/react";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Autocomplete } from "react-aria-components";
 import { match, P } from "ts-pattern";
+
+import { catalogResultsPath } from "@/shared/lib";
 
 import type { SearchCategory } from "./_category-tiles.comp";
 import type { SuggestionState } from "./_suggestions.util";
 
 import { SearchAnnouncement, SearchBody } from "./_body.comp.client";
+import { desktopFieldGroupClassName, desktopFieldIconClassName, desktopFieldInputClassName } from "./_desktop-field-look.constants";
 import {
   closedPanel,
   dismissToField,
   nextPanel,
   type PanelEvent,
 } from "./_panel.util";
-import {
-  addRecentSearch,
-  clearRecentSearches,
-  readRecentSearches,
-} from "./_recent-searches.util";
 import { useSearchShortcut } from "./_shortcut.hook.client";
-import { useSuggestions } from "./_suggestions.hook.client";
 import { isVisible } from "./_visibility.util";
+import { useSearchField } from "./field.feature.client";
 
 export type DesktopSearchProps = {
   categories: readonly SearchCategory[];
+  /** What the visitor did in the plain field before this one was loaded: it goes on with the same text and the focus. */
+  takeOver?: { isFocused: boolean; query: string };
 };
 
 // Mirrors SearchBody: a load that has nothing listed yet still shows the idle body.
@@ -44,17 +43,8 @@ const viewOf = (state: SuggestionState) =>
     )
     .exhaustive();
 
-// Flat, like the account button beside it: a soft fill, no edge and no focus halo, in every state. The
-// fill is the boundary (surface-secondary on the white bar, white over the blue home hero), so
-// focus changes nothing around the field: the caret, the widening and the panel show it. The `!`
-// beats HeroUI's own hover and focus-within rules, which draw the field edge and a 2px halo.
-// Same tone as the account button beside it: surface-secondary on the white bar; over the blue hero
-// a faint glass (white at 10% over a blur), so the field still separates from the ground.
-const groupClassName =
-  "header-search__field pointer-events-auto h-control! w-full rounded-soft border-0! [box-shadow:none]! bg-surface-secondary! group-data-[on-hero=true]/header:bg-white/10! group-data-[on-hero=true]/header:backdrop-blur-md";
-
 /**
- * The desktop header search: a real GET form to `/shop` (it works before hydration and without
+ * The desktop header search: a real GET form to `/shop/results` (it works before hydration and without
  * JavaScript) whose field opens a suggestion panel under it. React Aria's `Autocomplete` gives the
  * field virtual focus over the panel's list, so ↑/↓ move through the rows while typing continues.
  *
@@ -62,23 +52,26 @@ const groupClassName =
  * closes the panel and the second clears the field. The panel only animates when a pointer opened
  * it: `/`, ⌘K, Ctrl+K, Tab and typing open it instantly.
  */
-export function DesktopSearch({ categories }: DesktopSearchProps) {
-  const router = useRouter();
+export function DesktopSearch({ categories, takeOver }: DesktopSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState("");
   const [panel, setPanel] = useState(closedPanel);
-  const [recent, setRecent] = useState<string[]>([]);
-  const state = useSuggestions(query, 6);
+  const { chooseSuggestion, query, recent, setQuery, submit, suggestions: state } = useSearchField({ initialQuery: takeOver?.query, pageSize: 6 });
   const view = viewOf(state);
   const isOpen =
     panel.open &&
-    (view === "results" || recent.length > 0 || categories.length > 0);
+    (view === "results" || recent.terms.length > 0 || categories.length > 0);
 
   // Whether it opens, and with or without motion, is decided in `nextPanel`.
   const send = (event: PanelEvent) => {
-    if (!panel.open) setRecent(readRecentSearches());
+    if (!panel.open) recent.read();
     setPanel((current) => nextPanel(current, event));
   };
+
+  // Once, on the mount that replaces a plain field somebody already stands in.
+  useEffect(() => {
+    if (takeOver?.isFocused) inputRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a later render must never take the focus.
+  }, []);
 
   // A press ends wherever the pointer is released, so a later Tab or shortcut focus is never read as a pointer focus.
   useEffect(() => {
@@ -134,12 +127,8 @@ export function DesktopSearch({ categories }: DesktopSearchProps) {
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    const term = query.trim();
-
-    addRecentSearch(term);
+    submit();
     send({ type: "dismiss" });
-    router.push(term === "" ? "/shop" : `/shop?q=${encodeURIComponent(term)}`);
   };
 
   // Rows and tiles are links: following one closes the panel, and a suggestion also saves the query.
@@ -147,7 +136,7 @@ export function DesktopSearch({ categories }: DesktopSearchProps) {
     const target = event.target as Element;
 
     if (target.closest("a[href]") === null) return;
-    if (target.closest('[role="option"]') !== null) addRecentSearch(query);
+    if (target.closest('[role="option"]') !== null) chooseSuggestion();
 
     send({ type: "leave" });
   };
@@ -157,7 +146,7 @@ export function DesktopSearch({ categories }: DesktopSearchProps) {
     // and anchored to the slot's inline end, so widening is a clip and a shift, never a reflow.
     <div className="header-search h-control relative hidden lg:block">
       <form
-        action="/shop"
+        action={catalogResultsPath}
         className="group/search pointer-events-none absolute inset-y-0 end-0"
         data-instant={panel.instant || undefined}
         method="get"
@@ -180,13 +169,13 @@ export function DesktopSearch({ categories }: DesktopSearchProps) {
             className="w-full"
             name="q"
           >
-            <SearchField.Group className={groupClassName}>
-              <SearchField.SearchIcon className="header-search__shift text-muted group-data-[on-hero=true]/header:text-accent-foreground ms-4 size-5 shrink-0 group-data-[on-hero=true]/header:opacity-80" />
+            <SearchField.Group className={desktopFieldGroupClassName}>
+              <SearchField.SearchIcon className={desktopFieldIconClassName} />
               <SearchField.Input
                 ref={inputRef}
                 aria-expanded={isOpen}
                 aria-keyshortcuts="/ Control+K Meta+K"
-                className="header-search__shift type-body placeholder:text-muted group-data-[on-hero=true]/header:text-accent-foreground group-data-[on-hero=true]/header:placeholder:text-accent-foreground h-full min-w-0 px-3 group-data-[on-hero=true]/header:placeholder:opacity-75"
+                className={desktopFieldInputClassName}
                 onClick={() => send({ type: "pointer-click" })}
                 onFocus={() => send({ type: "focus" })}
                 onPointerDown={() => send({ type: "pointer-down" })}
@@ -208,8 +197,7 @@ export function DesktopSearch({ categories }: DesktopSearchProps) {
               <SearchBody
                 categories={categories}
                 onClearRecent={() => {
-                  clearRecentSearches();
-                  setRecent([]);
+                  recent.clear();
                   inputRef.current?.focus();
                 }}
                 onPickRecent={(term) => {
@@ -217,7 +205,7 @@ export function DesktopSearch({ categories }: DesktopSearchProps) {
                   inputRef.current?.focus();
                 }}
                 query={query}
-                recent={recent}
+                recent={recent.terms}
                 state={state}
                 variant="panel"
               />

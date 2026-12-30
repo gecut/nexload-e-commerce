@@ -1,21 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 
-import type { LegalLink } from "@/modules/content/client";
+import type { LegalLink } from "@/modules/content/features";
 
-import { useVisitEvent } from "@/shared/lib/client";
 import { SectionHeader } from "@/shared/ui";
 
-import type { CheckoutState } from "./_state.service";
+import type { CheckoutState } from "./_state.types";
 
 import { CheckoutAddressOptions } from "./_address-options.comp.client";
 import { CheckoutItemsReview } from "./_items-review.comp";
 import { CheckoutNotice } from "./_notice.comp";
-import { useCheckoutPanelState } from "./_panel-state.hook.client";
-import { CheckoutPaymentSummary } from "./_payment-summary.comp";
+import { CheckoutPaymentSummary } from "./_payment-summary.comp.client";
 import { CheckoutShippingOptions } from "./_shipping-options.comp.client";
+import { useCheckoutPanel } from "./panel.feature.client";
 
 export function CheckoutPanel({
   initial,
@@ -24,46 +23,21 @@ export function CheckoutPanel({
   initial: CheckoutState;
   legalLinks: ReadonlyArray<LegalLink>;
 }) {
-  const {
-    addressId,
-    addresses,
-    appliedDiscountCode,
-    applyDiscount,
-    cart,
-    discountError,
-    discountInput,
-    discountNotice,
-    load,
-    loadFailure,
-    loading,
-    message,
-    payOnce,
-    pending,
-    preview,
-    previewPending,
-    resetCheckoutIntent,
-    setAddressId,
-    setDiscountError,
-    setDiscountInput,
-    setShippingMethodId,
-    shippingMethodId,
-    unpaidOrderId,
-    updatePreview,
-  } = useCheckoutPanelState(initial);
-  // The goods alone: the total with delivery is not known before there is an address.
-  useVisitEvent(
-    cart.items.length === 0
-      ? null
-      : {
-          amount: cart.subtotal,
-          itemCount: cart.items.reduce((count, item) => count + item.quantity, 0),
-          name: "begin-checkout",
-        },
-  );
+  const { address, can, cart, discount, failure, isLoading, isPending, isPreviewPending, notice, pay, preview, reload, shipping, unpaidOrderId, waitingOrderId } =
+    useCheckoutPanel(initial);
 
-  if (loading)
+  if (isLoading)
     return (
       <div className="rounded-surface bg-overlay h-96 motion-safe:animate-pulse" />
+    );
+  if (cart.items.length === 0 && waitingOrderId !== null)
+    return (
+      <CheckoutNotice
+        actionHref={`/profile/orders/${waitingOrderId}`}
+        actionLabel="دیدن سفارش"
+        message="اگر هنوز پرداخت نکرده‌اید، از صفحهٔ سفارش پرداخت کنید."
+        title="سفارش شما ثبت شده است"
+      />
     );
   if (cart.items.length === 0)
     return (
@@ -75,26 +49,26 @@ export function CheckoutPanel({
       />
     );
   // A failed preview carries no addresses, so it is explained before the missing-address notice.
-  if (!preview)
-    return match(loadFailure)
-      .with({ kind: "conflict" }, (failure) => (
+  if (failure)
+    return match(failure)
+      .with({ kind: "conflict" }, ({ message }) => (
         <CheckoutNotice
           actionHref="/cart"
           actionLabel="بازگشت به سبد خرید"
-          message={failure.message}
+          message={message}
           title="پیش‌نمایش سفارش آماده نشد"
         />
       ))
-      .with(P.union(null, { kind: "failed" }), (failure) => (
+      .with({ kind: "failed" }, ({ message }) => (
         <CheckoutNotice
           actionLabel="تلاش دوباره"
-          message={message?.text ?? failure?.message ?? null}
-          onAction={() => void load()}
+          message={message}
+          onAction={() => void reload()}
           title="پیش‌نمایش سفارش آماده نشد"
         />
       ))
       .exhaustive();
-  if (addresses.length === 0)
+  if (address.options.length === 0)
     return (
       <CheckoutNotice
         actionHref="/profile/addresses"
@@ -103,14 +77,6 @@ export function CheckoutPanel({
         title="نشانی تحویل ثبت نشده است"
       />
     );
-  // Zero methods for the chosen address leave this undefined: the shipping section shows why, and
-  // the pay button stays disabled until another address brings a method.
-  const selectedShippingMethod = preview.availableShippingMethods.find(
-    (item) => String(item.id) === shippingMethodId,
-  );
-
-  // The placed order keeps its address, method and code, and its cart is gone, so no new preview can be read.
-  const isOrderPlaced = unpaidOrderId !== null;
 
   return (
     <div className="gap-block grid items-start lg:grid-cols-[1.25fr_.75fr]">
@@ -131,51 +97,37 @@ export function CheckoutPanel({
             title="نشانی تحویل"
           />
           <CheckoutAddressOptions
-            addresses={addresses}
-            isDisabled={isOrderPlaced}
-            onChange={(nextId) => {
-              setAddressId(nextId);
-              resetCheckoutIntent();
-              void updatePreview(nextId, shippingMethodId);
-            }}
-            value={addressId}
+            addresses={address.options}
+            isDisabled={!can.choose}
+            onChange={address.choose}
+            value={address.id}
           />
         </section>
 
         <section className="rounded-surface bg-surface-secondary p-5 md:p-7">
           <SectionHeader step={2} title="روش ارسال" />
           <CheckoutShippingOptions
-            isDisabled={isOrderPlaced}
+            isDisabled={!can.choose}
             methods={preview.availableShippingMethods}
-            onChange={(nextId) => {
-              setShippingMethodId(nextId);
-              resetCheckoutIntent();
-              void updatePreview(addressId, nextId);
-            }}
-            value={shippingMethodId}
+            onChange={shipping.choose}
+            value={shipping.id}
           />
         </section>
 
-        <CheckoutItemsReview cart={cart} isEditable={!isOrderPlaced} />
+        <CheckoutItemsReview cart={cart} isEditable={can.choose} />
       </div>
 
       <CheckoutPaymentSummary
-        appliedDiscountCode={appliedDiscountCode}
-        discountError={discountError}
-        discountInput={discountInput}
-        discountNotice={discountNotice}
+        canChoose={can.choose}
+        canPay={can.pay}
+        discount={discount}
+        isPending={isPending}
+        isPreviewPending={isPreviewPending}
         legalLinks={legalLinks}
-        message={message}
-        onApplyDiscount={applyDiscount}
-        onDiscountInputChange={(value) => {
-          setDiscountInput(value);
-          setDiscountError(undefined);
-        }}
-        onPay={payOnce}
-        pending={pending}
+        message={notice}
+        onPay={pay}
         preview={preview}
-        previewPending={previewPending}
-        selectedShippingMethod={selectedShippingMethod}
+        shippingPaymentMode={shipping.selected?.paymentMode ?? null}
         unpaidOrderId={unpaidOrderId}
       />
     </div>

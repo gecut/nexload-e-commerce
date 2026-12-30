@@ -7,6 +7,7 @@ import type { PagedListFocusTarget } from "./_paged-list-focus-target.util";
 import { createLatestRequest } from "./_latest-request.util";
 import { pagedListFocusTarget } from "./_paged-list-focus-target.util";
 import { readableApiError } from "./api.adapter.client";
+import { isSignedOutError } from "./signed-out-error.util";
 
 export type PagedList<Result> = {
   /**
@@ -16,12 +17,15 @@ export type PagedList<Result> = {
    */
   focusRefFor(target: PagedListFocusTarget): RefCallback<HTMLElement> | undefined
   message: string | null
+  /** The session ended: show the way to the sign-in in place of an error. */
+  needsSignIn: boolean
   page: number
   /** Re-reads the current page and keeps the list on screen while it loads. */
   refresh(): Promise<void>
   /** `null` while another page loads. */
   result: Result | null
-  setMessage(message: string | null): void
+  /** Tells why something else on the page failed, such as marking an item. */
+  showError(error: unknown): void
   /** Clears the list and the message, then loads `page`. */
   showPage(page: number): Promise<void>
 };
@@ -33,7 +37,10 @@ export function usePagedList<Result extends { items: readonly unknown[] }>(
 ): PagedList<Result> {
   const [result, setResult] = useState<Result | null>(initial);
   const [page, setPage] = useState(1);
-  const [message, setMessage] = useState<string | null>(null);
+  // For a refresh whose request began on an earlier page.
+  const openPage = useRef(1);
+  const [failure, setFailure] = useState<null | { message: string; needsSignIn: boolean }>(null);
+  const message = failure?.message ?? null;
   const [latestRequest] = useState(createLatestRequest);
   // Set by a page change, cleared once the target for the new page takes focus.
   const focusPending = useRef(false);
@@ -44,6 +51,8 @@ export function usePagedList<Result extends { items: readonly unknown[] }>(
   }, []);
   const focusTarget = pagedListFocusTarget({ message, result });
 
+  const showError = (error: unknown) => setFailure({ message: readableApiError(error), needsSignIn: isSignedOutError(error) });
+
   async function load(nextPage: number) {
     const isLatest = latestRequest.begin();
 
@@ -52,27 +61,29 @@ export function usePagedList<Result extends { items: readonly unknown[] }>(
 
       if (!isLatest()) return;
       setResult(next);
-      setMessage(null);
+      setFailure(null);
     } catch (error) {
-      if (isLatest()) setMessage(readableApiError(error));
+      if (isLatest()) showError(error);
     }
   }
 
   async function showPage(nextPage: number) {
     focusPending.current = true;
     setResult(null);
-    setMessage(null);
+    setFailure(null);
     setPage(nextPage);
+    openPage.current = nextPage;
     await load(nextPage);
   }
 
   return {
     focusRefFor: (target) => (target === focusTarget ? focusOnAttach : undefined),
     message,
+    needsSignIn: failure?.needsSignIn ?? false,
     page,
-    refresh: () => load(page),
+    refresh: () => load(openPage.current),
     result,
-    setMessage,
+    showError,
     showPage,
   };
 }

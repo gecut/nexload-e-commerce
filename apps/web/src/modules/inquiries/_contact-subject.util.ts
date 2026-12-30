@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-/** Longest subject the inquiry entity accepts. */
-const SUBJECT_MAX_LENGTH = 180;
+import { inquiryBounds } from "./_bounds.constants";
 
-const subjectSchema = z.string().trim().max(SUBJECT_MAX_LENGTH).catch("");
+const subjectSchema = z.string().trim().max(inquiryBounds.subject.maxLength).catch("");
 
 /** The `subject` query value for the contact form: first value only; empty when absent or too long. */
 export function contactSubjectFromSearch(

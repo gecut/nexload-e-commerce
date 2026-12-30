@@ -6,8 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { readableApiError } from "@/shared/lib/client";
 
-import type { OtpSignIn } from "./_otp-sign-in.hook.client";
-import type { PasswordSignIn } from "./_password-sign-in.hook.client";
+import type { OtpSignIn } from "./_otp-sign-in.feature.client";
+import type { PasswordSignIn } from "./_password-sign-in.feature.client";
 
 import { OtpForm } from "./_otp-form.comp.client";
 import { PasswordForm } from "./_password-form.comp.client";
@@ -17,19 +17,20 @@ const SMS_FAILED = "ارسال پیامک ممکن نشد. کمی بعد دوب�
 
 function otpState(overrides: Partial<OtpSignIn> = {}): OtpSignIn {
   return {
+    changeCode: () => undefined,
+    clearNotice: () => undefined,
     code: "",
-    countdown: 120,
-    handleCodeChange: () => undefined,
-    handleEditPhone: () => undefined,
-    handleRequestOtp: async () => undefined,
-    handleResendOtp: async () => undefined,
-    handleVerifyOtp: async () => undefined,
-    isOtpPending: false,
-    otpMessage: null,
-    otpStep: "phone",
+    editPhone: () => undefined,
+    explanation: "کد تأیید به این شماره پیامک می‌شود.",
+    isPending: false,
+    notice: null,
     phone: "",
-    setOtpMessage: () => undefined,
+    requestCode: async () => undefined,
+    resendCode: async () => undefined,
+    secondsLeft: 120,
     setPhone: () => undefined,
+    step: "phone",
+    verify: async () => undefined,
     ...overrides,
   };
 }
@@ -38,14 +39,15 @@ function passwordState(
   overrides: Partial<PasswordSignIn> = {},
 ): PasswordSignIn {
   return {
-    handlePasswordLogin: async () => undefined,
-    isPasswordPending: false,
+    clearNotice: () => undefined,
+    isPending: false,
+    notice: null,
     password: "",
-    passwordMessage: null,
-    passwordPhone: "",
+    phone: "",
+    resetHref: "/auth/reset-password",
     setPassword: () => undefined,
-    setPasswordMessage: () => undefined,
-    setPasswordPhone: () => undefined,
+    setPhone: () => undefined,
+    signIn: async () => undefined,
     ...overrides,
   };
 }
@@ -56,6 +58,8 @@ function submitButton(html: string): string {
 }
 
 const DISABLED = /\sdisabled(="")?[\s/>]/;
+// Takes no press and keeps the focus.
+const PENDING = /aria-disabled="true"/;
 
 test("the auth form sits in one flat two-tone card: the accent brand panel beside the form", () => {
   const html = renderToStaticMarkup(
@@ -102,14 +106,15 @@ test("an invalid phone keeps the primary submit button enabled, so the press exp
   assert.doesNotMatch(button, DISABLED);
 });
 
-test("a pending request renders a disabled primary submit button with its label", () => {
+test("a pending request takes no press, shows its label and keeps the focus on the button", () => {
   const html = renderToStaticMarkup(
-    <OtpForm otp={otpState({ isOtpPending: true, phone: "09123456789" })} />,
+    <OtpForm otp={otpState({ isPending: true, phone: "09123456789" })} />,
   );
   const button = submitButton(html);
 
   assert.match(button, /button--primary/);
-  assert.match(button, DISABLED);
+  assert.match(button, PENDING);
+  assert.doesNotMatch(button, DISABLED);
   assert.match(html, /در حال ارسال کد…/);
 });
 
@@ -139,7 +144,7 @@ test("the OTP form keeps a mounted alert region and shows the SMS failure in it"
   assert.match(empty, /<div role="alert"><\/div>/);
 
   const html = renderToStaticMarkup(
-    <OtpForm otp={otpState({ otpMessage: SMS_FAILED })} />,
+    <OtpForm otp={otpState({ notice: { text: SMS_FAILED, tone: "danger" } })} />,
   );
 
   assert.match(html, new RegExp(`<div role="alert">.*${SMS_FAILED}.*</div>`));
@@ -148,8 +153,7 @@ test("the OTP form keeps a mounted alert region and shows the SMS failure in it"
 test("the password form shows its error in a mounted alert region", () => {
   const html = renderToStaticMarkup(
     <PasswordForm
-      passwordSignIn={passwordState({ passwordMessage: SMS_FAILED })}
-      returnUrl={null}
+      passwordSignIn={passwordState({ notice: { text: SMS_FAILED, tone: "danger" } })}
     />,
   );
 
@@ -159,7 +163,7 @@ test("the password form shows its error in a mounted alert region", () => {
 
 test("the forgot-password link reaches the coarse-pointer control height", () => {
   const html = renderToStaticMarkup(
-    <PasswordForm passwordSignIn={passwordState()} returnUrl={null} />,
+    <PasswordForm passwordSignIn={passwordState()} />,
   );
   const link =
     /<a class="([^"]*)" href="\/auth\/reset-password"/.exec(html)?.[1] ?? "";
@@ -172,9 +176,9 @@ test("the code step counts down in Persian digits and offers no resend until it 
   const html = renderToStaticMarkup(
     <OtpForm
       otp={otpState({
-        countdown: 119,
-        otpStep: "verify",
         phone: "09121234567",
+        secondsLeft: 119,
+        step: "code",
       })}
     />,
   );
@@ -187,7 +191,7 @@ test("the code step counts down in Persian digits and offers no resend until it 
 test("the code step offers the resend once the countdown ends", () => {
   const html = renderToStaticMarkup(
     <OtpForm
-      otp={otpState({ countdown: 0, otpStep: "verify", phone: "09121234567" })}
+      otp={otpState({ phone: "09121234567", secondsLeft: 0, step: "code" })}
     />,
   );
 

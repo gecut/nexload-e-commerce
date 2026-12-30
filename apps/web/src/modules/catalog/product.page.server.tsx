@@ -5,7 +5,6 @@ import { Fragment, Suspense } from "react";
 import { getSiteChrome } from "@/modules/content/server";
 import { ProductReviews } from "@/modules/reviews";
 import { loadProductReviews } from "@/modules/reviews/server";
-import { logWebWarn } from "@/shared/lib/server";
 import { Breadcrumbs } from "@/shared/ui";
 
 import { ProductView } from "./_product-view.comp.client";
@@ -20,45 +19,23 @@ type ProductPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-/** Up to four other products of the category; on failure the page renders without them, so the failure is logged here. */
-async function loadRelatedProducts(
-  categorySlug: string,
-  productId: number | string,
-) {
-  const startedAt = performance.now();
+/** Up to four other products of the category. */
+async function relatedProducts(categorySlug: string, productId: number | string) {
+  const { items } = await getCatalog({ category: categorySlug, page: 1, pageSize: 5 });
 
-  try {
-    const result = await getCatalog({
-      category: categorySlug,
-      page: 1,
-      pageSize: 5,
-    });
-
-    return result.items.filter((item) => item.id !== productId).slice(0, 4);
-  } catch (error) {
-    logWebWarn(
-      {
-        component: "shop",
-        durationMs: Math.round(performance.now() - startedAt),
-        event: "shop.related_products.failed",
-        productId,
-      },
-      error,
-      "Related products unavailable; rendering without them",
-    );
-
-    return [];
-  }
+  return items.filter((item) => item.id !== productId).slice(0, 4);
 }
 
+// The whole page is stored, so no read here is caught: when one fails, the render fails, and Next.js keeps the last good
+// page. A caught failure would store a page without its reviews or its related products over the good one.
 async function ProductContent({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = await getProduct(slug).catch(() => null);
+  const product = await getProduct(slug);
 
   if (!product) notFound();
   const category = product.categories[0];
   const [related, reviews, chrome] = await Promise.all([
-    category ? loadRelatedProducts(category.slug, product.id) : [],
+    category ? relatedProducts(category.slug, product.id) : [],
     loadProductReviews(product.id, 1),
     getSiteChrome(),
   ]);

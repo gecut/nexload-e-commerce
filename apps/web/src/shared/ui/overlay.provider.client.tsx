@@ -1,17 +1,20 @@
 "use client";
 
-import { useEventListener } from "@reactuses/core/useEventListener";
 import { usePathname } from "next/navigation";
 import {
   createContext,
   type ReactNode,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+
+import { useAfterLoad } from "@/shared/lib/client";
 
 export type OverlayId =
   | "mobile-menu"
@@ -25,6 +28,9 @@ export type CloseOverlayOptions = {
   isNavigating?: boolean;
 };
 
+/** The part of the Navigation API that tells the direction of a step. Without it every step counts as one back. */
+type NavigationHistory = EventTarget & { currentEntry: { index: number } | null };
+
 type OverlayContextValue = {
   activeOverlay: OverlayId | null;
   closeOverlay: (options?: CloseOverlayOptions) => void;
@@ -32,27 +38,55 @@ type OverlayContextValue = {
   openOverlay: (id: OverlayId) => void;
 };
 
+/** Name, syntax and initial value as in `DrawerPopup` of Base UI, which ignores a property that is registered already. */
+const drawerProperties = [
+  ["--drawer-swipe-movement-x", "<length>", "0px"],
+  ["--drawer-swipe-movement-y", "<length>", "0px"],
+  ["--drawer-snap-point-offset", "<length>", "0px"],
+  ["--drawer-swipe-progress", "<number>", "0"],
+  ["--drawer-swipe-strength", "<number>", "1"],
+] as const;
+
+function registerDrawerProperties(): void {
+  if (!("registerProperty" in CSS)) return;
+  for (const [name, syntax, initialValue] of drawerProperties) {
+    try {
+      CSS.registerProperty({ inherits: false, initialValue, name, syntax });
+    } catch {
+      // Registered already, by an earlier mount or by a drawer that was faster.
+    }
+  }
+}
+
 const OverlayContext = createContext<OverlayContextValue | null>(null);
 
 export type OverlayProviderProps = {
   children: ReactNode;
 };
 
+/** Tells when the address of the page changed. A leaf of its own: `usePathname()` suspends in the shell of an unknown address. */
+function NavigationWatch({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname();
+  const previous = useRef(pathname);
+
+  // Before the paint, so the next page never shows under an overlay of the page before.
+  useLayoutEffect(() => {
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    onNavigate();
+  }, [onNavigate, pathname]);
+
+  return null;
+}
+
 export function OverlayProvider({ children }: OverlayProviderProps) {
   const [activeOverlay, setActiveOverlay] = useState<OverlayId | null>(null);
-  const pathname = usePathname();
-  const [prevPathname, setPrevPathname] = useState(pathname);
   const historyPushedRef = useRef(false);
 
-  // Close any open overlay when the route path changes
-  if (pathname !== prevPathname) {
-    setPrevPathname(pathname);
-    setActiveOverlay(null);
-  }
-
-  useEffect(() => {
+  const closeAfterNavigation = useCallback(() => {
     historyPushedRef.current = false;
-  }, [pathname]);
+    setActiveOverlay(null);
+  }, []);
 
   const closeOverlay = useCallback((options?: CloseOverlayOptions) => {
     setActiveOverlay((current) => {
@@ -90,27 +124,64 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
     [activeOverlay],
   );
 
-  // Handle browser back gesture / button to close the overlay without leaving the page
-  const handlePopState = useCallback(() => {
-    if (activeOverlay) {
+  // An open overlay has an entry of its own in the history, and a navigation out of it leaves that entry behind. A visitor
+  // who comes back would stand on it, on the page under the overlay, and need a second press. So nobody stops there.
+  useEffect(() => {
+    const { navigation } = window as { navigation?: NavigationHistory };
+    const steps = { before: 0, now: navigation?.currentEntry?.index ?? 0 };
+    const remember = () => {
+      const index = navigation?.currentEntry?.index ?? 0;
+
+      if (index === steps.now) return;
+      steps.before = steps.now;
+      steps.now = index;
+    };
+    const skipLeftOverlay = (event: PopStateEvent) => {
+      // Browsers do not agree which of the two events comes first.
+      remember();
+      if (historyPushedRef.current || !(event.state as { overlayActive?: boolean } | null)?.overlayActive) return;
+      if (steps.now > steps.before) window.history.forward();
+      else window.history.back();
+    };
+
+    navigation?.addEventListener("currententrychange", remember);
+    window.addEventListener("popstate", skipLeftOverlay);
+
+    return () => {
+      navigation?.removeEventListener("currententrychange", remember);
+      window.removeEventListener("popstate", skipLeftOverlay);
+    };
+  }, []);
+
+  const afterLoad = useAfterLoad();
+
+  // The drawer registers these properties when the first one opens, and each registration makes the browser compute the
+  // style of the whole page again: about 100 ms of the first press on a phone. Registered in a quiet moment before, the
+  // drawer finds them there.
+  useEffect(() => {
+    if (afterLoad) registerDrawerProperties();
+  }, [afterLoad]);
+
+  // Plain listeners: `useEventListener` of @reactuses/core brings a deep comparison along, 4 KB on every page.
+  useEffect(() => {
+    if (activeOverlay === null) return;
+    // The browser's back gesture or button closes the overlay without leaving the page.
+    const closeOnBack = () => {
       historyPushedRef.current = false;
       setActiveOverlay(null);
-    }
-  }, [activeOverlay]);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeOverlay();
+    };
 
-  useEventListener("popstate", handlePopState);
+    window.addEventListener("popstate", closeOnBack);
+    window.addEventListener("keydown", closeOnEscape);
 
-  // Handle ESC key to dismiss current overlay
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (event.key === "Escape" && activeOverlay) {
-        closeOverlay();
-      }
-    },
-    [activeOverlay, closeOverlay],
-  );
-
-  useEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("popstate", closeOnBack);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [activeOverlay, closeOverlay]);
 
   const value = useMemo<OverlayContextValue>(
     () => ({
@@ -123,7 +194,12 @@ export function OverlayProvider({ children }: OverlayProviderProps) {
   );
 
   return (
-    <OverlayContext.Provider value={value}>{children}</OverlayContext.Provider>
+    <OverlayContext.Provider value={value}>
+      <Suspense fallback={null}>
+        <NavigationWatch onNavigate={closeAfterNavigation} />
+      </Suspense>
+      {children}
+    </OverlayContext.Provider>
   );
 }
 

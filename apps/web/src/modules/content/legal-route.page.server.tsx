@@ -3,10 +3,9 @@ import "server-only";
 import type { Metadata } from "next";
 
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { contentPageSeo, getSeoSite } from "@/shared/lib/server";
+import { contentPageSeo, getSeoSite, skipInBuild } from "@/shared/lib/server";
 import { RouteLoading } from "@/shared/ui";
 
 import type { LegalPageKey } from "./site-chrome.types";
@@ -16,11 +15,9 @@ import { ContentPage } from "./document.page";
 import { legalPagePath } from "./legal-page-path.util";
 
 // A legal route file names only its key; metadata and rendering come from here.
-// The CMS is read at request time (`connection()`), so `next build` needs no reachable CMS and the
-// prerendered shell holds no fallback copy; `"use cache"` in `getLegalPage` still caches the read.
 export function createLegalRoute(key: LegalPageKey) {
   async function generateMetadata(): Promise<Metadata> {
-    await connection();
+    await skipInBuild();
     const page = await getLegalPage(key);
 
     if (!page) return {};
@@ -29,7 +26,7 @@ export function createLegalRoute(key: LegalPageKey) {
   }
 
   async function LegalRouteBody() {
-    await connection();
+    await skipInBuild();
     const page = await getLegalPage(key);
 
     if (!page) notFound();

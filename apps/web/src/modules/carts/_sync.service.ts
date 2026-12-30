@@ -1,4 +1,4 @@
-import type { CartData, CartVariantId } from "./_state.service";
+import type { CartData, CartVariantId } from "./_state.types";
 
 export type CartLineResult = { cart: CartData; sequence: number };
 

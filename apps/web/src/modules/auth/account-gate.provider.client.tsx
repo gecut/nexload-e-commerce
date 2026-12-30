@@ -2,13 +2,13 @@
 
 import type { ReactNode } from "react";
 
-import { useCallback, useState } from "react";
-
-import type { AccountGateRequest, OpenAccountGate } from "@/shared/lib/client";
-
 import { AccountGateContext } from "@/shared/lib/client";
+import { LatePart } from "@/shared/ui";
 
-import { AccountGateDialog } from "./_account-gate-dialog.comp.client";
+import { useAccountGateRequest } from "./account-gate.feature.client";
+
+// The dialog holds the whole sign-in form, so it comes after the page or with the first request.
+const loadGateDialog = () => import("./_account-gate-dialog.comp.client").then((module) => module.AccountGateDialog);
 
 /**
  * Mounts the storefront's single account gate and serves `useAccountGate()` to everything below it.
@@ -25,28 +25,25 @@ import { AccountGateDialog } from "./_account-gate-dialog.comp.client";
  * </AccountGateProvider>
  */
 export function AccountGateProvider({ children }: { children: ReactNode }) {
-  const [request, setRequest] = useState<AccountGateRequest | null>(null);
-  const [isOpen, setOpen] = useState(false);
-
-  const open = useCallback<OpenAccountGate>((next) => {
-    setRequest(next);
-    setOpen(true);
-  }, []);
-
-  function signedIn() {
-    setOpen(false);
-    request?.onSignedIn();
-  }
+  const { close, isOpen, open, reason, sentCodesRef, signedIn, signInWithPassword } = useAccountGateRequest();
 
   return (
     <AccountGateContext.Provider value={open}>
       {children}
-      <AccountGateDialog
-        isOpen={isOpen}
-        onOpenChange={setOpen}
-        onSignedIn={signedIn}
-        reason={request?.reason ?? null}
-      />
+      <LatePart isOpen={isOpen} load={loadGateDialog} onUnavailable={close}>
+        {(AccountGateDialog) => (
+          <AccountGateDialog
+            isOpen={isOpen}
+            onOpenChange={(next) => {
+              if (!next) close();
+            }}
+            onPasswordSignIn={signInWithPassword}
+            onSignedIn={signedIn}
+            reason={reason}
+            sentCodesRef={sentCodesRef}
+          />
+        )}
+      </LatePart>
     </AccountGateContext.Provider>
   );
 }

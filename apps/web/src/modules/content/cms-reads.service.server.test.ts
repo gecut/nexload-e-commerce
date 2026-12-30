@@ -12,6 +12,9 @@ let pageFailure: unknown = null;
 const defaultLandingFailure = new Error("CMS unavailable");
 const landingInputs: unknown[] = [];
 let readLanding = (): Promise<unknown> => Promise.reject(defaultLandingFailure);
+let readChrome = (): Promise<unknown> => new Promise((_resolve, reject) => {
+  setTimeout(() => reject(new Error("CMS unavailable")), 20);
+});
 const loggedEvents: Array<{ durationMs: number; event: string }> = [];
 const cacheTagCalls: string[][] = [];
 const listArticlesInputs: unknown[] = [];
@@ -25,6 +28,9 @@ mock.module("next/cache", () => ({
   cacheLife: (profile: string) => { cacheLifeCalls.push(profile); },
   cacheTag: (...tags: string[]) => { cacheTagCalls.push(tags); },
 }));
+const realNextServer = await import("next/server");
+
+mock.module("next/server", () => ({ ...realNextServer, connection: () => Promise.resolve() }));
 const realLogging = await import("@/shared/lib/logging.service.server");
 
 mock.module("@/shared/lib/logging.service.server", () => ({
@@ -41,9 +47,7 @@ mock.module("@/shared/lib/cms.adapter.server", () => ({
           return readLanding();
         },
         getPage: () => Promise.reject(pageFailure),
-        getSiteChrome: () => new Promise((_resolve, reject) => {
-          setTimeout(() => reject(new Error("CMS unavailable")), 20);
-        }),
+        getSiteChrome: () => readChrome(),
         listArticleCategories: (input: unknown) => {
           listArticleCategoriesInputs.push(input);
 
@@ -61,15 +65,28 @@ mock.module("@/shared/lib/cms.adapter.server", () => ({
 
 // Bun module mocks are process-wide and another test mocks this module, so the real one loads under a distinct specifier.
 const isolatedContentServer = "./cms-reads.service.server.ts?isolated";
-const { getArticleCategories, getArticles, getContentPage, getLandingData, getLandingPreview, getSiteChrome } = await import(isolatedContentServer) as typeof import("./cms-reads.service.server");
+const { getArticleCategories, getArticles, getContentPage, getLandingData, getLandingPreview, getSiteChrome, searchArticles } = await import(isolatedContentServer) as typeof import("./cms-reads.service.server");
 const { CMSOperationError } = await import("@nexload-sdk/payload-operations/errors");
 
-test("a CMS failure returns the fallback chrome under the short cache profile only and logs the measured duration once", async () => {
-  const chrome = await getSiteChrome();
+/** Runs `read` as `next build` does. */
+async function duringBuild<T>(read: () => Promise<T>): Promise<T> {
+  const phase = process.env.NEXT_PHASE;
+
+  process.env.NEXT_PHASE = "phase-production-build";
+  try {
+    return await read();
+  } finally {
+    if (phase === undefined) delete process.env.NEXT_PHASE;
+    else process.env.NEXT_PHASE = phase;
+  }
+}
+
+test("a build without a CMS gets the neutral chrome under the short cache profile and logs the measured duration once", async () => {
+  const chrome = await duringBuild(() => getSiteChrome());
 
   assert.deepEqual(chrome.legalLinks, []);
   assert.deepEqual(chrome.trust, { enamad: null, samandehi: null });
-  assert.equal(cacheLifeCalls.at(-1), "volatile");
+  assert.deepEqual(cacheLifeCalls, ["fallback"]);
   assert.equal(loggedEvents.length, 1);
   const [logged] = loggedEvents;
   assert.ok(logged);
@@ -77,11 +94,11 @@ test("a CMS failure returns the fallback chrome under the short cache profile on
   assert.ok(logged.durationMs >= 15);
 });
 
-test("a CMS failure returns the default landing under the short cache profile only and logs once", async () => {
+test("a build without a CMS gets the default landing under the short cache profile and logs once", async () => {
   cacheLifeCalls.length = 0;
   loggedEvents.length = 0;
 
-  const landing = await getLandingData();
+  const landing = await duringBuild(() => getLandingData());
 
   assert.deepEqual(landing.featuredProducts, []);
   assert.deepEqual(landing.latestArticles, []);
@@ -92,17 +109,42 @@ test("a CMS failure returns the default landing under the short cache profile on
     landing.home.sections.map(({ key }) => key),
     ["about", "brands", "categories", "products", "banner", "articles", "faq"],
   );
-  assert.equal(cacheLifeCalls.at(-1), "volatile");
+  assert.deepEqual(cacheLifeCalls, ["fallback"]);
   assert.equal(loggedEvents.length, 1);
   assert.equal(loggedEvents[0]?.event, "content.landing.failed");
 });
 
-test("the cached landing is refreshed by a change of the home page or of a brand", async () => {
+test("a running shop that has not seen the CMS yet fails, so no neutral page is stored over a good one", async () => {
+  loggedEvents.length = 0;
+
+  await assert.rejects(getSiteChrome(), /CMS unavailable/);
+  await assert.rejects(getLandingData(), defaultLandingFailure);
+  assert.equal(loggedEvents.length, 0);
+});
+
+test("a CMS that stops answering leaves the last answers in place, and is asked again soon", async () => {
+  const landing = { featuredProducts: [{ id: 7 }], home: { sections: ["last"] } };
+  const chrome = { storeName: "last" };
+
+  readLanding = () => Promise.resolve(landing);
+  readChrome = () => Promise.resolve(chrome);
+  assert.deepEqual([await getLandingData(), await getSiteChrome()], [landing, chrome]);
+
+  readLanding = () => Promise.reject(defaultLandingFailure);
+  readChrome = () => Promise.reject(defaultLandingFailure);
+  cacheLifeCalls.length = 0;
+  assert.deepEqual([await getLandingData(), await getSiteChrome()], [landing, chrome]);
+  assert.deepEqual(cacheLifeCalls, ["fallback", "fallback"]);
+});
+
+test("the cached landing is refreshed by a change of the home page, of a brand or of a product on it", async () => {
+  readLanding = () => Promise.resolve({ featuredProducts: [{ id: 7 }], home: { sections: [] } });
   cacheTagCalls.length = 0;
   await getLandingData();
 
   assert.ok(cacheTagCalls.flat().includes("global:home-page"));
   assert.ok(cacheTagCalls.flat().includes("brands"));
+  assert.ok(cacheTagCalls.flat().includes("product-card:7"));
 });
 
 test("the preview reads the draft with its token and stays out of every cache", async () => {
@@ -150,10 +192,13 @@ test("any other CMS page failure propagates so it is never cached as a missing p
   await assert.rejects(getContentPage("about"), outage);
 });
 
-test("a search query reaches the CMS trimmed, and a blank one is not sent", async () => {
+test("a search reads the CMS without a cache; a list of articles is cached and carries its tags", async () => {
   listArticlesInputs.length = 0;
-  await getArticles(2, 13, "hats", "  نمد  ");
-  await getArticles(1, 13, undefined, "   ");
+  cacheTagCalls.length = 0;
+  await searchArticles({ category: "hats", page: 2, pageSize: 13, q: "نمد" });
+  assert.deepEqual(cacheTagCalls, []);
+  await getArticles({ pageSize: 13 });
+  assert.deepEqual(cacheTagCalls, [["storefront", "articles", "article-categories"]]);
 
   assert.deepEqual(listArticlesInputs, [
     { categorySlug: "hats", page: 2, pageSize: 13, query: "نمد" },
@@ -169,5 +214,5 @@ test("the article categories are read from the CMS under the content cache and t
   assert.deepEqual(categories, [{ description: null, id: 1, slug: "hats", title: "کلاه" }]);
   assert.deepEqual(listArticleCategoriesInputs, [{}]);
   assert.deepEqual(cacheLifeCalls, ["content"]);
-  assert.deepEqual(cacheTagCalls, [["content", "articles"]]);
+  assert.deepEqual(cacheTagCalls, [["storefront", "articles", "article-categories"]]);
 });

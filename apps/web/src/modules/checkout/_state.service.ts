@@ -1,31 +1,19 @@
-import type { ContractRouterClient, InferContractRouterInputs, InferContractRouterOutputs } from "@orpc/contract";
+import type { ContractRouterClient, InferContractRouterInputs } from "@orpc/contract";
 import type { ApiContract } from "@repo/contracts/api";
 
 import { ORPCError } from "@orpc/client";
 
-type ApiOutputs = InferContractRouterOutputs<ApiContract>;
+import { ordersPageSize } from "@/shared/lib";
+
+import type { CheckoutCart, CheckoutPreview, CheckoutPreviewFailure, CheckoutState } from "./_state.types";
+
 type ApiClient = ContractRouterClient<ApiContract>;
-
-export type CheckoutAddress = ApiOutputs["checkout"]["preview"]["addresses"][number];
-export type CheckoutCart = ApiOutputs["cart"]["get"];
-export type CheckoutPreview = ApiOutputs["checkout"]["preview"];
-
-/** Why there is no preview: a conflict (stock, a changed cart) sends the shopper to the cart; any other failure can retry. */
-export type CheckoutPreviewFailure = { kind: "conflict" | "failed"; message: string };
-
-export type CheckoutState = {
-  addressId: string
-  addresses: CheckoutAddress[]
-  cart: CheckoutCart
-  preview: CheckoutPreview | null
-  previewFailure: CheckoutPreviewFailure | null
-  shippingMethodId: string
-};
 
 /** The calls the first checkout state needs; the browser `api` and `serverApi()` both satisfy it. */
 export type CheckoutClient = {
   cart: Pick<ApiClient["cart"], "get">
   checkout: Pick<ApiClient["checkout"], "preview">
+  orders: Pick<ApiClient["orders"], "list">
 };
 
 /** The panel state for one preview: its addresses and the address and method the server selected. */
@@ -37,11 +25,22 @@ export function checkoutStateFrom(cart: CheckoutCart, preview: CheckoutPreview):
     preview,
     previewFailure: null,
     shippingMethodId: String(preview.selectedShippingMethodId ?? ""),
+    waitingOrderId: null,
   };
 }
 
 function withoutPreview(cart: CheckoutCart, previewFailure: CheckoutPreviewFailure | null): CheckoutState {
-  return { addressId: "", addresses: [], cart, preview: null, previewFailure, shippingMethodId: "" };
+  return { addressId: "", addresses: [], cart, preview: null, previewFailure, shippingMethodId: "", waitingOrderId: null };
+}
+
+/**
+ * The state of an empty cart. It may have become an order a moment ago: the visitor came back from the gateway, or the
+ * answer of the shop was lost. The page then leads to that order. The API client logged a failure, and the cart is empty all the same.
+ */
+export async function emptyCheckoutState({ orders }: Pick<CheckoutClient, "orders">, cart: CheckoutCart): Promise<CheckoutState> {
+  const recent = await orders.list({ page: 1, pageSize: ordersPageSize }).then(({ items }) => items, () => []);
+
+  return { ...withoutPreview(cart, null), waitingOrderId: recent.find(({ status }) => status === "pending-payment")?.id ?? null };
 }
 
 /** The address, shipping method and code to price; empty for the server's own defaults. */
@@ -62,7 +61,7 @@ export async function resolveCheckoutState(client: CheckoutClient): Promise<Chec
   const cart = await client.cart.get({});
 
   // The preview rejects an empty cart, so the panel shows the empty state without one.
-  if (cart.items.length === 0) return withoutPreview(cart, null);
+  if (cart.items.length === 0) return emptyCheckoutState(client, cart);
 
   try {
     return checkoutStateFrom(cart, await client.checkout.preview({}));

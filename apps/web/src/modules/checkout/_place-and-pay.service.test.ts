@@ -121,3 +121,22 @@ test("an order the shop refuses rejects and asks for no payment", async () => {
   await assert.rejects(placeAndPay(client, newPaymentIntent(), order), ORPCError);
   assert.equal(attempts.length, 0);
 });
+
+test("a payment that has ended is replaced by one with a new key, and an open one is found again with the same key", async () => {
+  const answers = [
+    () => Promise.reject(new TypeError("fetch failed")),
+    () => Promise.reject(new ORPCError("CONFLICT", { defined: true, status: 409 })),
+    () => Promise.resolve({ redirectUrl: "/gateway" }),
+  ];
+  const { attempts, client, orders } = fakeClient(() => Promise.resolve({ id: 5 }), () => answers.shift()?.() ?? Promise.reject(new Error("too many calls")));
+  const intent = newPaymentIntent();
+
+  await placeAndPay(client, intent, order);
+  assert.deepEqual(await placeAndPay(client, intent, order), { kind: "redirect", url: "/gateway" });
+  const keys = (attempts as Array<{ idempotencyKey: string }>).map(({ idempotencyKey }) => idempotencyKey);
+
+  assert.equal(keys.length, 3);
+  assert.equal(keys[0], keys[1]);
+  assert.notEqual(keys[1], keys[2]);
+  assert.equal(orders.length, 1);
+});

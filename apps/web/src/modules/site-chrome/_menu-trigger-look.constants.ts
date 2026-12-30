@@ -1,0 +1,3 @@
+/** The trigger of the category menu: the live button and the plain one that stands in until it is loaded. */
+export const menuTriggerClassName =
+  "group/menu text-muted pointer-fine:hover:bg-surface-secondary pointer-fine:hover:text-surface-foreground data-pressed:bg-surface-secondary group-data-[on-hero=true]/header:text-accent-foreground group-data-[on-hero=true]/header:pointer-fine:hover:bg-white/15 group-data-[on-hero=true]/header:pointer-fine:hover:text-accent-foreground group-data-[on-hero=true]/header:data-pressed:bg-white/15 h-control rounded-soft type-body data-focus-visible:ring-focus inline-flex shrink-0 cursor-pointer items-center gap-1 px-3 font-semibold whitespace-nowrap header-tone outline-none data-focus-visible:ring-2";

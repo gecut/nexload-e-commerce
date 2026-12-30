@@ -1,12 +1,30 @@
+import type { ReactElement } from "react";
+
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
+
+import { catalogResultsHref } from "@/shared/lib";
 
 import type { SearchCategory } from "./_category-tiles.comp";
 
 import { SearchAnnouncement, SearchBody, type SearchBodyProps } from "./_body.comp.client";
 import { normalizeSuggestionQuery, type ProductCard } from "./_suggestions.util";
+
+const router = {
+  back: () => {},
+  bfcacheId: "0",
+  forward: () => {},
+  prefetch: () => {},
+  push: () => {},
+  refresh: () => {},
+  replace: () => {},
+};
+
+const markup = (element: ReactElement) =>
+  renderToStaticMarkup(<AppRouterContext.Provider value={router}>{element}</AppRouterContext.Provider>);
 
 function product(id: number, title: string, minimumPrice: number): ProductCard {
   return {
@@ -38,7 +56,7 @@ const categories: SearchCategory[] = [
 ];
 
 function render(props: Partial<SearchBodyProps> & Pick<SearchBodyProps, "query" | "state">) {
-  return renderToStaticMarkup(
+  return markup(
     <SearchBody
       categories={categories}
       onClearRecent={() => {}}
@@ -63,7 +81,7 @@ test("ready state renders rows and the see-all link with the total", () => {
 
   assert.match(html, /href="\/shop\/hat-1"/);
   assert.match(html, /href="\/shop\/hat-2"/);
-  assert.match(html, /href="\/shop\?q=%D9%86%D9%82%D8%A7%D8%A8%D8%AF%D8%A7%D8%B1"/);
+  assert.match(html, /href="\/shop\/results\?q=%D9%86%D9%82%D8%A7%D8%A8%D8%AF%D8%A7%D8%B1"/);
   assert.match(html, /دیدن همهٔ ۲۴ نتیجه برای «نقابدار»/);
   assert.match(html, /۱۰۹٬۰۰۰/);
 });
@@ -74,13 +92,13 @@ test("the sheet shows the see-all link as a full-width button", () => {
     state: { items: [product(1, "کلاه نقابدار", 109000)], query: "نقابدار", status: "ready", total: 24 },
     variant: "sheet",
   });
-  const link = html.match(/<a [^>]*href="\/shop\?q=[^"]*"[^>]*>/)?.[0] ?? "";
+  const link = html.match(/<a [^>]*href="\/shop\/results\?q=[^"]*"[^>]*>/)?.[0] ?? "";
 
   assert.match(link, /class="[^"]*\bw-full\b/);
 });
 
 test("the live region announces the suggestion count politely", () => {
-  const html = renderToStaticMarkup(
+  const html = markup(
     <SearchAnnouncement
       query="نقابدار"
       state={{ items: [product(1, "کلاه نقابدار", 109000), product(2, "نقابدار لی", 1000)], query: "نقابدار", status: "ready", total: 24 }}
@@ -144,7 +162,7 @@ test("the copy quotes what the visitor typed; the link uses the normalized query
   });
 
   assert.match(html, /دیدن همهٔ ۲۴ نتیجه برای «نقاب‌دار»/);
-  assert.ok(html.includes(`href="/shop?q=${encodeURIComponent(normalized)}"`));
+  assert.ok(html.includes(`href="${catalogResultsHref({ q: normalized })}"`));
 });
 
 test("the not-found copy quotes what the visitor typed", () => {
@@ -159,7 +177,7 @@ test("the see-all option shows the keyboard accent bar and has no divider line",
     query: "کلاه",
     state: { items: [product(1, "کلاه", 1000)], query: "کلاه", status: "ready", total: 3 },
   });
-  const option = html.match(/<a [^>]*role="option"[^>]*href="\/shop\?q=[^"]*"[^>]*>/)?.[0] ?? "";
+  const option = html.match(/<a [^>]*role="option"[^>]*href="\/shop\/results\?q=[^"]*"[^>]*>/)?.[0] ?? "";
 
   assert.match(option, /\bdata-focus-visible:before:block\b/);
   assert.doesNotMatch(option, /\bafter:border-t\b/);
@@ -204,7 +222,7 @@ test("a slow first load keeps the idle body under the progress line", () => {
 test("a not-found for an older query is not shown or announced as the outcome of the new text", () => {
   const state = { query: "زرافه", status: "empty" } as const;
   const html = render({ query: "کلاه قرمز", state });
-  const live = renderToStaticMarkup(<SearchAnnouncement query="کلاه قرمز" state={state} />);
+  const live = markup(<SearchAnnouncement query="کلاه قرمز" state={state} />);
 
   assert.doesNotMatch(html, /کلاه قرمز/);
   assert.match(html, /برای «زرافه» چیزی پیدا نشد\./);
@@ -212,7 +230,7 @@ test("a not-found for an older query is not shown or announced as the outcome of
 });
 
 test("the live region announces a not-found for the text in the field", () => {
-  const live = renderToStaticMarkup(<SearchAnnouncement query="زرافه " state={{ query: "زرافه", status: "empty" }} />);
+  const live = markup(<SearchAnnouncement query="زرافه " state={{ query: "زرافه", status: "empty" }} />);
 
   assert.match(live, />برای «زرافه» چیزی پیدا نشد\.<\/p>/);
 });
@@ -225,7 +243,7 @@ test("a dimmed list's see-all label quotes the query its link and count belong t
 
   assert.match(html, /دیدن همهٔ ۲۴ نتیجه برای «نقابدار»/);
   assert.doesNotMatch(html, /نقابدار دخ/);
-  assert.ok(html.includes(`href="/shop?q=${encodeURIComponent("نقابدار")}"`));
+  assert.ok(html.includes(`href="${catalogResultsHref({ q: "نقابدار" })}"`));
 });
 
 test("a slow load's see-all label quotes the query of the list still shown", () => {
@@ -237,5 +255,5 @@ test("a slow load's see-all label quotes the query of the list still shown", () 
 
   assert.match(html, /دیدن همهٔ ۲۴ نتیجه برای «نقابدار»/);
   assert.doesNotMatch(html, /نقابدار د»/);
-  assert.ok(html.includes(`href="/shop?q=${encodeURIComponent("نقابدار")}"`));
+  assert.ok(html.includes(`href="${catalogResultsHref({ q: "نقابدار" })}"`));
 });

@@ -11,7 +11,8 @@ import { AnalyticsScript } from "./_analytics-script.comp.client";
 
 const vazirmatn = Vazirmatn({
   display: "swap",
-  subsets: ["arabic", "latin"],
+  // The Latin file still comes when a page needs it, after what the first paint waits for.
+  subsets: ["arabic"],
   variable: "--font-vazirmatn",
 });
 
@@ -55,6 +56,8 @@ export function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       className={`${vazirmatn.variable} light overflow-x-clip`}
+      // The page scrolls smoothly to an anchor; Next.js needs the mark to jump to the top on a navigation.
+      data-scroll-behavior="smooth"
       data-theme="light"
       dir="rtl"
       lang="fa-IR"

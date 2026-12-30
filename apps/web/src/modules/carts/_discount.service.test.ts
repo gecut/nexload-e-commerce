@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import type { CartData } from "./_state.service";
+import type { CartData } from "./_state.types";
 
 import {
   cartDiscountFromError,
@@ -75,7 +75,7 @@ test("a rejected quote applies nothing and answers in the danger tone", () => {
   );
 });
 
-test("a failed quote request drops the applied discount and answers in the danger tone", () => {
+test("a failed quote request without an applied code answers in the danger tone", () => {
   assert.deepEqual(cartDiscountFromError("مورد درخواستی پیدا نشد.", "k2"), {
     applied: null,
     cartKey: "k2",
@@ -105,6 +105,7 @@ test("a pending line change reaches the server before the quote is requested", a
   let serverCart = cart(1_000_000, [[7, 1]]);
 
   const discount = await requestCartDiscount("OFF10", cartQuoteKey(visible), {
+    applied: null,
     flushPendingUpdates: async () => {
       calls.push("flush");
       serverCart = visible;
@@ -130,6 +131,7 @@ test("a quote of the old quantities is not shown for the optimistic cart", async
 
   // The line request has not changed the server cart, so the server prices quantity 1.
   const discount = await requestCartDiscount("OFF10", cartQuoteKey(visible), {
+    applied: null,
     flushPendingUpdates: async () => {},
     quote: async () => quote("applied", 900_000, cart(1_000_000, [[7, 1]])),
     readableError: () => "خطا",
@@ -142,6 +144,7 @@ test("a failed flush or quote answers in the danger tone for the visible cart", 
   const visible = cart(3_000_000, [[7, 3]]);
 
   const discount = await requestCartDiscount("OFF10", cartQuoteKey(visible), {
+    applied: null,
     flushPendingUpdates: async () => {},
     quote: async () => {
       throw new Error("offline");
@@ -154,4 +157,15 @@ test("a failed flush or quote answers in the danger tone for the visible cart", 
     cartKey: cartQuoteKey(visible),
     feedback: { text: "اتصال برقرار نشد.", tone: "danger" },
   });
+});
+
+test("a quote without a code tells that the code was taken off", async () => {
+  const discount = await requestCartDiscount(null, pricedKey, {
+    applied: null,
+    flushPendingUpdates: async () => {},
+    quote: async () => quote("not-applied", 1_000_000),
+    readableError: () => "خطا",
+  });
+
+  assert.deepEqual(discount, { applied: null, cartKey: pricedKey, feedback: { text: "کد تخفیف حذف شد.", tone: "success" } });
 });

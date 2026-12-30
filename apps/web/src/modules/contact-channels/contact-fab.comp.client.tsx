@@ -1,33 +1,26 @@
 "use client";
 
-import { Button, Popover } from "@heroui/react";
 import { ChatRoundDots } from "@solar-icons/react-perf/category/messages/Linear";
-import { CloseCircle } from "@solar-icons/react-perf/category/ui/Linear";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef } from "react";
 
-import type { ContactChannel } from "./contact-channel.types";
+import { useLazyPart } from "@/shared/lib/client";
+import { PathnameBoundary, StandInButton } from "@/shared/ui";
 
-import { ChannelIcon } from "./channel-icon.comp";
+import type { ContactChannelWithIcon } from "./channels-with-icons.comp";
+
+import { fabShapeClassName, MENU_LABEL } from "./_fab-look.constants";
 import { ChannelLink } from "./channel-link.comp";
 import { isCheckoutFlowPath } from "./chrome-routes.util";
-
-const MENU_LABEL = "راه‌های ارتباطی";
-
-// flat-exception: floating layer. The button floats over the page, so it takes shadow-overlay (inside
-// contact-fab-halo, which adds a faint white glow for navy backgrounds) and no edge line.
-const fabShapeClassName = "contact-fab-halo size-14 min-w-14 shrink-0 rounded-full";
 
 // The single-channel link copies the HeroUI primary button: accent fill and its 0.97 press.
 const fabLinkClassName = `${fabShapeClassName} bg-accent text-accent-foreground grid place-items-center transition-transform duration-fast ease-standard active:scale-[0.97] motion-reduce:active:scale-100`;
 
-const rowClassName =
-  "type-body text-foreground rounded-soft flex min-h-11 items-center gap-3 px-3 font-semibold transition-colors duration-fast ease-standard pointer-fine:hover:bg-surface-secondary";
-
 export type ContactFabProps = {
   /** The channels with the `fab` placement, in display order. */
-  channels: readonly ContactChannel[];
+  channels: readonly ContactChannelWithIcon[];
 };
+
+type FloatingContactProps = ContactFabProps & { first: ContactChannelWithIcon };
 
 /**
  * The floating contact button at the bottom inline-end corner. One channel: a link straight to it.
@@ -37,42 +30,54 @@ export type ContactFabProps = {
  * (`contact-fab-offset`, globals.css).
  */
 export function ContactFab({ channels }: ContactFabProps) {
-  const pathname = usePathname();
-  const [isOpen, setOpen] = useState(false);
-
   const [first] = channels;
 
-  if (first === undefined || isCheckoutFlowPath(pathname)) return null;
+  if (first === undefined) return null;
 
+  return (
+    <PathnameBoundary>
+      {(pathname) => (isCheckoutFlowPath(pathname) ? null : <FloatingContact channels={channels} first={first} />)}
+    </PathnameBoundary>
+  );
+}
+
+function FloatingContact({ channels, first }: FloatingContactProps) {
   return (
     <div className="z-sticky-bar contact-fab-offset fixed end-4" data-contact-fab="">
       {channels.length === 1 ? (
-        <ChannelLink channel={first} className={fabLinkClassName} iconOnly>
-          <ChannelIcon className="size-6" kind={first.kind} />
+        <ChannelLink channel={first} className={`${fabLinkClassName} [&_svg]:size-6`} iconOnly>
+          {first.icon}
         </ChannelLink>
       ) : (
-        <Popover isOpen={isOpen} onOpenChange={setOpen}>
-          <Button aria-label={MENU_LABEL} className={fabShapeClassName} type="button" isIconOnly variant="primary">
-            {isOpen ? <CloseCircle aria-hidden className="size-6" /> : <ChatRoundDots aria-hidden className="size-6" />}
-          </Button>
-          {/* flat-exception: floating layer. */}
-          <Popover.Content className="contact-fab-popover rounded-surface shadow-overlay bg-surface w-60" offset={12} placement="top end">
-            <Popover.Dialog aria-label={MENU_LABEL} className="p-2">
-              <ul className="grid gap-1">
-                {channels.map((channel) => (
-                  <li key={`${channel.kind}:${channel.handle}`}>
-                    {/* A web channel opens a new tab and `tel:`/`mailto:` hand off to the device, so the list closes. */}
-                    <ChannelLink channel={channel} className={rowClassName} onClick={() => setOpen(false)}>
-                      <ChannelIcon className="text-accent size-5 shrink-0" kind={channel.kind} />
-                      <span className="truncate">{channel.label}</span>
-                    </ChannelLink>
-                  </li>
-                ))}
-              </ul>
-            </Popover.Dialog>
-          </Popover.Content>
-        </Popover>
+        <DeferredContactMenu channels={channels} />
       )}
     </div>
+  );
+}
+
+const loadMenu = () => import("./_contact-menu.comp.client").then((module) => module.ContactMenu);
+
+/** The button of several channels. The menu comes after the page, or with the first press, and takes the press over. */
+function DeferredContactMenu({ channels }: ContactFabProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const pressedRef = useRef(false);
+  const { loaded, request } = useLazyPart(loadMenu, {
+    handover: () => (document.activeElement === buttonRef.current || pressedRef.current ? { pressed: pressedRef.current } : undefined),
+  });
+
+  if (loaded) return <loaded.Part channels={channels} takeOver={loaded.handover} />;
+
+  return (
+    <StandInButton
+      ref={buttonRef}
+      aria-label={MENU_LABEL}
+      className={`button button--primary button--icon-only ${fabShapeClassName}`}
+      onClick={() => {
+        pressedRef.current = true;
+        request();
+      }}
+    >
+      <ChatRoundDots aria-hidden className="size-6" />
+    </StandInButton>
   );
 }

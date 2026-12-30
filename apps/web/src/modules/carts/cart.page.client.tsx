@@ -1,39 +1,27 @@
 "use client";
 
-import { Skeleton } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { match } from "ts-pattern";
 
-import { formatNumber, loginRedirect } from "@/shared/lib";
-import { browserApi, readableApiError, useAccountGate } from "@/shared/lib/client";
-import { TextButton } from "@/shared/ui";
+import { formatNumber } from "@/shared/lib";
+import { LatePart, TextButton } from "@/shared/ui";
 
 import { CartCheckoutBar } from "./_checkout-bar.comp.client";
-import {
-  type CartDiscount,
-  cartQuoteKey,
-  currentCartDiscount,
-  requestCartDiscount,
-} from "./_discount.service";
 import { CartLoadError } from "./_load-error.comp";
-import { useCartRowErrors } from "./_row-errors.hook";
-import { cartSavings } from "./_savings.util";
-import { cartView } from "./_view.util";
-import { useCart } from "./cart.provider.client";
-import { CartClearDialog } from "./clear-dialog.comp.client";
+import { CartPageSkeleton } from "./_page.skeleton";
+import { CartTitle } from "./_title.comp";
+import { type CartPageInitial, useCartPage } from "./cart.feature.client";
 import { CartEmptyState, type CartEmptyStateProps } from "./empty-state.comp";
 import { CartItemRow } from "./item-row.comp.client";
 import { CartOrderSummary } from "./order-summary.comp.client";
 
-const cartTitle = "سبد خرید";
-const titleClass = "type-section-title lg:type-page-title text-foreground";
+// Closed when the page opens, so it comes after the page or with the first opening.
+const loadClearDialog = () => import("./clear-dialog.comp.client").then((module) => module.CartClearDialog);
 
 export type CartPageProps = {
   categories: CartEmptyStateProps["categories"];
-  initial: { isAuthenticated: boolean };
+  initial: CartPageInitial;
   /** Store-wide purchase terms from the CMS, shown under the checkout action. */
   notes: readonly string[];
 };
@@ -43,97 +31,20 @@ export type CartPageProps = {
  * beside a soft summary panel that sticks on large screens, and a sticky bar below them.
  */
 export function CartPage({ categories, initial, notes }: CartPageProps) {
-  const {
-    cart,
-    clearCart,
-    flushPendingUpdates,
-    itemCount,
-    pendingItemIds,
-    refreshCart,
-    removeItem,
-    status,
-    updateQuantity,
-  } = useCart();
-
-  const [discount, setDiscount] = useState<CartDiscount | null>(null);
-  const [discountCode, setDiscountCode] = useState("");
-  const [discountPending, setDiscountPending] = useState(false);
+  const { amounts, cart, checkout, clear, discount, itemCount, lines, reload, view } = useCartPage(initial);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
-  const [clearError, setClearError] = useState<string | null>(null);
-  const rows = useCartRowErrors();
-  const router = useRouter();
-  const openAccountGate = useAccountGate();
-
-  async function applyDiscount(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!cart) return;
-    const code = discountCode.trim();
-    setDiscountPending(true);
-    try {
-      setDiscount(
-        await requestCartDiscount(code, cartQuoteKey(cart), {
-          flushPendingUpdates,
-          quote: (value) =>
-            browserApi.cart.quote(value ? { discountCode: value } : {}),
-          readableError: readableApiError,
-        }),
-      );
-    } finally {
-      setDiscountPending(false);
-    }
-  }
 
   async function handleClearCart() {
-    match(await clearCart())
-      .with({ ok: true }, () => {
-        setClearError(null);
-        setIsClearDialogOpen(false);
-      })
-      .with({ ok: false }, ({ message }) => setClearError(message))
-      .exhaustive();
+    if (await clear.run()) setIsClearDialogOpen(false);
   }
 
-  const view = cartView(status, cart?.items.length ?? 0);
-
-  if (view === "loading") {
-    return (
-      <div className="page-state-min-height pt-header-clear pb-section">
-        {/* Mirrors the loaded page (title, lines, summary) so nothing shifts when the cart arrives. */}
-        <div className="site-container">
-          <header className="mb-8 grid gap-1">
-            <h1 className={titleClass}>{cartTitle}</h1>
-            <Skeleton className="rounded-soft-sm h-5 w-40" />
-          </header>
-          <div className="gap-block grid items-start lg:grid-cols-12">
-            <div className="grid gap-8 lg:col-span-8">
-              {[0, 1].map((index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-[5.5rem_1fr] gap-x-4 sm:grid-cols-[7rem_1fr] sm:gap-x-5"
-                >
-                  <Skeleton className="rounded-card aspect-square" />
-                  <div className="grid content-start gap-2">
-                    <Skeleton className="rounded-soft-sm h-6 w-3/4" />
-                    <Skeleton className="rounded-soft-sm h-4 w-1/2" />
-                    <Skeleton className="rounded-soft mt-3 h-11 w-36" />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="lg:col-span-4">
-              <Skeleton className="rounded-surface h-96" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (view === "loading") return <CartPageSkeleton />;
 
   if (view === "error") {
     return (
       <CartLoadError
-        className="site-container page-state-min-height pt-header-clear pb-section flex flex-col items-center justify-center gap-4 text-center"
-        onRetry={() => void refreshCart()}
+        className="site-container page-loading-min-height pt-header-clear pb-section flex flex-col items-center justify-center gap-4 text-center"
+        onRetry={() => void reload()}
       />
     );
   }
@@ -142,28 +53,11 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
     return <CartEmptyState categories={categories} />;
   }
 
-  const shownDiscount = currentCartDiscount(discount, cartQuoteKey(cart));
-  const isClearingAll = pendingItemIds.has("all");
-  const checkoutHref = initial.isAuthenticated
-    ? "/checkout"
-    : loginRedirect("/checkout");
-
-  // A guest signs in inside the account gate, then goes on to the checkout with the cart flushed.
-  function guestCheckout() {
-    openAccountGate({
-      onSignedIn: () => {
-        void flushPendingUpdates().then(() => router.push("/checkout"));
-      },
-      reason: "checkout",
-    });
-  }
-  const payable = shownDiscount?.applied?.discountedSubtotal ?? cart.subtotal;
-
   return (
-    <div className="page-state-min-height pt-header-clear pb-section">
+    <div className="page-loading-min-height pt-header-clear pb-section">
       <div className="site-container">
         <header className="mb-8 grid gap-1">
-          <h1 className={titleClass}>{cartTitle}</h1>
+          <CartTitle />
           <p className="text-muted type-caption flex flex-wrap items-center gap-x-2">
             <span>
               {formatNumber(cart.items.length)} کالا، {formatNumber(itemCount)}{" "}
@@ -172,7 +66,7 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
             <span aria-hidden="true">·</span>
             <TextButton
               className="pointer-fine:hover:text-danger min-h-control-sm duration-fast ease-standard inline-flex cursor-pointer items-center transition-colors"
-              isDisabled={isClearingAll}
+              isPending={clear.isPending}
               onPress={() => setIsClearDialogOpen(true)}
               type="button"
             >
@@ -185,30 +79,20 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
           <div className="grid gap-6 lg:col-span-8">
             {/* Flat language: space separates the lines, not cards or hairlines. */}
             <ul aria-label="کالاهای سبد" className="grid gap-8">
-              {cart.items.map((item) => {
-                const isItemPending =
-                  pendingItemIds.has(item.variant.id) ||
-                  pendingItemIds.has(item.id);
-
-                return (
-                  <li key={String(item.id)}>
-                    <CartItemRow
-                      error={rows.errorOf(item.id)}
-                      isPending={isItemPending}
-                      item={item}
-                      onRemoveItem={(itemId, variantId) =>
-                        void rows.track(itemId, removeItem(itemId, variantId))
-                      }
-                      onUpdateQuantity={(variantId, quantity, itemId) =>
-                        void rows.track(
-                          item.id,
-                          updateQuantity(variantId, quantity, itemId),
-                        )
-                      }
-                    />
-                  </li>
-                );
-              })}
+              {lines.map(({ discountText, error, isPending, item, nextTier, normalUnitPrice, remove, setQuantity }) => (
+                <li key={String(item.id)}>
+                  <CartItemRow
+                    discountText={discountText}
+                    error={error}
+                    isPending={isPending}
+                    item={item}
+                    nextTier={nextTier}
+                    normalUnitPrice={normalUnitPrice}
+                    onQuantityChange={setQuantity}
+                    onRemove={remove}
+                  />
+                </li>
+              ))}
             </ul>
 
             <Link
@@ -223,42 +107,33 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
           {/* The column itself sticks: a sticky child of a column only as tall as the child never moves. */}
           <div className="lg:sticky lg:top-header-sticky lg:col-span-4">
             <CartOrderSummary
-              applyDiscount={applyDiscount}
-              appliedDiscount={shownDiscount?.applied ?? null}
-              checkoutHref={checkoutHref}
-              discountCode={discountCode}
-              discountPending={discountPending}
-              feedback={shownDiscount?.feedback ?? null}
-              flushPendingUpdates={flushPendingUpdates}
+              amounts={amounts}
+              checkout={checkout}
+              discount={discount}
               notes={notes}
-              onSignInCheckout={guestCheckout}
-              savings={cartSavings(cart.items)}
-              setDiscountCode={setDiscountCode}
-              subtotal={cart.subtotal}
               totalQuantity={itemCount}
             />
           </div>
         </div>
       </div>
 
-      <CartCheckoutBar
-        checkoutHref={checkoutHref}
-        flushPendingUpdates={flushPendingUpdates}
-        onSignInCheckout={guestCheckout}
-        payable={payable}
-      />
+      <CartCheckoutBar checkout={checkout} payable={amounts.payable} />
 
       {/* Confirmation Dialog for Safe Cart Clearing */}
-      <CartClearDialog
-        error={clearError}
-        isOpen={isClearDialogOpen}
-        isPending={isClearingAll}
-        onConfirm={handleClearCart}
-        onOpenChange={(isOpen) => {
-          setClearError(null);
-          setIsClearDialogOpen(isOpen);
-        }}
-      />
+      <LatePart isOpen={isClearDialogOpen} load={loadClearDialog} onUnavailable={() => setIsClearDialogOpen(false)}>
+        {(CartClearDialog) => (
+          <CartClearDialog
+            error={clear.error}
+            isOpen={isClearDialogOpen}
+            isPending={clear.isPending}
+            onConfirm={handleClearCart}
+            onOpenChange={(isOpen) => {
+              clear.dismissError();
+              setIsClearDialogOpen(isOpen);
+            }}
+          />
+        )}
+      </LatePart>
     </div>
   );
 }

@@ -4,11 +4,9 @@ import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { OrderReturn, ReturnOptions } from "./_api.types";
+import type { OrderReturnsOptions } from "./returns.feature.client";
 
-import {
-  OrderReturnsSection,
-  type OrderReturnsSectionProps,
-} from "./_returns-section.comp.client";
+import { OrderReturnsSection } from "./_returns-section.comp.client";
 
 const options: ReturnOptions = {
   acceptedReasons: ["defect"],
@@ -42,7 +40,7 @@ const request: OrderReturn = {
 };
 
 function render(
-  order: Partial<OrderReturnsSectionProps["order"]>,
+  order: Partial<OrderReturnsOptions["order"]>,
   initialOptions: null | ReturnOptions = options,
 ) {
   return renderToStaticMarkup(

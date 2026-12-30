@@ -6,7 +6,7 @@ Payload owns uploads and the shared `cms_media` volume. The unchanged
 `ghcr.io/gecut/nginx/cdn:2.0.0` container serves that volume at
 `https://<cdn host>/media/<filename>`. CMS projections construct URLs
 from `filename` and `sizes.*.filename`, not from Payload's `/api/media/file/`
-URLs. The `mediaProjection` network shape remains unchanged.
+URLs. The `mediaProjectionSchema` network shape remains unchanged.
 
 Payload converts images to WebP at upload: original at most 1920 × 1920
 (quality 82), thumbnail 160 × 160 (quality 80), card inside 640 × 640
@@ -51,8 +51,8 @@ output folder first, so only the outputs of the manifest remain.
 
 Use `siteAssets` and `StaticImage` for project images. Its loader selects a generated width and serves `/_assets`
 directly; a single-size image is served without runtime optimization.
-Animation frames resolve through `assetUrl`. Preserve useful `sizes`, LCP
-preload, image dimensions and Persian alternative text when changing UI.
+`assetUrl` turns the name of a source into its file for a new entry of
+`siteAssets`. Preserve useful `sizes`, LCP preload, image dimensions and Persian alternative text when changing UI.
 `pnpm --filter web assets:check` rejects a missing output, changed output,
 or stale manifest and is part of the Web build and container CI.
 

@@ -14,6 +14,8 @@ import {
 } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
+import { rejectReservedProductSlug } from "./_reserved-slug.before-validate";
+
 const enforcePublishInvariant: CollectionBeforeChangeHook = async ({
   data,
   operation,
@@ -80,9 +82,11 @@ export const Products: CollectionConfig = {
   ),
   hooks: mergeSearchHooks({
     ...revalidator.hooks("products", {
-      isPublic: (doc,) => doc.status === "published",
+      // The rule itself decides what a visitor sees.
+      isPublic: () => true,
       tags: ({ doc, previousDoc, },) => productDocumentTags(doc, previousDoc,),
     },),
     beforeChange: [enforcePublishInvariant],
+    beforeValidate: [rejectReservedProductSlug],
   }, productSearchHooks()),
 };

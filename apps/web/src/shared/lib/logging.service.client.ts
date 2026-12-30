@@ -1,8 +1,6 @@
 import {
   createServiceLogger,
   resolveTraceId,
-  safeLogFields,
-  TRACE_HEADER,
 } from "@repo/observability";
 
 import { validBrowserToken } from "./_log-token.util";
@@ -16,15 +14,6 @@ const browserLogger = createServiceLogger("web", "browser");
 // Module-level on purpose: one dedupe window per browser tab.
 const seenFailures = new Map<string, number>();
 
-type BrowserTraceFields = {
-  [key: string]: unknown
-  component?: string
-  durationMs: number
-  event: string
-  outcome?: "error" | "success"
-  traceId?: string
-};
-
 type BrowserErrorFields = {
   component?: string
   digest?: string
@@ -33,10 +22,6 @@ type BrowserErrorFields = {
   status?: number
   traceId?: string
 };
-
-export function browserTraceId (headers?: Headers): string {
-  return resolveTraceId(headers?.get(TRACE_HEADER));
-}
 
 export function browserFailureKey (fields: { operation?: string; status?: number }): string {
   return `${fields.operation ?? "unknown"}:${fields.status ?? 0}`;
@@ -54,30 +39,6 @@ export function shouldReportBrowserFailure (
   seen.set(key, now);
 
   return true;
-}
-
-export function logBrowserTrace (
-  fields: BrowserTraceFields,
-  message: string,
-): void {
-  try {
-    const { component, durationMs, event, outcome, traceId: rawTraceId, ...rest } = fields;
-
-    browserLogger.trace(
-      safeLogFields({
-        ...rest,
-        component: validBrowserToken(component) ?? "browser",
-        durationMs: Math.max(0, durationMs),
-        event,
-        outcome: outcome ?? "success",
-        service: "web",
-        traceId: resolveTraceId(validBrowserToken(rawTraceId)),
-      }),
-      message,
-    );
-  } catch {
-    // Browser logging must never change the user-visible path.
-  }
 }
 
 /**

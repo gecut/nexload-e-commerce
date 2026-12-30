@@ -1,9 +1,9 @@
 "use client";
 
 import { formatNumber } from "@/shared/lib";
+import { cardPrice } from "@/shared/lib";
 import { type PricedCard, useCardPrices } from "@/shared/lib/client";
 
-import { cardPrice } from "./_card-price.util";
 import { TomanIcon } from "./toman-icon.comp";
 
 export type CardPriceProps = PricedCard & {

@@ -1,172 +1,125 @@
 "use client";
 
-import { InputOTP, Label } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
 
-import type { StatusMessageTone } from "@/shared/ui";
+import { HiddenUsername, Ltr, StatusMessage, useReturnedFocus } from "@/shared/ui";
 
-import { authReturnParam, formatNumber, getSafeReturnUrl } from "@/shared/lib";
-import { browserApi } from "@/shared/lib/client";
-import { StatusMessage } from "@/shared/ui";
-import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
-
-import { authDestination } from "./_destination.util";
-import { OtpSlots } from "./_otp-slots.comp";
-import { useSignInCompletion } from "./_sign-in-completion.hook.client";
-import { signInRefusal } from "./_sign-in-refusal.util";
+import { EditPhoneButton } from "./_edit-phone-button.comp.client";
+import { SkippedCartNotice } from "./_skipped-cart-notice.comp.client";
+import { AuthCodeField } from "./code-field.comp.client";
 import { AuthField } from "./field.comp.client";
-import { OTP_LENGTH } from "./otp-length.constants";
+import { passwordLength } from "./password-length.constants";
+import { type PasswordReset, usePasswordResetForm } from "./password-reset-form.feature.client";
 import { PhoneField } from "./phone-field.comp.client";
 import { AuthSubmitButton } from "./submit-button.comp.client";
 
 export function PasswordResetForm() {
-  const searchParams = useSearchParams();
-  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
+  const reset = usePasswordResetForm();
 
-  const [phone, setPhone] = useState("");
-  const [challengeToken, setChallengeToken] = useState<string | null>(null);
-  const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<{
-    text: string;
-    tone: StatusMessageTone;
-  } | null>(null);
-  const { completeSignIn, skippedCartNotice } = useSignInCompletion();
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setMessage(null);
-    setPending(true);
-
-    try {
-      if (!challengeToken) {
-        if (!isValidIranMobile(phone)) {
-          setMessage({
-            text: "لطفاً شماره موبایل خود را به طور کامل وارد کنید.",
-            tone: "danger",
-          });
-          setPending(false);
-
-          return;
-        }
-
-        const result = await browserApi.auth.requestPasswordReset({ phone });
-        setChallengeToken(result.challengeToken);
-        setMessage({
-          text: "کد تأیید ارسال شد. کد ۶ رقمی و رمز جدید را وارد کنید.",
-          tone: "info",
-        });
-        setPending(false);
-
-        return;
-      }
-
-      if (code.length !== OTP_LENGTH || password.length < 8) {
-        setMessage({
-          text: "کد پیامک‌شده و رمز جدید (دست‌کم ۸ کاراکتر) را وارد کنید.",
-          tone: "danger",
-        });
-        setPending(false);
-
-        return;
-      }
-
-      const result = await browserApi.auth.resetPassword({
-        challengeToken,
-        code,
-        password,
-        phone,
-      });
-
-      const destination = authDestination({
-        requiresProfileCompletion: result.requiresProfileCompletion,
-        returnUrl,
-      });
-
-      completeSignIn(destination, result.skippedCartItems);
-    } catch (error) {
-      setMessage({ text: signInRefusal(error, "code"), tone: "danger" });
-      setPending(false);
-    }
+  if (reset.skippedCart) {
+    return <SkippedCartNotice items={reset.skippedCart.items} onContinue={reset.skippedCart.proceed} />;
   }
 
-  if (skippedCartNotice) return skippedCartNotice;
+  return <PasswordResetSteps reset={reset} />;
+}
+
+/** The phone number, then its code with the new password; exported for its render test. */
+export function PasswordResetSteps({ reset }: { reset: PasswordReset }) {
+  const {
+    code,
+    codeError,
+    editPhone,
+    isPending,
+    notice,
+    password,
+    passwordRule,
+    phone,
+    resendCode,
+    secondsLeft,
+    setCode,
+    setPassword,
+    setPhone,
+    signInHref,
+    step,
+    submit,
+  } = reset;
+  const isCodeSent = step === "code";
+  const form = useReturnedFocus<HTMLFormElement>(isPending);
 
   return (
-    <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
-      <PhoneField
-        disabled={Boolean(challengeToken) || pending}
-        label="شماره موبایل"
-        onChange={setPhone}
-        value={phone}
-      />
-
-      {challengeToken ? (
+    <form
+      className="grid gap-5"
+      ref={form}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
+      {isCodeSent ? (
         <>
-          <div className="grid gap-2">
-            {/* The field label the phone and password fields wear, so the three read as one form. */}
-            <Label htmlFor="reset-otp-input">
-              کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
-            </Label>
-            <div className="flex justify-center" dir="ltr">
-              <InputOTP
-                autoFocus
-                id="reset-otp-input"
-                inputMode="numeric"
-                isDisabled={pending}
-                maxLength={OTP_LENGTH}
-                onChange={setCode}
-                value={code}
-                variant="secondary"
-              >
-                <OtpSlots />
-              </InputOTP>
-            </div>
-          </div>
+          <p className="type-body text-muted">
+            کد به{" "}
+            <span className="text-foreground font-semibold tabular-nums">
+              <Ltr>{phone}</Ltr>
+            </span>{" "}
+            پیامک شد.{" "}
+            <EditPhoneButton isPending={isPending} onEdit={editPhone} />
+          </p>
+          <HiddenUsername value={phone} />
+          <AuthCodeField
+            code={code}
+            countdown={secondsLeft}
+            error={codeError}
+            id="reset-otp-input"
+            isLabelVisible
+            isPending={isPending}
+            onChange={setCode}
+            onResend={() => void resendCode()}
+          />
 
           <AuthField
-            description="رمز عبور باید حداقل ۸ کاراکتر باشد."
+            description={passwordRule}
             inputProps={{
               autoComplete: "new-password",
-              minLength: 8,
+              minLength: passwordLength.min,
               onChange: (event) => setPassword(event.target.value),
               type: "password",
               value: password,
             }}
-            isDisabled={pending}
+            isDisabled={isPending}
             isRequired
             label="رمز عبور جدید"
             prefixIcon={<Lock className="size-5" />}
             size="lg"
           />
         </>
-      ) : null}
+      ) : (
+        <PhoneField
+          disabled={isPending}
+          label="شماره موبایل"
+          onChange={setPhone}
+          value={phone}
+        />
+      )}
 
-      {message ? (
-        <StatusMessage tone={message.tone}>{message.text}</StatusMessage>
+      {notice ? (
+        <StatusMessage tone={notice.tone}>{notice.text}</StatusMessage>
       ) : null}
 
       <AuthSubmitButton
-        isPending={pending}
+        isPending={isPending}
         pendingLabel="در حال پردازش…"
         size="lg"
       >
-        {challengeToken ? "ذخیره رمز جدید و ورود" : "دریافت کد تأیید"}
+        {isCodeSent ? "ذخیره رمز جدید و ورود" : "دریافت کد تأیید"}
       </AuthSubmitButton>
 
       <div className="flex justify-center">
         <Link
           className="group type-caption text-muted pointer-fine:hover:text-foreground min-h-control-sm duration-fast ease-standard flex items-center gap-1.5 font-semibold transition-colors"
-          href={
-            returnUrl
-              ? `/auth?return=${encodeURIComponent(returnUrl)}`
-              : "/auth"
-          }
+          href={signInHref}
         >
           <ArrowRight
             aria-hidden="true"

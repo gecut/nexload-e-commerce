@@ -12,7 +12,7 @@ This document is the compact cross-domain map for an LLM. Field-level truth rema
 
 ## Product and repository
 
-This is a neutral Persian/RTL shop template. A new shop starts as a copy of it; its name, colours, logo, pictures and texts change in the places that [NEW-SHOP.md](../operations/NEW-SHOP.md) lists. The repository is a pnpm/Turborepo workspace with three apps and shared packages:
+This repository is a template, not a shop: a neutral Persian/RTL shop that nobody buys from. A shop is a copy with its own remote. What every shop needs belongs here; what one shop needs belongs in its copy. A new shop starts with a copy; its name, colours, logo, pictures and texts change in the places that [NEW-SHOP.md](../operations/NEW-SHOP.md) lists. The repository is a pnpm/Turborepo workspace with three apps and shared packages:
 
 | Area | Responsibility | Source of truth |
 | --- | --- | --- |
@@ -41,10 +41,10 @@ The repository builds on `@nexload-sdk/*` packages. The table lists the owner of
 | Session tokens | `jwt` | `apps/api` | Adopted | `apps/api/src/shared/lib/session.util.ts` |
 | Environment variables | `@t3-oss/env-core`, `@t3-oss/env-nextjs` | all apps | Adopted | `apps/api/src/shared/lib/env.constants.ts`, `apps/cms/src/shared/lib/env.constants.ts`, `apps/web/src/shared/lib/env.constants.server.ts` |
 | Exhaustive branching | `ts-pattern` | all apps, `packages/schema`, `packages/contracts` | Adopted | `match().exhaustive()` for closed unions; ESLint forbids `SwitchStatement` |
-| Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/modules/fields/semantic-fields.util.ts`, `apps/cms/src/shared/lib/staff-format.util.ts`, `apps/cms/src/admin/fields/percent-entry.util.ts`, `apps/cms/src/modules/notifications/message-plan.util.ts`, `apps/web/src/shared/lib/format.util.ts`, `apps/web/src/modules/auth/phone-field.comp.client.tsx` |
+| Persian digits, mobile, postal code, money, Jalali dates | `persian` | `packages/schema`, `apps/api`, `apps/cms`, `apps/web` | Adopted | `packages/schema/src/modules/fields/semantic-fields.util.ts`, `apps/cms/src/shared/lib/staff-format.util.ts`, `apps/cms/src/admin/fields/percent-entry.util.ts`, `apps/web/src/shared/lib/format.util.ts`, `apps/web/src/modules/auth/phone-number.util.ts` |
 | Cache invalidation | `payload-revalidate` | `apps/cms`, `apps/web` | Adopted | `apps/cms/src/modules/integration/revalidation.adapter.ts`, `apps/cms/src/modules/integration/cache-tags.util.ts`; receiver in `apps/web/src/app/api/revalidate/route.ts`; tag map in `packages/contracts/src/modules/cache/tags.constants.ts` |
 | Metadata, sitemap, robots, JSON-LD (stage 1) | `seo`, `seo/next` | `apps/web` | Adopted | `apps/web/src/shared/lib/seo.service.server.ts`, `apps/web/src/modules/site-chrome/sitemap.service.server.ts`, `apps/web/src/modules/site-chrome/robots.service.server.ts`, `apps/web/src/shared/ui/json-ld-script.comp.server.tsx` |
-| CMS SEO fields (stage 2) | `seo/payload` | `apps/cms` | Planned | `seoTitle`, `seoDescription` entity fields |
+| CMS SEO fields (stage 2) | `seo/payload` | `apps/cms` | Planned ([roadmap](../ROADMAP.md)) | `seoTitle`, `seoDescription` entity fields |
 | Payload config baseline | `payload-preset` | `apps/cms` | Adopted | `nexloadPreset` in `apps/cms/src/payload.config.ts` |
 | Side effects after commit and audit | `payload-hooks` | `apps/cms` | Adopted (via `payload-preset`) | `nexloadPreset` in `apps/cms/src/payload.config.ts` |
 
@@ -59,14 +59,14 @@ Canonical entities are defined under `packages/schema/src` and materialized by P
 - **Payments:** one `Payment` belongs to one `Order` (`targetType: "order"`, `purpose: "full"`) and tracks amount, paid/refunded amounts and status. The SDK collections `payment-invoices`, `payment-attempts` and `payment-verifications` provide provider attempts and verification evidence, `payment-settlements` books each captured attempt once, and `order-refunds` holds the refunds that an admin pays by bank transfer.
 - **Returns:** `OrderReturn` (`pending | approved | rejected | closed`) asks to send back a quantity of one order line, with private `ReturnPhoto` files. The rules are in `commerce-policy.returns`.
 - **Customer features:** `Address`, `WishlistItem`, `StockAlert` (one row per customer and variant), `Review`, and `Notification` records. Reviews submitted by authenticated customers require moderation; public reads expose approved reviews only.
-- **Content/inquiries:** `Article`, `ArticleCategory`, `Page`, `FAQ`, `Navigation`, `StoreSettings`, `HomePage` and `Inquiry` (`contact | supplier`). `HomePage` holds the order, variant and visibility of a closed list of sections and the banner photo; the texts and the look of the sections are code. The supplier/cooperation flow is implemented as an inquiry.
+- **Content/inquiries:** `Article`, `ArticleCategory`, `Page`, `Faq`, `Navigation`, `StoreSettings`, `HomePage` and `Inquiry` (`contact | supplier`). `HomePage` holds the order, variant and visibility of a closed list of sections and the banner photo; the texts and the look of the sections are code. The supplier/cooperation flow is implemented as an inquiry.
 - **Integration:** `OutboxEvent` drives the notification projector job. The projector queues SMS in the SDK `sms-messages` collection; `apps/api` sends them through its queue worker (see `docs/operations/SMS.md`). Cache invalidation does not use the outbox.
 
 ## Implemented flows
 
 ### Catalog and pricing
 
-`GET /catalog/products` supports page/pageSize, query, category, tags, brands, `inStock`, `onSale`, min/max price and `newest | best-selling | price-asc | price-desc`. Price filters and price order use the price that is valid now. Stock, sale and price are independent filters: a product matches when each of them fits one of its variants. `GET /catalog/products/{slug}` returns a published product detail with categories, tags, gallery and variants. A variant's quantity tiers use strictly increasing minimum quantities and discount basis points; the highest tier whose minimum is met gives the tier price. While a sale runs, the customer pays the lower of the sale price and the tier price ([CURRENCY-AND-PRICING.md](./CURRENCY-AND-PRICING.md)). Jobs follow the clock: `applySaleBoundaries` (every minute) refreshes search and cached pages when a sale starts or ends, and `refreshSalesScores` (hourly) counts the sales. Prices are non-negative safe integers in IRT/Toman. The storefront displays Toman; only the API payment-provider boundary converts Toman to Zibal Rials and converts verified Rials back.
+`GET /catalog/products` supports page/pageSize, query, category, tags, brands, `inStock`, `onSale`, min/max price and `newest | best-selling | price-asc | price-desc`. Price filters and price order use the price that is valid now. Stock, sale and price are independent filters: a product matches when each of them fits one of its variants. `GET /catalog/products/{slug}` returns a published product detail with categories, tags, gallery and variants. A variant's quantity tiers use strictly increasing minimum quantities and discount basis points; the highest tier whose minimum is met gives the tier price. While a sale runs, the customer pays the lower of the sale price and the tier price ([CURRENCY-AND-PRICING.md](./CURRENCY-AND-PRICING.md)). Jobs follow the clock: `applySaleBoundaries` (every minute) refreshes search and clears cached pages when a sale starts or ends, and `refreshSalesScores` (hourly) counts the sales. Prices are non-negative safe integers in IRT/Toman. The storefront displays Toman; only the API payment-provider boundary converts Toman to Zibal Rials and converts verified Rials back.
 
 ### Cart, checkout and order
 
@@ -86,7 +86,7 @@ An authenticated customer may submit a review only for a qualifying paid/process
 
 ## Frontend routes and content
 
-Storefront routes are under `apps/web/src/app/(storefront)`: landing `/`, shop listing/category/pagination, product `/shop/[slug]`, cart, checkout, payment result, auth, profile, `/preview/home` for the preview of the panel, blogs, about, contact and cooperation. The receipt `/profile/orders/[id]/receipt` has its own route group `(print)` without header and footer. Shop filter state is URL-backed and supports desktop sidebar filters plus compact mobile controls. `apps/web/src/modules` owns feature UI; `src/shared` owns layout, API client, formatting and reusable UI. The site is Persian/RTL and uses HeroUI 3 with Solar Icons and Peyda assets.
+Storefront routes are under `apps/web/src/app/(storefront)`: landing `/`, the listings `/shop`, `/shop/page/[page]`, `/shop/c/[slug]`, `/shop/c/[slug]/page/[page]` and `/shop/results` for every filtered or searched view, product `/shop/[slug]`, the magazine `/blogs` with the same split, cart, checkout, payment result, auth, profile, `/preview/home` for the preview of the panel, about, contact, cooperation, the legal pages, and `/[slug]` for the pages of the CMS. Which of them are stored, and how, is in [STOREFRONT-PERFORMANCE.md](./STOREFRONT-PERFORMANCE.md). The receipt `/profile/orders/[id]/receipt` has its own route group `(print)` without header and footer. Shop filter state lives in the URL and supports desktop sidebar filters plus compact mobile controls. `apps/web/src/modules` owns feature UI; `src/shared` owns layout, API client, formatting and reusable UI. The site is Persian/RTL and uses HeroUI 3 with Solar Icons and the font Vazirmatn.
 
 CMS content is exposed through server-side CMS operations and cached storefront reads. Payload Admin is staff-authenticated and localized to Persian; collection access is separate from public read access.
 
@@ -105,6 +105,6 @@ The panel is Payload Admin with its official extension points. Paths are under `
 
 ## SEO, caching and invalidation
 
-`apps/web/next.config.ts` enables Cache Components and named cache profiles: `catalog`, `content`, `immutable`, and `volatile`. Product/catalog reads use the catalog profile; content uses the content profile; static immutable assets use the immutable profile. The storefront exposes `robots.ts`, `sitemap.ts`, route metadata and the SEO fields of products, categories, articles and pages.
+The storefront exposes `robots.ts`, `sitemap.ts`, route metadata and the SEO fields of products, categories, articles and pages. A filtered listing is `noindex` and names its category or the shop as canonical.
 
-CMS hooks send cache tags from the shared map `packages/contracts/src/modules/cache/tags.constants.ts` in one signed batch after each transaction commits. The Web revalidation endpoint validates the HMAC signature and the timestamp before it calls `revalidateTag`. See [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).
+Every public page is stored complete on the web server, filled after a start by a warm-up and cleared by tags that the CMS sends. Rules, tag tables and recipes: [STOREFRONT-PERFORMANCE.md](./STOREFRONT-PERFORMANCE.md). Transport of a message: [HEALTH-AND-INVALIDATION.md](../operations/HEALTH-AND-INVALIDATION.md).

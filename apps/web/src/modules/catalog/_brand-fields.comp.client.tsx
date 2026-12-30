@@ -10,7 +10,6 @@ import { FilterFold } from "./_filter-fold.comp.client";
 
 type CatalogBrandFieldsProps = {
   brands: AwaitedCatalogFacets["brands"];
-  disabled?: boolean;
   onChange: (brands: string[]) => void;
   selectedBrands: string[];
 };
@@ -27,14 +26,13 @@ function foldLabel(brands: CatalogBrandFieldsProps["brands"], selected: readonly
  * The brand filter: several brands at once, folded like the categories. Each row carries how many products the whole shop
  * has of that brand; the number does not follow the other filters. A shop without brands shows nothing of this.
  */
-export function CatalogBrandFields({ brands, disabled, onChange, selectedBrands }: CatalogBrandFieldsProps) {
+export function CatalogBrandFields({ brands, onChange, selectedBrands }: CatalogBrandFieldsProps) {
   return (
     <FilterFold count={selectedBrands.length} label={foldLabel(brands, selectedBrands)}>
       <CheckboxGroup
         aria-label="برند"
         className="gap-1"
         data-base-ui-swipe-ignore
-        isDisabled={disabled}
         name="brand"
         onChange={onChange}
         value={selectedBrands}

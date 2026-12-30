@@ -1,7 +1,7 @@
 import { cn } from "@heroui/styles";
 import { match } from "ts-pattern";
 
-import { primarySupportChannel } from "@/modules/contact-channels";
+import { type ContactChannel, primarySupportChannel } from "@/modules/contact-channels";
 
 import type { LandingData } from "./_data.types";
 
@@ -15,10 +15,12 @@ import { FaqSection } from "./_faq.comp";
 import { HeroSection } from "./_hero.comp";
 import { FeaturedProductsSection } from "./_products.comp";
 
-type HomeSectionViewProps = PlacedHomeSection & { landing: LandingData };
+type LandingViewProps = { contactChannels: ContactChannel[]; landing: LandingData };
+
+type HomeSectionViewProps = LandingViewProps & PlacedHomeSection;
 
 /** One section with its data. The id of each section is its key, so the hero arrow finds it. */
-function HomeSectionView({ landing, section, space }: HomeSectionViewProps) {
+function HomeSectionView({ contactChannels, landing, section, space }: HomeSectionViewProps) {
   return match(section)
     .with({ key: "about", variant: "story" }, () => <AboutSection />)
     .with({ key: "brands", variant: "marquee" }, () => <BrandsSection brands={landing.brands} />)
@@ -41,14 +43,14 @@ function HomeSectionView({ landing, section, space }: HomeSectionViewProps) {
     .with({ key: "faq", variant: "hub" }, () => (
       <FaqSection
         faqs={landing.faqs}
-        supportChannel={primarySupportChannel(landing.contactChannels)}
+        supportChannel={primarySupportChannel(contactChannels)}
       />
     ))
     .exhaustive();
 }
 
 /** The whole home page from its data: the site and the preview in the panel draw the same. */
-export function LandingView({ landing }: { landing: LandingData }) {
+export function LandingView({ contactChannels, landing }: LandingViewProps) {
   const { heroTarget, sections } = composeHome(landing);
 
   return (
@@ -56,7 +58,7 @@ export function LandingView({ landing }: { landing: LandingData }) {
     <div className={cn("flex flex-col", sections.length === 0 && "pb-section")}>
       <HeroSection target={heroTarget} variant={landing.home.heroVariant} />
       {sections.map(({ section, space }) => (
-        <HomeSectionView key={section.key} landing={landing} section={section} space={space} />
+        <HomeSectionView key={section.key} contactChannels={contactChannels} landing={landing} section={section} space={space} />
       ))}
     </div>
   );

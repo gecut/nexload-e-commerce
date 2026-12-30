@@ -1,7 +1,5 @@
-import Link from "next/link";
-
 import { formatDate } from "@/shared/lib";
-import { CdnImage, type MediaLike } from "@/shared/ui";
+import { CdnImage, IntentLink, type MediaLike } from "@/shared/ui";
 
 type ArticleCard = {
   category: { title: string };
@@ -77,12 +75,13 @@ export function BlogCard({
           <Title
             className={`mt-2 font-semibold text-balance ${featured ? "type-section-title line-clamp-3" : "type-body line-clamp-2 leading-6"}`}
           >
-            <Link
+            <IntentLink
               className="group-hover:text-accent duration-fast ease-standard after:radius-outer focus-visible:after:outline-accent transition-colors after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2"
               href={`/blogs/${article.slug}`}
+              idle="frame"
             >
               {article.title}
-            </Link>
+            </IntentLink>
           </Title>
           <p
             className={`text-muted mt-2 ${featured ? "type-body line-clamp-3" : "type-caption line-clamp-2"}`}

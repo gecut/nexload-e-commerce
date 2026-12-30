@@ -1,22 +1,18 @@
 import "server-only";
 
-import { seoLogger } from "@/shared/lib/server";
-
 type JsonLdScriptProps<Input> = {
-  /** Request data such as `params`. It is awaited outside the failure handler: Next.js rejects it once the prerender is complete, and that rejection belongs to the framework. */
+  /** Request data such as `params`. */
   input: Promise<Input>
   load: (input: Input) => Promise<string | null>
 };
 
-/** Renders a JSON-LD payload from @nexload-sdk/seo; a failed load drops the script, not the page. */
+/**
+ * Renders a JSON-LD payload from @nexload-sdk/seo. A failed load fails the page: the pages with JSON-LD are stored, and
+ * Next.js then keeps the last good one. It must not be caught and logged here, because a log line reads the clock, and
+ * Next.js refuses that in a prerender outside of `"use cache"`.
+ */
 export async function JsonLdScript<Input>({ input, load }: JsonLdScriptProps<Input>) {
-  const resolved = await input;
-
-  const jsonLd = await load(resolved).catch((error: unknown) => {
-    seoLogger.warn({ err: error, event: "web.seo.jsonld.failed" }, "JSON-LD load failed");
-
-    return null;
-  });
+  const jsonLd = await load(await input);
 
   // `jsonLd` is escaped by @nexload-sdk/seo (`<`, `>`, `&`, U+2028, U+2029), so it cannot close the script element.
   return jsonLd === null

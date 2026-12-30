@@ -1,5 +1,6 @@
 import { match } from "ts-pattern";
-import { z } from "zod";
+// zod/mini: this file is in the first load of every page, and the whole of zod is 31 KB of it.
+import * as z from "zod/mini";
 
 import { cleanAddress, isUntrackedAddress } from "./_analytics-address.util";
 
@@ -36,17 +37,17 @@ export function analyticsPayload(event: AnalyticsEvent): AnalyticsPayload | null
  * `tag` could mark a visitor.
  */
 const trackerPayloadSchema = z.object({
-  data: z.object({
-    amount: z.number().optional(),
-    itemCount: z.number().optional(),
-    productId: z.number().optional(),
-    quantity: z.number().optional(),
-  }).optional(),
-  hostname: z.string().optional(),
-  language: z.string().optional(),
-  name: z.enum(["add-to-cart", "begin-checkout", "purchase", "view-product"] satisfies AnalyticsEvent["name"][]).optional(),
-  referrer: z.string().default(""),
-  screen: z.string().optional(),
+  data: z.optional(z.object({
+    amount: z.optional(z.number()),
+    itemCount: z.optional(z.number()),
+    productId: z.optional(z.number()),
+    quantity: z.optional(z.number()),
+  })),
+  hostname: z.optional(z.string()),
+  language: z.optional(z.string()),
+  name: z.optional(z.enum(["add-to-cart", "begin-checkout", "purchase", "view-product"] satisfies AnalyticsEvent["name"][])),
+  referrer: z._default(z.string(), ""),
+  screen: z.optional(z.string()),
   url: z.string(),
   website: z.string(),
 });

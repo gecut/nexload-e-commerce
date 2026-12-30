@@ -89,7 +89,7 @@ test("importing the handler with an empty secret does not throw until the first 
     const freshSpecifier = "./revalidate.endpoint.server?empty-secret";
     const fresh = await import(freshSpecifier) as { contentRevalidateHandler: RouteHandler };
 
-    assert.throws(() => fresh.contentRevalidateHandler(new Request(url, { method: "GET" })), TypeError);
+    await assert.rejects(async () => fresh.contentRevalidateHandler(new Request(url, { method: "GET" })), TypeError);;
   } finally {
     mutableEnv.revalidationSecret = original;
   }

@@ -2,71 +2,36 @@
 
 import type { ReactNode } from "react";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useQueryStates } from "nuqs";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { useRef, useState, useTransition } from "react";
+import { useLayoutEffect } from "react";
 
-import type { CatalogData } from "./_context.hook.client";
 import type { CatalogAction, CatalogState } from "./_state.util";
+import type { CatalogData } from "./listing.feature.client";
 
-import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./_context.hook.client";
-import { catalogNavigation, catalogParsers, normalizeCatalogState, serializeCatalogState } from "./_state.util";
+import { useListingNavigation } from "./_navigation.provider.client";
+import { catalogHref, nextCatalogState } from "./_state.util";
+import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./listing.feature.client";
 
 type CatalogProviderProps = CatalogData & {
-  categorySlug?: string;
+  /** The state of the address: from the server around the results, from the address itself around the filter panel. */
   applied: CatalogState;
   children: ReactNode;
 };
 
-function CatalogStore({ children, categorySlug, applied, ...data }: CatalogProviderProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const locked = useRef(false);
-  const [query, setQuery] = useQueryStates(catalogParsers, {
-    shallow: false,
-    history: "push",
-    scroll: false,
-    startTransition,
-  });
-  const filters = normalizeCatalogState({
-    ...query,
-    category: categorySlug ?? query.category,
-    page: /\/page\/[^/]+\/?$/.test(pathname) ? applied.page : query.page,
-  });
-  const search = serializeCatalogState(new URLSearchParams(searchParams.toString()), query);
-  const identity = `${pathname}${serializeCatalogState(filters)}`;
+/** Serves one part of the listing with its state, its data and the commands that change the address. */
+export function CatalogProvider({ applied, children, ...data }: CatalogProviderProps) {
+  const { asked, go, pending } = useListingNavigation();
+  const filters = asked ?? applied;
+  const href = (action: CatalogAction) => catalogHref(nextCatalogState(filters, action));
   const commit = (action: CatalogAction) => {
-    if (pending || locked.current) return false;
-    const destination = catalogNavigation(pathname, search, action);
+    const next = nextCatalogState(filters, action);
 
-    if (destination.href === `${pathname}${search}`) return true;
-    locked.current = true;
-    setError(null);
-    startTransition(async () => {
-      try {
-        if (destination.pathname !== pathname) {
-          router.push(destination.href, { scroll: false });
-        } else {
-          await setQuery(destination.state);
-        }
-      } catch {
-        setError("به‌روزرسانی فیلترها انجام نشد. دوباره تلاش کنید.");
-      } finally {
-        locked.current = false;
-      }
-    });
-
-    return true;
+    if (catalogHref(next) !== catalogHref(filters)) go(next, { isNewPage: action.type === "page" });
   };
 
   return (
     <CatalogDataContext value={data}>
-      <CatalogStatusContext value={{ filters, routeCategory: categorySlug ?? null, identity, pending, error }}>
-        <CatalogCommandsContext value={{ commit, href: (action) => catalogNavigation(pathname, search, action).href }}>
+      <CatalogStatusContext value={{ filters, identity: catalogHref(applied), pending }}>
+        <CatalogCommandsContext value={{ commit, href }}>
           {children}
         </CatalogCommandsContext>
       </CatalogStatusContext>
@@ -74,6 +39,11 @@ function CatalogStore({ children, categorySlug, applied, ...data }: CatalogProvi
   );
 }
 
-export function CatalogProvider(props: CatalogProviderProps) {
-  return <NuqsAdapter><CatalogStore {...props} /></NuqsAdapter>;
+/** Stands with the results and tells when those of an address are on the screen. */
+export function ResultsArrival({ href }: { href: string }) {
+  const { arrive } = useListingNavigation();
+
+  useLayoutEffect(() => arrive(href));
+
+  return null;
 }

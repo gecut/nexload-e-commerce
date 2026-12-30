@@ -3,12 +3,13 @@
 import type { ReactNode } from "react";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useCallback } from "react";
 import { RouterProvider } from "react-aria-components";
 
 import { AccountGateProvider } from "@/modules/auth/client";
-import { CartDrawer, CartProvider } from "@/modules/carts";
-import { signedOutEvent } from "@/shared/lib";
+import { DeferredCartDrawer } from "@/modules/carts";
+import { CartProvider } from "@/modules/carts/features";
+import { useSessionChange } from "@/shared/lib/client";
 import { OverlayProvider, PersianLocaleProvider } from "@/shared/ui";
 
 export type StorefrontProvidersProps = {
@@ -18,13 +19,8 @@ export type StorefrontProvidersProps = {
 export function StorefrontProviders({ children }: StorefrontProvidersProps) {
   const router = useRouter();
 
-  // Re-render the server tree when the session ends, so a protected route runs its server redirect.
-  useEffect(() => {
-    const refresh = () => router.refresh();
-    window.addEventListener(signedOutEvent, refresh);
-
-    return () => window.removeEventListener(signedOutEvent, refresh);
-  }, [router]);
+  // The server tree belongs to the visitor: after a sign-out a protected route runs its server redirect.
+  useSessionChange(useCallback(() => router.refresh(), [router]));
 
   // React Aria links (the search suggestions, menu items) navigate through the Next.js router
   // instead of reloading the document.
@@ -36,7 +32,7 @@ export function StorefrontProviders({ children }: StorefrontProvidersProps) {
           <AccountGateProvider>
             <CartProvider>
               {children}
-              <CartDrawer />
+              <DeferredCartDrawer />
             </CartProvider>
           </AccountGateProvider>
         </OverlayProvider>

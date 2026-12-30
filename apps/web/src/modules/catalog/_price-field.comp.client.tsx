@@ -1,30 +1,20 @@
 "use client";
 
 import { Label, Slider } from "@heroui/react";
-import { useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
 import { FormNumberInput, TextButton, TomanIcon } from "@/shared/ui";
-import { parseNumber } from "@nexload-sdk/persian/digits";
 
-import {
-  priceSliderMaximumToman,
-  priceSliderMinimumToman,
-  priceSliderStepToman,
-  priceSliderValues,
-} from "./_price.util";
+import type { PriceRange } from "./_price.util";
 
-function priceText(price: number | null | undefined) {
-  return price === null || price === undefined ? "" : String(price);
-}
+import { useCatalogPriceRange } from "./price-range.feature.client";
 
 type CatalogPriceFieldProps = {
   minimumAvailablePrice?: number;
   maximumAvailablePrice?: number;
   minimumPrice?: number | null;
   maximumPrice?: number | null;
-  onChange?: (range: { min: number | null; max: number | null }) => void;
-  disabled?: boolean;
+  onChange?: (range: PriceRange) => void;
   hideHeader?: boolean;
 };
 
@@ -34,63 +24,15 @@ export function CatalogPriceField({
   maximumPrice,
   minimumPrice,
   onChange = () => undefined,
-  disabled,
   hideHeader = false,
 }: CatalogPriceFieldProps) {
-  const sliderMaximum = priceSliderMaximumToman(
-    maximumAvailablePrice ?? 0,
-    Math.max(maximumPrice ?? 0, minimumPrice ?? 0),
-  );
-  const sliderMinimum = Math.min(
-    sliderMaximum,
-    priceSliderMinimumToman(minimumAvailablePrice ?? 0, sliderMaximum),
-  );
-  const range = priceSliderValues({
-    maximumAvailablePrice: sliderMaximum,
-    maximumPrice: maximumPrice ?? undefined,
-    minimumAvailablePrice: minimumAvailablePrice ?? 0,
-    minimumPrice: minimumPrice ?? undefined,
+  const { isAvailable, isChosen, maximum, minimum, reset, slider } = useCatalogPriceRange({
+    maximumAvailablePrice,
+    maximumPrice,
+    minimumAvailablePrice,
+    minimumPrice,
+    onChange,
   });
-
-  // Typed text lives only while the user edits; otherwise the inputs show the props.
-  const [editingMin, setEditingMin] = useState<string | null>(null);
-  const [editingMax, setEditingMax] = useState<string | null>(null);
-  const inputMin = editingMin ?? priceText(minimumPrice);
-  const inputMax = editingMax ?? priceText(maximumPrice);
-
-  const isCustomPrice = minimumPrice !== null || maximumPrice !== null;
-
-  const handleMinBlur = () => {
-    setEditingMin(null);
-    if (!inputMin) {
-      onChange({ max: maximumPrice ?? null, min: null });
-
-      return;
-    }
-    const val = parseNumber(inputMin);
-
-    if (val === null || val <= sliderMinimum) {
-      onChange({ max: maximumPrice ?? null, min: null });
-    } else {
-      onChange({ max: maximumPrice ?? null, min: val });
-    }
-  };
-
-  const handleMaxBlur = () => {
-    setEditingMax(null);
-    if (!inputMax) {
-      onChange({ max: null, min: minimumPrice ?? null });
-
-      return;
-    }
-    const val = parseNumber(inputMax);
-
-    if (val === null || val >= sliderMaximum) {
-      onChange({ max: null, min: minimumPrice ?? null });
-    } else {
-      onChange({ max: val, min: minimumPrice ?? null });
-    }
-  };
 
   return (
     <div className="grid gap-3" data-base-ui-swipe-ignore>
@@ -101,10 +43,10 @@ export function CatalogPriceField({
             <span className="sr-only">(به تومان)</span>
             <TomanIcon className="text-muted size-3.5" />
           </Label>
-          {isCustomPrice ? (
+          {isChosen ? (
             <TextButton
               className="type-caption text-muted hover:text-accent cursor-pointer transition-colors"
-              onPress={() => onChange({ max: null, min: null })}
+              onPress={reset}
               type="button"
             >
               ریست قیمت
@@ -123,14 +65,13 @@ export function CatalogPriceField({
           <FormNumberInput
             aria-label="حداقل قیمت به تومان"
             className="h-control-sm type-label w-full px-3 font-semibold tabular-nums"
-            disabled={disabled}
-            onBlur={handleMinBlur}
-            onChange={(e) => setEditingMin(e.target.value)}
+            onBlur={minimum.apply}
+            onChange={(e) => minimum.setText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") handleMinBlur();
+              if (e.key === "Enter") minimum.apply();
             }}
-            placeholder={formatNumber(sliderMinimum)}
-            value={inputMin}
+            placeholder={formatNumber(minimum.limit)}
+            value={minimum.text}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -142,14 +83,13 @@ export function CatalogPriceField({
           <FormNumberInput
             aria-label="حداکثر قیمت به تومان"
             className="h-control-sm type-label w-full px-3 font-semibold tabular-nums"
-            disabled={disabled}
-            onBlur={handleMaxBlur}
-            onChange={(e) => setEditingMax(e.target.value)}
+            onBlur={maximum.apply}
+            onChange={(e) => maximum.setText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") handleMaxBlur();
+              if (e.key === "Enter") maximum.apply();
             }}
-            placeholder={formatNumber(sliderMaximum)}
-            value={inputMax}
+            placeholder={formatNumber(maximum.limit)}
+            value={maximum.text}
           />
         </div>
       </div>
@@ -159,21 +99,18 @@ export function CatalogPriceField({
           aria-label="بازه قیمت به تومان"
           className="catalog-price-slider w-full py-2"
           dir="rtl"
-          isDisabled={disabled || maximumAvailablePrice === undefined}
-          maxValue={sliderMaximum}
-          minValue={sliderMinimum}
+          isDisabled={!isAvailable}
+          maxValue={maximum.limit}
+          minValue={minimum.limit}
           onChange={(value) => {
             if (!Array.isArray(value)) return;
             const [min, max] = value;
 
             if (min === undefined || max === undefined) return;
-            onChange({
-              max: max === sliderMaximum ? null : max,
-              min: min === sliderMinimum ? null : min,
-            });
+            slider.change(min, max);
           }}
-          step={priceSliderStepToman(sliderMaximum)}
-          value={range}
+          step={slider.step}
+          value={slider.values}
         >
           <Slider.Track className="relative my-3">
             {({ state }) => {
@@ -209,18 +146,18 @@ export function CatalogPriceField({
 
       <div className="type-caption text-muted flex items-center justify-between px-0.5 tabular-nums">
         <span className="inline-flex items-center gap-1">
-          <span>{formatNumber(sliderMinimum)}</span>
+          <span>{formatNumber(minimum.limit)}</span>
           <span className="sr-only">تومان</span>
           <TomanIcon className="text-muted size-3" />
         </span>
         <span className="inline-flex items-center gap-1">
-          <span>{formatNumber(sliderMaximum)}</span>
+          <span>{formatNumber(maximum.limit)}</span>
           <span className="sr-only">تومان</span>
           <TomanIcon className="text-muted size-3" />
         </span>
       </div>
 
-      {maximumAvailablePrice === undefined ? (
+      {!isAvailable ? (
         <p className="text-muted type-body">بازه قیمت در دسترس نیست.</p>
       ) : null}
     </div>

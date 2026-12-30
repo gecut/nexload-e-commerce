@@ -1,3 +1,5 @@
+import { BreadcrumbsSkeleton } from "@/shared/ui";
+
 export function ProductPageSkeleton() {
   return (
     <div
@@ -9,8 +11,7 @@ export function ProductPageSkeleton() {
         در حال دریافت محصول…
       </span>
       <div aria-hidden="true" className="motion-safe:animate-pulse">
-        {/* Breadcrumb Skeleton */}
-        <div className="bg-surface-secondary rounded-card mb-6 h-5 w-52" />
+        <BreadcrumbsSkeleton className="mb-6" />
 
         {/* The same 5/7 split and grey buy card as the page */}
         <div className="gap-block grid items-start lg:grid-cols-12">
@@ -20,8 +21,8 @@ export function ProductPageSkeleton() {
 
           <div className="bg-surface-secondary rounded-surface grid min-w-0 gap-6 p-5 lg:col-span-7 lg:p-8">
             <div className="grid gap-2">
-              <div className="bg-surface rounded-card h-10 w-3/4" />
-              <div className="bg-surface rounded-soft-sm h-4 w-32" />
+              <div className="type-section-title lg:type-page-title bg-surface rounded-card h-lh w-3/4" />
+              <div className="type-caption bg-surface rounded-soft-sm h-lh w-32" />
             </div>
             <div className="flex gap-2">
               <div className="bg-surface min-h-control-sm w-28 rounded-full" />

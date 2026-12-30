@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 
 import {
+  Brands,
   Categories,
   ProductCategories,
   ProductMedia,
@@ -30,6 +31,7 @@ import { revalidator } from "./revalidation.adapter";
 const collections: Record<string, CollectionConfig> = {
   articleCategories: ArticleCategories,
   articles: Articles,
+  brands: Brands,
   categories: Categories,
   faqs: Faqs,
   pages: Pages,
@@ -39,12 +41,10 @@ const collections: Record<string, CollectionConfig> = {
   productVariants: ProductVariants,
   products: Products,
   reviews: Reviews,
-  shippingMethods: ShippingMethods,
   tags: Tags,
 };
 
 const globals: Record<string, GlobalConfig> = {
-  commercePolicy: CommercePolicyGlobal,
   navigation: Navigation,
   storeSettings: StoreSettingsGlobal,
 };
@@ -119,93 +119,70 @@ async function changeGlobal(config: GlobalConfig, doc: Record<string, unknown>,)
   await revalidator.flush();
 }
 
-test("a published product change sends the product tags", async (t,) => {
-  stubWebReceiver();
-  t.after(() => mock.restoreAll(),);
-  const doc = { id: 7, slug: "hat", status: "published", };
+const hat = { id: 7, slug: "hat", status: "published", };
+const allLists = ["products", "product-prices", "product-stock"];
+const strap = { active: true, id: 3, price: 100, product: 7, stockQuantity: 5, };
+const care = { _status: "published", id: 1, slug: "care", };
 
-  await changeCollection(Products, { doc, previousDoc: doc, },);
+for (const [change, config, input, tags] of [
+  ["a published product", Products, { doc: { ...hat, title: "new", }, previousDoc: hat, }, ["product-id:7", "product-card:7", "product:hat"]],
+  [
+    "the withdrawal of a product",
+    Products,
+    { doc: { ...hat, status: "draft", }, previousDoc: hat, },
+    ["product-id:7", "product-card:7", "product:hat", ...allLists]
+  ],
+  ["a new price", ProductVariants, { doc: { ...strap, price: 90, }, previousDoc: strap, }, ["product-id:7", "product-card:7", "product-prices"]],
+  [
+    "a variant that is switched off",
+    ProductVariants,
+    { doc: { ...strap, active: false, }, previousDoc: strap, },
+    ["product-id:7", "product-card:7", "product-prices", "product-stock"]
+  ],
+  ["a photo", ProductMedia, { doc: { id: 1, product: 7, }, }, ["product-id:7", "product-card:7"]],
+  ["a category link", ProductCategories, { doc: { id: 1, product: 7, }, }, ["product-id:7", "products"]],
+  ["a tag link", ProductTags, { doc: { id: 1, product: 7, }, }, ["product-id:7", "products"]],
+  ["an approved review", Reviews, { doc: { id: 1, product: 7, status: "approved", }, }, ["reviews:7", "product-id:7", "product-card:7"]],
+  ["a published article", Articles, { doc: care, previousDoc: care, }, ["articles", "article:care"]]
+] as const) {
+  test(`${change} sends the tags of what shows it`, async (t,) => {
+    stubWebReceiver();
+    t.after(() => mock.restoreAll(),);
+    // The hooks that write to the database have tests of their own.
+    const hooks = config === Reviews ? { ...config.hooks, afterChange: config.hooks?.afterChange?.slice(1,), } : config.hooks;
 
-  assert.deepEqual(sent.map(({ tags, },) => tags,), [["catalog", "products", "product-id:7", "product:hat",],],);
-},);
+    await changeCollection({ ...config, hooks, }, input,);
 
-test("a draft product change sends nothing", async (t,) => {
-  stubWebReceiver();
-  t.after(() => mock.restoreAll(),);
-  const doc = { id: 7, slug: "hat", status: "draft", };
-
-  await changeCollection(Products, { doc, previousDoc: doc, },);
-
-  assert.deepEqual(sent, [],);
-},);
-
-test("unpublishing a product sends the tags of the published copy", async (t,) => {
-  stubWebReceiver();
-  t.after(() => mock.restoreAll(),);
-
-  await changeCollection(Products, {
-    doc: { id: 7, slug: "hat", status: "draft", },
-    previousDoc: { id: 7, slug: "hat", status: "published", },
+    assert.deepEqual(sent.map((message,) => message.tags,), [tags],);
   },);
+}
 
-  assert.deepEqual(sent.map(({ tags, },) => tags,), [["catalog", "products", "product-id:7", "product:hat",],],);
-},);
+for (const [change, config, input] of [
+  ["a draft product", Products, { doc: { ...hat, status: "draft", }, previousDoc: { ...hat, status: "draft", }, }],
+  ["an inactive variant", ProductVariants, { doc: { ...strap, active: false, }, previousDoc: { ...strap, active: false, }, }],
+  ["a draft article", Articles, { doc: { ...care, _status: "draft", }, }]
+] as const) {
+  test(`${change} sends nothing`, async (t,) => {
+    stubWebReceiver();
+    t.after(() => mock.restoreAll(),);
 
-test("an active variant change sends its product id tag", async (t,) => {
-  stubWebReceiver();
-  t.after(() => mock.restoreAll(),);
-  const doc = { active: true, id: 3, product: 7, };
+    await changeCollection(config, input,);
 
-  await changeCollection(ProductVariants, { doc, previousDoc: doc, },);
+    assert.deepEqual(sent, [],);
+  },);
+}
 
-  assert.deepEqual(sent.map(({ tags, },) => tags,), [["catalog", "products", "product-id:7",],],);
-},);
-
-test("an inactive variant change sends nothing", async (t,) => {
-  stubWebReceiver();
-  t.after(() => mock.restoreAll(),);
-  const doc = { active: false, id: 3, product: 7, };
-
-  await changeCollection(ProductVariants, { doc, previousDoc: doc, },);
-
-  assert.deepEqual(sent, [],);
-},);
-
-test("a published article change sends the article tags", async (t,) => {
-  stubWebReceiver();
-  t.after(() => mock.restoreAll(),);
-  const doc = { _status: "published", id: 1, slug: "care", };
-
-  await changeCollection(Articles, { doc, previousDoc: doc, },);
-
-  assert.deepEqual(sent.map(({ tags, },) => tags,), [["content", "articles", "article:care",],],);
-},);
-
-test("a draft article change sends nothing", async (t,) => {
-  stubWebReceiver();
-  t.after(() => mock.restoreAll(),);
-
-  await changeCollection(Articles, { doc: { _status: "draft", id: 1, slug: "care", }, },);
-
-  assert.deepEqual(sent, [],);
-},);
-
-test("a store settings change sends the store settings tags", async (t,) => {
+test("a store settings change sends one tag", async (t,) => {
   stubWebReceiver();
   t.after(() => mock.restoreAll(),);
 
   await changeGlobal(StoreSettingsGlobal, { siteName: "shop", },);
 
-  assert.deepEqual(sent.map(({ tags, },) => tags,), [["catalog", "content", "store-settings",],],);
+  assert.deepEqual(sent.map(({ tags, },) => tags,), [["store-settings"],],);
 },);
 
-test("a commerce policy change sends the commerce policy tags", async (t,) => {
-  stubWebReceiver();
-  t.after(() => mock.restoreAll(),);
-
-  await changeGlobal(CommercePolicyGlobal, { returns: { windowDays: 14, }, },);
-
-  assert.deepEqual(sent.map(({ tags, },) => tags,), [["content", "global:commerce-policy",],],);
+test("shipping methods and the commerce policy tell the storefront nothing: it caches neither", () => {
+  assert.deepEqual([ShippingMethods.hooks, CommercePolicyGlobal.hooks], [undefined, undefined],);
 },);
 
 test("articles keep the publication stamp hook", () => {

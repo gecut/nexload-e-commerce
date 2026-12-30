@@ -210,8 +210,9 @@ test(
       "stockAlerts.create",
       "stockAlerts.list",
       "stockAlerts.remove",
+      "wishlist.add",
       "wishlist.list",
-      "wishlist.toggle",
+      "wishlist.remove",
     ]);
   }
 );
@@ -243,7 +244,7 @@ test(
     );
 
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
   }
 );
@@ -281,7 +282,7 @@ test(
       response.status, 401
     );
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
   }
 );
@@ -332,7 +333,7 @@ test(
       response.status, 200
     );
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
   }
 );
@@ -351,7 +352,7 @@ test(
       response.status, 200
     );
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
     assert.deepEqual(
       errorEvents(), []
@@ -373,7 +374,7 @@ test(
       response.status, 200
     );
     assert.deepEqual(
-      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
+      cookieWrites(response), [`${SESSION_COOKIE} Max-Age=0`, `${SESSION_COOKIE}_set Max-Age=0`, `${LEGACY_SESSION_COOKIE} Max-Age=0`]
     );
     assert.deepEqual(
       errorEvents(), ["auth.sign_out.revoke"]
@@ -810,3 +811,23 @@ for (const path of otpRoutePaths) {
     }
   );
 }
+
+test(
+  "a browser may keep the answer to its preflight for two hours", async () => {
+    const [origin] = apiEnv.allowedOrigins;
+
+    assert.ok(origin);
+    const { response, } = await rpcHandler.handle(
+      new Request(
+        "http://localhost/rpc/cart/items", {
+          headers: { "access-control-request-method": "PUT", origin, },
+          method: "OPTIONS",
+        }
+      ), { context: { clientAddress: "127.0.0.1", }, prefix: "/rpc", }
+    );
+
+    assert.ok(response);
+    assert.equal(response.headers.get("access-control-allow-origin"), origin);
+    assert.equal(response.headers.get("access-control-max-age"), "7200");
+  }
+);

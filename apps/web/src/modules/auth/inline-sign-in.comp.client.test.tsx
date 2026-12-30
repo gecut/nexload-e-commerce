@@ -7,7 +7,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { authDestination } from "./_destination.util";
-import { useInlineSignInCompletion } from "./_inline-sign-in-completion.hook.client";
+import { useInlineSignInCompletion } from "./_inline-sign-in-completion.feature.client";
 import { InlineSignIn } from "./inline-sign-in.comp.client";
 
 type Completion = ReturnType<typeof useInlineSignInCompletion>;
@@ -81,7 +81,7 @@ test("the inline sign-in opens on the phone field, with no card, heading or bran
   assert.doesNotMatch(html, /<aside\b/);
 });
 
-test("a successful verify for a complete profile refreshes, calls onSignedIn once and never navigates", () => {
+test("a successful verify for a complete profile calls onSignedIn once and never navigates", () => {
   let signedIn = 0;
   const { calls, completion } = renderCompletion(() => {
     signedIn += 1;
@@ -94,7 +94,8 @@ test("a successful verify for a complete profile refreshes, calls onSignedIn onc
   );
 
   assert.equal(signedIn, 1);
-  assert.equal(calls.refresh, 1);
+  // The storefront refreshes the page by the event of the sign-in, so a second refresh here would only cost a request.
+  assert.equal(calls.refresh, 0);
   assert.equal(calls.push, 0);
   assert.equal(calls.replace, 0);
 });

@@ -4,10 +4,11 @@ import { InputOTP, Label } from "@heroui/react";
 import { useId } from "react";
 
 import { formatNumber } from "@/shared/lib";
-import { StatusRegion, TextButton } from "@/shared/ui";
-import { toEnglishDigits, toPersianDigits } from "@nexload-sdk/persian/digits";
+import { StatusRegion, TextButton, useReturnedFocus } from "@/shared/ui";
+import { toPersianDigits } from "@nexload-sdk/persian/digits";
 
 import { OtpSlots } from "./_otp-slots.comp";
+import { sanitizeOtpCode } from "./otp-code.util";
 import { OTP_LENGTH } from "./otp-length.constants";
 
 function formatCountdown(totalSeconds: number): string {
@@ -46,9 +47,11 @@ export function AuthCodeField({
   onResend,
 }: AuthCodeFieldProps) {
   const errorId = useId();
+  // A check locks the field, and a sent code takes the button away.
+  const place = useReturnedFocus<HTMLDivElement>(isPending);
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3" ref={place}>
       <Label className={isLabelVisible ? undefined : "sr-only"} htmlFor={id}>
         کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
       </Label>
@@ -62,9 +65,7 @@ export function AuthCodeField({
           inputMode="numeric"
           isDisabled={isPending}
           maxLength={OTP_LENGTH}
-          onChange={(next) =>
-            onChange(toEnglishDigits(next).replace(/\D/gu, ""))
-          }
+          onChange={(next) => onChange(sanitizeOtpCode(next))}
           value={code}
           variant="secondary"
         >
@@ -89,7 +90,7 @@ export function AuthCodeField({
               کد نرسید؟
               <TextButton
                 className="text-accent min-h-control-sm inline-flex cursor-pointer items-center font-semibold"
-                isDisabled={isPending}
+                isPending={isPending}
                 onPress={onResend}
                 type="button"
               >

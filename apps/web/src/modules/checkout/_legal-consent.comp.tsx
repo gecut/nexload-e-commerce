@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { LegalLink } from "@/modules/content/client";
+import type { LegalLink } from "@/modules/content/features";
 
 import { BRAND_NAME } from "@/shared/lib";
 

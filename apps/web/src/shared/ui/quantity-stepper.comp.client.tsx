@@ -9,22 +9,25 @@ import {
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
-import { clampQuantity, formatNumber } from "@/shared/lib";
-
 import {
+  clampQuantity,
   draftForTyped,
+  formatNumber,
   type QuantityField,
   readTypedQuantity,
   reconcileDraft,
   visibleDraft,
-} from "./_quantity.util";
+} from "@/shared/lib";
+
+import { useReturnedFocus } from "./returned-focus.hook.client";
 
 export type QuantityStepperProps = {
   /**
-   * Disables the buttons. The field stays editable so focus survives a line
-   * going pending between two typed digits; callers queue or coalesce changes.
+   * The buttons take no press but keep the focus. The field stays editable so
+   * focus survives a line going pending between two typed digits; callers queue
+   * or coalesce changes.
    */
-  isDisabled?: boolean;
+  isPending?: boolean;
   label: string;
   max?: number | null;
   min?: number;
@@ -36,7 +39,7 @@ export type QuantityStepperProps = {
 };
 
 export function QuantityStepper({
-  isDisabled = false,
+  isPending = false,
   label,
   max = null,
   min = 1,
@@ -45,6 +48,8 @@ export function QuantityStepper({
   size = "md",
   value,
 }: QuantityStepperProps) {
+  // A press that reaches the last piece disables its own button.
+  const place = useReturnedFocus<HTMLDivElement>(isPending);
   // Raw text while the person types, with the committed value it last saw.
   const [storedField, setField] = useState<QuantityField>({
     draft: null,
@@ -65,12 +70,13 @@ export function QuantityStepper({
   return (
     // A single-line control, so a pill. It holds a text field, so it keeps the 3:1 field edge.
     /* flat-exception: form field. */
-    <div className="border-field-border bg-field rounded-soft inline-flex items-center gap-1 border p-0.5">
+    <div className="border-field-border bg-field rounded-soft inline-flex items-center gap-1 border p-0.5" ref={place}>
       <Button
         aria-label="افزایش تعداد"
         className={buttonSize}
-        isDisabled={isDisabled || isAtMax}
+        isDisabled={isAtMax}
         isIconOnly
+        isPending={isPending}
         onPress={() => onChange(clampQuantity(value + 1, min, max))}
         variant="ghost"
       >
@@ -99,8 +105,9 @@ export function QuantityStepper({
       <Button
         aria-label={removes ? "حذف از سبد خرید" : "کاهش تعداد"}
         className={buttonSize}
-        isDisabled={isDisabled || (isAtMin && !removes)}
+        isDisabled={isAtMin && !removes}
         isIconOnly
+        isPending={isPending}
         onPress={() => {
           if (removes) {
             onRemove();

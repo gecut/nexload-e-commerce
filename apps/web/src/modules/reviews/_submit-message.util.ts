@@ -1,4 +1,4 @@
-import type { StatusMessageState } from "@/shared/ui";
+import type { Notice } from "@/shared/lib";
 
 import type { ReviewItem } from "./_api.types";
 
@@ -10,7 +10,7 @@ import type { ReviewItem } from "./_api.types";
 export function reviewSubmitMessage(
   submittedId: ReviewItem["id"],
   refreshedItems: readonly Pick<ReviewItem, "id">[] | null,
-): StatusMessageState {
+): Notice {
   const published =
     refreshedItems?.some((item) => item.id === submittedId) ?? false;
 

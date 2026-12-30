@@ -6,7 +6,7 @@ import { match, P } from "ts-pattern";
 
 import type { ContactChannelKind } from "./contact-channel.types";
 
-import { brandAssets } from "./_brand-assets.constants";
+import { brandAssets } from "./_brand-assets-look.constants";
 
 export type ChannelIconProps = {
   className?: string;

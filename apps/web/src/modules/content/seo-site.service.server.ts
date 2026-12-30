@@ -1,6 +1,6 @@
 import type { SeoSite } from "@nexload-sdk/seo";
 
-import { socialProfileUrls } from "@/modules/contact-channels";
+import { socialProfileUrls } from "@/modules/contact-channels/features";
 import { getSeoSite } from "@/shared/lib/server";
 
 import { getSiteChrome } from "./cms-reads.service.server";

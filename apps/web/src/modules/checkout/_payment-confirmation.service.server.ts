@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 
 import { loadOrder } from "@/modules/orders/server";
 import { parseOrderId } from "@/shared/lib";
@@ -39,6 +40,7 @@ export async function confirmPaymentResult(
 
     return stored.paid ? result : { ...result, outcome: "pending" };
   } catch (error) {
+    unstable_rethrow(error);
     logWebWarn(
       {
         component: "checkout",

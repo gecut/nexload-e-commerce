@@ -51,7 +51,7 @@ export function CartClearDialog({
             </Button>
             <Button
               className="cursor-pointer gap-2 font-semibold"
-              isDisabled={isPending}
+              isPending={isPending}
               onPress={() => void onConfirm()}
               variant="danger"
             >

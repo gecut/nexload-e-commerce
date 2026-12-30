@@ -1,40 +1,28 @@
-import { Suspense } from "react";
+import { notFound } from "next/navigation";
 
-import { getArticleCategories, getArticles } from "@/modules/content/server";
 import { BRAND_NAME, formatNumber } from "@/shared/lib";
 import { Breadcrumbs, Pagination } from "@/shared/ui";
 
+import type { BlogSearchParams } from "./_search-params.util";
+
 import { BlogEmptyState } from "./_empty-state.comp";
 import { BlogCategoryStep, BlogSearch } from "./_filters.comp";
-import { readBlogSearchParams } from "./_search-params.util";
+import { readBlogList } from "./_list.service.server";
+import { blogHref } from "./_search-params.util";
 import { BlogCard } from "./card.comp";
 
-type BlogIndexProps = {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+type BlogListProps = {
+  applied: BlogSearchParams;
+  /** A view of `/blogs/results`. A page number past the end then says so; an address of its own is a missing page. */
+  isResults?: boolean;
 };
 
-function blogPageHref(query: URLSearchParams, page: number): string {
-  const next = new URLSearchParams(query);
+export async function BlogListPage({ applied, isResults = false }: BlogListProps) {
+  const { category, q } = applied;
+  const { categories, result } = await readBlogList({ applied, isResults });
 
-  if (page <= 1) next.delete("page");
-  else next.set("page", String(page));
-  const search = next.toString();
-
-  return search ? `/blogs?${search}` : "/blogs";
-}
-
-async function BlogIndexContent({ searchParams }: BlogIndexProps) {
-  const { category, page, q } = readBlogSearchParams(await searchParams);
-  const [result, categories] = await Promise.all([
-    getArticles(page, 13, category, q),
-    getArticleCategories(),
-  ]);
+  if (!result) notFound();
   const [featured, ...articles] = result.items;
-  const query = new URLSearchParams();
-
-  if (category) query.set("category", category);
-  if (q) query.set("q", q);
-
   const activeCategory = categories.find((item) => item.slug === category);
   // The editor's pick leads only the unfiltered first page; anywhere else every article is an equal cell.
   const leadsWithFeatured =
@@ -115,18 +103,10 @@ async function BlogIndexContent({ searchParams }: BlogIndexProps) {
         <Pagination
           className="mt-10"
           currentPage={result.page}
-          hrefFor={(page) => blogPageHref(query, page)}
+          hrefFor={(page) => blogHref({ ...applied, page })}
           totalPages={result.totalPages}
         />
       </section>
     </div>
-  );
-}
-
-export function BlogIndexPage(props: BlogIndexProps) {
-  return (
-    <Suspense fallback={<div className="page-state-min-height" />}>
-      <BlogIndexContent {...props} />
-    </Suspense>
   );
 }

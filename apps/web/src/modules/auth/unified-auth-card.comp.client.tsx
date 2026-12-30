@@ -1,21 +1,15 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
 import { match } from "ts-pattern";
 
-import { authReturnParam, getSafeReturnUrl } from "@/shared/lib";
 import { Ltr, TextButton } from "@/shared/ui";
 
+import { EditPhoneButton } from "./_edit-phone-button.comp.client";
 import { AuthHeading } from "./_heading.comp";
 import { OtpForm } from "./_otp-form.comp.client";
-import { useOtpSignIn } from "./_otp-sign-in.hook.client";
 import { PasswordForm } from "./_password-form.comp.client";
-import { usePasswordSignIn } from "./_password-sign-in.hook.client";
-import { useSignInCompletion } from "./_sign-in-completion.hook.client";
-
-/** `otp`: the SMS code, the main path that also signs up. `password`: for a visitor who set one. */
-type SignInMode = "otp" | "password";
+import { SkippedCartNotice } from "./_skipped-cart-notice.comp.client";
+import { useUnifiedAuthCard } from "./unified-auth-card.feature.client";
 
 const switchClassName =
   "text-accent inline-flex min-h-control-sm cursor-pointer items-center font-semibold";
@@ -25,31 +19,18 @@ const switchClassName =
  * second tab of equal weight. The title follows the step, so the visitor always reads what to do now.
  */
 export function UnifiedAuthCard() {
-  const searchParams = useSearchParams();
-  const [mode, setMode] = useState<SignInMode>(
-    searchParams.get("tab") === "password" ? "password" : "otp",
-  );
-  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
+  const { canSwitch, mode, otp, passwordSignIn, skippedCart, switchTo } = useUnifiedAuthCard();
 
-  const { completeSignIn, skippedCartNotice } = useSignInCompletion();
-  // Both flows keep their state here, so switching back keeps what was typed.
-  const otp = useOtpSignIn({ completeSignIn, returnUrl });
-  const passwordSignIn = usePasswordSignIn({ completeSignIn, returnUrl });
-
-  function switchTo(next: SignInMode) {
-    setMode(next);
-    otp.setOtpMessage(null);
-    passwordSignIn.setPasswordMessage(null);
+  if (skippedCart) {
+    return <SkippedCartNotice items={skippedCart.items} onContinue={skippedCart.proceed} />;
   }
-
-  if (skippedCartNotice) return skippedCartNotice;
 
   return match(mode)
     .with("otp", () =>
-      otp.otpStep === "phone" ? (
+      otp.step === "phone" ? (
         <>
           <AuthHeading
-            description="کد تأیید به این شماره پیامک می‌شود. اگر حساب نداشته باشید، با همین شماره ساخته می‌شود."
+            description={otp.explanation}
             title="ورود یا ثبت‌نام"
           />
           <div className="grid gap-6">
@@ -58,6 +39,7 @@ export function UnifiedAuthCard() {
               رمز عبور ساخته‌اید؟{" "}
               <TextButton
                 className={switchClassName}
+                isDisabled={!canSwitch}
                 onPress={() => switchTo("password")}
                 type="button"
               >
@@ -76,14 +58,7 @@ export function UnifiedAuthCard() {
                   <Ltr>{otp.phone}</Ltr>
                 </span>{" "}
                 پیامک شد.{" "}
-                <TextButton
-                  className={switchClassName}
-                  isDisabled={otp.isOtpPending}
-                  onPress={otp.handleEditPhone}
-                  type="button"
-                >
-                  ویرایش شماره
-                </TextButton>
+                <EditPhoneButton isPending={otp.isPending} onEdit={otp.editPhone} />
               </>
             }
             title="کد تأیید را وارد کنید"
@@ -100,11 +75,12 @@ export function UnifiedAuthCard() {
           title="ورود با رمز عبور"
         />
         <div className="grid gap-6">
-          <PasswordForm passwordSignIn={passwordSignIn} returnUrl={returnUrl} />
+          <PasswordForm passwordSignIn={passwordSignIn} />
           <p className="type-caption text-muted text-center">
             رمز ندارید؟{" "}
             <TextButton
               className={switchClassName}
+              isDisabled={!canSwitch}
               onPress={() => switchTo("otp")}
               type="button"
             >

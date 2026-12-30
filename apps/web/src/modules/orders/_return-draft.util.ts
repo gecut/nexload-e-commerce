@@ -26,6 +26,11 @@ export function returnableItems(
   return options.items.filter((item) => item.refusal === null);
 }
 
+/** The items that cannot go back, each with the reason. */
+export function refusedReturnItems({ items }: ReturnOptions): Array<{ item: ReturnOptions["items"][number]; text: string }> {
+  return items.flatMap((item) => (item.refusal ? [{ item, text: itemRefusalText(item.refusal) }] : []));
+}
+
 /** A new draft. A single item or reason is already chosen; with more of them, the customer chooses. */
 export function emptyReturnDraft(options: ReturnOptions): ReturnDraft {
   const [item, otherItem] = returnableItems(options);

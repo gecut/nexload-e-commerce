@@ -64,7 +64,7 @@ How `purchase` works:
 - No name, phone number, email, postal address, customer id, order id or order number.
 - No query string: no search text, no filters, no sign-in codes. The price for this is that Umami cannot show UTM campaigns.
 - No page title, because a title can hold an order number or a search.
-- Ids, tokens and numbers inside a path: `/profile/orders/42/receipt` leaves as `/profile/orders/:id/receipt`. A product whose slug is only a number is shown as `/shop/:id` too.
+- Ids, tokens and numbers inside a path: `/profile/orders/42/receipt` leaves as `/profile/orders/:id/receipt`. Only the page number of a listing stays. A product whose slug is only a number is shown as `/shop/:id` too.
 - Of another site only its origin, such as `https://www.google.com`.
 - Nothing from the home page preview of the panel.
 - Nothing from a browser that asks not to be tracked (Do Not Track).

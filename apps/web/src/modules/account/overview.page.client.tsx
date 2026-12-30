@@ -4,42 +4,25 @@ import type { ReactNode } from "react";
 
 import { Button, Card } from "@heroui/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 
-import { announceSignedOut, formatMobile, formatNumber } from "@/shared/lib";
-import { browserApi } from "@/shared/lib/client";
-import { LinkButton, Ltr, Money, PageHeader } from "@/shared/ui";
+import { formatMobile, formatNumber } from "@/shared/lib";
+import { LinkButton, Ltr, Money, PageHeader, StatusMessage } from "@/shared/ui";
 
 import type { ProfileOverviewData } from "./profile.types";
 
 import { ProfileNameForm } from "./_profile-name-form.comp.client";
 import { AccountSecuritySection } from "./_security-section.comp.client";
+import { useAccountOverview } from "./overview.feature.client";
 import { AccountSurface } from "./surface.comp";
 
 export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
-  const router = useRouter();
-  const [data, setData] = useState(initial);
-
-  const updateUser = (change: Partial<ProfileOverviewData["user"]>) =>
-    setData((previous) => ({
-      ...previous,
-      user: { ...previous.user, ...change },
-    }));
-
-  async function signOut() {
-    await browserApi.auth.signOut({}).catch(() => undefined);
-    // The storefront layout stays mounted across this navigation, so the cart and header must drop member data now.
-    announceSignedOut();
-    router.push("/");
-    router.refresh();
-  }
+  const { data, signOut, updateUser } = useAccountOverview(initial);
 
   return (
     <div className="space-y-6">
       <PageHeader
         actions={
-          <Button onPress={() => void signOut()} size="sm" variant="secondary">
+          <Button isPending={signOut.isPending} onPress={() => void signOut.run()} size="sm" variant="secondary">
             خروج از حساب
           </Button>
         }
@@ -47,6 +30,8 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
         description={<Ltr>{formatMobile(data.user.phone)}</Ltr>}
         title={data.user.displayName ?? "حساب من"}
       />
+
+      {signOut.notice ? <StatusMessage tone={signOut.notice.tone}>{signOut.notice.text}</StatusMessage> : null}
 
       <section className="grid gap-4 sm:grid-cols-3">
         <SummaryCard

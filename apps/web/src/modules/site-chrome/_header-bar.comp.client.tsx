@@ -12,14 +12,13 @@ import {
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { cartFocusReturnProps, useCart } from "@/modules/carts";
-import { DesktopSearch, MobileSearchSheet } from "@/modules/search/client";
-import { brandAssets, formatNumber, signedInEvent, signedOutEvent } from "@/shared/lib";
-import { fetchCurrentUser } from "@/shared/lib/client";
-import { CLOSE_MENU_LABEL, useOverlay } from "@/shared/ui";
+import { cartFocusReturnProps } from "@/modules/carts";
+import { useCart } from "@/modules/carts/features";
+import { DeferredDesktopSearch, DeferredMobileSearchSheet } from "@/modules/search/client";
+import { brandAssets, formatNumber } from "@/shared/lib";
+import { CLOSE_MENU_LABEL, LatePart, PathnameBoundary, useOverlay } from "@/shared/ui";
 
 import type { HeaderCategory, NavigationItem } from "./_navigation.types";
 
@@ -28,7 +27,10 @@ import { formatCartLabel } from "./_cart-label.util";
 import { HeaderCategoryMenu } from "./_header-category-menu.comp.client";
 import { desktopNavigation } from "./_header-navigation.util";
 import { isHeaderOnHero, isHomePath } from "./_header-on-hero.util";
-import { MobileNavigationDrawer } from "./_mobile-navigation-drawer.comp.client";
+import { useSiteChromeAccount } from "./account.feature.client";
+
+// Closed when the page opens, so they come after the page or with the first opening.
+const loadNavigationDrawer = () => import("./_mobile-navigation-drawer.comp.client").then((module) => module.MobileNavigationDrawer);
 
 type HeaderBarProps = {
   categories: HeaderCategory[];
@@ -37,31 +39,31 @@ type HeaderBarProps = {
   storeName: string;
 };
 
-async function fetchAccountSnapshot() {
-  const user = await fetchCurrentUser();
+type HeaderBarFrameProps = HeaderBarProps & {
+  /** `null` in the shell that every address of a route shares. */
+  pathname: string | null;
+};
 
-  return {
-    userName: user.displayName ?? "حساب من",
-  };
+function isDesktopNavigationItemCurrent(pathname: string | null, url: string) {
+  return pathname !== null && (pathname === url || (url !== "/" && pathname.startsWith(`${url}/`)));
 }
-
-function isDesktopNavigationItemCurrent(pathname: string, url: string) {
-  return pathname === url || (url !== "/" && pathname.startsWith(`${url}/`));
-}
-
 
 // The home header turns white (globals.css, header-fade) once the page has scrolled this far.
 const HEADER_TONE_SWITCH_PX = 24;
 
-export function HeaderBar({
+export function HeaderBar(props: HeaderBarProps) {
+  return <PathnameBoundary>{(pathname) => <HeaderBarFrame {...props} pathname={pathname} />}</PathnameBoundary>;
+}
+
+function HeaderBarFrame({
   categories,
   children,
   navigation,
+  pathname,
   storeName,
-}: HeaderBarProps) {
-  const pathname = usePathname();
+}: HeaderBarFrameProps) {
   const [scrolled, setScrolled] = useState(false);
-  const [userName, setUserName] = useState<string | null>(null);
+  const { userName } = useSiteChromeAccount();
 
   const { itemCount: cartCount, openCart } = useCart();
   const {
@@ -71,33 +73,7 @@ export function HeaderBar({
     openOverlay,
   } = useOverlay();
   const open = isOverlayOpen("mobile-menu");
-  const startsWithHero = isHomePath(pathname);
-
-  const refreshAccount = useCallback(() => {
-    void fetchAccountSnapshot()
-      .then((snapshot) => {
-        setUserName(snapshot.userName);
-      })
-      .catch(() => {
-        setUserName(null);
-      });
-  }, []);
-
-  useEffect(() => {
-    refreshAccount();
-  }, [refreshAccount]);
-
-  useEffect(() => {
-    const clearAccount = () => setUserName(null);
-    window.addEventListener(signedOutEvent, clearAccount);
-    // An inline sign-in (the account gate) keeps this header mounted, so it reads the new account itself.
-    window.addEventListener(signedInEvent, refreshAccount);
-
-    return () => {
-      window.removeEventListener(signedOutEvent, clearAccount);
-      window.removeEventListener(signedInEvent, refreshAccount);
-    };
-  }, [refreshAccount]);
+  const startsWithHero = pathname !== null && isHomePath(pathname);
 
   useEffect(() => {
     if (!startsWithHero) return;
@@ -187,7 +163,7 @@ export function HeaderBar({
           </div>
 
           <div className="hidden min-w-0 flex-1 items-center gap-2 lg:flex lg:flex-none">
-            <HeaderCategoryMenu categories={categories} />
+            <HeaderCategoryMenu categories={categories} pathname={pathname} />
             {desktopItems.map((item) => {
               const isCurrent = isDesktopNavigationItemCurrent(
                 pathname,
@@ -221,7 +197,7 @@ export function HeaderBar({
           {/* From lg the search sits compact beside the account and cart controls, all three one control tall. */}
           {/* gap-2 below lg: the centred brand needs the room beside the search and cart buttons. */}
           <div className="lg:gap-inline ms-auto flex shrink-0 items-center gap-2">
-            <DesktopSearch categories={categories} />
+            <DeferredDesktopSearch categories={categories} />
             {/* Below lg: opens the full-screen search sheet (`data-search-trigger`) and its keyboard. */}
             <Button
               aria-haspopup="dialog"
@@ -288,19 +264,24 @@ export function HeaderBar({
       </header>
 
       {/* Outside the header: its transform would make the header the containing block of the drawer's fixed layers. */}
-      <MobileNavigationDrawer
-        categories={categories}
-        logo={brandAssets.tile}
-        navigation={navigation}
-        onClose={(options) => closeOverlay(options)}
-        onOpen={() => openOverlay("mobile-menu")}
-        open={open}
-        storeName={storeName}
-        userName={userName}
-      />
+      <LatePart isOpen={open} load={loadNavigationDrawer} onUnavailable={() => closeOverlay()}>
+        {(MobileNavigationDrawer) => (
+          <MobileNavigationDrawer
+            categories={categories}
+            logo={brandAssets.tile}
+            navigation={navigation}
+            onClose={(options) => closeOverlay(options)}
+            onOpen={() => openOverlay("mobile-menu")}
+            open={open}
+            pathname={pathname}
+            storeName={storeName}
+            userName={userName}
+          />
+        )}
+      </LatePart>
 
       {/* Opens from the header's search button (`data-search-trigger`); portalled to <body> after hydration. */}
-      <MobileSearchSheet categories={categories} />
+      <DeferredMobileSearchSheet categories={categories} pathname={pathname} />
     </>
   );
 }

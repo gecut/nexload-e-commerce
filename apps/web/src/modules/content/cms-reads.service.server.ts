@@ -2,9 +2,11 @@ import { CACHE_TAGS } from "@repo/contracts/cache-tags";
 import { defaultHomePage } from "@repo/contracts/cms";
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
 
-import { BRAND_NAME, fallbackNavigation, safeDecodeSlug } from "@/shared/lib";
-import { cms, logWebError } from "@/shared/lib/server";
+import { isPossibleSlug, safeDecodeSlug } from "@/shared/lib";
+import { cms, isProductionBuild, logWebError } from "@/shared/lib/server";
 import { isDefinedError } from "@nexload-sdk/payload-operations/errors";
 
 import type { LegalPageKey, SiteChrome } from "./site-chrome.types";
@@ -13,27 +15,51 @@ import { fallbackSiteChrome } from "./site-chrome-fallback.constants";
 
 export type { SiteChrome } from "./site-chrome.types";
 
+type Landing = Awaited<ReturnType<typeof cms.operations.content.getLanding>>;
+
+// The last answers of the CMS, for the time it does not answer. They are the only ones that a running shop shows instead: a
+// neutral fallback would be stored over good pages. Without a last answer the read fails, and Next.js keeps the page that
+// it has. The neutral fallback belongs to `next build`, which reaches no CMS. One process serves the shop.
+let lastLanding: Landing | null = null;
+let lastSiteChrome: SiteChrome | null = null;
+
+const buildLanding: Landing = {
+  brands: [],
+  categories: [],
+  faqs: [],
+  featuredProducts: [],
+  home: defaultHomePage,
+  latestArticles: [],
+};
+
 export async function getLandingData() {
   "use cache";
 
-  cacheLife("catalog");
   cacheTag(
-    CACHE_TAGS.content,
-    CACHE_TAGS.catalog,
-    CACHE_TAGS.products,
-    CACHE_TAGS.categories,
-    CACHE_TAGS.brands,
-    CACHE_TAGS.contactChannels,
+    CACHE_TAGS.storefront,
     CACHE_TAGS.global("home-page"),
+    CACHE_TAGS.products,
+    CACHE_TAGS.brands,
+    CACHE_TAGS.categories,
+    CACHE_TAGS.articles,
+    CACHE_TAGS.articleCategories,
+    CACHE_TAGS.faqs,
   );
 
   const startedAt = performance.now();
 
   try {
-    return await cms.operations.content.getLanding({});
+    lastLanding = await cms.operations.content.getLanding({});
+    cacheLife("catalog");
+    cacheTag(...lastLanding.featuredProducts.map((product) => CACHE_TAGS.productCard(product.id)));
+
+    return lastLanding;
   } catch (error) {
-    // The shortest profile wins, so a transient failure never keeps the empty landing for the catalog lifetime.
-    cacheLife("volatile");
+    const answer = lastLanding ?? (isProductionBuild() ? buildLanding : null);
+
+    if (answer === null) throw error;
+    // The only profile of this answer: of several the shortest wins, and this one must never expire (next.config.ts).
+    cacheLife("fallback");
     logWebError(
       {
         component: "content",
@@ -41,20 +67,10 @@ export async function getLandingData() {
         event: "content.landing.failed",
       },
       error,
-      "Landing data unavailable; using the default landing",
+      "Landing data unavailable; using the last one",
     );
 
-    return {
-      brands: [],
-      categories: [],
-      contactChannels: [],
-      faqs: [],
-      featuredProducts: [],
-      home: defaultHomePage,
-      latestArticles: [],
-      navigation: [...fallbackNavigation],
-      storeName: BRAND_NAME,
-    };
+    return answer;
   }
 }
 
@@ -66,11 +82,13 @@ export type LandingPreview =
 
 /** Reads the home page draft for the panel preview. Never cached: every refresh must show the last save. */
 export async function getLandingPreview(previewToken: string): Promise<LandingPreview> {
+  await connection();
   const startedAt = performance.now();
 
   try {
     return { landing: await cms.operations.content.getLanding({ previewToken }), state: "ready" };
   } catch (error) {
+    unstable_rethrow(error);
     if (isDefinedError(error, "FORBIDDEN")) return { state: "denied" };
     logWebError(
       {
@@ -89,8 +107,8 @@ export async function getLandingPreview(previewToken: string): Promise<LandingPr
 export async function getSiteChrome(): Promise<SiteChrome> {
   "use cache";
 
-  cacheLife("content");
   cacheTag(
+    CACHE_TAGS.storefront,
     CACHE_TAGS.categories,
     CACHE_TAGS.contactChannels,
     CACHE_TAGS.global("legal-pages"),
@@ -101,10 +119,16 @@ export async function getSiteChrome(): Promise<SiteChrome> {
   const startedAt = performance.now();
 
   try {
-    return await cms.operations.content.getSiteChrome({});
+    lastSiteChrome = await cms.operations.content.getSiteChrome({});
+    cacheLife("content");
+
+    return lastSiteChrome;
   } catch (error) {
-    // The shortest profile wins, so a transient failure never hides the legal links, badges or consent for the content lifetime.
-    cacheLife("volatile");
+    const answer = lastSiteChrome ?? (isProductionBuild() ? fallbackSiteChrome : null);
+
+    if (answer === null) throw error;
+    // The only profile of this answer: of several the shortest wins, and this one must never expire (next.config.ts).
+    cacheLife("fallback");
     logWebError(
       {
         component: "content",
@@ -112,10 +136,10 @@ export async function getSiteChrome(): Promise<SiteChrome> {
         event: "content.site_chrome.failed",
       },
       error,
-      "Site chrome unavailable; using the fallback",
+      "Site chrome unavailable; using the last one",
     );
 
-    return fallbackSiteChrome;
+    return answer;
   }
 }
 
@@ -124,7 +148,7 @@ export async function getLegalPage(key: LegalPageKey) {
   "use cache";
 
   cacheLife("content");
-  cacheTag(CACHE_TAGS.global("legal-pages"));
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.global("legal-pages"));
 
   try {
     return await cms.operations.content.getLegalPage({ key });
@@ -140,7 +164,9 @@ export async function getContentPage(slug: string) {
 
   cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
-  cacheTag(CACHE_TAGS.content, CACHE_TAGS.page(cleanSlug));
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.page(cleanSlug));
+  if (!isPossibleSlug(cleanSlug)) return null;
+
   try {
     return await cms.operations.content.getPage({ slug: cleanSlug });
   } catch (error) {
@@ -149,36 +175,49 @@ export async function getContentPage(slug: string) {
   }
 }
 
+// Only a missing article becomes `null`, as above.
 export async function getArticle(slug: string) {
   "use cache";
 
   cacheLife("content");
   const cleanSlug = safeDecodeSlug(slug);
-  cacheTag(CACHE_TAGS.content, CACHE_TAGS.article(cleanSlug));
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.article(cleanSlug), CACHE_TAGS.articleCategories);
+  if (!isPossibleSlug(cleanSlug)) return null;
 
-  return cms.operations.content.getArticle({ slug: cleanSlug });
+  try {
+    return await cms.operations.content.getArticle({ slug: cleanSlug });
+  } catch (error) {
+    if (isDefinedError(error, "NOT_FOUND")) return null;
+    throw error;
+  }
 }
 
-export async function getArticles(
-  page = 1,
-  pageSize = 12,
-  categorySlug?: string,
-  query?: string,
-) {
+type ArticlesQuery = { category?: string; page?: number; pageSize?: number };
+
+/** A list of articles for callers with a closed set of queries, as `getCatalog` is for products. */
+export async function getArticles(query: ArticlesQuery = {}) {
   "use cache";
 
   cacheLife("content");
-  cacheTag(CACHE_TAGS.content, CACHE_TAGS.articles);
-  const cleanCategorySlug = categorySlug
-    ? safeDecodeSlug(categorySlug)
-    : undefined;
-  const cleanQuery = query?.trim();
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.articles, CACHE_TAGS.articleCategories);
 
+  return readArticles(query);
+}
+
+/** The articles of a view that nobody else asks for. Not cached: free text of a visitor is no cache key. */
+export async function searchArticles(query: ArticlesQuery & { q?: string }) {
+  // Only for a real visit, as in `getListing` of the shop.
+  await connection();
+
+  return readArticles(query);
+}
+
+function readArticles({ category, page = 1, pageSize = 12, q }: ArticlesQuery & { q?: string }) {
   return cms.operations.content.listArticles({
     page,
     pageSize,
-    ...(cleanCategorySlug ? { categorySlug: cleanCategorySlug } : {}),
-    ...(cleanQuery ? { query: cleanQuery } : {}),
+    ...(category ? { categorySlug: category } : {}),
+    ...(q ? { query: q } : {}),
   });
 }
 
@@ -186,7 +225,7 @@ export async function getArticleCategories() {
   "use cache";
 
   cacheLife("content");
-  cacheTag(CACHE_TAGS.content, CACHE_TAGS.articles);
+  cacheTag(CACHE_TAGS.storefront, CACHE_TAGS.articles, CACHE_TAGS.articleCategories);
 
   return cms.operations.content.listArticleCategories({});
 }

@@ -9,6 +9,11 @@
       "import": "./src/index.ts",
       "default": "./src/index.js"
     },
+    "./tracing": {
+      "types": "./src/modules/tracing/index.ts",
+      "import": "./src/modules/tracing/index.ts",
+      "default": "./src/modules/tracing/index.js"
+    },
     "./testing": {
       "types": "./src/modules/testing/index.ts",
       "import": "./src/modules/testing/index.ts",

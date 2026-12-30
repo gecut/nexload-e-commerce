@@ -60,6 +60,8 @@ export const rpcHandler = new OpenAPIHandler(
         ],
         credentials: true,
         exposeHeaders: ["x-trace-id"],
+        // Two hours is the most that Chrome keeps. Without it, the browser asks before nearly every call.
+        maxAge: 7200,
         origin: (origin) => (apiEnv.allowedOrigins.includes(origin) ? origin : null),
       })
     ],

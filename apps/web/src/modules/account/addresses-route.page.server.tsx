@@ -1,10 +1,15 @@
 import { requireSession } from "@/shared/lib/server";
+import { FreshVisit } from "@/shared/ui";
 
 import { AddressesPage } from "./addresses.page.client";
 import { loadAddresses } from "./profile.service.server";
 
 export async function AccountAddressesRoutePage() {
-  await requireSession("/profile/addresses");
+  const { id: memberId } = await requireSession("/profile/addresses");
 
-  return <AddressesPage initial={await loadAddresses()} />;
+  return (
+    <FreshVisit memberId={memberId}>
+      <AddressesPage initial={await loadAddresses()} />
+    </FreshVisit>
+  );
 }

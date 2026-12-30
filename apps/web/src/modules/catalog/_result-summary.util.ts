@@ -1,5 +1,7 @@
 import { formatNumber } from "@/shared/lib";
 
+import { reachedQuantity } from "./_quantity-options.util";
+
 type ResultSummaryInput = {
   categoryTitle: null | string;
   /** The quantity in the URL; it snaps down to the stop the quantity ruler shows. */
@@ -25,8 +27,7 @@ export function resultSummary({
 
   if (stops.length === 0) return { count, detail: null };
 
-  const stop =
-    stops.findLast((option) => option.quantity <= quantity)?.quantity ?? 1;
+  const stop = reachedQuantity(stops, quantity);
 
   return {
     count,

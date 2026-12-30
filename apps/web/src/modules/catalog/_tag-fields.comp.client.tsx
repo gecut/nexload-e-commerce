@@ -9,7 +9,6 @@ import { TagChip } from "./_tag-chip.comp.client";
 import { tagFilterGroups } from "./_tag-groups.util";
 
 type CatalogTagFieldsProps = {
-  disabled?: boolean;
   /** On the phone sheet's grey card: every group starts closed unless it holds a selection, and the chips rest on white. */
   onCard?: boolean;
   onChange?: (tags: string[]) => void;
@@ -24,7 +23,6 @@ type CatalogTagFieldsProps = {
  * fold, so a selection made by those chips survives a change made here.
  */
 export function CatalogTagFields({
-  disabled,
   onCard = false,
   onChange = () => undefined,
   selectedTags,
@@ -41,7 +39,6 @@ export function CatalogTagFields({
       aria-label="ویژگی‌ها"
       className="grid gap-2"
       data-base-ui-swipe-ignore
-      isDisabled={disabled}
       name="tag"
       onChange={onChange}
       value={selectedTags}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { channelsFor, ContactFab, TopBanner } from "@/modules/contact-channels";
+import { channelsFor, channelsWithIcons, ContactFab, TopBanner } from "@/modules/contact-channels";
 import { getSiteChrome } from "@/modules/content/server";
 
 import { Footer, FooterFallback } from "./footer.comp.server";
@@ -12,14 +12,14 @@ import { StorefrontProviders } from "./storefront.provider.client";
 async function ContactTopBanner() {
   const { bannerText, contactChannels } = await getSiteChrome();
 
-  return <TopBanner channels={channelsFor(contactChannels, "banner")} text={bannerText} />;
+  return <TopBanner channels={channelsWithIcons(channelsFor(contactChannels, "banner"))} text={bannerText} />;
 }
 
 /** The channels with the `fab` placement, in staff order, read from the cached site chrome. */
 async function ContactFloatingButton() {
   const { contactChannels } = await getSiteChrome();
 
-  return <ContactFab channels={channelsFor(contactChannels, "fab")} />;
+  return <ContactFab channels={channelsWithIcons(channelsFor(contactChannels, "fab"))} />;
 }
 
 export function StorefrontLayout({ children }: { children: React.ReactNode }) {

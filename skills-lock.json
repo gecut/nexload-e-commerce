@@ -367,6 +367,18 @@
       "skillPath": "skills/nexload/way/SKILL.md",
       "computedHash": "623e77a6d9d2e16a299d360ba51f439afdc2ce066215897894b7a522b46c29e0"
     },
+    "next-cache-components-optimizer": {
+      "source": "vercel/next.js",
+      "sourceType": "github",
+      "skillPath": "skills/next-cache-components-optimizer/SKILL.md",
+      "computedHash": "fb37bb1709345039ee9e172ad97df5e80d49c6066f57ba00fb80e660fac3a85f"
+    },
+    "next-partial-prefetching-adoption": {
+      "source": "vercel/next.js",
+      "sourceType": "github",
+      "skillPath": "skills/next-partial-prefetching-adoption/SKILL.md",
+      "computedHash": "1a94ef23cbb2966e1745b57a9034f6d8efb22ff01f111ca096ad023b26b862e3"
+    },
     "nginx-cdn": {
       "source": "gecut/containers",
       "sourceType": "github",

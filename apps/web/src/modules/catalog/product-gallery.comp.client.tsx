@@ -12,12 +12,14 @@ import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
-import { CdnImage } from "@/shared/ui";
+import { CdnImage, LatePart } from "@/shared/ui";
 
 import type { AwaitedProduct } from "./awaited.types";
 
 import { galleryImageLabel } from "./_gallery-label.util";
-import { ProductGalleryLightbox } from "./_gallery-lightbox.comp.client";
+
+// Closed when the page opens, so it comes after the page or with the first opening.
+const loadLightbox = () => import("./_gallery-lightbox.comp.client").then((module) => module.ProductGalleryLightbox);
 
 type Gallery = AwaitedProduct["gallery"];
 
@@ -184,17 +186,21 @@ export function ProductGallery({ gallery, title }: ProductGalleryProps) {
       </div>
 
       {/* Lightbox / Zoom Modal */}
-      <ProductGalleryLightbox
-        gallery={gallery}
-        isOpen={isZoomOpen}
-        onOpenChange={setIsZoomOpen}
-        onSelect={(index) => {
-          setSelected(index);
-          api?.scrollTo(index);
-        }}
-        selected={selected}
-        title={title}
-      />
+      <LatePart isOpen={isZoomOpen} load={loadLightbox} onUnavailable={() => setIsZoomOpen(false)}>
+        {(ProductGalleryLightbox) => (
+          <ProductGalleryLightbox
+            gallery={gallery}
+            isOpen={isZoomOpen}
+            onOpenChange={setIsZoomOpen}
+            onSelect={(index) => {
+              setSelected(index);
+              api?.scrollTo(index);
+            }}
+            selected={selected}
+            title={title}
+          />
+        )}
+      </LatePart>
     </section>
   );
 }

@@ -1,6 +1,6 @@
-import type { LegalLink } from "@/modules/content/client";
+import type { LegalLink } from "@/modules/content/features";
 
-import { legalPagePath } from "@/modules/content/client";
+import { legalPagePath } from "@/modules/content/features";
 
 type LegalConsentLink = Pick<LegalLink, "key">;
 

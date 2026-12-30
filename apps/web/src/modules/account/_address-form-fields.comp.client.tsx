@@ -1,7 +1,5 @@
 "use client";
 
-import type { Key } from "@heroui/react";
-
 import { Modal } from "@heroui/react";
 import { addressBounds } from "@repo/contracts/address-bounds";
 
@@ -12,51 +10,37 @@ import {
   FormTextArea,
   StatusRegion,
 } from "@/shared/ui";
-import { findProvince, IRAN_PROVINCES } from "@nexload-sdk/persian/geo";
 
-import type {
-  AddressFieldErrors,
-  AddressFormField,
-  AddressFormValues,
-} from "./address.schema";
-
-const provinceOptions = IRAN_PROVINCES.map((province) => ({
-  id: province.code,
-  label: province.nameFa,
-}));
+import type { AccountAddressForm } from "./address-form.feature.client";
 
 export type AddressFormFieldsProps = {
   error?: string | null;
-  fieldErrors: AddressFieldErrors;
-  form: AddressFormValues;
-  onSelectProvince: (key: Key | null) => void;
-  onUpdate: (field: AddressFormField, value: string) => void;
+  form: AccountAddressForm;
 };
 
 export function AddressFormFields({
   error,
-  fieldErrors,
   form,
-  onSelectProvince,
-  onUpdate,
 }: AddressFormFieldsProps) {
+  const { errors, provinceId, provinces, selectProvince, set, values } = form;
+
   return (
     <Modal.Body className="grid gap-4 sm:grid-cols-2">
       <FormField
         className="sm:col-span-2"
-        error={fieldErrors.label}
+        error={errors.label}
         label="عنوان نشانی"
         name="label"
       >
         <FormInput
           maxLength={addressBounds.label.maxLength}
-          onChange={(event) => onUpdate("label", event.target.value)}
+          onChange={(event) => set("label", event.target.value)}
           placeholder="خانه یا محل کار"
-          value={form.label}
+          value={values.label}
         />
       </FormField>
       <FormField
-        error={fieldErrors.recipientFirstName}
+        error={errors.recipientFirstName}
         isRequired
         label="نام گیرنده"
         name="recipientFirstName"
@@ -64,13 +48,13 @@ export function AddressFormFields({
         <FormInput
           autoComplete="given-name"
           onChange={(event) =>
-            onUpdate("recipientFirstName", event.target.value)
+            set("recipientFirstName", event.target.value)
           }
-          value={form.recipientFirstName}
+          value={values.recipientFirstName}
         />
       </FormField>
       <FormField
-        error={fieldErrors.recipientLastName}
+        error={errors.recipientLastName}
         isRequired
         label="نام خانوادگی گیرنده"
         name="recipientLastName"
@@ -78,13 +62,13 @@ export function AddressFormFields({
         <FormInput
           autoComplete="family-name"
           onChange={(event) =>
-            onUpdate("recipientLastName", event.target.value)
+            set("recipientLastName", event.target.value)
           }
-          value={form.recipientLastName}
+          value={values.recipientLastName}
         />
       </FormField>
       <FormField
-        error={fieldErrors.recipientPhone}
+        error={errors.recipientPhone}
         isRequired
         label="شماره تماس"
         name="recipientPhone"
@@ -94,35 +78,35 @@ export function AddressFormFields({
           dir="ltr"
           inputMode="numeric"
           onChange={(event) =>
-            onUpdate("recipientPhone", event.target.value)
+            set("recipientPhone", event.target.value)
           }
           placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-          value={form.recipientPhone}
+          value={values.recipientPhone}
         />
       </FormField>
       <FormSelect
-        error={fieldErrors.province}
+        error={errors.province}
         isRequired
         label="استان"
         name="province"
-        onChange={onSelectProvince}
-        options={provinceOptions}
+        onChange={selectProvince}
+        options={provinces}
         placeholder="انتخاب استان"
-        value={findProvince(form.province)?.code ?? null}
+        value={provinceId}
       />
       <FormField
-        error={fieldErrors.city}
+        error={errors.city}
         isRequired
         label="شهر"
         name="city"
       >
         <FormInput
-          onChange={(event) => onUpdate("city", event.target.value)}
-          value={form.city}
+          onChange={(event) => set("city", event.target.value)}
+          value={values.city}
         />
       </FormField>
       <FormField
-        error={fieldErrors.postalCode}
+        error={errors.postalCode}
         isRequired
         label="کد پستی"
         name="postalCode"
@@ -131,13 +115,13 @@ export function AddressFormFields({
           autoComplete="postal-code"
           dir="ltr"
           inputMode="numeric"
-          onChange={(event) => onUpdate("postalCode", event.target.value)}
-          value={form.postalCode}
+          onChange={(event) => set("postalCode", event.target.value)}
+          value={values.postalCode}
         />
       </FormField>
       <FormField
         className="sm:col-span-2"
-        error={fieldErrors.addressLine}
+        error={errors.addressLine}
         isRequired
         label="نشانی"
         name="addressLine"
@@ -145,26 +129,26 @@ export function AddressFormFields({
         <FormTextArea
           className="min-h-28"
           onChange={(event) =>
-            onUpdate("addressLine", event.target.value)
+            set("addressLine", event.target.value)
           }
-          value={form.addressLine}
+          value={values.addressLine}
         />
       </FormField>
       <FormField
-        error={fieldErrors.plaque}
+        error={errors.plaque}
         isRequired
         label="پلاک"
         name="plaque"
       >
         <FormInput
-          onChange={(event) => onUpdate("plaque", event.target.value)}
-          value={form.plaque}
+          onChange={(event) => set("plaque", event.target.value)}
+          value={values.plaque}
         />
       </FormField>
-      <FormField error={fieldErrors.unit} label="واحد" name="unit">
+      <FormField error={errors.unit} label="واحد" name="unit">
         <FormInput
-          onChange={(event) => onUpdate("unit", event.target.value)}
-          value={form.unit}
+          onChange={(event) => set("unit", event.target.value)}
+          value={values.unit}
         />
       </FormField>
       <StatusRegion

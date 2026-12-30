@@ -33,7 +33,7 @@ Then set `MEILISEARCH_API_KEY` for the `cms` service and redeploy it. Do not put
 
 ## 3. Force a rebuild
 
-The sync job (`syncSearchIndex`, queue `search`, every 10 seconds) rebuilds the index when it claims a `search.catalog.rebuild` outbox row. Editing the slug, title or parent of a category, or the slug or title of a tag, adds that row. To force a rebuild without a catalog edit, add the row by hand with `psql` against the CMS database (`DATABASE_URL` of the `cms` service):
+The sync job (`syncSearchIndex`, queue `search`, every 10 seconds) rebuilds the index when it claims a `search.catalog.rebuild` outbox row. Editing the slug, title or parent of a category, or the slug or title of a tag or a brand, adds that row; so does deleting one of them. To force a rebuild without a catalog edit, add the row by hand with `psql` against the CMS database (`DATABASE_URL` of the `cms` service):
 
 ```sql
 INSERT INTO outbox_events (type, aggregate, aggregate_id, payload, status, next_attempt_at)
@@ -50,4 +50,4 @@ The next job run builds `products_rebuild` from Postgres and swaps it with `prod
 2. Delete the `nexload_meili_data` volume.
 3. Start the service.
 
-The CMS falls back to Postgres while the index is empty. The next job run rebuilds it.
+The CMS falls back to Postgres while there is no index. The next job run rebuilds it.

@@ -1,23 +1,15 @@
 "use client";
 
-import { useDebounceFn } from "@reactuses/core/useDebounceFn";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { TextButton } from "@/shared/ui";
 
 import { CatalogAvailabilityFields } from "./_availability-fields.comp.client";
 import { CatalogBrandFields } from "./_brand-fields.comp.client";
 import { CatalogCategoryFields } from "./_category-fields.comp.client";
-import {
-  useCatalogCommands,
-  useCatalogData,
-  useCatalogStatus,
-} from "./_context.hook.client";
-import { activeFilters } from "./_filter-labels.util";
 import { CatalogPriceField } from "./_price-field.comp.client";
 import { CatalogTagFields } from "./_tag-fields.comp.client";
-
-type PriceRange = { max: number | null; min: number | null };
+import { useCatalogFilters } from "./filters.feature.client";
 
 type FilterSectionProps = {
   children: ReactNode;
@@ -35,42 +27,7 @@ function FilterSection({ children, title }: FilterSectionProps) {
 }
 
 export function CatalogFilters() {
-  const { facets } = useCatalogData();
-  const { filters, pending } = useCatalogStatus();
-  const { commit } = useCatalogCommands();
-
-  // The slider moves ahead of the debounced commit. The draft is shown only while the applied
-  // range is still the one it started from, so a new URL range replaces it without a render-phase setter.
-  const [priceDraft, setPriceDraft] = useState<{
-    base: PriceRange;
-    value: PriceRange;
-  } | null>(null);
-  const shownPrice =
-    priceDraft &&
-    priceDraft.base.min === filters.min &&
-    priceDraft.base.max === filters.max
-      ? priceDraft.value
-      : { max: filters.max, min: filters.min };
-
-  const debouncedCommit = useDebounceFn((range: PriceRange) => {
-    commit({ patch: range, type: "filters" });
-  }, 400);
-
-  const handlePriceChange = (range: PriceRange) => {
-    setPriceDraft({
-      base: { max: filters.max, min: filters.min },
-      value: range,
-    });
-    debouncedCommit.run(range);
-  };
-
-  const handleReset = () => {
-    debouncedCommit.cancel();
-    setPriceDraft(null);
-    commit({ type: "reset" });
-  };
-
-  const hasActiveFilters = activeFilters(filters, facets).length > 0;
+  const { change, changePrice, facets, filters, hasActiveFilters, offersSale, price, reset } = useCatalogFilters();
 
   return (
     // The panel takes the brand navy (owner decision 2026-12-08). tone-on-accent turns the semantic
@@ -84,8 +41,7 @@ export function CatalogFilters() {
         {hasActiveFilters ? (
           <TextButton
             className="text-accent type-caption cursor-pointer font-semibold"
-            isDisabled={pending}
-            onPress={handleReset}
+            onPress={reset}
             type="button"
           >
             پاک کردن همه
@@ -97,8 +53,7 @@ export function CatalogFilters() {
         <FilterSection title="دسته‌بندی">
           <CatalogCategoryFields
             categories={facets.categories}
-            disabled={pending}
-            onChange={(category) => commit({ patch: { category }, type: "filters" })}
+            onChange={(category) => change({ category })}
             value={filters.category}
           />
         </FilterSection>
@@ -108,8 +63,7 @@ export function CatalogFilters() {
         <FilterSection title="برند">
           <CatalogBrandFields
             brands={facets.brands}
-            disabled={pending}
-            onChange={(brand) => commit({ patch: { brand }, type: "filters" })}
+            onChange={(brand) => change({ brand })}
             selectedBrands={filters.brand}
           />
         </FilterSection>
@@ -117,30 +71,27 @@ export function CatalogFilters() {
 
       <FilterSection title="نمایش">
         <CatalogAvailabilityFields
-          disabled={pending}
-          hasSale={facets.hasSale}
           inStock={filters.inStock}
-          onChange={(availability) => commit({ patch: availability, type: "filters" })}
+          offersSale={offersSale}
+          onChange={change}
           onSale={filters.onSale}
         />
       </FilterSection>
 
       <FilterSection title="قیمت هر عدد (تومان)">
         <CatalogPriceField
-          disabled={pending}
           hideHeader
           maximumAvailablePrice={facets.priceRange?.maximumPrice}
-          maximumPrice={shownPrice.max}
+          maximumPrice={price.max}
           minimumAvailablePrice={facets.priceRange?.minimumPrice}
-          minimumPrice={shownPrice.min}
-          onChange={handlePriceChange}
+          minimumPrice={price.min}
+          onChange={changePrice}
         />
       </FilterSection>
 
       <FilterSection title="ویژگی‌ها">
         <CatalogTagFields
-          disabled={pending}
-          onChange={(tag) => commit({ patch: { tag }, type: "filters" })}
+          onChange={(tag) => change({ tag })}
           selectedTags={filters.tag}
           tags={facets.tags}
         />

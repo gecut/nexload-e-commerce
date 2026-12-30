@@ -3,7 +3,7 @@ import type { PayloadRequest, TaskConfig } from "payload";
 import { type SQL, sql } from "@payloadcms/db-postgres/drizzle";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { revalidator } from "@/modules/integration";
+import { revalidator, saleBoundaryTags } from "@/modules/integration";
 import { enqueueProductSearchSync } from "@/modules/search";
 import { logCmsJobItemError, postgresTransaction, readPostgres, withCmsJob } from "@/shared/lib";
 
@@ -71,16 +71,20 @@ export async function applySaleBoundaries(
     SELECT DISTINCT product_id AS id FROM product_variants WHERE ${crossedBoundary(now)} ORDER BY id
   `);
   const output = { failed: 0, synced: 0, };
+  const changed: number[] = [];
 
   for (const { id } of products) {
     try {
-      output.synced += await applyToProduct(req, id, now);
+      const synced = await applyToProduct(req, id, now);
+
+      if (synced > 0) changed.push(id);
+      output.synced += synced;
     } catch (error) {
       output.failed += 1;
       logCmsJobItemError(JOB, id, error, "CMS sale boundary item failed");
     }
   }
-  if (output.synced > 0) await refreshStorefrontCatalog(revalidate);
+  if (changed.length > 0) await refreshStorefrontCatalog(revalidate, saleBoundaryTags(changed));
 
   return output;
 }

@@ -3,8 +3,6 @@
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
 import { AccountAsyncState } from "@/modules/account";
-import { ordersPageSize } from "@/shared/lib";
-import { browserApi, usePagedList } from "@/shared/lib/client";
 import {
   EmptyState,
   LinkButton,
@@ -16,18 +14,14 @@ import {
 import type { OrderPage } from "./_api.types";
 
 import { OrderListRow } from "./_list-row.comp";
+import { useOrderList } from "./list.feature.client";
 
 export function OrdersPage({ initial }: { initial: OrderPage }) {
-  // Page 1 comes from the server.
-  const { focusRefFor, message, page, result, showPage } = usePagedList(
-    initial,
-    (nextPage) =>
-      browserApi.orders.list({ page: nextPage, pageSize: ordersPageSize }),
-  );
+  const { focusRefFor, message, needsSignIn, page, result, showPage } = useOrderList(initial);
 
   if (!result) {
     return (
-      <AccountAsyncState focusRef={focusRefFor("status")} message={message} />
+      <AccountAsyncState focusRef={focusRefFor("status")} message={message} needsSignIn={needsSignIn} />
     );
   }
 

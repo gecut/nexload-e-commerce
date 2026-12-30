@@ -4,112 +4,57 @@ import { Magnifer } from "@solar-icons/react-perf/category/search/Linear";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 import { HamburgerMenu } from "@solar-icons/react-perf/category/ui/Linear";
 import { UserCircle } from "@solar-icons/react-perf/category/users/Linear";
-import { cookies, headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
 
-import { type CartData, CartSeed } from "@/modules/carts";
 import { getSiteChrome } from "@/modules/content/server";
-import {
-  BRAND_NAME,
-  brandAssets,
-  fallbackNavigation,
-  forwardedCookieHeader,
-} from "@/shared/lib";
-import { logWebError, serverApi, webTraceId } from "@/shared/lib/server";
+import { BRAND_NAME, brandAssets, fallbackNavigation } from "@/shared/lib";
 
 import { HeaderBar } from "./_header-bar.comp.client";
 import { desktopNavigation, headerNavigation } from "./_header-navigation.util";
 import { HeaderSearchForm } from "./_search-form.comp";
-
-const emptyCart: CartData = { id: "", items: [], subtotal: 0 };
-
-/** The visitor's cart, or `null` when the API call failed; the failure is logged here because it degrades to an error state. */
-async function loadSeedCart(traceId: string): Promise<CartData | null> {
-  const startedAt = performance.now();
-
-  try {
-    return await (await serverApi()).cart.get({});
-  } catch (error) {
-    logWebError(
-      {
-        component: "cart",
-        durationMs: performance.now() - startedAt,
-        event: "web.cart.seed_failed",
-        traceId,
-      },
-      error,
-      "Cart seed failed; the cart shows an error state",
-    );
-
-    return null;
-  }
-}
-
-/**
- * Loads the visitor's cart on the server and seeds the cart provider. Without a session or guest cookie it
- * seeds an empty cart: a cookieless server call would mint a guest id whose `Set-Cookie` never reaches the browser.
- */
-async function HeaderCart() {
-  const [cookieStore, requestHeaders] = await Promise.all([
-    cookies(),
-    headers(),
-  ]);
-
-  if (forwardedCookieHeader(cookieStore.getAll()) === null)
-    return <CartSeed cart={emptyCart} />;
-
-  return <CartSeed cart={await loadSeedCart(webTraceId(requestHeaders))} />;
-}
 
 /** Reads the cached site chrome itself, so the layout never waits for content. */
 export async function Header() {
   const { categories, navigation, storeName } = await getSiteChrome();
 
   return (
-    <>
-      <HeaderBar
-        categories={categories}
-        navigation={headerNavigation(navigation)}
-        storeName={storeName}
+    <HeaderBar
+      categories={categories}
+      navigation={headerNavigation(navigation)}
+      storeName={storeName}
+    >
+      <Link
+        className="min-h-control-sm flex shrink-0 items-center gap-2"
+        href="/"
       >
-        <Link
-          className="min-h-control-sm flex shrink-0 items-center gap-2"
-          href="/"
-        >
-          {/* The bare brandmark: orange on the white page, white over the blue home hero. Both stay
+        {/* The bare brandmark: orange on the white page, white over the blue home hero. Both stay
               stacked and crossfade with the rest of the header (header-tone). */}
-          <span className="relative block size-fit shrink-0">
-            <Image
-              alt=""
-              className="header-tone group-data-[on-hero=true]/header:opacity-0"
-              height={32}
-              src={brandAssets.mark}
-              unoptimized
-              width={32}
-            />
-            <Image
-              alt=""
-              className="header-tone absolute inset-0 opacity-0 group-data-[on-hero=true]/header:opacity-100"
-              height={32}
-              src={brandAssets.markWhite}
-              unoptimized
-              width={32}
-            />
-          </span>
-          {/* Same size and weight as the navigation links beside it. */}
-          {/* Below 368px only the mark stays in the centre, so the name never runs under the buttons. */}
-          <span className="type-body font-semibold max-[23rem]:sr-only">
-            {storeName}
-          </span>
-        </Link>
-      </HeaderBar>
-      {/* Its own boundary: only the cart seed is dynamic, the navigation stays in the static shell. */}
-      <Suspense fallback={null}>
-        <HeaderCart />
-      </Suspense>
-    </>
+        <span className="relative block size-fit shrink-0">
+          <Image
+            alt=""
+            className="header-tone group-data-[on-hero=true]/header:opacity-0"
+            height={32}
+            src={brandAssets.mark}
+            unoptimized
+            width={32}
+          />
+          <Image
+            alt=""
+            className="header-tone absolute inset-0 opacity-0 group-data-[on-hero=true]/header:opacity-100"
+            height={32}
+            src={brandAssets.markWhite}
+            unoptimized
+            width={32}
+          />
+        </span>
+        {/* Same size and weight as the navigation links beside it. */}
+        {/* Below 368px only the mark stays in the centre, so the name never runs under the buttons. */}
+        <span className="type-body font-semibold max-[23rem]:sr-only">
+          {storeName}
+        </span>
+      </Link>
+    </HeaderBar>
   );
 }
 
@@ -121,7 +66,10 @@ export async function Header() {
  */
 export function HeaderFallback() {
   return (
-    <header className="z-header header-sticky bg-surface text-surface-foreground sm:px-6 lg:h-20" data-site-header="">
+    <header
+      className="z-header header-sticky bg-surface text-surface-foreground sm:px-6 lg:h-20"
+      data-site-header=""
+    >
       <nav
         aria-label="ناوبری اصلی"
         className="site-container relative flex h-14 items-center gap-5 lg:h-full"

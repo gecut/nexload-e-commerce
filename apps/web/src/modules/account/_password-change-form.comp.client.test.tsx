@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { PasswordChange } from "./_password-change.hook.client";
+import type { PasswordChange } from "./password-change.feature.client";
 
 import { PasswordChangeForm } from "./_password-change-form.comp.client";
 
@@ -17,6 +17,7 @@ function render(state: Partial<PasswordChange>, hasPassword = true) {
     errors: {},
     isPending: false,
     newPassword: "",
+    newPasswordRule: "دست‌کم ۸ نویسه.",
     proofKind: "password",
     sendCode: later,
     setCode: nothing,

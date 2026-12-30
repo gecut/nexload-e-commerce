@@ -33,7 +33,7 @@ if (!payload) {
     const { calls, revalidator } = createTestRevalidator();
     const output = await refreshSalesScores(await createLocalReq({}, database), time, revalidator);
 
-    return { sends: calls.length, synced: output.synced };
+    return { sends: calls.map(({ tags }) => tags), synced: output.synced };
   }
 
   async function syncRows(productId: number): Promise<number> {
@@ -67,16 +67,16 @@ if (!payload) {
     await sell(50, "cancelled", today);
     await sell(50, "paid", new Date(oldestDay.getTime() - 1_000));
 
-    assert.deepEqual(await run(now), { sends: 1, synced: 1, });
+    assert.deepEqual(await run(now), { sends: [["product-sales"]], synced: 1, });
     assert.deepEqual([await score(product), await score(relationId(unsold.product))], [7, 0]);
     assert.equal(await syncRows(product), rows + 1);
-    assert.deepEqual(await run(now), { sends: 0, synced: 0, });
+    assert.deepEqual(await run(now), { sends: [], synced: 0, });
     assert.equal(await syncRows(product), rows + 1);
 
     const after = await database.findByID({ collection: "products", depth: 0, id: product, overrideAccess: true, });
 
     assert.equal(after.updatedAt, before.updatedAt);
-    assert.deepEqual(await run(new Date(now.getTime() + 40 * DAY_MS)), { sends: 1, synced: 1, });
+    assert.deepEqual(await run(new Date(now.getTime() + 40 * DAY_MS)), { sends: [["product-sales"]], synced: 1, });
     assert.equal(await score(product), 0);
   });
 }

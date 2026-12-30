@@ -1,28 +1,20 @@
 "use client";
 
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
-import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { match } from "ts-pattern";
+import { useRef } from "react";
 
-import type { StatusMessageState } from "@/shared/ui";
-
-import { type CartOutcome, useCart } from "@/modules/carts";
-import { clampQuantity } from "@/shared/lib";
-import { track } from "@/shared/lib/client";
 import { StatusMessage } from "@/shared/ui";
 
 import type { AwaitedProduct } from "./awaited.types";
 
 import { MobilePurchaseBar } from "./_mobile-purchase-bar.comp.client";
 import { OutOfStock } from "./_out-of-stock.comp.client";
-import { usePricingTime } from "./_pricing-time.hook.client";
 import { ProductActions } from "./_product-actions.comp.client";
-import * as purchase from "./_purchase-state.util";
 import { PurchaseSummary } from "./_purchase-summary.comp.client";
 import { SoldOutVariant } from "./_sold-out-variant.comp.client";
 import { TierRuler } from "./_tier-ruler.comp.client";
 import { VariantSelector } from "./_variant-selector.comp.client";
+import { useProductPurchase } from "./product-purchase.feature.client";
 
 type ProductPurchasePanelProps = {
   /** Store-wide notes shown in one quiet line under the actions: shipping, returns, payment. */
@@ -53,102 +45,18 @@ export function ProductPurchasePanel({
   notes,
   product,
 }: ProductPurchasePanelProps) {
-  const now = usePricingTime(product);
-  const [variantId, setVariantId] = useState(() =>
-    String(purchase.selectedVariant(product.variants, "")?.id ?? ""),
-  );
-  const selected = purchase.selectedVariant(product.variants, variantId);
-  const [quantity, setQuantity] = useState(1);
-  const [pending, setPending] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const router = useRouter();
-  const [message, setMessage] = useState<StatusMessageState | null>(null);
-  const {
-    addItem,
-    cart,
-    openCart,
-    pendingItemIds,
-    removeItem,
-    updateQuantity,
-  } = useCart();
+  const purchase = useProductPurchase(product);
 
-  if (!selected)
+  if (!purchase)
     return <OutOfStock productId={product.id} />;
 
-  const variant = selected;
-  const inCartItem = cart?.items.find((item) => item.variant.id === variant.id);
-  const inCartQuantity = inCartItem?.quantity ?? 0;
-  const isInCart = inCartQuantity > 0;
-  const isItemPending = pendingItemIds.has(variant.id);
-  const isSoldOut = purchase.isSoldOut(variant);
-  const max = purchase.maxQuantity(variant);
-  // A sold-out variant has nothing to count, so its price is that of one piece.
-  const currentQuantity = isInCart && !isSoldOut ? inCartQuantity : quantity;
-  // The total comes from the same quote as the unit price, so the two agree at every moment.
-  const { baseUnitPrice, effectiveUnitPrice, lineTotal, pricingSource } =
-    purchase.variantQuote(variant, currentQuantity, now);
-  const price = { baseUnitPrice, pricingSource, unitPrice: effectiveUnitPrice };
-  const saleEndsAt = purchase.saleEnd(variant, now);
-  const cartQuantities = new Map(
-    cart?.items.map((item) => [item.variant.id, item.quantity]),
-  );
-
-  /** Shows a failed cart change; an accepted one shows `success` when it has one. */
-  function report(outcome: CartOutcome, success?: string) {
-    match(outcome)
-      .with({ ok: true }, () => {
-        if (success) setMessage({ text: success, tone: "success" });
-      })
-      .with({ ok: false }, ({ message: text }) =>
-        setMessage({ text, tone: "danger" }),
-      )
-      .exhaustive();
-  }
-
-  async function applyQuantity(target: number) {
-    if (!isInCart || !inCartItem) {
-      setQuantity(target);
-
-      return;
-    }
-    report(await updateQuantity(variant.id, target, inCartItem.id));
-  }
-
-  const changeQuantity = (next: number) =>
-    void applyQuantity(clampQuantity(next, 1, max));
-
-  async function removeFromCart() {
-    if (!inCartItem) return;
-    const outcome = await removeItem(inCartItem.id, variant.id);
-
-    if (outcome.ok) setQuantity(1);
-    report(outcome, "محصول از سبد خرید شما حذف شد.");
-  }
-
-  async function addToCart() {
-    setPending(true);
-    setMessage(null);
-    const outcome = await addItem({
-      variantId: variant.id,
-      quantity,
-      product: {
-        id: product.id,
-        image: product.image ?? null,
-        slug: product.slug,
-        title: product.title,
-      },
-      productTitle: product.title,
-      variantTitle: variant.title,
-    });
-    report(outcome, "محصول با موفقیت به سبد خرید افزوده شد.");
-    if (outcome.ok) track({ amount: lineTotal, name: "add-to-cart", productId: product.id, quantity });
-    setPending(false);
-  }
+  const { add, cart, checkout, isLowStock, isSoldOut, notice, offersStockAlert, prices, quantity, readStock, variants } = purchase;
 
   /** Loads the page again with the purchase block. The focus waits on the section, because the pressed button goes away. */
   function showStock() {
     sectionRef.current?.focus();
-    router.refresh();
+    readStock();
   }
 
   return (
@@ -157,57 +65,50 @@ export function ProductPurchasePanel({
     // and the total beside the stepper and the add button.
     <section ref={sectionRef} aria-label="انتخاب مدل و خرید" className="grid gap-6 outline-none" tabIndex={-1}>
       <TierRuler
-        max={max}
-        onQuantityChange={(next) => void applyQuantity(next)}
-        quantity={currentQuantity}
-        stops={purchase.priceStops(variant, now)}
+        onQuantityChange={(next) => void quantity.change(next)}
+        stops={prices.stops}
       />
 
       <VariantSelector
-        cartQuantities={cartQuantities}
-        onSelect={(id) => {
-          setVariantId(id);
-          setQuantity(1);
-          setMessage(null);
-        }}
-        now={now}
-        selected={variant}
-        variants={purchase.offeredVariants(product.variants)}
+        haveOnePrice={variants.haveOnePrice}
+        onSelect={variants.select}
+        selected={variants.selected}
+        variants={variants.offered}
       />
 
       <div className="grid gap-4">
         {isSoldOut ? (
           <SoldOutVariant
-            offersAlert={product.stockAlertsOffered}
+            offersAlert={offersStockAlert}
             onInStock={showStock}
-            price={price}
+            price={prices.unit}
             productId={product.id}
-            saleEndsAt={saleEndsAt}
-            variantId={variant.id}
+            saleEnd={prices.saleEnd}
+            variantId={variants.selected.id}
           />
         ) : (
           <PurchaseSummary
-            currentQuantity={currentQuantity}
-            inCartQuantity={inCartQuantity}
-            isItemPending={isItemPending}
-            lineTotal={lineTotal}
-            max={max}
-            onOpenCart={openCart}
-            onQuantityChange={changeQuantity}
-            onRemove={() => void removeFromCart()}
-            price={price}
-            saleEndsAt={saleEndsAt}
-            variant={variant}
+            currentQuantity={quantity.value}
+            inCartQuantity={cart.quantity}
+            isItemPending={cart.isPending}
+            isLowStock={isLowStock}
+            lineTotal={prices.lineTotal}
+            max={quantity.max}
+            onOpenCart={cart.open}
+            onQuantityChange={(next) => void quantity.change(next)}
+            onRemove={() => void cart.remove()}
+            price={prices.unit}
+            saleEnd={prices.saleEnd}
           >
             <ProductActions
-              isAdding={pending}
-              mode={isInCart ? "in-cart" : "add"}
-              onAdd={() => void addToCart()}
+              {...(cart.quantity > 0
+                ? { checkout, mode: "in-cart" }
+                : { isAdding: add.isPending, mode: "add", onAdd: () => void add.run() })}
               productId={product.id}
               purchaseMessage={
-                message ? (
-                  <StatusMessage tone={message.tone}>
-                    {message.text}
+                notice ? (
+                  <StatusMessage tone={notice.tone}>
+                    {notice.text}
                   </StatusMessage>
                 ) : null
               }
@@ -220,14 +121,15 @@ export function ProductPurchasePanel({
 
       {isSoldOut ? null : (
         <MobilePurchaseBar
-          inCartQuantity={inCartQuantity}
-          isItemPending={isItemPending}
-          lineTotal={lineTotal}
-          max={max}
-          onAdd={() => void addToCart()}
-          onQuantityChange={changeQuantity}
-          onRemove={() => void removeFromCart()}
-          pending={pending}
+          checkout={checkout}
+          inCartQuantity={cart.quantity}
+          isItemPending={cart.isPending}
+          lineTotal={prices.lineTotal}
+          max={quantity.max}
+          onAdd={() => void add.run()}
+          onQuantityChange={(next) => void quantity.change(next)}
+          onRemove={() => void cart.remove()}
+          pending={add.isPending}
           productTitle={product.title}
         />
       )}

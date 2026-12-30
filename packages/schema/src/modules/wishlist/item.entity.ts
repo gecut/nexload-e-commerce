@@ -15,8 +15,3 @@ export const wishlistItemEntity = defineEntity({
     }),
   },
 });
-
-export const wishlistToggleSchema = wishlistItemEntity.schema(({ pick, }) => pick([
-  "customer",
-  "product"
-]));

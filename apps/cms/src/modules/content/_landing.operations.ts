@@ -5,15 +5,12 @@ import { cmsOperations } from "@repo/contracts/cms";
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { catalogHandlers } from "@/modules/catalog";
-import { readStoreSettings } from "@/modules/settings";
 import { cmsEnv } from "@/shared/lib";
 
 import { listPublishedArticles } from "./_article-listing.service";
 import { readHomeBrands } from "./_home-brands.service";
 import { readHomePage } from "./_home-page.service";
 import { isPreviewToken } from "./_preview-token.service";
-import { readContactChannels } from "./contact-channels.service";
-import { readNavigation } from "./navigation.service";
 
 type GetLanding = CMSOperationHandlers<typeof cmsOperations>["content"]["getLanding"];
 
@@ -46,7 +43,7 @@ async function facetsWithBrands(req: PayloadRequest) {
   return { brands: await readHomeBrands(req, facets.brands.map(({ slug }) => slug)), categories: facets.categories };
 }
 
-/** Everything the home page shows. With a valid `previewToken` only the page itself is the draft; the rest is as on the site. */
+/** The content of the home page; what stands around it comes with `getSiteChrome`. With a valid `previewToken` only the page itself is the draft; the rest is as on the site. */
 export const getLanding: GetLanding = async ({ errors, input, req }) => {
   const { previewToken: token } = input;
 
@@ -54,11 +51,8 @@ export const getLanding: GetLanding = async ({ errors, input, req }) => {
   if (token !== undefined && !isPreviewToken({ now: Date.now(), secret: cmsEnv.payloadSecret, token })) {
     throw errors.FORBIDDEN();
   }
-  const [home, navigation, settings, channels, products, articles, { brands, categories }, faqs] = await Promise.all([
+  const [home, products, articles, { brands, categories }, faqs] = await Promise.all([
     readHomePage(req, { isPreview: token !== undefined }),
-    readNavigation(req),
-    readStoreSettings(req),
-    readContactChannels(req),
     newestProducts(req),
     listPublishedArticles(req, { page: 1, pageSize: 6 }),
     facetsWithBrands(req),
@@ -76,12 +70,9 @@ export const getLanding: GetLanding = async ({ errors, input, req }) => {
   return {
     brands,
     categories: categories.filter((category) => category.showOnHome),
-    contactChannels: channels.channels,
     faqs: faqs.docs.map(({ answer, category, id, question }) => ({ answer, category, id, question })),
     featuredProducts: products.items,
     home,
     latestArticles: articles.items,
-    navigation,
-    storeName: settings.storeName,
   };
 };

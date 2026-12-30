@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/client";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
 import type { PurchaseVariant } from "./_purchase-state.util";
 
@@ -46,5 +46,17 @@ export function stockAlertRefusalText(refusal: StockAlertRefusal): string {
     .with("in-stock", () => "این مدل همین حالا موجود است و می‌توانید آن را بخرید. اگر دکمه خرید را نمی‌بینید، صفحه را دوباره باز کنید.")
     .with("not-offered", () => "فعلاً نمی‌توانیم با پیامک خبر بدهیم، پس درخواستی ثبت نشد.")
     .with("too-many", () => "بیشترین تعداد درخواست را ثبت کرده‌اید. اول یکی از درخواست‌های قبلی را لغو کنید.")
+    .exhaustive();
+}
+
+const notReserved = "این درخواست، کالا را برای شما رزرو نمی‌کند.";
+
+/** What the shop promises in each state, and what it does not. An unread state promises nothing about a request of before. */
+export function stockAlertExplanation(view: StockAlertView): string {
+  return match(view)
+    .with(P.union("checking", "idle"), () => `وقتی این مدل موجود شد، پیامک می‌فرستیم. ${notReserved}`)
+    .with("failed", () => "ارتباط با فروشگاه برقرار نشد و نمی‌دانیم برای این مدل درخواستی دارید یا نه.")
+    .with("not-offered", (refusal) => stockAlertRefusalText(refusal))
+    .with("waiting", () => `درخواست شما ثبت است؛ با موجود شدن، پیامک می‌فرستیم. ${notReserved}`)
     .exhaustive();
 }

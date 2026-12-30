@@ -24,6 +24,7 @@ function render() {
       <OverlayProvider>
         <MobileSearchSheet
           categories={[{ id: 1, image: null, slug: "caps", title: "کپ" }]}
+          pathname="/"
         />
       </OverlayProvider>
     </AppRouterContext.Provider>,

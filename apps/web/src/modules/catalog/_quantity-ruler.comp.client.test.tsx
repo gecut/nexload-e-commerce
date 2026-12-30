@@ -3,19 +3,17 @@ import test from "node:test";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./_context.hook.client";
 import { CatalogQuantityRuler } from "./_quantity-ruler.comp.client";
+import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./listing.feature.client";
 
 function render(qty: number, quantityOptions = [{ quantity: 6, savingPercent: 10 }, { quantity: 24, savingPercent: 30 }]) {
   return renderToStaticMarkup(
     <CatalogDataContext value={{ facets: { brands: [], categories: [], hasSale: false, priceRange: null, tags: [] }, quantityOptions, resultPage: 1, totalItems: 3, totalPages: 1 }}>
       <CatalogStatusContext
         value={{
-          error: null,
           filters: { brand: [], category: null, inStock: false, max: null, min: null, onSale: false, page: 1, q: "", qty, sort: "newest", tag: [] },
           identity: "test",
           pending: false,
-          routeCategory: null,
         }}
       >
         <CatalogCommandsContext value={{ commit: () => true, href: () => "/shop" }}>

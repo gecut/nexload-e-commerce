@@ -4,12 +4,18 @@ Execution contract for AI agents working under `apps/web`.
 
 ## Scope
 
-- Applies to all changes inside `apps/web`.
-- Primary architecture reference: `apps/web/README.md`.
+- Applies to all changes inside `apps/web`. The contract of the repository ([AGENTS.md](../../AGENTS.md)) applies too.
+- This is the storefront of a template. What only one shop needs belongs in the copy of that shop.
+- Rendering, caching, tags, prefetching, warm-up, first load and measuring:
+  [STOREFRONT-PERFORMANCE.md](../../docs/architecture/STOREFRONT-PERFORMANCE.md). Read it before you touch a route, a read of the CMS,
+  a link or the layout.
+- What belongs to the look and what to the functionality: [STOREFRONT-FEATURES.md](../../docs/architecture/STOREFRONT-FEATURES.md).
+  Read it before any change. A new look edits only `.page`, `.layout`, `.skeleton`, `.comp`, `.hook`,
+  `shared/ui`, CSS, and the markup in a `*.page.server` or `*.layout.server`; the reads there stay.
 
 ## Skills
 
-Skills live under `.agents/skills`.
+Skills live under `.claude/skills` (Claude Code) and `.agents/skills` (other agents), the same set in both.
 
 Use a skill when:
 
@@ -30,7 +36,7 @@ Only installed skills are listed. Design skills run in the order given in
 | Skill                           | Purpose                                                            |
 | ------------------------------- | ------------------------------------------------------------------ |
 | `nexload-design-context`        | Validated context before a new surface or redesign                 |
-| `impeccable`                    | `PRODUCT.md`, `DESIGN.md`, shape, critique, audit, polish          |
+| `impeccable`                    | Shape, critique, audit, polish                                    |
 | `frontend-design`               | Visual decisions inside the committed system                       |
 | `nexload-design`                | Tokens, spacing, radius, surfaces, RTL, CSS-system rules           |
 | `heroui-react`                  | HeroUI v3 patterns                                                 |
@@ -42,7 +48,7 @@ Only installed skills are listed. Design skills run in the order given in
 | `mobile-native`                 | Phone feel: tap highlight, `100dvh`, input zoom, safe areas        |
 | `break-ui`                      | Worst-case Persian data before merge                               |
 | `fix-layout-shift`              | CLS on load and after interaction                                  |
-| `learn-taste`                   | Owner design corrections into rules in `DESIGN.md`                 |
+| `learn-taste`                   | Owner design corrections into rules in `docs/design/DESIGN-SYSTEM.md`|
 | `prototype`                     | Competing variants behind a dev-only picker; explicit request only |
 | `vercel-react-view-transitions` | View Transition API                                                |
 | `persian`                       | Persian digits, text, money and dates                              |
@@ -55,6 +61,8 @@ Only installed skills are listed. Design skills run in the order given in
 | `accessibility`            | WCAG 2.2 audits/fixes                 |
 | `web-quality-audit`        | Perf/a11y/SEO/best-practice audit     |
 | `core-web-vitals`          | LCP/INP/CLS optimization              |
+| `next-cache-components-optimizer` | A route that shows too little at once |
+| `next-partial-prefetching-adoption` | Warnings about shells and prefetching |
 | `performance`              | General web performance               |
 | `performance-optimization` | Profile-driven optimization           |
 | `best-practices`           | Security, compatibility, code quality |
@@ -78,12 +86,6 @@ Only installed skills are listed. Design skills run in the order given in
 | `context-engineering`         | Context/rule quality                         |
 | `payload`                     | Payload CMS                                  |
 
-Skill path:
-
-```text
-.agents/skills/<skill>/SKILL.md
-```
-
 ## Architecture
 
 Maintain the 3-layer structure:
@@ -98,12 +100,13 @@ src/shared   → reusable primitives + infrastructure
 
 Keep routes thin:
 
-- Route files should delegate/re-export module pages/layouts.
+- Route files only export module pages, layouts, metadata, `ensureStatic` and `generateStaticParams`.
 - No business logic.
 
 ### Modules
 
 - Public UI API: `src/modules/<feature>/index.ts`
+- Functionality for other modules: `src/modules/<feature>/features.ts`
 - Server API: `src/modules/<feature>/server.ts`
 - Never import another module's internals.
 - `_`-prefixed files are private to their owning module.
@@ -134,12 +137,13 @@ modules/A → modules/B (public entry point only)
 
 | Scope                      | Style                                                               | Example                                                     |
 | -------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Local (same directory)     | Relative                                                            | `import { ProductPrice } from "./product-price"`            |
-| Within same module         | Relative                                                            | `import { calculatePrice } from "../model/calculate-price"` |
-| Another module             | `@/modules/<name>`                                                  | `import { useCart } from "@/modules/carts"`                 |
-| Another module (server)    | `@/modules/<name>/server`                                           | `import { getSession } from "@/modules/auth/server"`        |
+| Local (same directory)     | Relative                                                            | `import { CardPrice } from "./card-price.comp.client"`   |
+| Within same module         | Relative                                                            | `import { listTags } from "./_list-cache.util"` |
+| Another module (look)      | `@/modules/<name>`                                                  | `import { ProductReviews } from "@/modules/reviews"`        |
+| Another module (features)  | `@/modules/<name>/features`                                         | `import { useCart } from "@/modules/carts/features"`        |
+| Another module (server)    | `@/modules/<name>/server`                                           | `import { getCatalog } from "@/modules/catalog/server"`     |
 | Shared primitives          | `@/shared/ui`, `@/shared/lib` (or their `/server`, `/client` doors) | `import { LinkButton } from "@/shared/ui"`                  |
-| Workspace package          | package name via `exports`                                          | `import { productSchema } from "@repo/contracts/api"`       |
+| Workspace package          | package name via `exports`                                          | `import { CACHE_TAGS } from "@repo/contracts/cache-tags"`   |
 | Private intra-package path | `#...` via `package.json#imports`                                   | `import { normalize } from "#internal/normalize"`           |
 
 ### Enforced invariants (ESLint)
@@ -154,16 +158,17 @@ import { X } from "@/modules/auth/unified-auth-card.comp.client";
 import { OtpForm } from "@/modules/auth/_otp-form.comp.client";
 
 // ✅ correct — public entry point
-import { sanitizePhoneNumber } from "@/modules/auth";
+import { sanitizePhoneNumber } from "@/modules/auth/features";
 ```
 
 ### Module public entry points
 
-Each module exposes at most three public entry points:
+Each module exposes at most four public entry points:
 
 - `index.ts` — default export surface (RSC-safe or mixed)
 - `server.ts` — server-only exports (never import on the client)
 - `client.ts` — client-only exports (never import in RSC)
+- `features.ts` — hooks and rules for other modules, no component
 
 `_`-prefixed files are always private to their owning module.
 
@@ -183,11 +188,7 @@ import { x } from "@repo/contracts/src/..."; // direct src import — use packag
 - Files: `kebab-case`
 - Components: `PascalCase`
 - Module pages: semantic `*.page.tsx`
-- Auth actions:
-  - `signIn`
-  - `sendOtp`
-  - `verifyOtp`
-  - `completeProfile`
+- Auth calls: `requestOtp`, `verifyOtp`, `loginWithPassword`, `completeProfile`
 
 ## UI & Hooks
 
@@ -229,7 +230,7 @@ This especially applies to:
 - resize/intersection observers (`useResizeObserver`, `useIntersectionObserver`, `useMutationObserver`)
 - clipboard (`useClipboard`)
 - click-outside (`useClickOutside`)
-- hotkeys/events (`useEventListener`, `useKeyPress`)
+- hotkeys/events: write an effect for a plain window listener, because `useEventListener` adds 4 KB to the page
 - timers/lifecycle (`useTimeout`, `useInterval`, `useMount`, `useUnmount`)
 - other generic browser utilities
 
@@ -246,25 +247,6 @@ Rules:
 - HeroUI remains the UI layer.
 - In Next.js, keep `"use client"` at the smallest necessary boundary; never convert a Server Component merely for convenience.
 
-## Active Routes
-
-```text
-/
-/shop
-/shop/c/[slug]
-/shop/c/[slug]/page/[page]
-/shop/[slug]
-/auth
-/auth/login-password
-/auth/login-otp
-/auth/verify
-/auth/complete-profile
-/profile
-/profile/orders
-/profile/orders/[id]
-/profile/wish-list
-```
-
 ## Required Validation
 
 Before finalizing changes:
@@ -274,11 +256,15 @@ pnpm --filter web check-types
 pnpm --filter web lint
 ```
 
+and `bun test` in `apps/web`. A change that a visitor can feel also needs `pnpm --filter web e2e` against the running shop
+([how](../../docs/architecture/STOREFRONT-PERFORMANCE.md#prove-that-a-change-did-not-slow-the-storefront)).
+
 Also verify:
 
 - no legacy alias imports
 - no cross-module private imports
 - no server-only leakage into the client graph
+- no new request-time read in a layout or on a stored page
 
 ## Default Decision Rules
 

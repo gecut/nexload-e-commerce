@@ -7,7 +7,7 @@ import {
   channelsFor,
   isDirectContactKind,
 } from "@/modules/contact-channels";
-import { getLandingData } from "@/modules/content/server";
+import { getSiteChrome } from "@/modules/content/server";
 import { Ltr, SectionHeader } from "@/shared/ui";
 
 import { contactSubjectFromSearch } from "./_contact-subject.util";
@@ -27,7 +27,7 @@ async function ContactFormWithSubject({ searchParams }: ContactPageProps) {
 }
 
 export async function ContactPage({ searchParams }: ContactPageProps) {
-  const shell = await getLandingData();
+  const { contactChannels } = await getSiteChrome();
 
   return (
     <div className="pb-section pt-header-clear">
@@ -45,7 +45,7 @@ export async function ContactPage({ searchParams }: ContactPageProps) {
             </p>
           </header>
           <div className="type-body grid gap-3">
-            {channelsFor(shell.contactChannels, "contact-page").map(
+            {channelsFor(contactChannels, "contact-page").map(
               (channel) => (
                 <ChannelLink
                   channel={channel}

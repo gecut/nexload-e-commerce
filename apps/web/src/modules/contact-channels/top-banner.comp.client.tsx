@@ -1,20 +1,22 @@
 "use client";
 
 import { BellBing } from "@solar-icons/react-perf/category/notifications/Linear";
-import { usePathname } from "next/navigation";
 
-import type { ContactChannel } from "./contact-channel.types";
+import { PathnameBoundary } from "@/shared/ui";
 
-import { ChannelIcon } from "./channel-icon.comp";
+import type { ContactChannelWithIcon } from "./channels-with-icons.comp";
+
 import { ChannelLink } from "./channel-link.comp";
 import { isCheckoutFlowPath } from "./chrome-routes.util";
 
 export type TopBannerProps = {
   /** The channels with the `banner` placement, in staff order, shown as icons after the text. */
-  channels: ContactChannel[];
+  channels: ContactChannelWithIcon[];
   /** The staff-written announcement; `null` hides the banner, whatever channels it has. */
   text: string | null;
 };
+
+type AnnouncementProps = TopBannerProps & { text: string };
 
 /**
  * The announcement strip at the top of the page: a notification icon and the staff text at the
@@ -23,10 +25,16 @@ export type TopBannerProps = {
  * Hidden in the checkout flow.
  */
 export function TopBanner({ channels, text }: TopBannerProps) {
-  const pathname = usePathname();
+  if (text === null) return null;
 
-  if (text === null || isCheckoutFlowPath(pathname)) return null;
+  return (
+    <PathnameBoundary>
+      {(pathname) => (isCheckoutFlowPath(pathname) ? null : <Announcement channels={channels} text={text} />)}
+    </PathnameBoundary>
+  );
+}
 
+function Announcement({ channels, text }: AnnouncementProps) {
   return (
     <aside
       aria-label="اطلاع‌رسانی"
@@ -46,10 +54,10 @@ export function TopBanner({ channels, text }: TopBannerProps) {
               <li key={`${channel.kind}:${channel.handle}`}>
                 <ChannelLink
                   channel={channel}
-                  className="rounded-soft flex size-11 items-center justify-center pointer-fine:hover:bg-white/15"
+                  className="rounded-soft flex size-11 items-center [&_svg]:size-5 justify-center pointer-fine:hover:bg-white/15"
                   iconOnly
                 >
-                  <ChannelIcon className="size-5" kind={channel.kind} />
+                  {channel.icon}
                 </ChannelLink>
               </li>
             ))}

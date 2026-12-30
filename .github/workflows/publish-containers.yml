@@ -84,23 +84,35 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
 
-      # The storefront keeps this address in its browser code, so a build without it would call nobody.
-      - name: Check the public API address
-        if: github.event_name != 'pull_request' && matrix.service == 'web'
+      # The storefront keeps the API address in its browser code, so an image without it would call nobody. A shop must
+      # set it. The template has no address: there the image is built, as in a pull request, and not published.
+      - name: Decide whether to publish
+        id: publish
         env:
           API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          IS_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+          IS_TEMPLATE: ${{ github.event.repository.is_template }}
+          SERVICE: ${{ matrix.service }}
         run: |
-          if [ -z "$API_URL" ]; then
+          if [ "$IS_PULL_REQUEST" = "true" ]; then
+            push=false
+          elif [ "$SERVICE" != "web" ] || [ -n "$API_URL" ]; then
+            push=true
+          elif [ "$IS_TEMPLATE" = "true" ]; then
+            echo "::notice::This template has no NEXT_PUBLIC_API_URL: the web image is built, but not published."
+            push=false
+          else
             echo "::error::Set the repository variable NEXT_PUBLIC_API_URL, for example https://api.example.com/rpc"
             exit 1
           fi
+          echo "push=$push" >> "$GITHUB_OUTPUT"
 
       - name: Build and push container image
         uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: ${{ steps.publish.outputs.push }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.service }}
@@ -114,6 +126,7 @@ jobs:
             BUILD_DATE=${{ github.event.repository.updated_at }}
             BUILD_REV=${{ github.sha }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            SITE_URL=${{ vars.SITE_URL || 'http://localhost:3000' }}
             NEXT_PUBLIC_UMAMI_URL=${{ vars.NEXT_PUBLIC_UMAMI_URL }}
             NEXT_PUBLIC_UMAMI_WEBSITE_ID=${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
 
@@ -122,6 +135,7 @@ jobs:
         run: |
           echo "### Container: ${{ matrix.service }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Status**: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Published**: ${{ steps.publish.outputs.push || 'false' }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Tags**:" >> "$GITHUB_STEP_SUMMARY"
           echo "```" >> "$GITHUB_STEP_SUMMARY"
           echo "${{ steps.meta.outputs.tags }}" >> "$GITHUB_STEP_SUMMARY"
@@ -130,7 +144,8 @@ jobs:
   deploy:
     name: Trigger Dokploy Deployment
     needs: [build-and-publish]
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch')
+    # Without the API address no web image was published, so there is no complete release to deploy.
+    if: vars.NEXT_PUBLIC_API_URL != '' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

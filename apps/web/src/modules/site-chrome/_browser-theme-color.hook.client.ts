@@ -21,7 +21,7 @@ function themeColorMeta(): HTMLMetaElement {
 }
 
 /** Whether the top banner covers the top edge of the screen; it may stream in after the header. */
-function useBannerAtTop(pathname: string): boolean {
+function useBannerAtTop(pathname: string | null): boolean {
   const [bannerAtTop, setBannerAtTop] = useState(false);
 
   useEffect(() => {
@@ -64,7 +64,7 @@ function useBannerAtTop(pathname: string): boolean {
  * white header of every inner page. The colour is read from the element itself, so it always
  * matches the rendered fill.
  */
-export function useBrowserThemeColor(onHero: boolean, pathname: string) {
+export function useBrowserThemeColor(onHero: boolean, pathname: string | null) {
   const bannerAtTop = useBannerAtTop(pathname);
 
   useEffect(() => {

@@ -92,7 +92,7 @@ export function BleedCarousel({
       {showCounter && snapCount > 1 && (
         <div className="site-container mt-6 flex justify-center">
           <div
-            aria-label={`اسلاید ${selectedIndex + 1} از ${snapCount}`}
+            aria-label={`اسلاید ${formatNumber(selectedIndex + 1)} از ${formatNumber(snapCount)}`}
             className={`rounded-soft-sm type-label flex items-center gap-1.5 px-3 py-1 font-mono tracking-widest ${counterClassName ?? "bg-foreground/5 text-muted"}`}
           >
             <span className="font-semibold">

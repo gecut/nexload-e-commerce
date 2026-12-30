@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   clearCookieHeader,
+  hintCookieHeader,
   readGuestId,
   readSessionToken,
   sessionCookieDomainSchema,
@@ -44,6 +45,14 @@ test("a local cookie has no domain and no Secure", () => {
 test("clearing a cookie sets Max-Age=0 with the same scope", () => {
   assert.equal(clearCookieHeader({ domain: "example.com", name: "nexload_sid", secure: true }),
     "nexload_sid=; Max-Age=0; Path=/; Domain=example.com; HttpOnly; Secure; SameSite=Lax");
+});
+test("the companion of a cookie is readable by scripts, holds no value of it and lives as long", () => {
+  assert.equal(hintCookieHeader({ domain: "example.com", name: "nexload_sid", secure: true }, 604_800),
+    "nexload_sid_set=1; Max-Age=604800; Path=/; Domain=example.com; Secure; SameSite=Lax");
+});
+test("the companion ends with its cookie", () => {
+  assert.equal(hintCookieHeader({ domain: "", name: "nexload_gid", secure: false }, 0),
+    "nexload_gid_set=; Max-Age=0; Path=/; SameSite=Lax");
 });
 test("an unset cookie domain is empty", () => {
   assert.equal(sessionCookieDomainSchema.parse(undefined), "");

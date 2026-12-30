@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { runLook } from "@test/run-look";
+import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { radioInputs } from "@/shared/lib";
@@ -29,19 +31,21 @@ const options: ReturnOptions = {
   refusal: null,
 };
 
-const later = async () => undefined;
+const context = {
+  knownReturnIds: [],
+  onOutdated: async () => true,
+  onSent: async () => undefined,
+  onUnanswered: () => undefined,
+  orderId: 7,
+  unanswered: null,
+};
 
 const render = (next: Partial<ReturnOptions> = {}) =>
   renderToStaticMarkup(
     <ReturnForm
-      knownReturnIds={[]}
-      onCancel={() => undefined}
-      onOutdated={later}
-      onSent={later}
-      onUnanswered={() => undefined}
+      context={context}
+      onClose={() => undefined}
       options={{ ...options, ...next }}
-      orderId={7}
-      unanswered={null}
     />,
   );
 
@@ -67,4 +71,43 @@ test("a single item is stated, not asked, and one unit needs no quantity", () =>
   assert.match(html, /کلاه/);
   assert.doesNotMatch(html, /افزایش تعداد/);
   assert.match(render({ items: [item(1, "کلاه", 3)] }), /افزایش تعداد/);
+});
+
+/** The open form, and a button that brings the options which the shop gives after a conflict. */
+async function openForm(first: ReturnOptions["items"], next: ReturnOptions["items"]) {
+  function Order() {
+    const [items, setItems] = useState(first);
+
+    return (
+      <>
+        <button onClick={() => setItems(next)} type="button">خواندن دوباره</button>
+        <ReturnForm context={context} onClose={() => undefined} options={{ ...options, items }} />
+      </>
+    );
+  }
+
+  return runLook(<Order />);
+}
+
+test("when the chosen item is gone and one is left, the form asks for it and says so at a press", async () => {
+  const page = await openForm([item(1, "کلاه", 1), item(2, "شال", 1)], [item(1, "کلاه", 0), item(2, "شال", 1)]);
+  const choices = () => [...document.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+
+  await page.act(() => choices()[0]?.click());
+  assert.equal(choices()[0]?.checked, true);
+  await page.press("خواندن دوباره");
+  assert.deepEqual(choices().map(({ checked }) => checked), [false]);
+  await page.press("ارسال درخواست");
+  assert.match(page.text(), /کالایی را که می‌خواهید بازگردانید انتخاب کنید\./);
+  assert.equal(document.activeElement, choices()[0]);
+  await page.close();
+});
+
+test("the count stays in sight when its limit falls to one", async () => {
+  const page = await openForm([item(1, "کلاه", 3)], [item(1, "کلاه", 1)]);
+
+  await page.press("افزایش تعداد");
+  await page.press("خواندن دوباره");
+  assert.match(page.text(), /از ۱ عدد/);
+  await page.close();
 });

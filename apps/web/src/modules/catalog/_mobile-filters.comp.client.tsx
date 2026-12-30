@@ -8,15 +8,17 @@ import { Tuning2 } from "@solar-icons/react-perf/category/settings/Linear";
 import { useState } from "react";
 
 import { formatNumber } from "@/shared/lib";
-import { useOverlay } from "@/shared/ui";
+import { LatePart, useOverlay } from "@/shared/ui";
 
-import { useCatalogData, useCatalogStatus } from "./_context.hook.client";
 import { CatalogFilterDraftProvider } from "./_filter-draft.provider.client";
-import { CatalogFilterDrawer } from "./_filter-drawer.comp.client";
 import { activeFilters } from "./_filter-labels.util";
-import { sheetLostToOtherOverlay } from "./_sheet-lifecycle.util";
-import { CatalogSortDrawer } from "./_sort-drawer.comp.client";
+import { sheetLostToOtherOverlay } from "./_sheet-lifecycle.hook";
 import { catalogSortOptions } from "./_sort-options.constants";
+import { useCatalogData, useCatalogStatus } from "./listing.feature.client";
+
+// Closed when the page opens. The browser gets both after the page, so the first press finds them there.
+const loadFilterDrawer = () => import("./_filter-drawer.comp.client").then((module) => module.CatalogFilterDrawer);
+const loadSortDrawer = () => import("./_sort-drawer.comp.client").then((module) => module.CatalogSortDrawer);
 
 type Kind = "filters" | "sort";
 
@@ -24,7 +26,7 @@ export function CatalogMobileFilters() {
   const { activeOverlay, closeOverlay, isOpen, openOverlay } = useOverlay();
   const [active, setActive] = useState<Kind | null>(null);
   const { facets } = useCatalogData();
-  const { filters, pending, identity } = useCatalogStatus();
+  const { filters, identity } = useCatalogStatus();
 
   useUpdateEffect(() => {
     if (activeOverlay === "sort-sheet" || activeOverlay === "filter-sheet") {
@@ -50,6 +52,10 @@ export function CatalogMobileFilters() {
   }, [activeOverlay]);
 
   const close = () => closeOverlay();
+  const giveUp = () => {
+    setActive(null);
+    closeOverlay();
+  };
   const finish = (nextOpen: boolean) => {
     if (!nextOpen) setActive(null);
   };
@@ -65,13 +71,13 @@ export function CatalogMobileFilters() {
     (item) => item.value === filters.sort,
   )?.label;
   const press = (kind: Kind) => {
-    if (pending) return;
     setActive(kind);
     openOverlay(kind === "sort" ? "sort-sheet" : "filter-sheet");
   };
 
   return (
-    <div className="lg:hidden">
+    // No box of its own: the bar floats, and an empty box would open a gap in the grid of the page.
+    <div className="contents lg:hidden">
       {/* Floats in the thumb zone, so filtering never needs a scroll back to the top. */}
       {/* flat-exception: floating layer. The bar floats over the grid, so it takes shadow-overlay and no edge line. */}
       <div
@@ -79,7 +85,6 @@ export function CatalogMobileFilters() {
         className="z-sticky-bar bg-surface shadow-overlay rounded-soft-lg mobile-filter-bar-safe-offset fixed inset-x-6 mx-auto flex max-w-sm overflow-hidden"
       >
         <Button
-          aria-disabled={pending}
           aria-haspopup="dialog"
           className="type-body min-h-12 flex-1 rounded-none font-semibold"
           onPress={() => press("filters")}
@@ -95,7 +100,6 @@ export function CatalogMobileFilters() {
         </Button>
         {/* Flat language: the two halves of the bar need no divider; each label centres in its half. */}
         <Button
-          aria-disabled={pending}
           aria-haspopup="dialog"
           className="type-body min-h-12 flex-1 rounded-none font-semibold"
           onPress={() => press("sort")}
@@ -105,13 +109,16 @@ export function CatalogMobileFilters() {
           {sortLabel}
         </Button>
       </div>
-      {active === "sort" ? (
-        <CatalogSortDrawer close={close} finish={finish} open={open} />
-      ) : active ? (
-        <CatalogFilterDraftProvider resetOnNavigation={false} scope="all">
-          <CatalogFilterDrawer close={close} finish={finish} open={open} />
-        </CatalogFilterDraftProvider>
-      ) : null}
+      <LatePart isOpen={active === "sort"} load={loadSortDrawer} onUnavailable={giveUp}>
+        {(CatalogSortDrawer) => (active === "sort" ? <CatalogSortDrawer close={close} finish={finish} open={open} /> : null)}
+      </LatePart>
+      <LatePart isOpen={active === "filters"} load={loadFilterDrawer} onUnavailable={giveUp}>
+        {(CatalogFilterDrawer) => (active === "filters" ? (
+          <CatalogFilterDraftProvider resetOnNavigation={false} scope="all">
+            <CatalogFilterDrawer close={close} finish={finish} open={open} />
+          </CatalogFilterDraftProvider>
+        ) : null)}
+      </LatePart>
     </div>
   );
 }

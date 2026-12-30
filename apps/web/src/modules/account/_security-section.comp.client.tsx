@@ -2,20 +2,19 @@
 
 import { Phone } from "@solar-icons/react-perf/category/call/Linear";
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { announceSignedIn, formatMobile } from "@/shared/lib";
+import { formatMobile } from "@/shared/lib";
 import { Ltr, SectionHeader } from "@/shared/ui";
 
-import type { IdentityCode } from "./_identity-code.hook.client";
+import type { IdentityCode } from "./_identity-code.feature.client";
 
-import { useIdentityCode } from "./_identity-code.hook.client";
 import { PasswordChangeForm } from "./_password-change-form.comp.client";
-import { usePasswordChange } from "./_password-change.hook.client";
 import { PhoneChangeForm } from "./_phone-change-form.comp.client";
-import { usePhoneChange } from "./_phone-change.hook.client";
 import { SecurityCard } from "./_security-card.comp.client";
+import { useAccountPasswordChange } from "./password-change.feature.client";
+import { useAccountPhoneChange } from "./phone-change.feature.client";
+import { useAccountSecurity } from "./security.feature.client";
 
 type OpenChangeProps = {
   hasPassword: boolean;
@@ -31,7 +30,7 @@ function OpenPhoneChange({
   onChanged,
   phone,
 }: OpenChangeProps & { onChanged: (phone: string) => void }) {
-  const change = usePhoneChange({
+  const change = useAccountPhoneChange({
     currentPhone: phone,
     hasPassword,
     identity,
@@ -55,7 +54,7 @@ function OpenPasswordChange({
   onChanged,
   phone,
 }: OpenChangeProps & { onChanged: () => void }) {
-  const change = usePasswordChange({ hasPassword, identity, onChanged });
+  const change = useAccountPasswordChange({ hasPassword, identity, onChanged });
 
   return (
     <PasswordChangeForm
@@ -84,25 +83,12 @@ export function AccountSecuritySection({
   onPhoneChanged,
   phone,
 }: AccountSecuritySectionProps) {
-  const router = useRouter();
-  const identity = useIdentityCode();
+  const { clearResults, explanation, identity, passwordChanged, phoneChanged, results } = useAccountSecurity({ onPasswordSet, onPhoneChanged });
   const [open, setOpen] = useState<null | SecurityDetail>(null);
-  const [changed, setChanged] = useState<null | {
-    detail: SecurityDetail;
-    text: string;
-  }>(null);
 
   function openCard(detail: SecurityDetail) {
-    setChanged(null);
+    clearResults();
     setOpen(detail);
-  }
-
-  function finish(detail: SecurityDetail, text: string) {
-    setOpen(null);
-    setChanged({ detail, text });
-    // The session goes on with a new cookie: the header and the other member data load again with it.
-    announceSignedIn();
-    router.refresh();
   }
 
   const shared = {
@@ -115,7 +101,7 @@ export function AccountSecuritySection({
   return (
     <section aria-labelledby="account-security" className="grid gap-4">
       <SectionHeader
-        description="با هر تغییر، از دستگاه‌های دیگر خارج می‌شوید و در همین دستگاه می‌مانید. خبر تغییر را هم پیامک می‌کنیم؛ برای تغییر شماره، به شماره قبلی."
+        description={explanation}
         id="account-security"
         title="ورود و امنیت"
       />
@@ -125,20 +111,15 @@ export function AccountSecuritySection({
           description={<Ltr>{formatMobile(phone)}</Ltr>}
           icon={<Phone className="size-5" />}
           onOpen={() => openCard("phone")}
-          successText={changed?.detail === "phone" ? changed.text : null}
+          successText={results.phone}
           title="شماره موبایل"
         >
           {open === "phone" ? (
             <OpenPhoneChange
               {...shared}
               onChanged={(next) => {
-                // A code that is still unused went to the old number and proves nothing for the new one.
-                identity.forget();
-                onPhoneChanged(next);
-                finish(
-                  "phone",
-                  "شماره شما عوض شد. از این به بعد با شماره تازه وارد شوید.",
-                );
+                setOpen(null);
+                phoneChanged(next);
               }}
             />
           ) : null}
@@ -152,15 +133,15 @@ export function AccountSecuritySection({
           }
           icon={<Lock className="size-5" />}
           onOpen={() => openCard("password")}
-          successText={changed?.detail === "password" ? changed.text : null}
+          successText={results.password}
           title="رمز عبور"
         >
           {open === "password" ? (
             <OpenPasswordChange
               {...shared}
               onChanged={() => {
-                onPasswordSet();
-                finish("password", "رمز تازه ذخیره شد.");
+                setOpen(null);
+                passwordChanged();
               }}
             />
           ) : null}

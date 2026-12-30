@@ -9,7 +9,7 @@ Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]�
                                                                              │
                                                                              ├──[ Toman * 10 = Rial ]──> Payment Gateway (Zibal)
                                                                              │
-                                                                             └──[ Rial / 10 = Toman ]<── Gateway Verification
+                                                                             └──[ Rial, with its unit ]<── Gateway Verification
 ```
 
 ## System Rules
@@ -29,12 +29,12 @@ Database (PostgreSQL)  ──[ Toman ]──>  CMS Operations  ──[ Toman ]�
    - Catalog price filters (`min`, `max`) and price sliders operate directly on integer Toman values without any conversion factors.
 
 4. **Payment Gateway Boundary (Isolation Rule)**:
-   - The **ONLY** component permitted to perform currency conversion to **Iranian Rials (IRR / ریال)** is the payment gateway client boundary in `apps/api`.
+   - The **ONLY** component permitted to convert to **Iranian Rials (IRR / ریال)** is the payment gateway client boundary in `apps/api`.
    - When initiating a payment request with an Iranian payment gateway (e.g. Zibal), the Toman amount is converted to Rials:
      $$\text{amount}_{\text{Rials}} = \text{amount}_{\text{Tomans}} \times 10$$
-   - When the payment gateway returns a verified amount upon callback verification, the amount is converted back to Tomans:
+   - The adapter passes a verified amount on in Rials, together with its unit. The CMS converts it back when it books the payment (`capturedToman` in `apps/cms/src/modules/payments/_settlement.service.ts`):
      $$\text{amount}_{\text{Tomans}} = \frac{\text{amount}_{\text{Rials}}}{10}$$
-   - Any fractional Rials from an external provider (not divisible by 10) are rejected as invalid before reaching CMS verification.
+   - A Rial amount that is not divisible by 10 cannot equal an invoice in Tomans. It is booked as a mismatch, rounded up, and refunded ([PAYMENTS.md](../operations/PAYMENTS.md)).
 
 ## Quantity-based pricing
 
@@ -55,7 +55,7 @@ Lists, filters and sorting need the same answer in SQL: `apps/cms/src/modules/ca
 
 The shop names a future sale only within one hour of its start. Before that, no public answer contains it.
 
-`checkout.placeOrder` carries `expectedTotal`, the total the customer saw. When the total has changed, or the code or the shipping method no longer fits, the CMS answers `PRICE_CHANGED` (409) and writes nothing. A repeated request of a placed order gets the same order back, even when the sale has ended.
+`checkout.placeOrder` carries `expectedTotal`, the total the customer saw. When the total has changed, or the code or the shipping method no longer fits, the CMS answers `PRICE_CHANGED` (409) and writes nothing. A repeated request of a placed order gets the same order back, even when the sale has ended. A request with a new key for a cart that already became an order gets that order only with the same total, address and shipping method; any other choice answers `CONFLICT` (409).
 
 ## Free-shipping thresholds
 

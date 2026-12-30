@@ -1,6 +1,5 @@
-import { ORPCError } from "@orpc/client";
-
 import { singleFlight } from "@/shared/lib";
+import { isSignedOutError } from "@/shared/lib/client";
 
 import type { PurchaseVariant } from "./_purchase-state.util";
 
@@ -18,8 +17,6 @@ export type StockAlertClient = {
 };
 
 export type StockAlertResult = "saved" | "signed-out" | StockAlertRefusal;
-
-const isSignedOut = (error: unknown) => error instanceof ORPCError && error.code === "UNAUTHORIZED";
 
 /** The back-in-stock requests of one visitor, for the whole page. */
 export function createStockAlertStore(client: StockAlertClient) {
@@ -41,7 +38,7 @@ export function createStockAlertStore(client: StockAlertClient) {
       return { kind: "ready", variantIds: new Set(variantIds) };
     } catch (error) {
       // The API client logged the failure; the page shows it as unknown, with a retry.
-      return { kind: isSignedOut(error) ? "guest" : "failed" };
+      return { kind: isSignedOutError(error) ? "guest" : "failed" };
     }
   }
 
@@ -68,7 +65,7 @@ export function createStockAlertStore(client: StockAlertClient) {
 
       return "saved";
     } catch (error) {
-      if (isSignedOut(error)) {
+      if (isSignedOutError(error)) {
         signOut();
 
         return "signed-out";

@@ -22,6 +22,7 @@ const realContent = await import("@/modules/content/server");
 
 mock.module("@/modules/content/server", () => ({
   ...realContent,
+  getSiteChrome: async () => ({ contactChannels: [] }),
   getLandingPreview: async (token: string) => {
     tokens.push(token);
 
@@ -58,13 +59,10 @@ test("a good token shows the draft in its own order", async () => {
     landing: {
       brands: [],
       categories: [],
-      contactChannels: [],
       faqs: [],
       featuredProducts: [],
       home: { ...defaultHomePage, sections: [{ key: "banner", variant: "overlay" }, { key: "about", variant: "story" }] },
       latestArticles: [],
-      navigation: [],
-      storeName: "فروشگاه",
     },
     state: "ready",
   };

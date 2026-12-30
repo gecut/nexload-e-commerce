@@ -29,3 +29,8 @@ export function quantityOptions(items: readonly PricedItem[]): QuantityOption[] 
     .map(([quantity, savingPercent]) => ({ quantity, savingPercent }))
     .sort((left, right) => left.quantity - right.quantity);
 }
+
+/** The threshold that a count reaches: between two of them it has the price of the lower one. */
+export function reachedQuantity(options: ReadonlyArray<Pick<QuantityOption, "quantity">>, quantity: number): number {
+  return options.findLast((option) => option.quantity <= quantity)?.quantity ?? 1;
+}

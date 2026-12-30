@@ -3,9 +3,9 @@ import type { ApiContract } from "@repo/contracts/api";
 
 import { match } from "ts-pattern";
 
-import type { StatusMessageState } from "@/shared/ui";
+import type { Notice } from "@/shared/lib";
 
-import type { CartData } from "./_state.service";
+import type { CartData } from "./_state.types";
 
 export type CartQuote =
   InferContractRouterOutputs<ApiContract>["cart"]["quote"];
@@ -16,7 +16,7 @@ export type CartDiscount = {
   applied: { code: string; discountedSubtotal: number } | null;
   /** `cartQuoteKey` of the cart the server priced, or of the visible cart when the request failed. */
   cartKey: string;
-  feedback: StatusMessageState | null;
+  feedback: Notice | null;
 };
 
 /** Identifies the cart a quote was made for: its subtotal and each line's quantity. */
@@ -62,13 +62,23 @@ export function cartDiscountFromQuote(
     .exhaustive();
 }
 
-/** A failed request drops any earlier quote, so the summary never shows money from it. */
+/** The quote without a code, after the applied one was taken off. */
+function cartDiscountRemoved(quote: CartQuote): CartDiscount {
+  return {
+    applied: null,
+    cartKey: cartQuoteKey(quote),
+    feedback: { text: "کد تخفیف حذف شد.", tone: "success" },
+  };
+}
+
+/** A failed request changes nothing: a code that was applied to this cart still counts. */
 export function cartDiscountFromError(
   message: string,
   cartKey: string,
+  applied: CartDiscount["applied"] = null,
 ): CartDiscount {
   return {
-    applied: null,
+    applied,
     cartKey,
     feedback: { text: message, tone: "danger" },
   };
@@ -83,26 +93,30 @@ export function currentCartDiscount(
 }
 
 export type CartDiscountRequestDeps = {
+  /** The discount of the visible cart, which stays when the request fails. */
+  applied: CartDiscount["applied"];
   /** Settles every queued line change, so the server prices the quantities the shopper chose. */
   flushPendingUpdates: () => Promise<void>;
-  quote: (code: string) => Promise<CartQuote>;
+  quote: (code: null | string) => Promise<CartQuote>;
   readableError: (error: unknown) => string;
 };
 
 /**
- * Asks the server for a quote after the queued line changes reach it. `visibleCartKey`
- * keys only a failure; a quote is keyed to the cart it priced.
+ * Asks the server for a quote after the queued line changes reach it; null for `code` takes the applied code off.
+ * `visibleCartKey` keys only a failure; a quote is keyed to the cart it priced.
  */
 export async function requestCartDiscount(
-  code: string,
+  code: null | string,
   visibleCartKey: string,
   deps: CartDiscountRequestDeps,
 ): Promise<CartDiscount> {
   try {
     await deps.flushPendingUpdates();
 
-    return cartDiscountFromQuote(code, await deps.quote(code));
+    const quote = await deps.quote(code);
+
+    return code === null ? cartDiscountRemoved(quote) : cartDiscountFromQuote(code, quote);
   } catch (error) {
-    return cartDiscountFromError(deps.readableError(error), visibleCartKey);
+    return cartDiscountFromError(deps.readableError(error), visibleCartKey, deps.applied);
   }
 }

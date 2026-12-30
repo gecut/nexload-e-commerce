@@ -16,7 +16,7 @@ export function CartEmptyState({ categories }: CartEmptyStateProps) {
   const chips = categories.slice(0, MAX_CATEGORY_CHIPS);
 
   return (
-    <div className="page-state-min-height pt-header-clear pb-section">
+    <div className="page-loading-min-height pt-header-clear pb-section">
       <div className="site-container flex flex-col items-center justify-center">
         <EmptyState
           action={

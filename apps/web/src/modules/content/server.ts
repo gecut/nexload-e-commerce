@@ -11,6 +11,7 @@ export {
   getLegalPage,
   getSiteChrome,
   type LandingPreview,
+  searchArticles,
   type SiteChrome,
 } from "./cms-reads.service.server";
 export { createLegalRoute } from "./legal-route.page.server";

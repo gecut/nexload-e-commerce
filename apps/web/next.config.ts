@@ -10,8 +10,40 @@ const isProd = process.env.NODE_ENV === "production";
  */
 const contentPolicy = "base-uri 'self'; form-action 'self'; object-src 'none'";
 
+/** One segment that is neither a page of one visitor nor a file. */
+const contentSlug = ":slug((?!(?:auth|cart|checkout|profile)$)[^./]+)";
+
+/** The routes whose pages are stored complete, for everybody the same. */
+const storedPages = [
+  "/", `/${contentSlug}`,
+  "/shop/:slug((?!results$)[^/]+)", "/shop/page/:page", "/shop/c/:slug", "/shop/c/:slug/page/:page",
+  "/blogs/:slug((?!results$)[^/]+)", "/blogs/page/:page",
+  "/auth", "/auth/:form",
+];
+
+type Redirect = Awaited<ReturnType<NonNullable<NextConfig["redirects"]>>>[number];
+
+/** The listings took their filters in their own address before `/results`. Links of the panel and of other sites still do. */
+function formerQueries(source: string, destination: string, keys: readonly string[]): Redirect[] {
+  return keys.map((key) => ({ destination, has: [{ key, type: "query" }], permanent: true, source }));
+}
+
+/** The number of a page stood in the query too. After the filters, which take it along. */
+function formerPages(place: string): Redirect {
+  return {
+    destination: `${place}/page/:page`,
+    has: [{ key: "page", type: "query", value: "(?<page>[2-9]|[1-9]\\d{1,4})" }],
+    permanent: true,
+    source: place,
+  };
+}
+
+const shopFilters = ["q", "category", "min", "max", "tag", "brand", "inStock", "onSale", "sort", "qty"];
+
 const nextConfig: NextConfig = {
-  ...(process.env.BUILD_REV ? { deploymentId: process.env.BUILD_REV } : {}),
+  // Not `deploymentId`: that one goes into the address of every file, so each deploy would make every visitor load all
+  // scripts, styles and fonts again. The build id alone already sends an open tab of an old build to a full page load.
+  generateBuildId: () => process.env.BUILD_REV || null,
   // Only produce standalone distribution and file tracing during production builds
   ...(isProd
     ? {
@@ -28,13 +60,24 @@ const nextConfig: NextConfig = {
     root: path.resolve(process.cwd(), "../.."),
   },
   cacheComponents: true,
+  // Production only: it stands on the page cache of `next start`.
+  ...(isProd ? { cacheHandler: path.resolve(process.cwd(), "cache-handler.mjs") } : {}),
+  // A link loads the shell that its route shares, and a stored page of its own URL replaces that shell after the first visit.
+  partialPrefetching: true,
+  // Limits of Next.js: `stale` under 300 keeps content out of the shell that a link loads, `expire` under 300 keeps it out
+  // of every stored page. `revalidate` is also how long a change can stay unseen when its message was lost.
   cacheLife: {
-    catalog: { expire: 3_600, revalidate: 300, stale: 60 },
+    // Everything with a price or a stock state. The long `expire` is for a product that nobody opened for hours: it is there
+    // at once and in an outage of the CMS too, and its visit renews it.
+    catalog: { expire: 86_400, revalidate: 300, stale: 300 },
+    // Texts, menus and settings.
     content: { expire: 86_400, revalidate: 3_600, stale: 300 },
-    immutable: { expire: 31_536_000, revalidate: 2_592_000, stale: 86_400 },
-    volatile: { expire: 60, revalidate: 15, stale: 5 },
+    // What stands in for an answer that the CMS did not give. It never expires: a page that expired is rendered before it is
+    // sent, and while the CMS is down that is an error page instead of the page that is there.
+    fallback: { expire: 31_536_000, revalidate: 15, stale: 300 },
   },
-  compress: false,
+  // Safe for a shop whose edge does not compress. An edge that does passes a compressed answer on.
+  compress: true,
   images: {
     formats: ["image/webp"],
     qualities: [75],
@@ -42,6 +85,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Avoid multi-gigabyte disk cache accumulation in dev; use fast in-memory compilation
     turbopackFileSystemCacheForDev: false,
+    // The `instant()` tests need it (scripts/rig). It stays off everywhere else, the container image included.
+    exposeTestingApiInProductionBuild: process.env.WEB_TESTING_API === "1",
   },
   async headers() {
     const immutable = "public, max-age=31536000, immutable";
@@ -66,6 +111,9 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
         ],
       },
+      // Next.js answers these pages with `s-maxage` and `stale-while-revalidate`. A browser or a CDN that follows it shows old
+      // prices after the CMS cleared the page, because no message reaches them. They ask each time and mostly get a 304.
+      ...storedPages.map((source) => ({ source, headers: [{ key: "Cache-Control", value: "private, no-cache" }] })),
       { source: "/_assets/:path*", headers: [{ key: "Cache-Control", value: immutable }] },
       // The preview address carries a token: no cache keeps the page, no other site learns the address.
       {
@@ -86,6 +134,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...formerQueries("/shop", "/shop/results", shopFilters),
+      ...formerQueries("/shop/c/:category", "/shop/results?category=:category", shopFilters),
+      ...formerQueries("/blogs", "/blogs/results", ["category", "q"]),
+      ...["/shop", "/shop/c/:category", "/blogs"].map(formerPages),
       {
         source: "/product/:slug*",
         destination: "/shop/:slug*",
@@ -120,16 +172,6 @@ const nextConfig: NextConfig = {
         source: "/articles",
         destination: "/blogs",
         permanent: true,
-      },
-    ];
-  },
-  async rewrites() {
-    const cmsUrl = process.env.CMS_URL || "http://localhost:3001";
-
-    return [
-      {
-        source: "/media/:path*",
-        destination: `${cmsUrl}/media/:path*`,
       },
     ];
   },

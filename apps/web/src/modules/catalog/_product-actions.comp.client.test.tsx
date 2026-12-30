@@ -4,7 +4,6 @@ import test from "node:test";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CartProvider } from "@/modules/carts";
 import { OverlayProvider } from "@/shared/ui";
 
 import { ProductActions } from "./_product-actions.comp.client";
@@ -19,20 +18,17 @@ const router = {
   replace: () => {},
 };
 
-// The checkout link reads the router and the cart, as it does inside the storefront layout.
-function render(mode: "add" | "in-cart" | "out-of-stock") {
+const command = {
+  add: { isAdding: false, mode: "add", onAdd: () => {} },
+  "in-cart": { checkout: { href: "/checkout", run: () => {} }, mode: "in-cart" },
+  "out-of-stock": { mode: "out-of-stock" },
+} as const;
+
+function render(mode: keyof typeof command) {
   return renderToStaticMarkup(
     <AppRouterContext.Provider value={router}>
       <OverlayProvider>
-        <CartProvider>
-        <ProductActions
-          isAdding={false}
-          mode={mode}
-          onAdd={() => {}}
-          productId={7}
-          purchaseMessage={null}
-        />
-        </CartProvider>
+        <ProductActions {...command[mode]} productId={7} purchaseMessage={null} />
       </OverlayProvider>
     </AppRouterContext.Provider>,
   );

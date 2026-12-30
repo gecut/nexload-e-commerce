@@ -7,17 +7,20 @@ import { RadioTile } from "@/shared/ui";
 
 import type { ReturnOptions } from "./_api.types";
 
-import { itemRefusalText, returnableItems } from "./_return-draft.util";
+type ReturnItem = ReturnOptions["items"][number];
 
 export type ReturnItemChoiceProps = {
   error: string | undefined;
+  /** False when the single item is chosen already. */
+  isAsked: boolean;
   isDisabled: boolean;
+  items: ReturnItem[];
   onChange: (itemId: string) => void;
-  options: ReturnOptions;
+  refusedItems: Array<{ item: ReturnItem; text: string }>;
   value: string;
 };
 
-function ItemName({ item }: { item: ReturnOptions["items"][number] }) {
+function ItemName({ item }: { item: ReturnItem }) {
   return (
     <span className="grid min-w-0 gap-1">
       <span className="font-semibold break-words">{item.title}</span>
@@ -30,33 +33,27 @@ function ItemName({ item }: { item: ReturnOptions["items"][number] }) {
   );
 }
 
-/** The item of the request: a choice when more than one can go back, and why each other item cannot. */
+/** The item of the request: a choice, or the name of the single one, and why each other item cannot go back. */
 export function ReturnItemChoice({
   error,
+  isAsked,
   isDisabled,
+  items,
   onChange,
-  options,
+  refusedItems,
   value,
 }: ReturnItemChoiceProps) {
-  const items = returnableItems(options);
-  const refused = options.items.filter((item) => item.refusal !== null);
-  const [onlyItem] = items;
-
   return (
     <div className="grid gap-3">
-      {items.length === 1 && onlyItem ? (
-        <div className="grid gap-2">
-          <span className="type-label">کالا</span>
-          <ItemName item={onlyItem} />
-        </div>
-      ) : (
+      {isAsked ? (
         <RadioGroup
           className="grid gap-2"
           isDisabled={isDisabled}
           isInvalid={Boolean(error)}
           name="return-item"
           onChange={onChange}
-          value={value}
+          // An empty text counts as a choice, and then the keyboard reaches no radio.
+          value={value || null}
         >
           <Label>کدام کالا را بازمی‌گردانید؟</Label>
           {items.map((item) => (
@@ -74,14 +71,20 @@ export function ReturnItemChoice({
           ))}
           {error ? <FieldError>{error}</FieldError> : null}
         </RadioGroup>
+      ) : (
+        <div className="grid gap-2">
+          <span className="type-label">کالا</span>
+          {items.map((item) => (
+            <ItemName item={item} key={String(item.id)} />
+          ))}
+        </div>
       )}
-      {refused.length > 0 ? (
+      {refusedItems.length > 0 ? (
         <ul className="type-caption text-muted grid gap-1">
-          {refused.map((item) => (
+          {refusedItems.map(({ item, text }) => (
             <li className="break-words" key={String(item.id)}>
               {item.title}
-              {item.variantTitle ? `، ${item.variantTitle}` : ""}:{" "}
-              {item.refusal ? itemRefusalText(item.refusal) : ""}
+              {item.variantTitle ? `، ${item.variantTitle}` : ""}: {text}
             </li>
           ))}
         </ul>

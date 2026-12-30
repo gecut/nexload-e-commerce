@@ -14,18 +14,18 @@ import {
   SectionHeader,
 } from "@/shared/ui";
 
+import { BlogPostSkeleton } from "./_post.skeleton";
+import { blogHref } from "./_search-params.util";
+
 type BlogPostProps = { params: Promise<{ slug: string }> };
 
 async function BlogPostContent({ params }: BlogPostProps) {
   const { slug } = await params;
-  const [article, products] = await Promise.all([
-    getArticle(slug).catch(() => null),
-    getCatalog({ page: 1, pageSize: 4 })
-      .then((result) => result.items)
-      .catch(() => []),
-  ]);
+  const article = await getArticle(slug);
 
   if (!article) notFound();
+  // Not caught, as on the product page: a stored article must not lose its products to one failed read.
+  const { items: products } = await getCatalog({ page: 1, pageSize: 4 });
 
   return (
     <article className="bg-background pb-section pt-header-clear">
@@ -38,7 +38,7 @@ async function BlogPostContent({ params }: BlogPostProps) {
               ? [
                   {
                     label: article.category.title,
-                    href: `/blogs?category=${encodeURIComponent(article.category.slug)}`,
+                    href: blogHref({ category: article.category.slug, page: 1 }),
                   },
                 ]
               : []),
@@ -126,13 +126,7 @@ async function BlogPostContent({ params }: BlogPostProps) {
 
 export function BlogPostPage(props: BlogPostProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="site-container page-state-min-height pt-header-clear">
-          <div className="rounded-surface bg-overlay h-96 motion-safe:animate-pulse" />
-        </div>
-      }
-    >
+    <Suspense fallback={<BlogPostSkeleton />}>
       <BlogPostContent {...props} />
     </Suspense>
   );

@@ -3,7 +3,7 @@ export function RouteLoading() {
   return (
     <div
       aria-busy="true"
-      className="site-container pb-section pt-header-clear"
+      className="site-container page-loading-min-height pb-section pt-header-clear"
       role="status"
     >
       <span className="sr-only">در حال بارگذاری</span>

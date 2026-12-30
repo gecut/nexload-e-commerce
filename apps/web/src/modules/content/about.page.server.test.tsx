@@ -11,13 +11,8 @@ const { mock } = await import(bunTestSpecifier) as { mock: ModuleMocker };
 
 let cmsPage: unknown = null;
 let cmsFailure: unknown = null;
-const warned: Array<{ event: string }> = [];
 
 mock.module("server-only", () => ({}));
-const realNextServer = await import("next/server");
-const realLogging = await import("@/shared/lib/logging.service.server");
-
-mock.module("next/server", () => ({ ...realNextServer, connection: () => Promise.resolve() }));
 // Bun module mocks are process-wide: stub every export so later test files still resolve their imports.
 mock.module("./cms-reads.service.server", () => ({
   getArticle: async () => null,
@@ -27,11 +22,8 @@ mock.module("./cms-reads.service.server", () => ({
   getLandingPreview: async () => null,
   getLegalPage: async () => null,
   getSiteChrome: async () => null,
+  searchArticles: async () => ({ items: [], totalPages: 0 }),
   getContentPage: () => (cmsFailure ? Promise.reject(cmsFailure) : Promise.resolve(cmsPage)),
-}));
-mock.module("@/shared/lib/logging.service.server", () => ({
-  ...realLogging,
-  logWebWarn: (fields: { event: string }) => { warned.push(fields); },
 }));
 
 const { AboutPage } = await import("./about.page.server");
@@ -43,34 +35,29 @@ async function render(): Promise<string> {
   return new Response(stream).text();
 }
 
-test("a CMS outage keeps the static about page, drops the CMS section and logs a warning once", async () => {
+test("a CMS outage fails the section, so a stored page keeps its good version", async () => {
   cmsFailure = new Error("CMS unavailable");
-  warned.length = 0;
-  const html = await render();
+  const errors: unknown[] = [];
+  const stream = await renderToReadableStream(<AboutPage />, { onError: (error) => { errors.push(error); } });
 
-  assert.match(html, /اطلاعات قابل اتکا/);
-  assert.doesNotMatch(html, /عنوان سی‌ام‌اس/);
-  assert.deepEqual(warned.map(({ event }) => event), ["content.about_section.failed"]);
+  await stream.allReady;
+  assert.deepEqual(errors, [cmsFailure]);
 });
 
 test("an existing CMS page renders after the static part", async () => {
   cmsFailure = null;
   cmsPage = { content: null, title: "عنوان سی‌ام‌اس" };
-  warned.length = 0;
   const html = await render();
 
   assert.match(html, /اطلاعات قابل اتکا/);
   assert.match(html, /عنوان سی‌ام‌اس/);
-  assert.deepEqual(warned, []);
 });
 
-test("a missing CMS page renders the static part only, without a warning", async () => {
+test("a missing CMS page renders the static part only", async () => {
   cmsFailure = null;
   cmsPage = null;
-  warned.length = 0;
   const html = await render();
 
   assert.match(html, /اطلاعات قابل اتکا/);
   assert.doesNotMatch(html, /عنوان سی‌ام‌اس/);
-  assert.deepEqual(warned, []);
 });

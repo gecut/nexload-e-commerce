@@ -5,11 +5,10 @@ import type { CatalogSort } from "./_sort-options.constants";
 
 import { catalogSortHandlers } from "./_sort-handlers.util";
 
-function setup(isDisabled = false) {
+function setup() {
   const commits: CatalogSort[] = [];
   const focusMoves: CatalogSort[] = [];
   const handlers = catalogSortHandlers({
-    isDisabled,
     onCommit: (sort) => commits.push(sort),
     onFocusChange: (sort) => focusMoves.push(sort),
   });
@@ -66,13 +65,4 @@ test("a group change to an unknown value moves nothing", () => {
   handlers.groupChange("oldest");
 
   assert.deepEqual(focusMoves, []);
-});
-
-test("a disabled sort commits nothing", () => {
-  const { commits, handlers } = setup(true);
-
-  handlers.optionClick("price-asc");
-  handlers.optionKeyDown("price-asc", keyEvent("Enter"));
-
-  assert.deepEqual(commits, []);
 });

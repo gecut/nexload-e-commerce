@@ -6,6 +6,8 @@ import { Button, SearchField } from "@heroui/react";
 import { AltArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import { match } from "ts-pattern";
 
+import { catalogResultsPath } from "@/shared/lib";
+
 import type { SheetClosedBy } from "./_close-focus.util";
 
 export type SearchSheetFieldProps = {
@@ -21,7 +23,7 @@ export type SearchSheetFieldProps = {
 
 /**
  * The sheet's top row: the back arrow, the field and its clear button, each a 44px target. A real
- * GET form to `/shop` with an input named `q`, like the header field it takes over from.
+ * GET form to `/shop/results` with an input named `q`, like the header field it takes over from.
  */
 export function SearchSheetField({
   inputRef,
@@ -33,7 +35,7 @@ export function SearchSheetField({
 }: SearchSheetFieldProps) {
   return (
     <form
-      action="/shop"
+      action={catalogResultsPath}
       className="flex h-14 shrink-0 items-center gap-1 ps-3 pe-6"
       method="get"
       onSubmit={onSubmit}

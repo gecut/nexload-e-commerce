@@ -5,9 +5,7 @@ import { AccountStatusChip, AccountSurface } from "@/modules/account";
 import { formatDate } from "@/shared/lib";
 import { Money } from "@/shared/ui";
 
-import type { OrderDetail } from "./_api.types";
-
-export type OrderRefund = OrderDetail["refunds"][number];
+import type { OrderRefund } from "./_api.types";
 
 function refundStatus(refund: OrderRefund): {
   color: "danger" | "success" | "warning";

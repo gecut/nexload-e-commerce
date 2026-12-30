@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
-import { Suspense } from "react";
+import { FreshVisit } from "@/shared/ui";
 
-import { AuthFormSkeleton } from "./_form.skeleton";
 import { CompleteProfileForm } from "./complete-profile-form.comp.client";
 import { AuthShell } from "./shell.layout";
 
@@ -19,9 +18,9 @@ export function CompleteProfileRoutePage() {
         title: "نام‌تان را بنویسید",
       }}
     >
-      <Suspense fallback={<AuthFormSkeleton fields={2} isPaired />}>
+      <FreshVisit>
         <CompleteProfileForm />
-      </Suspense>
+      </FreshVisit>
     </AuthShell>
   );
 }

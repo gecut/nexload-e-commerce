@@ -1,47 +1,26 @@
 "use client";
 
-import type { FormEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Button, InputGroup, TextField } from "@heroui/react";
 import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 
-import type { StatusMessageState } from "@/shared/ui";
-
 import { formatNumber } from "@/shared/lib";
-import { CodeText, LinkButton, StatusMessage, TomanIcon } from "@/shared/ui";
+import { CodeText, LinkButton, StatusMessage, TomanIcon, useReturnedFocus } from "@/shared/ui";
 
-import type { CartDiscount } from "./_discount.service";
-import type { CartSavings } from "./_savings.util";
+import type { CartPageFeature } from "./cart.feature.client";
 
-const noSavings: CartSavings = { sale: 0, tier: 0 };
+import { discountButtonText } from "./discount-look.constants";
 
 export type CartOrderSummaryProps = {
-  applyDiscount: (event: FormEvent<HTMLFormElement>) => Promise<void>;
-  /** The discount the server quoted for the cart as it is now. */
-  appliedDiscount: CartDiscount["applied"];
-  checkoutHref: string;
-  /** A guest's checkout press: opens the account gate instead of following the sign-in href (kept as the no-script fallback). */
-  onSignInCheckout?: () => void;
-  /** The text in the discount field. */
-  discountCode: string;
-  discountPending: boolean;
-  /** The answer to the last discount request, in its own tone. */
-  feedback: StatusMessageState | null;
-  flushPendingUpdates?: () => Promise<void>;
+  amounts: CartPageFeature["amounts"];
+  checkout: CartPageFeature["checkout"];
+  discount: CartPageFeature["discount"];
   /** Store-wide purchase terms from the CMS, one per entry; empty hides the list. */
   notes?: readonly string[];
-  /** What the sales and the quantity tiers already take off the normal prices of the lines. */
-  savings?: CartSavings;
-  setDiscountCode: (value: string) => void;
-  subtotal: number;
   totalQuantity: number;
 };
-
-/** Whether the checkout link first sends the visitor to sign in. */
-function isSignInCheckout(checkoutHref: string): boolean {
-  return checkoutHref.startsWith("/auth");
-}
 
 type AmountProps = { amount: number; className?: string };
 
@@ -85,28 +64,18 @@ function Row({ children, label, tone = "default" }: RowProps) {
  * One soft panel, no icons in the heading and no edge lines.
  */
 export function CartOrderSummary({
-  applyDiscount,
-  appliedDiscount,
-  checkoutHref,
-  onSignInCheckout,
-  discountCode,
-  discountPending,
-  feedback,
-  flushPendingUpdates,
+  amounts,
+  checkout,
+  discount,
   notes = [],
-  savings = noSavings,
-  setDiscountCode,
-  subtotal,
   totalQuantity,
 }: CartOrderSummaryProps) {
-  const payable = appliedDiscount?.discountedSubtotal ?? subtotal;
-  const codeSavings = Math.max(0, subtotal - payable);
-  const lineSavings = savings.sale + savings.tier;
-  const totalSavings = lineSavings + codeSavings;
+  const { applied, feedback } = discount;
+  // After a code was taken off there is nothing to press, and the button is disabled.
+  const discountForm = useReturnedFocus<HTMLFormElement>(discount.isPending);
   // Open while a code is applied, typed or answered, so the visitor never loses sight of it.
   const isCodeOpen =
-    appliedDiscount !== null || feedback !== null || discountCode.trim() !== "";
-  const signIn = isSignInCheckout(checkoutHref);
+    applied !== null || feedback !== null || discount.code.trim() !== "";
 
   return (
     <section
@@ -122,45 +91,45 @@ export function CartOrderSummary({
 
       <dl className="type-body grid gap-2.5">
         <Row label={`قیمت کالاها (${formatNumber(totalQuantity)} عدد)`}>
-          <Amount amount={subtotal + lineSavings} />
+          <Amount amount={amounts.normal} />
         </Row>
-        {savings.sale > 0 ? (
+        {amounts.sale > 0 ? (
           <Row label="تخفیف حراج" tone="saving">
             <span aria-hidden="true">− </span>
-            <Amount amount={savings.sale} />
+            <Amount amount={amounts.sale} />
           </Row>
         ) : null}
-        {savings.tier > 0 ? (
+        {amounts.tier > 0 ? (
           <Row label="تخفیف تعداد" tone="saving">
             <span aria-hidden="true">− </span>
-            <Amount amount={savings.tier} />
+            <Amount amount={amounts.tier} />
           </Row>
         ) : null}
-        {appliedDiscount && codeSavings > 0 ? (
+        {applied && amounts.code > 0 ? (
           <Row
             label={
               <span className="inline-flex items-center gap-1.5">
                 کد تخفیف
                 <span className="type-caption">
-                  <CodeText>{appliedDiscount.code}</CodeText>
+                  <CodeText>{applied.code}</CodeText>
                 </span>
               </span>
             }
             tone="saving"
           >
             <span aria-hidden="true">− </span>
-            <Amount amount={codeSavings} />
+            <Amount amount={amounts.code} />
           </Row>
         ) : null}
         <div className="mt-1.5 flex items-end justify-between gap-3">
           <dt className="text-foreground font-semibold">مبلغ قابل پرداخت</dt>
           <dd className="type-section-title text-foreground font-semibold">
-            <Amount amount={payable} />
+            <Amount amount={amounts.payable} />
           </dd>
         </div>
-        {totalSavings > 0 ? (
+        {amounts.saved > 0 ? (
           <p className="type-caption text-accent text-end font-semibold">
-            سود شما از این خرید: {formatNumber(totalSavings)} تومان
+            سود شما از این خرید: {formatNumber(amounts.saved)} تومان
           </p>
         ) : null}
       </dl>
@@ -169,7 +138,14 @@ export function CartOrderSummary({
         <summary className="type-caption text-accent min-h-control-sm inline-flex cursor-pointer list-none items-center font-semibold [&::-webkit-details-marker]:hidden">
           کد تخفیف دارید؟
         </summary>
-        <form className="mt-2 grid gap-2" onSubmit={applyDiscount}>
+        <form
+          className="mt-2 grid gap-2"
+          ref={discountForm}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void discount.apply();
+          }}
+        >
           <div className="flex items-center gap-2">
             <TextField
               aria-label="کد تخفیف"
@@ -180,20 +156,20 @@ export function CartOrderSummary({
                 <InputGroup.Input
                   className="type-body px-3 py-2"
                   dir="ltr"
-                  onChange={(event) => setDiscountCode(event.target.value)}
+                  onChange={(event) => discount.setCode(event.target.value)}
                   placeholder="مثلاً: OFF20"
-                  value={discountCode}
+                  value={discount.code}
                 />
               </InputGroup>
             </TextField>
             <Button
               className="type-label rounded-soft h-control min-w-20 shrink-0 cursor-pointer"
-              isDisabled={!discountCode.trim()}
-              isPending={discountPending}
+              isDisabled={!discount.canApply}
+              isPending={discount.isPending}
               type="submit"
               variant="secondary"
             >
-              اعمال
+              {discountButtonText[discount.action]}
             </Button>
           </div>
           {feedback ? (
@@ -207,23 +183,17 @@ export function CartOrderSummary({
       <div className="grid gap-2.5">
         <LinkButton
           className="w-full"
-          href={checkoutHref}
-          onClick={async (event) => {
-            if (signIn && onSignInCheckout) {
-              event.preventDefault();
-              onSignInCheckout();
-
-              return;
-            }
-            if (flushPendingUpdates) await flushPendingUpdates();
+          href={checkout.href}
+          onClick={(event) => {
+            if (!checkout.follow()) event.preventDefault();
           }}
           size="lg"
         >
-          <span>{signIn ? "ورود و ادامه خرید" : "ادامه و انتخاب آدرس"}</span>
+          <span>{checkout.needsSignIn ? "ورود و ادامه خرید" : "ادامه و انتخاب آدرس"}</span>
           <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
         </LinkButton>
         <p className="type-caption text-muted text-center">
-          هزینه ارسال در گام بعد، با انتخاب آدرس، حساب می‌شود.
+          {checkout.shippingNote}
         </p>
       </div>
 

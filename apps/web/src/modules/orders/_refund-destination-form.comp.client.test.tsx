@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { checkedRadioValues, radioInputs } from "@/shared/lib";
 
-import type { OrderRefund } from "./_refund-list.comp";
+import type { OrderRefund } from "./_api.types";
 
 import { RefundDestinationForm } from "./_refund-destination-form.comp.client";
 

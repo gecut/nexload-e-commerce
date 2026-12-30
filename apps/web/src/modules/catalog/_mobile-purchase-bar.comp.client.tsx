@@ -3,11 +3,14 @@
 import { Button } from "@heroui/react";
 import { Bag } from "@solar-icons/react-perf/category/shopping/Linear";
 
-import { cartFocusReturnProps, CheckoutLink } from "@/modules/carts";
+import { cartFocusReturnProps } from "@/modules/carts";
 import { formatNumber } from "@/shared/lib";
-import { QuantityStepper, TomanIcon } from "@/shared/ui";
+import { LinkButton, QuantityStepper, TomanIcon } from "@/shared/ui";
+
+import type { ProductPurchase } from "./product-purchase.feature.client";
 
 export type MobilePurchaseBarProps = {
+  checkout: ProductPurchase["checkout"];
   inCartQuantity: number;
   isItemPending: boolean;
   lineTotal: number;
@@ -21,6 +24,7 @@ export type MobilePurchaseBarProps = {
 
 /** The sticky purchase bar below the large breakpoint. */
 export function MobilePurchaseBar({
+  checkout,
   inCartQuantity,
   isItemPending,
   lineTotal,
@@ -58,7 +62,7 @@ export function MobilePurchaseBar({
               whose work the stepper of the page does too. */}
           <div className="max-[22.5rem]:hidden">
             <QuantityStepper
-              isDisabled={isItemPending}
+              isPending={isItemPending}
               label="تعداد در سبد خرید"
               max={max}
               onChange={onQuantityChange}
@@ -67,13 +71,15 @@ export function MobilePurchaseBar({
             />
           </div>
 
-          <CheckoutLink
+          <LinkButton
             className="type-body rounded-soft min-h-11 gap-1.5 px-4 font-semibold"
+            href={checkout.href}
+            onClick={checkout.run}
             {...cartFocusReturnProps("replacement")}
           >
             <Bag aria-hidden="true" className="size-4 max-[25rem]:hidden" />
             <span>تسویه</span>
-          </CheckoutLink>
+          </LinkButton>
         </div>
       ) : (
         <Button

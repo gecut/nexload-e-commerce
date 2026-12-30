@@ -7,10 +7,8 @@ import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { formatNumber } from "@/shared/lib";
 import { QuantityStepper, TextButton, TomanIcon } from "@/shared/ui";
 
-import type { PurchaseVariant } from "./_purchase-state.util";
-import type { UnitPriceProps } from "./_unit-price.comp";
+import type { ProductPurchase } from "./product-purchase.feature.client";
 
-import { LOW_STOCK_THRESHOLD } from "./_purchase-state.util";
 import { SaleEnd } from "./_sale-end.comp";
 import { UnitPrice } from "./_unit-price.comp";
 
@@ -20,16 +18,16 @@ export type PurchaseSummaryProps = {
   currentQuantity: number;
   inCartQuantity: number;
   isItemPending: boolean;
+  isLowStock: boolean;
   lineTotal: number;
+  /** The stock of the variant: the most that can be bought. */
   max: number;
   onOpenCart: () => void;
   onQuantityChange: (next: number) => void;
   onRemove: () => void;
   /** The price of one unit at the current quantity. */
-  price: UnitPriceProps;
-  /** The end of the variant's running sale, else null. */
-  saleEndsAt: null | string;
-  variant: PurchaseVariant;
+  price: ProductPurchase["prices"]["unit"];
+  saleEnd: ProductPurchase["prices"]["saleEnd"];
 };
 
 /**
@@ -42,17 +40,16 @@ export function PurchaseSummary({
   currentQuantity,
   inCartQuantity,
   isItemPending,
+  isLowStock,
   lineTotal,
   max,
   onOpenCart,
   onQuantityChange,
   onRemove,
   price,
-  saleEndsAt,
-  variant,
+  saleEnd,
 }: PurchaseSummaryProps) {
   const isInCart = inCartQuantity > 0;
-  const isLowStock = variant.stockQuantity <= LOW_STOCK_THRESHOLD;
 
   return (
     <div className="grid gap-4">
@@ -76,12 +73,12 @@ export function PurchaseSummary({
               className={`type-caption ${isLowStock ? "text-event-soft-foreground font-semibold" : "text-muted"}`}
             >
               {isLowStock
-                ? `فقط ${formatNumber(variant.stockQuantity)} عدد باقی مانده`
-                : `${formatNumber(variant.stockQuantity)} عدد موجود`}
+                ? `فقط ${formatNumber(max)} عدد باقی مانده`
+                : `${formatNumber(max)} عدد موجود`}
             </dd>
           </div>
         </dl>
-        {saleEndsAt === null ? null : <SaleEnd endsAt={saleEndsAt} />}
+        {saleEnd === null ? null : <SaleEnd {...saleEnd} />}
       </div>
 
       {isInCart ? (
@@ -102,7 +99,7 @@ export function PurchaseSummary({
 
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:gap-2">
         <QuantityStepper
-          isDisabled={isInCart && isItemPending}
+          isPending={isInCart && isItemPending}
           label={isInCart ? "تعداد در سبد خرید" : "تعداد"}
           max={max}
           onChange={onQuantityChange}

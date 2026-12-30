@@ -7,7 +7,7 @@ import { AuthCodeField, PhoneField } from "@/modules/auth";
 import { formatMobile } from "@/shared/lib";
 import { Ltr, TextButton } from "@/shared/ui";
 
-import type { PhoneChange } from "./_phone-change.hook.client";
+import type { PhoneChange } from "./phone-change.feature.client";
 
 import { ChangeActions } from "./_change-actions.comp.client";
 import { PasswordProof } from "./_password-proof.comp.client";
@@ -97,7 +97,7 @@ export function PhoneChangeForm({
                   کد به شماره تازه (<Ltr>{change.phone}</Ltr>) پیامک شد.{" "}
                   <TextButton
                     className="text-accent min-h-control-sm inline-flex items-center font-semibold"
-                    isDisabled={isPending}
+                    isPending={isPending}
                     onPress={change.editPhone}
                     type="button"
                   >

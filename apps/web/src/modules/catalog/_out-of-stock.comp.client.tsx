@@ -23,13 +23,7 @@ export function OutOfStock({ productId }: OutOfStockProps) {
           این کالا در حال حاضر موجود نیست.
         </StatusMessage>
 
-        <ProductActions
-          isAdding={false}
-          mode="out-of-stock"
-          onAdd={() => {}}
-          productId={productId}
-          purchaseMessage={null}
-        />
+        <ProductActions mode="out-of-stock" productId={productId} purchaseMessage={null} />
 
         <LinkButton href="/shop" size="lg" variant="secondary">
           مشاهده سایر محصولات

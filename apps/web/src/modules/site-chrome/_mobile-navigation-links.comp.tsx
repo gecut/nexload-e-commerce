@@ -22,10 +22,12 @@ export type MobileNavigationLinksProps = {
     event?: MouseEvent<HTMLAnchorElement>,
     isExternal?: boolean,
   ) => void;
-  pathname: string;
+  pathname: string | null;
 };
 
-function isCurrentPage(pathname: string, url: string) {
+function isCurrentPage(pathname: string | null, url: string) {
+  if (pathname === null) return false;
+
   return url === "/"
     ? pathname === "/"
     : pathname === url || pathname.startsWith(`${url}/`);

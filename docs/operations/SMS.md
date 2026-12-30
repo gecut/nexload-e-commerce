@@ -4,7 +4,7 @@ This file records the contract of the Kavenegar SMS provider as far as it could 
 
 ## 1. Sources and confidence
 
-The official REST reference <https://kavenegar.com/rest.html> could not be read on 2026-12-05: every fetch of it failed with `Socket is closed`. The facts below come from the official client libraries and from third-party packages that wrap the same REST API. The adapter in `@nexload-sdk/sms` (`server/adapters/kavenegar.ts`) cites the same page as its source for the status table in section 5 (comment: checked 2026-12-14); this repository did not re-read it. Each fact carries one of two labels:
+The official REST reference <https://kavenegar.com/rest.html> could not be read on 2026-12-05: every fetch of it failed with `Socket is closed`. The facts below come from the official client libraries and from third-party packages that wrap the same REST API. The adapter in `@nexload-sdk/sms/server/adapters` cites the same page as its source for the status table in section 5 (comment: checked 2026-12-14); this repository did not re-read it. Each fact carries one of two labels:
 
 - **confirmed (SDK source):** read directly in the source of the official PHP client.
 - **unverified:** stated by a third-party package, or recalled from the provider's status table, and not seen on the official page. Confirm it in the provider panel or on the official page before relying on it.
@@ -48,12 +48,12 @@ The official client sends `POST`. A third-party client sends `GET` with a query 
 | `type` | no | Delivery type (`sms` by default; `call` for a voice call). Not used by the shop. |
 | `tag` | no | Free label. Not used by the shop. |
 
-The official client always sends `receptor`, `token`, `token2`, `token3`, `template`, `type` (null when unset) and adds `token10`, `token20` and `tag` only when set. The SDK adapter sends `receptor` and `template`, then each of `token`, `token2`, `token3`, `token10`, `token20` that is present and not empty after cleaning (`@nexload-sdk/sms` `server/adapters/kavenegar.ts`). It never sends `type` or `tag`.
+The official client always sends `receptor`, `token`, `token2`, `token3`, `template`, `type` (null when unset) and adds `token10`, `token20` and `tag` only when set. The SDK adapter sends `receptor` and `template`, then each of `token`, `token2`, `token3`, `token10`, `token20` that is present and not empty after cleaning. It never sends `type` or `tag`.
 
 ### Token rules
 
 - `token`, `token2`, `token3`: **no spaces.** The official client sends them unchanged; a third-party client replaces each space with an underscore. **unverified** (rule recalled from provider behavior, not read on the official page). Two layers shape these tokens. The shop (`apps/cms/src/modules/sms/tokens.util.ts`) joins the words of a plain token with one zero-width non-joiner (U+200C). The SDK adapter then turns control and zero-width characters and `_` into spaces, converts Persian digits to ASCII, and removes all whitespace from `token`, `token2` and `token3`.
-- `token10`: at most **5** spaces in the SDK adapter (`MAX_SPACES`), **4** in the shop's own shaping (`TOKEN10_MAX_SPACES`, section 6). `token20`: at most **8** spaces in both. **unverified:** third-party package comments (4 and 8) and the backlog (SMS-3, 5 and 8) disagree on `token10`, and no source read here confirms either. Extra words are dropped, not wrapped.
+- `token10`: at most **5** spaces in the SDK adapter (`MAX_SPACES`), **4** in the shop's own shaping (`TOKEN10_MAX_SPACES`, section 6). `token20`: at most **8** spaces in both. **unverified:** a third-party package (4 and 8) and the SDK adapter (5 and 8) disagree on `token10`, and no source read here confirms either. Extra words are dropped, not wrapped.
 - A value longer than 100 characters after cleaning is refused by the SDK adapter with `INVALID_TOKENS` before any request. The shop cuts each token to 60 characters first (`TOKEN_MAX_LENGTH`), so the refusal is not expected from shop templates.
 - Variables not defined in the template must be omitted. A template that uses a variable the request lacks is refused (see the error table).
 - Template text uses `%token`, `%token2`, `%token3`, `%token10`, `%token20` placeholders.
@@ -72,7 +72,7 @@ Shape **confirmed (Node README sample, PHP `map()`):** for `verify/lookup` the N
 The array form carries the same fields: `"entries": [ { "messageid": 0, ... } ]`.
 
 - `return.status` is the API result code. `200` means the request was accepted; any other value is a refusal (see the error table). The official client throws an `ApiException` when it is not `200`.
-- The field that holds the provider message id is `messageid`. For `verify/lookup` it sits on `entries` itself (object form, Node README sample). When `entries` is an array it sits on the first element. The SDK adapter reads `entries[0].messageid` and stores it as a string; when `entries` is not an array it records the send without a provider message id (`server/adapters/kavenegar.ts`). The answer counts as accepted only when `return.status` is `200`.
+- The field that holds the provider message id is `messageid`. For `verify/lookup` it sits on `entries` itself (object form, Node README sample). When `entries` is an array it sits on the first element. The SDK adapter reads `entries[0].messageid` and stores it as a string; when `entries` is not an array it records the send without a provider message id ([SMS-1](../architecture/NEXLOAD-SDK-DEFECTS.md)). The answer counts as accepted only when `return.status` is `200`.
 - `entries.status` (or `entries[0].status` in array form) is the delivery state at send time (the Node README sample shows `5`, "sent to the operator"). It is not the API result code.
 - A non-`200` HTTP status with a body that is not JSON is reported by the client as an HTTP error.
 
@@ -82,7 +82,7 @@ The array form carries the same fields: `"entries": [ { "messageid": 0, ... } ]`
 
 ### `receptor`
 
-The official client examples use the 11-digit local form `09123456789` (both READMEs). The international forms `989123456789` and `+989123456789` are **unverified**. The SDK normalizes every receptor to the local 11-digit form (`normalizeReceptor`, `@nexload-sdk/sms` `core/receptor.ts`) before it is stored or sent; a value that is not an Iranian mobile number is not queued (`invalid-receptor`).
+The official client examples use the 11-digit local form `09123456789` (both READMEs). The international forms `989123456789` and `+989123456789` are **unverified**. The SDK normalizes every receptor to the local 11-digit form (`normalizeReceptor` of `@nexload-sdk/sms`) before it is stored or sent; a value that is not an Iranian mobile number is not queued (`invalid-receptor`).
 
 ## 4. `account/info`
 
@@ -90,7 +90,7 @@ Takes no parameters. Result model **confirmed (SDK source):** `remaincredit` (re
 
 ## 5. Error codes (`return.status`)
 
-Only `200` is confirmed from the official clients (the PHP client throws for any other status). The classification below is the one in the SDK adapter (`@nexload-sdk/sms`, `server/adapters/kavenegar.ts`, `PERMANENT` and `ACCOUNT`), which cites the official REST page (checked 2026-12-14). Its meanings were not re-read in this repository. A code in none of the sets is transient.
+Only `200` is confirmed from the official clients (the PHP client throws for any other status). The classification below is the one in the SDK adapter (`PERMANENT` and `ACCOUNT`), which cites the official REST page (checked 2026-12-14). Its meanings were not re-read in this repository. A code in none of the sets is transient.
 
 | Code | Class | Stored result |
 | --- | --- | --- |
@@ -127,7 +127,7 @@ The space limits are an owner input: confirm them against the template rules in 
 
 `apps/cms` owns SMS state: the providers (`sms-providers`), the queue and log (`sms-messages`), the settings global and the daily limit, through `smsPlugin` (`apps/cms/src/modules/sms/sms-plugin.config.ts`). `apps/api` owns every call to the provider: it runs `createSmsServer` (`apps/api/src/modules/sms/shop.service.ts`) with the Kavenegar and mock adapters and talks to the CMS through the SDK's `smsContract` operations, authenticated with `SMS_SERVICE_TOKEN`. The CMS makes no outbound SMS call. Provider credentials are sealed with the CMS public key and opened only by the API (section 9). No SMS is sent inside a database transaction.
 
-The templates are one shared module, `packages/contracts/src/modules/sms/templates.constants.ts` (24 keys, section 11). It holds the keys and the tokens; the message texts exist only in the Kavenegar panel and in section 11. Each key is its own Kavenegar `pattern` and its own mock template name. Only `otp` is `sensitive`.
+The templates are one shared module, `packages/contracts/src/modules/sms/templates.constants.ts` (section 11). It holds the keys and the tokens; the message texts exist only in the Kavenegar panel and in section 11. Each key is its own Kavenegar `pattern` and its own mock template name. Only `otp` is `sensitive`.
 
 | Path | Used for | How it sends | Result |
 | --- | --- | --- | --- |
@@ -251,7 +251,7 @@ Not in the list: marketing messages.
 
 ## 12. Operator setup
 
-The project is not in production. Any deployed database from before the SDK adoption must be dropped and recreated: the migrations were rebuilt as one baseline, `apps/cms/src/migrations/20261228_161514_baseline.ts` (see `docs/operations/V2-RELEASE.md`). No data is carried over, so no provider key or template setting survives.
+The provider key and the settings stand only in the database. After a reset of the database (`docs/operations/V2-RELEASE.md`) repeat steps 6 to 8.
 
 1. **Generate the seal key pair once** (X25519, from `apps/api/.env.example`):
 
@@ -265,6 +265,6 @@ The project is not in production. Any deployed database from before the SDK adop
 3. Complete section 7, items 1 and 2: confirm the status table and the `token10` and `token20` space limits.
 4. Sign in to the Kavenegar panel, open the template (verify) section, and create one template for each key in section 11. Use the key as the template name: the shop maps every key to the pattern of the same name and has no per-event template setting.
 5. Paste the draft text, keeping the `%token` placeholders exactly as listed. A template with a variable the request lacks is refused (`428`, a permanent failure). Submit each template for approval; an unapproved template is refused (`424`).
-6. In the admin panel create a provider in `sms-providers`: type `kavenegar`, a title, the API key as credentials (sealed in the browser), then activate it. The key must be entered again after the baseline reset and after any change of the seal key pair.
+6. In the admin panel create a provider in `sms-providers`: type `kavenegar`, a title, the API key as credentials (sealed in the browser), then activate it. The key must be entered again after a change of the seal key pair.
 7. Open the SMS settings global: add the admin phones, check the daily limit, turn on the master switch and the `admin-sms-failing` switch.
 8. Use Test send to queue one message (the `admin-sms-failing` template with a count of 0) to your own number. The API worker sends it within about 10 seconds. Check the `sms-messages` list for the `sent` row and the remaining credit line in the global (it fills within 15 minutes of the API start). Then enable the other events, the return and back-in-stock events included, one at a time while watching the `Commerce queue backlog snapshot` logs for failed counts.

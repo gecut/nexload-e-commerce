@@ -1,2 +1,1 @@
-export { generateArticleIndexRouteMetadata as generateMetadata } from "@/modules/articles";
-export { BlogIndexPage as default } from "@/modules/articles/server";
+export { BlogIndexRoutePage as default, generateBlogIndexRouteMetadata as generateMetadata } from "@/modules/articles/server";

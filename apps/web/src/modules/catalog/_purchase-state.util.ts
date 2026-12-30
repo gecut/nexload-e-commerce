@@ -1,4 +1,4 @@
-import { activeSale, type ProductPricingLineQuote, quoteVariantPricing } from "@repo/contracts/product-pricing";
+import { activeSale, type ProductPricingLineQuote, quoteVariantPricing, saleDiscountPercent } from "@repo/contracts/product-pricing";
 
 import type { AwaitedProduct } from "./awaited.types";
 
@@ -6,6 +6,30 @@ export type PurchaseVariant = AwaitedProduct["variants"][number];
 
 /** One stop of the quantity ruler: from this many units on, one unit costs this much. */
 export type PriceStop = { minimumQuantity: number; unitPrice: number };
+
+/** A stop for the count that the customer chose. */
+export type ChosenPriceStop = PriceStop & {
+  /** The chosen count has the price of this stop. */
+  isCurrent: boolean;
+  /** The stock is enough to buy at this stop. */
+  isReachable: boolean;
+};
+
+/** A model as the customer chooses it. */
+export type OfferedVariant = PurchaseVariant & {
+  inCartQuantity: number;
+  isSoldOut: boolean;
+  /** What one piece costs now, a running sale included. */
+  unitPrice: number;
+};
+
+export type UnitPrice = Pick<ProductPricingLineQuote, "pricingSource"> & {
+  /** What the sale or the count takes off the normal price; null when it is less than one percent. */
+  discountPercent: null | number;
+  /** The normal price, to strike through; null while one unit costs it. */
+  normalUnitPrice: null | number;
+  unitPrice: number;
+};
 
 /** The variants the page lists: a sold-out one stays, so a customer can see it and ask for it. */
 export function offeredVariants(variants: readonly PurchaseVariant[]): PurchaseVariant[] {
@@ -31,11 +55,16 @@ export function selectedVariant(
 }
 
 /**
- * Stock at or below this count shows the low-stock copy. It matches the
+ * Stock at or below this count is told as the last pieces. It matches the
  * commerce policy default `inventory.lowStockThreshold` (5); the product
  * contract does not carry the policy value.
  */
-export const LOW_STOCK_THRESHOLD = 5;
+const LOW_STOCK_THRESHOLD = 5;
+
+/** The last pieces are there. A sold-out variant has none, so it is not low. */
+export function isLowStock(variant: PurchaseVariant): boolean {
+  return !isSoldOut(variant) && variant.stockQuantity <= LOW_STOCK_THRESHOLD;
+}
 
 /**
  * The most a customer can pick: the stock. The product contract does not carry
@@ -84,4 +113,26 @@ export function priceStops(variant: PurchaseVariant, now: Date): PriceStop[] {
 
     return previous && unitPrice >= previous.unitPrice ? stops : [...stops, { minimumQuantity, unitPrice }];
   }, []);
+}
+
+/** The stops of the variant for `quantity` units: the last one that the count reaches is the current one. */
+export function chosenPriceStops(variant: PurchaseVariant, quantity: number, now: Date): ChosenPriceStop[] {
+  const stops = priceStops(variant, now);
+  const current = stops.findLast((stop) => stop.minimumQuantity <= quantity);
+
+  return stops.map((stop) => ({
+    ...stop,
+    isCurrent: stop === current,
+    isReachable: stop.minimumQuantity <= maxQuantity(variant),
+  }));
+}
+
+/** The unit price of a quote. The normal price is told only while the customer pays less. */
+export function unitPriceOf({ baseUnitPrice, effectiveUnitPrice, pricingSource }: ProductPricingLineQuote): UnitPrice {
+  return {
+    discountPercent: saleDiscountPercent(baseUnitPrice, effectiveUnitPrice),
+    normalUnitPrice: effectiveUnitPrice < baseUnitPrice ? baseUnitPrice : null,
+    pricingSource,
+    unitPrice: effectiveUnitPrice,
+  };
 }

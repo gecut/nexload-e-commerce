@@ -8,10 +8,12 @@ export type AccountAsyncStateProps = {
   /** Receives the message container, so a failed page change can focus it. */
   focusRef?: Ref<HTMLDivElement>;
   message: string | null;
+  /** The session ended, so the way to the sign-in stands in place of the error. */
+  needsSignIn: boolean;
 };
 
-export function AccountAsyncState({ focusRef, message }: AccountAsyncStateProps) {
-  if (message?.includes("ابتدا وارد") || message?.includes("وارد حساب")) {
+export function AccountAsyncState({ focusRef, message, needsSignIn }: AccountAsyncStateProps) {
+  if (message && needsSignIn) {
     return (
       <div ref={focusRef} tabIndex={-1}>
         <AccountAccessState message={message} />
