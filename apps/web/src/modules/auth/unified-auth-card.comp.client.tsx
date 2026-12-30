@@ -1,10 +1,10 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
 import { authReturnParam, getSafeReturnUrl } from "@/shared/lib";
+import { useAddressParam } from "@/shared/lib/client";
 import { Ltr, TextButton } from "@/shared/ui";
 
 import { AuthHeading } from "./_heading.comp";
@@ -25,11 +25,10 @@ const switchClassName =
  * second tab of equal weight. The title follows the step, so the visitor always reads what to do now.
  */
 export function UnifiedAuthCard() {
-  const searchParams = useSearchParams();
-  const [mode, setMode] = useState<SignInMode>(
-    searchParams.get("tab") === "password" ? "password" : "otp",
-  );
-  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
+  const asked: SignInMode = useAddressParam("tab") === "password" ? "password" : "otp";
+  const [chosen, setMode] = useState<SignInMode | null>(null);
+  const mode = chosen ?? asked;
+  const returnUrl = getSafeReturnUrl(useAddressParam(authReturnParam));
 
   const { completeSignIn, skippedCartNotice } = useSignInCompletion();
   // Both flows keep their state here, so switching back keeps what was typed.

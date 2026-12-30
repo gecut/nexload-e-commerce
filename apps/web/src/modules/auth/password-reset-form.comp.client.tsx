@@ -4,13 +4,12 @@ import { InputOTP, Label } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import type { StatusMessageTone } from "@/shared/ui";
 
 import { authReturnParam, formatNumber, getSafeReturnUrl } from "@/shared/lib";
-import { browserApi } from "@/shared/lib/client";
+import { browserApi, useAddressParam } from "@/shared/lib/client";
 import { StatusMessage } from "@/shared/ui";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
@@ -24,8 +23,7 @@ import { PhoneField } from "./phone-field.comp.client";
 import { AuthSubmitButton } from "./submit-button.comp.client";
 
 export function PasswordResetForm() {
-  const searchParams = useSearchParams();
-  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
+  const returnUrl = getSafeReturnUrl(useAddressParam(authReturnParam));
 
   const [phone, setPhone] = useState("");
   const [challengeToken, setChallengeToken] = useState<string | null>(null);

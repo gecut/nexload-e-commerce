@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 
-import { Suspense } from "react";
-
-import { AuthFormSkeleton } from "./_form.skeleton";
 import { PasswordResetForm } from "./password-reset-form.comp.client";
 import { AuthShell } from "./shell.layout";
 
@@ -20,9 +17,7 @@ export function ResetPasswordRoutePage() {
         title: "ساختن رمز عبور",
       }}
     >
-      <Suspense fallback={<AuthFormSkeleton />}>
-        <PasswordResetForm />
-      </Suspense>
+      <PasswordResetForm />
     </AuthShell>
   );
 }

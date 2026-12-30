@@ -1,10 +1,12 @@
 "use client";
 
 import { AltArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { ListBox, ListBoxItem, Text } from "react-aria-components";
 import { match } from "ts-pattern";
 
-import { catalogResultsHref, formatNumber } from "@/shared/lib";
+import { catalogResultsHref, catalogResultsPath, formatNumber } from "@/shared/lib";
 import { LinkButton } from "@/shared/ui";
 
 import { type SearchCategory, SearchCategoryTiles } from "./_category-tiles.comp";
@@ -74,6 +76,15 @@ function Results({ dimmed, items, query, quoted, total, variant }: ResultsProps)
   const dim = dimmed ? "opacity-60" : "";
   const seeAllLabel = `دیدن همهٔ ${formatNumber(total)} نتیجه برای «${quoted}»`;
   const seeAllHref = catalogResultsHref({ q: query });
+  const router = useRouter();
+  const firstSlug = items[0]?.slug;
+
+  // The rows are options of a list, not `next/link`, so nothing prefetches for them. The frame of one product is the frame
+  // of all of them.
+  useEffect(() => {
+    router.prefetch(catalogResultsPath);
+    if (firstSlug) router.prefetch(`/shop/${firstSlug}`);
+  }, [firstSlug, router]);
 
   return (
     <>

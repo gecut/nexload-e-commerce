@@ -1,6 +1,9 @@
+import type { ReactElement } from "react";
+
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { catalogResultsHref } from "@/shared/lib";
@@ -9,6 +12,19 @@ import type { SearchCategory } from "./_category-tiles.comp";
 
 import { SearchAnnouncement, SearchBody, type SearchBodyProps } from "./_body.comp.client";
 import { normalizeSuggestionQuery, type ProductCard } from "./_suggestions.util";
+
+const router = {
+  back: () => {},
+  bfcacheId: "0",
+  forward: () => {},
+  prefetch: () => {},
+  push: () => {},
+  refresh: () => {},
+  replace: () => {},
+};
+
+const markup = (element: ReactElement) =>
+  renderToStaticMarkup(<AppRouterContext.Provider value={router}>{element}</AppRouterContext.Provider>);
 
 function product(id: number, title: string, minimumPrice: number): ProductCard {
   return {
@@ -40,7 +56,7 @@ const categories: SearchCategory[] = [
 ];
 
 function render(props: Partial<SearchBodyProps> & Pick<SearchBodyProps, "query" | "state">) {
-  return renderToStaticMarkup(
+  return markup(
     <SearchBody
       categories={categories}
       onClearRecent={() => {}}
@@ -82,7 +98,7 @@ test("the sheet shows the see-all link as a full-width button", () => {
 });
 
 test("the live region announces the suggestion count politely", () => {
-  const html = renderToStaticMarkup(
+  const html = markup(
     <SearchAnnouncement
       query="نقابدار"
       state={{ items: [product(1, "کلاه نقابدار", 109000), product(2, "نقابدار لی", 1000)], query: "نقابدار", status: "ready", total: 24 }}
@@ -206,7 +222,7 @@ test("a slow first load keeps the idle body under the progress line", () => {
 test("a not-found for an older query is not shown or announced as the outcome of the new text", () => {
   const state = { query: "زرافه", status: "empty" } as const;
   const html = render({ query: "کلاه قرمز", state });
-  const live = renderToStaticMarkup(<SearchAnnouncement query="کلاه قرمز" state={state} />);
+  const live = markup(<SearchAnnouncement query="کلاه قرمز" state={state} />);
 
   assert.doesNotMatch(html, /کلاه قرمز/);
   assert.match(html, /برای «زرافه» چیزی پیدا نشد\./);
@@ -214,7 +230,7 @@ test("a not-found for an older query is not shown or announced as the outcome of
 });
 
 test("the live region announces a not-found for the text in the field", () => {
-  const live = renderToStaticMarkup(<SearchAnnouncement query="زرافه " state={{ query: "زرافه", status: "empty" }} />);
+  const live = markup(<SearchAnnouncement query="زرافه " state={{ query: "زرافه", status: "empty" }} />);
 
   assert.match(live, />برای «زرافه» چیزی پیدا نشد\.<\/p>/);
 });

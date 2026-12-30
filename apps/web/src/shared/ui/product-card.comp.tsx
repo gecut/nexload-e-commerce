@@ -1,5 +1,4 @@
 import { buttonVariants } from "@heroui/styles";
-import Link from "next/link";
 
 import type { PricedCard } from "@/shared/lib/client";
 
@@ -8,6 +7,7 @@ import { CardStatusChip } from "./_card-status-chip.comp.client";
 import { CardWishlist } from "./_card-wishlist.comp.client";
 import { CardPrice } from "./card-price.comp.client";
 import { CdnImage, type MediaLike } from "./cdn-image.comp.client";
+import { IntentLink } from "./intent-link.comp.client";
 
 export type ProductCardProduct = PricedCard & {
   createdAt: string;
@@ -116,14 +116,15 @@ export function ProductCard({
 
         <div className="card-fluid-gap flex flex-1 flex-col gap-1">
           <Title className="type-body truncate leading-6">
-            <Link
+            <IntentLink
               className="group-hover:text-accent duration-fast ease-standard after:radius-outer focus-visible:after:outline-accent transition-colors after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2"
               href={`/shop/${product.slug}`}
+              idle="frame"
               // One line, cut with an ellipsis: the full name shows on hover and stays the link's accessible name.
               title={product.title}
             >
               {product.title}
-            </Link>
+            </IntentLink>
           </Title>
 
           <CardPrice {...pricing} quantity={quantity} />

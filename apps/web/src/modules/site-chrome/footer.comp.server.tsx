@@ -8,6 +8,7 @@ import { TrustBadges } from "@/modules/content";
 import { legalPagePath } from "@/modules/content/client";
 import { fallbackSiteChrome, getSiteChrome } from "@/modules/content/server";
 import { BRAND_NAME, brandAssets, storeDescription } from "@/shared/lib";
+import { IntentLink } from "@/shared/ui";
 
 import { AccountLink } from "./_account-link.comp.client";
 import { FooterChannels } from "./_footer-channels.comp";
@@ -134,9 +135,9 @@ function FooterView({ chrome }: FooterViewProps) {
                           {label}
                         </AccountLink>
                       ) : (
-                        <Link className={footerLinkClassName} href={href}>
+                        <IntentLink className={footerLinkClassName} href={href} idle="nothing">
                           {label}
-                        </Link>
+                        </IntentLink>
                       )}
                     </li>
                   ))}

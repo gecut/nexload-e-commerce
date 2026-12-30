@@ -36,7 +36,7 @@ export function CatalogProvider({ applied, children, ...data }: CatalogProviderP
     // Another page of the results starts at its first product. Any other change stays where the visitor pressed.
     const toTop = action.type === "page";
 
-    if (!toTop) keepPlace(destination);
+    keepPlace(destination, toTop);
     startTransition(() => {
       showFilters(next);
       router.push(destination, { scroll: toTop });

@@ -69,11 +69,26 @@ export async function getCatalog(query: CatalogQuery = {}) {
   return result;
 }
 
-/** One view of the shop. The views that visitors share are cached; every other one costs a read of its own. */
+const listingPageSize = 24;
+
+/**
+ * A page of the whole shop or of a category, `null` past the last one. Its page is stored, so every read must be a cached
+ * one, and the first page is asked how many there are: a made-up number must not become a cache key.
+ */
+export async function getStoredListing({ category, page }: Pick<CatalogState, "category" | "page">) {
+  const place = { pageSize: listingPageSize, ...(category ? { category } : {}) };
+  const first = await getCatalog({ ...place, page: 1 });
+
+  if (page === 1) return first;
+
+  return page <= first.totalPages ? getCatalog({ ...place, page }) : null;
+}
+
+/** A view of `/shop/results`. The views that visitors share are cached; every other one costs a read of its own. */
 export function getListing(state: CatalogState, facets: Facets) {
   const query: CatalogQuery = {
     page: state.page,
-    pageSize: 24,
+    pageSize: listingPageSize,
     sort: state.sort,
     ...(state.brand.length > 0 ? { brands: state.brand } : {}),
     ...(state.category ? { category: state.category } : {}),

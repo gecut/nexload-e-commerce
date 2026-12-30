@@ -10,6 +10,7 @@ export {
   type OpenAccountGate,
   useAccountGate,
 } from "./account-gate.hook.client";
+export { useAddressParam } from "./address-query.hook.client";
 export { useAfterLoad } from "./after-load.hook.client";
 export { cleanBeforeSend, startAnalytics, stopAnalytics, track } from "./analytics.service.client";
 export { browserApi, readableApiError } from "./api.adapter.client";

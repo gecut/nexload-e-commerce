@@ -4,6 +4,7 @@ import { createORPCClient } from "@orpc/client";
 import { OpenAPILink } from "@orpc/openapi-client/fetch";
 import { type ApiContract, apiContract } from "@repo/contracts/api";
 import { cookies, headers } from "next/headers";
+import { connection } from "next/server";
 import "server-only";
 
 import { createApiFetch } from "./_api-fetch.adapter";
@@ -14,6 +15,8 @@ import { forwardedCookieHeader } from "./session-cookie.util";
 
 /** An API client for the current request: it forwards the session and guest cookies and the trace id, never caches, times out and logs failed calls. */
 export async function serverApi(): Promise<ContractRouterClient<ApiContract>> {
+  // The API answers a visit, never a prefetch: Next.js renders ahead for a link with the cookies of the visitor.
+  await connection();
   const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
   const cookie = forwardedCookieHeader(cookieStore.getAll());
   const traceId = webTraceId(requestHeaders);

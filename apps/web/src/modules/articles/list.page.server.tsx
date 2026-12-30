@@ -20,16 +20,28 @@ type BlogListProps = {
 const pageSize = 13;
 const cachedPageLimit = 20;
 
+/** A page of the whole magazine, `null` past the last one. As for the shop, only a page that exists becomes a cache key. */
+async function readStoredPage(page: number) {
+  const first = await getArticles({ page: 1, pageSize });
+
+  if (page === 1) return first;
+
+  return page <= first.totalPages ? getArticles({ page, pageSize }) : null;
+}
+
+/** Only what visitors share is cached: free text, a made-up category or a page number without end is a new key each time. */
+function readResults({ category, page, q }: BlogSearchParams, categories: ReadonlyArray<{ slug: string }>) {
+  const isShared = q === undefined && page <= cachedPageLimit && (!category || categories.some((item) => item.slug === category));
+
+  return isShared ? getArticles({ category, page, pageSize }) : searchArticles({ category, page, pageSize, q });
+}
+
 export async function BlogListPage({ applied, isResults = false }: BlogListProps) {
   const { category, page, q } = applied;
   const categories = await getArticleCategories();
-  // Only what visitors share is cached: a made-up category or page number is a new cache key each time.
-  const isShared = page <= cachedPageLimit && (!category || categories.some((item) => item.slug === category));
-  const result = q === undefined && isShared
-    ? await getArticles({ category, page, pageSize })
-    : await searchArticles({ category, page, pageSize, q });
+  const result = isResults ? await readResults(applied, categories) : await readStoredPage(page);
 
-  if (!isResults && page > 1 && result.items.length === 0) notFound();
+  if (!result) notFound();
   const [featured, ...articles] = result.items;
   const activeCategory = categories.find((item) => item.slug === category);
   // The editor's pick leads only the unfiltered first page; anywhere else every article is an equal cell.

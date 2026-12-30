@@ -17,7 +17,7 @@ import { CatalogResults } from "./_results.comp.client";
 import { CatalogSearch } from "./_search.comp.client";
 import { CatalogToolbar } from "./_toolbar.comp.client";
 import { ProductGrid } from "./product-grid.comp";
-import { getCatalogFacets, getListing } from "./storefront.service.server";
+import { getCatalogFacets, getListing, getStoredListing } from "./storefront.service.server";
 
 type ListingPageProps = {
   applied: CatalogState;
@@ -32,10 +32,9 @@ export async function ListingPage({ applied, isResults = false }: ListingPagePro
     : undefined;
 
   if (applied.category && !selectedCategory) notFound();
-  const catalog = await getListing(applied, facets);
+  const catalog = isResults ? await getListing(applied, facets) : await getStoredListing(applied);
 
-  if (!isResults && applied.page > 1 && catalog.items.length === 0) notFound();
-
+  if (!catalog) notFound();
   const options = quantityOptions(catalog.items);
 
   return (

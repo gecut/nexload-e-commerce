@@ -56,8 +56,9 @@ const nextConfig: NextConfig = {
   // Limits of Next.js: `stale` under 300 keeps content out of the shell that a link loads, `expire` under 300 keeps it out
   // of every stored page. `revalidate` is also how long a change can stay unseen when its message was lost.
   cacheLife: {
-    // Everything with a price or a stock state.
-    catalog: { expire: 3_600, revalidate: 300, stale: 300 },
+    // Everything with a price or a stock state. The long `expire` is for a product that nobody opened for hours: it is there
+    // at once and in an outage of the CMS too, and its visit renews it.
+    catalog: { expire: 86_400, revalidate: 300, stale: 300 },
     // Texts, menus and settings.
     content: { expire: 86_400, revalidate: 3_600, stale: 300 },
     // What stands in for an answer that the CMS did not give. It never expires: a page that expired is rendered before it is

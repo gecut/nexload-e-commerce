@@ -18,6 +18,7 @@ export { FormInput, FormNumberInput } from "./form-input.comp.client";
 export { FormSelect } from "./form-select.comp.client";
 export { FormTextArea } from "./form-text-area.comp.client";
 export { HiddenInput } from "./hidden-input.comp";
+export { IntentLink } from "./intent-link.comp.client";
 export { LinkButton } from "./link-button.comp";
 export { Ltr } from "./ltr.comp";
 export { Marquee } from "./marquee.comp";

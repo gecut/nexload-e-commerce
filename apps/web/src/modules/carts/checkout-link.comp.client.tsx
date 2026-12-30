@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { fetchCurrentUser, useAccountGate } from "@/shared/lib/client";
+import { useAccountGate, visitorHint } from "@/shared/lib/client";
 import { LinkButton } from "@/shared/ui";
 
 import { useCart } from "./cart.provider.client";
@@ -23,14 +23,9 @@ export function CheckoutLink(props: CheckoutLinkProps) {
 
   async function goOn() {
     await flushPendingUpdates();
-    try {
-      await fetchCurrentUser();
-    } catch {
-      openAccountGate({ onSignedIn: () => router.push("/checkout"), reason: "checkout" });
-
-      return;
-    }
-    router.push("/checkout");
+    // The checkout checks the session itself, so the press waits only for the cart.
+    if (visitorHint(document.cookie).session) router.push("/checkout");
+    else openAccountGate({ onSignedIn: () => router.push("/checkout"), reason: "checkout" });
   }
 
   return (

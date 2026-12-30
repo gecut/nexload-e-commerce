@@ -27,7 +27,7 @@ export function CatalogToolbar() {
 
   return (
     <div className="min-h-control flex items-center justify-between gap-3 pb-3">
-      <h2 className="type-body min-w-0 tabular-nums">
+      <h2 className="type-body min-w-0 tabular-nums outline-none" data-focus-key="results" tabIndex={-1}>
         <span className="font-semibold">{summary.count}</span>
         {summary.detail ? (
           <span className="text-muted"> · {summary.detail}</span>

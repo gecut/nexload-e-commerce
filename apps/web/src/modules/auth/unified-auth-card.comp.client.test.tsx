@@ -35,9 +35,9 @@ test("the SMS code leads, with the password one quiet switch away", () => {
   assert.doesNotMatch(html, /role="tablist"/);
 });
 
-test("?tab=password opens the password sign-in with the way back to the code", () => {
+test("the stored page holds the form itself, whatever the address asks for", () => {
   const html = render("tab=password");
 
-  assert.match(html, /<h1[^>]*>ورود با رمز عبور<\/h1>/);
-  assert.match(html, /<button[^>]*>ورود با کد پیامکی<\/button>/);
+  assert.match(html, /<input[^>]*inputMode="tel"|<input[^>]*autoComplete="tel[^"]*"/i);
+  assert.match(html, /<h1[^>]*>ورود یا ثبت‌نام<\/h1>/);
 });

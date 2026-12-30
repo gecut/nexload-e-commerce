@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { authReturnParam, getSafeReturnUrl } from "@/shared/lib";
-import { browserApi, readableApiError } from "@/shared/lib/client";
+import { browserApi, readableApiError, useAddressParam } from "@/shared/lib/client";
 import { StatusMessage } from "@/shared/ui";
 
 import { NameFields } from "./name-fields.comp.client";
@@ -12,8 +12,7 @@ import { AuthSubmitButton } from "./submit-button.comp.client";
 
 export function CompleteProfileForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const returnUrl = getSafeReturnUrl(searchParams.get(authReturnParam));
+  const returnUrl = getSafeReturnUrl(useAddressParam(authReturnParam));
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
