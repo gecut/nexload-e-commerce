@@ -1,6 +1,7 @@
 /**
  * The network of the rig in one process: a compressing HTTP/2 edge before the storefront and the API, the media host,
- * and counting relays between the services. `GET /stats` and `POST /reset` on the control port read and clear the counts.
+ * and counting relays between the services. On the control port `GET /` reads the counts, `POST /` clears them, and
+ * `POST /cms-down` and `POST /cms-up` take the CMS away from the storefront and give it back.
  */
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
@@ -18,6 +19,7 @@ const hopByHop = new Set(["connection", "host", "http2-settings", "keep-alive", 
 const compressible = /^(?:text\/|application\/(?:javascript|json|manifest\+json)|image\/svg)/u;
 let counts = {};
 let client = 0;
+let isCmsDown = false;
 
 function count(relay, request) {
   const { pathname } = new URL(request.url, "http://rig");
@@ -107,11 +109,17 @@ const plain = (port, handler) => http.createServer(handler).listen(port, "127.0.
 secure(ports.publicWeb, relay("edge", ports.web, { compress: true }));
 secure(ports.publicApi, relay("browserToApi", ports.api, { compress: true }));
 secure(ports.publicCdn, (request, response) => void media(request, response));
-plain(ports.countWebToCms, relay("webToCms", ports.cms));
+const webToCms = relay("webToCms", ports.cms);
+
+plain(ports.countWebToCms, (request, response) => {
+  if (isCmsDown) request.socket.destroy();
+  else webToCms(request, response);
+});
 plain(ports.countWebToApi, relay("webToApi", ports.api));
 plain(ports.countApiToCms, relay("apiToCms", ports.cms));
 plain(ports.control, (request, response) => {
-  if (request.method === "POST") counts = {};
+  if (request.url === "/cms-down" || request.url === "/cms-up") isCmsDown = request.url === "/cms-down";
+  else if (request.method === "POST") counts = {};
   response.writeHead(200, { "content-type": "application/json" });
   response.end(JSON.stringify(counts));
 });

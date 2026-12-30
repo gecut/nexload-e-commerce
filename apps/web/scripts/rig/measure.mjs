@@ -329,8 +329,10 @@ function webMemory() {
 
 async function measureLoad() {
   const urls = Object.values(pages);
+  // Before the listings had `/shop/results`, the shop took the filters itself; that one now redirects.
+  const filterPath = (await fetchPlain("/shop/results")).status === 200 ? "/shop/results" : "/shop";
   // Listing addresses that nobody opened before: each one fills a cache entry of its own.
-  const filters = Array.from({ length: 200 }, (_, index) => `/shop?min=${index * 1000}&sort=price-asc`);
+  const filters = Array.from({ length: 200 }, (_, index) => `${filterPath}?min=${index * 1000}&sort=price-asc`);
   const result = { idle: webMemory() };
 
   for (const [name, list, seconds] of [["pages", urls, 12], ["new filters", filters, 12]]) {

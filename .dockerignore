@@ -27,6 +27,9 @@ build
 coverage
 playwright-report
 test-results
+# The measurement rig: builds, a database password of the machine and results.
+apps/web/.rig
+apps/web/e2e
 graphify-out
 
 *.tsbuildinfo

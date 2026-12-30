@@ -353,3 +353,64 @@ What the numbers say:
 4. One CPU serves 23 pages per second, because every page of every visitor is rendered in part on each request.
 5. A click shows the next frame after 150 to 370 ms and its content after 0.7 to 1.4 s.
 
+
+## Phase 1 results
+
+Five auditors with two dimensions each, five refuters, 10 agents. 63 findings; the refuters confirmed or corrected them by
+running the builds of the rig again. What they changed in the picture:
+
+- **Most of the phone's wait is the line.** The paint waits for the style sheet, the picture for scripts and hydration.
+  Shell work gives 0.3 to 0.4 s earlier content, not 1 s, and it does not move LCP. It gives capacity (20 pages per second
+  to several hundred), a fast first minute after a deploy, and clicks without grey boxes.
+- **A fallback can replace good content**, by a tag or by time alone, and a caught error is no protection. Today a log line
+  inside the prerender breaks the render by accident and so protects the page.
+- **Nothing kept a stored page out of the browser and the CDN**: `s-maxage` with `stale-while-revalidate` shows old prices
+  that no tag can clear, against owner decision 3.
+- The plan was wrong about the cart: prefetching does not multiply the calls of the cart. The cost sits on the CPU of web.
+
+Tasks in the order of their effect, with the finding behind each:
+
+| Phase | Task | Finding |
+| --- | --- | --- |
+| 2 | Pathname readers in a leaf of their own; the frame in every shell | D1-5 |
+| 2 | Cart and session out of the layout, with a readable companion cookie | D1-2, D5-1 |
+| 3 | Pages without a request read stored complete, real 404, no caught failure in them | D1-1, D1-7, D10-2 |
+| 3 | Listings without a query as addresses of their own, filters at `/results` | D1-3 |
+| 3 | A missing address is never stored | D9-2 |
+| 4 | One more step on touch, nothing for the links of the footer, no full prefetch of a grid | D4-3 to D4-7 |
+| 5 | Tag map with one tag per reason, senders and readers | D3-1 to D3-3 |
+| 5 | Only shared views are cached | D2-3 |
+| 5 | `private, no-cache` for the stored pages | refuter of 9 and 10 |
+| 5 | The storefront renews changed pages itself | D3-5 |
+| 6 | Warm-up | goal 1 |
+| 6 | JavaScript, style sheet, picture visible in the HTML | D6-1 to D6-7, D7-1, D7-2 |
+| 6 | Smooth scroll, focus, Back, drawer properties | D8-1 to D8-5 |
+| 6 | Address of the shop at run time, files keep their address across deploys, compression | D9-1, D9-4, D10-1 |
+
+Not done, and why:
+
+| Idea | Why not |
+| --- | --- |
+| Rewrites from `/shop?x` to a second route | The client cache of Next.js predicts the tree of `/shop?x` from `/shop`; two wrong guesses are a full page load |
+| `isrFlushToDisk: false` against junk pages | 400 junk addresses pushed all real pages out, memory rose to 500 MB, the image's fallback came back |
+| Storing nothing of React's outlined boundaries (`progressiveChunkSize`) | Patched in an experiment: 250 ms on the product page, nothing on home and article. No option in Next.js |
+| `experimental.inlineCss` | First paint earlier, but 0.7 MB more per stored page against a page cache of 50 MB |
+| Outbox for lost messages | A lost message is bounded by `revalidate`: 5 minutes for prices, 1 hour for texts, and checkout never uses the page's price |
+| Tag for the alternative text of a picture | Every entry would carry it; one corrected text would clear the shop. Bounded by the lifetime |
+| View Transitions | Owner decision 4, and no gain in speed |
+| Full prefetch of the shop | Measured worse: the press waits 1.2 s for the grid instead of showing the frame after 0.25 s |
+
+## Phases 2 to 6: decisions
+
+- **`ensureStatic = "navigation"`** on every stored route with a parameter. A new address waits for the finished page, so its
+  status is right; the warm-up makes the wait rare.
+- **`/shop` and `/blogs`** are left out of the image (`skipInBuild`): there is no neutral form of a listing. The first visitor
+  of an image without a warm-up gets the frame and the real products after it.
+- **Fallback profile without an end** (`expire` one year): an image is always older than a short `expire`, and an expired page
+  is rendered while the visitor waits. With the CMS down that was a 500 on nearly every page.
+- **`catalog` keeps a page for a day** and renews it after five minutes. The price of a page that nobody opened for hours can
+  be old once when its message was lost; the other choice was an error page in every longer outage of the CMS.
+- **The first filter changes the route.** The listing remounts, so focus, open folds and the scroll of the panel move along
+  (`_listing-place.hook.client.ts`).
+- **Foreign parameters** such as `utm` are not carried from page to page any more. The visit is counted where it starts.
+- **Reviews are part of the product page.** When only they fail, a page that is not stored yet answers 500; a stored one stays.

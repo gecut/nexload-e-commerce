@@ -11,7 +11,7 @@
  */
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { cpSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -62,7 +62,7 @@ export async function prepare() {
   resetDatabase();
   await run("build-deps", "pnpm", ["build:deps"], { cwd: repoRoot, env: process.env });
   await Promise.all([
-    run("cms-build", "pnpm", ["--filter", "cms", "build"], { cwd: repoRoot, env: { ...cms, CI: "1" } }),
+    run("cms-build", "pnpm", ["--filter", "cms", "build"], { cwd: repoRoot, env: { ...process.env, ...cms, CI: "1" } }),
     run("api-build", "pnpm", ["--filter", "api", "build"], { cwd: repoRoot, env: process.env }),
     // `demo` is the only level that writes the service account the API needs. It refuses NODE_ENV=production.
     run("cms-migrate", "pnpm", ["--filter", "cms", "migrate"], { cwd: repoRoot, env: cms })
@@ -159,16 +159,23 @@ async function answers(url, seconds = 60) {
 }
 
 /** A deploy: the web alone, from a fresh copy of the build, as a new container starts from its image. */
-export async function deployWeb(name = "plain") {
+export async function deployWeb(name = "plain", { agedHours = 0, warmUp = true } = {}) {
   await stop("web");
   rmSync(running, { force: true, recursive: true });
   cpSync(path.join(builds, name), running, { recursive: true, verbatimSymlinks: true });
+  // A real image is never seconds old, and Next.js takes the age of a page from its file.
+  if (agedHours > 0) {
+    const then = new Date(Date.now() - agedHours * 3_600_000);
+    const server = path.join(running, "apps/web/.next/server");
+
+    for (const file of readdirSync(server, { recursive: true })) utimesSync(path.join(server, file), then, then);
+  }
   const { prefix, wrap = "" } = limits();
   const { web } = serviceEnvironments();
 
   start("web", `${prefix}exec ${wrap}node apps/web/server.js`, {
     cwd: running,
-    env: { ...web, ...(name === "testing" ? { WEB_TESTING_API: "1" } : {}) },
+    env: { ...web, ...(name === "testing" ? { WEB_TESTING_API: "1" } : {}), WEB_WARM_UP: warmUp ? "on" : "off" },
   });
   await answers(`http://127.0.0.1:${ports.web}/api/health/livez`);
 }
@@ -196,6 +203,17 @@ export async function up(name = "plain") {
 
 export async function down() {
   for (const name of ["web", "api", "cms", "edge"]) await stop(name);
+}
+
+/** Waits until the storefront that runs now has filled its pages. */
+export async function warmedUp(seconds = 90) {
+  const until = Date.now() + seconds * 1000;
+  const logFile = path.join(rigRoot, "logs/web.log");
+
+  while (!readFileSync(logFile, "utf8").includes('"web.warm_up.completed"')) {
+    if (Date.now() > until) throw new Error(`The storefront is not warm after ${seconds} s; see ${logFile}`);
+    await sleep(100);
+  }
 }
 
 export const webPid = () => pids().web;

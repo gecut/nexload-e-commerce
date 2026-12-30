@@ -140,6 +140,11 @@ if (!payload) {
     const { page, variants: [id] } = await productWithModels([5]);
 
     assert.deepEqual(await messagesOf(t, [{ delta: -1, variantId: id, }]), [[page]]);
+  });
+
+  test("a write that skips the storefront, like the seed, tells it nothing", async (t) => {
+    const { variants: [id] } = await productWithModels([1]);
+
     assert.deepEqual(await messagesOf(t, [{ delta: -1, variantId: id, }], { skipRevalidate: true, }), []);
   });
 

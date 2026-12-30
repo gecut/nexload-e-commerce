@@ -19,6 +19,7 @@
     "lint:tokens": "node ../../scripts/check-design-tokens.mjs",
     "lint:fix": "pnpm lint:eslint --fix && pnpm lint:tokens",
     "check-types": "tsc --noEmit",
+    "e2e": "playwright test",
     "rig": "node scripts/rig/stack.mjs",
     "measure": "node scripts/rig/measure.mjs"
   },

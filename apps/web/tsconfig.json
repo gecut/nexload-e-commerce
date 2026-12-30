@@ -15,6 +15,7 @@
       "#/*": ["./public/*"]
     },
     "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
     "incremental": true
   },
   "include": [
@@ -22,6 +23,8 @@
     "src/**/*.tsx",
     "next-env.d.ts",
     "next.config.ts",
+    "playwright.config.ts",
+    "e2e/**/*.ts",
     ".next/types/**/*.ts"
   ],
   "exclude": ["node_modules"]

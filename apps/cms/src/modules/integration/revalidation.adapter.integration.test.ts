@@ -16,14 +16,16 @@ if (!payload) {
   const { revalidator } = await import("./revalidation.adapter");
   const { relationId } = await import("@/shared/lib");
 
-  /** The tags that leave the CMS because of a write, with the documents as the database gives them back. */
-  async function tagsOf(t: TestContext, write: () => Promise<unknown>) {
+  /** Gives the tags that leave the CMS because of a write, with the documents as the database gives them back. */
+  async function listener(t: TestContext) {
     const messages = await storefrontMessages(t);
 
-    await write();
-    await revalidator.flush();
+    return async (write: () => Promise<unknown>) => {
+      await write();
+      await revalidator.flush();
 
-    return messages;
+      return messages.splice(0);
+    };
   }
 
   async function publishedVariant() {
@@ -52,24 +54,26 @@ if (!payload) {
 
   test("the new name of a product leaves the lists alone, and its withdrawal does not", async (t) => {
     const { id, page, slug } = await publishedVariant();
+    const tagsOf = await listener(t);
 
-    assert.deepEqual(await tagsOf(t, () => updateProduct(id, { title: "نام تازه", })), [[...page, slug]]);
+    assert.deepEqual(await tagsOf(() => updateProduct(id, { title: "نام تازه", })), [[...page, slug]]);
     assert.deepEqual(
-      await tagsOf(t, () => updateProduct(id, { status: "draft", })),
+      await tagsOf(() => updateProduct(id, { status: "draft", })),
       [[...page, slug, "products", "product-prices", "product-stock"]],
     );
-    assert.deepEqual(await tagsOf(t, () => updateProduct(id, { title: "پنهان", })), []);
+    assert.deepEqual(await tagsOf(() => updateProduct(id, { title: "پنهان", })), []);
   });
 
   test("each change of a variant clears only the lists that it can move", async (t) => {
     const { page, variant } = await publishedVariant();
+    const tagsOf = await listener(t);
 
-    assert.deepEqual(await tagsOf(t, () => updateVariant(variant, { title: "سبز", })), [page]);
-    assert.deepEqual(await tagsOf(t, () => updateVariant(variant, { stockQuantity: 3, })), [page]);
-    assert.deepEqual(await tagsOf(t, () => updateVariant(variant, { stockQuantity: 0, })), [[...page, "product-stock"]]);
-    assert.deepEqual(await tagsOf(t, () => updateVariant(variant, { price: 90_000, })), [[...page, "product-prices"]]);
+    assert.deepEqual(await tagsOf(() => updateVariant(variant, { title: "سبز", })), [page]);
+    assert.deepEqual(await tagsOf(() => updateVariant(variant, { stockQuantity: 3, })), [page]);
+    assert.deepEqual(await tagsOf(() => updateVariant(variant, { stockQuantity: 0, })), [[...page, "product-stock"]]);
+    assert.deepEqual(await tagsOf(() => updateVariant(variant, { price: 90_000, })), [[...page, "product-prices"]]);
     assert.deepEqual(
-      await tagsOf(t, () => updateVariant(variant, { active: false, })),
+      await tagsOf(() => updateVariant(variant, { active: false, })),
       [[...page, "product-prices", "product-stock"]],
     );
   });

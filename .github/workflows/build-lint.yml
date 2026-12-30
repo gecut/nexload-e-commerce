@@ -273,3 +273,79 @@ jobs:
           DATABASE_URL: postgres://postgres@127.0.0.1:5432/ci_test
           TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/ci_test
         run: bun test
+
+  # The whole shop in production mode: what a visitor gets, not what the modules say (docs/architecture/STOREFRONT-PERFORMANCE.md).
+  storefront:
+    name: Storefront regression
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      # The rig drops and creates its own database on this server.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      RIG_DATABASE_URL: postgres://postgres@127.0.0.1:5432/storefront_rig
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.16.0
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the browser
+        run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
+
+      - name: Build and seed the shop
+        run: pnpm --filter web rig prepare
+
+      - name: Build the storefront without a CMS
+        run: pnpm --filter web rig build testing
+
+      - name: Start the shop
+        run: pnpm --filter web rig up testing
+
+      - name: Test the storefront
+        run: pnpm --filter web e2e
+
+      - name: Keep the logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: storefront-regression
+          path: |
+            apps/web/.rig/logs
+            apps/web/.rig/test-results
+          include-hidden-files: true
+          retention-days: 7

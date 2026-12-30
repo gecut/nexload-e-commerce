@@ -14,6 +14,8 @@
     "WEB_TESTING_API"
   ],
   "globalPassThroughEnv": [
+    "CHROME_PATH",
+    "CI",
     "CMS_TEST_OTP_ENABLED",
     "DATABASE_URL",
     "MEILISEARCH_TEST_KEY",

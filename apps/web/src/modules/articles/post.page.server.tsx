@@ -14,6 +14,7 @@ import {
   SectionHeader,
 } from "@/shared/ui";
 
+import { BlogPostSkeleton } from "./_post.skeleton";
 import { blogHref } from "./_search-params.util";
 
 type BlogPostProps = { params: Promise<{ slug: string }> };
@@ -125,13 +126,7 @@ async function BlogPostContent({ params }: BlogPostProps) {
 
 export function BlogPostPage(props: BlogPostProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="site-container page-loading-min-height pt-header-clear">
-          <div className="rounded-surface bg-overlay h-96 motion-safe:animate-pulse" />
-        </div>
-      }
-    >
+    <Suspense fallback={<BlogPostSkeleton />}>
       <BlogPostContent {...props} />
     </Suspense>
   );
