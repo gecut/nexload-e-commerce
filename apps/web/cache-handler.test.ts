@@ -76,3 +76,21 @@ test("the render after it is fresh, and a visit of a fresh page starts no render
   await handler.set("/vase", page("sold out"), storing);
   assert.ok(((await handler.get("/vase", reading))?.lastModified ?? 0) > clearedAt());
 });
+
+test("the old page that is stored again after a failed render is still old", async () => {
+  await wait(5);
+  await handler.revalidateTag(["product-id:7"], { expire: 86_400 });
+  const old = await handler.get("/vase", reading);
+
+  assert.ok(old);
+  await wait(5);
+  // What Next.js does when the render throws: the same value with a short lifetime.
+  await handler.set("/vase", old.value, { ...storing, cacheControl: { expire: 86_400, revalidate: 30 } });
+  const kept = await handler.get("/vase", reading);
+
+  assert.ok(kept && kept.lastModified < clearedAt());
+});
+
+test("a small buffer has its own memory, so a cached \"not found\" keeps no block of 64 KB alive", () => {
+  assert.equal(Buffer.poolSize, 0);
+});

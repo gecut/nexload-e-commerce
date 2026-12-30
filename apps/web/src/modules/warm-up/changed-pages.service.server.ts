@@ -1,6 +1,6 @@
 import "server-only";
 
-import { logWebWarn, productSlugOf } from "@/shared/lib/server";
+import { knownListings, logWebWarn, productSlugOf } from "@/shared/lib/server";
 
 import { changedAddresses } from "./_addresses.util";
 import { pause, visitAll } from "./_page-visit.service.server";
@@ -46,7 +46,7 @@ async function visitWaiting(): Promise<void> {
  * that one, so the next customer already sees the new price.
  */
 export function renewChangedPages(tags: readonly string[]): void {
-  for (const address of changedAddresses(tags, productSlugOf)) if (waiting.size < longestQueue) waiting.add(address);
+  for (const address of changedAddresses(tags, { knownListings, productSlugOf })) if (waiting.size < longestQueue) waiting.add(address);
   if (isRunning || waiting.size === 0) return;
   isRunning = true;
   void visitWaiting().finally(() => {

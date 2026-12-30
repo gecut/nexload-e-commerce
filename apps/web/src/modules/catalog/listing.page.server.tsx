@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 
+import { rememberListing } from "@/shared/lib/server";
+
 import type { CatalogState } from "./_state.util";
 
 import { CatalogActiveFilters } from "./_active-filters.comp.client";
@@ -31,6 +33,7 @@ export async function ListingPage({ applied, isResults = false }: ListingPagePro
   const catalog = isResults ? await getListing(applied, facets) : await getStoredListing(applied);
 
   if (!catalog) notFound();
+  if (!isResults) rememberListing(catalogHref(applied), catalog.items);
   const options = quantityOptions(catalog.items);
 
   return (

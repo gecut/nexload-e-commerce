@@ -147,6 +147,28 @@ test.describe("the filters of the shop", () => {
     await expect(page).toHaveURL(/results\?(?=.*min=300000)(?=.*max=900000)/u);
   });
 
+  test("let a price go for good when its chip is pressed, and show none after going back", async ({ page }) => {
+    const minimum = page.getByRole("textbox", { name: "حداقل قیمت به تومان" });
+
+    await arrive(page, "/shop");
+    await minimum.fill("300000");
+    await minimum.press("Enter");
+    await page.waitForURL(/min=300000/u);
+    await page.getByRole("link", { name: /برداشتن فیلتر از/u }).click();
+    await expect(page).toHaveURL(/\/shop$/u);
+    // Longer than the panel waits before it applies a price.
+    await page.waitForTimeout(1_200);
+    await expect(page).toHaveURL(/\/shop$/u);
+    await expect(minimum).toHaveValue("");
+
+    await minimum.fill("300000");
+    await minimum.press("Enter");
+    await page.waitForURL(/min=300000/u);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/shop$/u);
+    await expect(minimum).toHaveValue("");
+  });
+
   test("show the chosen category to a screen reader, also after another filter", async ({ page }) => {
     await arrive(page, "/shop");
     await page.locator('aside input[name="availability"]').filter({ visible: true }).first().focus();

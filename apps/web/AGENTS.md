@@ -133,7 +133,7 @@ modules/A → modules/B (public entry point only)
 
 | Scope                      | Style                                                               | Example                                                     |
 | -------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Local (same directory)     | Relative                                                            | `import { ProductPrice } from "./price.comp"`            |
+| Local (same directory)     | Relative                                                            | `import { CardPrice } from "./card-price.comp.client"`   |
 | Within same module         | Relative                                                            | `import { listTags } from "./_list-cache.util"` |
 | Another module             | `@/modules/<name>`                                                  | `import { useCart } from "@/modules/carts"`                 |
 | Another module (server)    | `@/modules/<name>/server`                                           | `import { getCatalog } from "@/modules/catalog/server"`     |
@@ -182,11 +182,7 @@ import { x } from "@repo/contracts/src/..."; // direct src import — use packag
 - Files: `kebab-case`
 - Components: `PascalCase`
 - Module pages: semantic `*.page.tsx`
-- Auth actions:
-  - `signIn`
-  - `sendOtp`
-  - `verifyOtp`
-  - `completeProfile`
+- Auth calls: `requestOtp`, `verifyOtp`, `loginWithPassword`, `completeProfile`
 
 ## UI & Hooks
 

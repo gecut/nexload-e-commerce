@@ -1,22 +1,24 @@
 # Roadmap
 
-What to work on next in the template, the most useful first. An entry leaves this file when it is done. An idea that fits only one
-shop belongs in the copy of that shop.
+What to work on next in the template. The sections and the entries in them stand in the order of their use. **(owner)** marks what
+needs the owner or something only they reach; everything else an agent can take. An entry leaves this file when it is done. An idea
+that fits only one shop belongs in the copy of that shop.
 
 ## Storefront performance
 
 What is built, and how to measure, is in [STOREFRONT-PERFORMANCE.md](architecture/STOREFRONT-PERFORMANCE.md).
 
-1. **Check the real edge of a shop.** Compression and HTTP/2 priorities decide the first paint more than any code
+1. **(owner) Check the real edge of a shop.** Compression and HTTP/2 priorities decide the first paint more than any code
    ([how](operations/MIZBANCLOUD-CACHE.md#what-the-edge-must-do-for-the-first-paint)). Only the owner reaches it. When the edge
    sends JavaScript without Brotli, decide between a setting of the CDN and files compressed at build time.
-2. **Less JavaScript in the first load.** React, the router, React Aria and the overlay parts are most of it. Start with
-   `pnpm --filter web exec next experimental-analyze`. The largest known parts: the live fields of HeroUI on the listing, and the
-   polyfill for browsers without modules, which modern browsers skip.
+2. **Less JavaScript in the first load.** The budgets in `apps/web/e2e/weight.e2e.ts` say where it stands: about 390 KB on the
+   listings until the load event, 305 KB on an article. React, the router and React Aria are most of it; `pnpm --filter web exec next
+   experimental-analyze --output` writes who brings what. Start with the filter panel
+   (`apps/web/src/modules/catalog/_panel.comp.client.tsx`), which a phone never shows.
 3. **A card picture for phones.** A card is about 145 pixels wide on a phone and loads the 640-pixel file. A second size near 448
    pixels changes the upload sizes of the CMS, the media projection and `CdnImage` ([contract](architecture/IMAGE-GUIDELINES.md)).
    Measure with real photos: those of the seed are too small to show it.
-4. **Entrance of the home hero.** Its animation delays the largest paint on a desktop by about 0.3 s. Owner decision, because it is
+4. **(owner) Entrance of the home hero.** Its animation delays the largest paint on a desktop by about 0.3 s. Owner decision, because it is
    design.
 5. **React Compiler.** Not tried. It removes no bytes; test it on the press on the menu and on a filter, and keep it only for a
    measured gain.
@@ -27,7 +29,7 @@ What is built, and how to measure, is in [STOREFRONT-PERFORMANCE.md](architectur
 
 1. **SEO fields through the SDK** (`@nexload-sdk/seo/payload`) in place of the two entity fields
    ([adoption](architecture/NEXLOAD-SDK-ADOPTION.md)).
-2. **Metrics export.** `@nexload-sdk/healthcheck-prometheus` or `-otel`. Open decision: who reads the metrics.
+2. **(owner) Metrics export.** `@nexload-sdk/healthcheck-prometheus` or `-otel`. Open decision: who reads the metrics.
 3. **Search phase 2:** categories and tags among the suggestions
    ([decision](architecture/decisions/2026-12-meilisearch.md)).
 
@@ -49,7 +51,7 @@ Seen while the panel was built. Check each in the code first.
 - No page shows how often a discount code was used.
 - The operation clients of the panel have no time limit, and the scope `health:diagnostics` of a service account has no effect.
 - The image build does not run `generate:importmap` first.
-- Nobody has looked at the panel in Safari, Firefox, with VoiceOver or on a real phone.
+- **(owner)** Nobody has looked at the panel in Safari, Firefox, with VoiceOver or on a real phone.
 
 ## Shop features for later
 

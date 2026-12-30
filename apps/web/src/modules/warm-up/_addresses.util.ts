@@ -34,21 +34,28 @@ export function firstAddresses(sitemap: string): string[] {
 const slugAddress = (slug: string, place: string) => `${place}/${encodeURIComponent(slug)}`;
 const nameIn = (tag: string) => tag.slice(tag.indexOf(":") + 1);
 
+export type KnownPages = {
+  /** The stored listings that show this product, or all of them. */
+  knownListings: (productId?: string) => string[];
+  productSlugOf: (productId: string) => string | undefined;
+};
+
 /**
  * The pages that a cleared tag changed and that many visitors open. The lists behind a filter are renewed by their next
  * visitor, who still gets the old version once.
  */
-export function changedAddresses(tags: readonly string[], slugOf: (productId: string) => string | undefined): string[] {
+export function changedAddresses(tags: readonly string[], known: KnownPages): string[] {
   const addresses = tags.flatMap((tag) => match(tag)
     .with(P.string.startsWith("product:"), () => [slugAddress(nameIn(tag), "/shop")])
     .with(P.string.startsWith("product-id:"), () => {
-      const slug = slugOf(tag.slice("product-id:".length));
+      const slug = known.productSlugOf(nameIn(tag));
 
       return slug ? [slugAddress(slug, "/shop")] : [];
     })
+    .with(P.string.startsWith("product-card:"), () => ["/", ...known.knownListings(nameIn(tag))])
     .with(P.string.startsWith("article:"), () => [slugAddress(nameIn(tag), "/blogs")])
     .with(P.string.startsWith("page:"), () => [slugAddress(nameIn(tag), "")])
-    .with(P.union("storefront", "products", "categories", "brands", "tags", P.string.startsWith("product-card:")), () => ["/", "/shop"])
+    .with(P.union("storefront", "products", "categories", "brands", "tags"), () => ["/", "/shop", ...known.knownListings()])
     .with(P.union("articles", "article-categories"), () => ["/", "/blogs"])
     .with(P.union("faqs", "global:home-page"), () => ["/"])
     .with(P.union("navigation", "contact-channels", "store-settings"), () => ["/", "/shop", "/blogs"])

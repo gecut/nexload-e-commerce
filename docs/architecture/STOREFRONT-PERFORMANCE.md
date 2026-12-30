@@ -19,9 +19,9 @@ RSC; the build works without a CMS.
 
 | Kind | Routes | How |
 | --- | --- | --- |
-| Stored | `/`, `/[slug]`, `/shop/[slug]`, `/shop/c/[slug]`, `/shop/page/[page]`, `/shop/c/[slug]/page/[page]`, `/blogs/[slug]`, `/blogs/page/[page]` | `export const ensureStatic = "navigation"` in the route file, plus `generateStaticParams` from `buildPlaceholder…Params` when the route has a parameter |
+| Stored | `/`, `/cooperation`, `/auth/*`, `/[slug]`, `/shop/[slug]`, `/shop/c/[slug]`, `/shop/page/[page]`, `/shop/c/[slug]/page/[page]`, `/blogs/[slug]`, `/blogs/page/[page]` | `export const ensureStatic = "navigation"` in the route file, plus `generateStaticParams` from `buildPlaceholder…Params` when the route has a parameter |
 | Stored after the first visit | `/shop`, `/blogs`, `/about-us`, `/privacy`, `/returns`, `/terms` | `await skipInBuild()` before the first read of the CMS: there is no neutral form of this content |
-| Frame stored, content per request | `/shop/results`, `/blogs/results`, `/contact`, `/cart`, `/checkout`, `/payment/result`, `/profile/*` | The request-time read stands in a component under `<Suspense>` |
+| Frame stored, content per request | `/shop/results`, `/blogs/results`, `/contact`, `/cart`, `/checkout`, `/payment/result`, `/preview/home`, `/profile/*` with the receipt | The request-time read stands in a component under `<Suspense>`, or in the page below the boundary of its layout or `loading.tsx` |
 
 `ensureStatic = "navigation"` makes a new address wait for its finished page. So a missing address is a real 404 and an outage a
 real 500, and the page is stored from then on. The placeholder parameter (`__build__`) exists because Next.js stores pages of
@@ -70,7 +70,8 @@ One profile per kind of data, in `apps/web/next.config.ts`. Call `cacheLife` onc
 
 Three places keep data: the entries of `"use cache"` (memory, empty after a start), the pages (memory of 50 MB and files under
 `.next/server/route-cache`, there after a restart), and the cleared tags (memory only; the warm-up makes up for a restart).
-`apps/web/cache-handler.mjs` keeps missing addresses out of the page cache, or a scanner would fill the disk.
+`apps/web/cache-handler.mjs` protects both limits of the container from a scanner with thousands of unknown addresses: missing ones
+stay out of the page cache, and small buffers share no blocks, which Next.js would not count.
 
 ## Tags
 
@@ -83,13 +84,15 @@ Senders are the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`; 
 | Read | Tags |
 | --- | --- |
 | Product page | `product:<slug>`, `product-id:<id>`, `brands`, `categories`, `tags`, `sms-settings` |
-| List of products | `products`, `brands`, `categories`, `tags`, `product-card:<id>` of each card; `product-prices` when ordered by price or narrowed to sales; `product-stock` when narrowed to stock or sales; `product-sales` when ordered by best sellers |
+| List of products | `products`, `brands`, `categories`, `tags`, `product-card:<id>` of each card (not in a list of 100, because Next.js takes 128 tags); `product-prices` when ordered by price or narrowed to sales; `product-stock` when narrowed to stock or sales; `product-sales` when ordered by best sellers |
 | Filters of the shop | `products`, `product-prices`, `product-stock`, `brands`, `categories`, `tags` |
 | Home page | `global:home-page`, `products`, `product-card:<id>`, `brands`, `categories`, `articles`, `article-categories`, `faqs` |
 | Menu, footer, banner, notes of the product page | `categories`, `navigation`, `contact-channels`, `store-settings`, `global:legal-pages` |
 | Article, list of articles | `article:<slug>` or `articles`, and `article-categories` |
 | Content page, legal page | `page:<slug>`, `global:legal-pages` |
 | Reviews | `reviews:<id>` |
+
+A page carries the tags of all its reads. A listing reads its list and the filters, so a new price anywhere clears every listing once.
 
 **What a change sends:**
 
@@ -104,7 +107,7 @@ Senders are the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`; 
 | Category or tag of a product | `product-id`, `products` |
 | A sale starts or ends (job, every minute) | `product-prices`, and `product-id`, `product-card` of each product; above 100 products `storefront` |
 | Best sellers counted anew (job, hourly) | `product-sales` |
-| Review that is or was public | `reviews`, `product-id`, `product-card` |
+| Review that is or was public | `reviews:<id>`, `product-id`, `product-card` |
 | Category, brand, tag, FAQ, menu, contact channels, store or SMS settings, article category | its own tag |
 | Article, page | `article:<slug>` and `articles`, `page:<slug>` |
 | Home page, legal pages | `global:<slug>` |
@@ -112,41 +115,54 @@ Senders are the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`; 
 Not sent, on purpose: the alternative text of a picture and the name of a reviewer. They change with the lifetime.
 
 After a message the storefront asks for the changed pages itself (`apps/web/src/modules/warm-up/changed-pages.service.server.ts`):
-a cleared page is still sent once in its old version, and this visit takes that one. A price or a stock change names the product
-only by its id; the server knows the slugs of the products it has read. The lists behind a filter are renewed by their next
-visitor. A change that arrives while a page is being rendered counts for that page too (`apps/web/cache-handler.mjs`).
+a cleared page is still sent once in its old version, and this visit takes that one. `changedAddresses` in `_addresses.util.ts` says
+which pages a tag names: the product, the stored listings that show its card, the home page, an article, a page. The server knows
+slugs and listings from what it has read (`known-addresses.service.server.ts`). At most 40 pages wait at a time. The rest, and the
+views behind a filter, are renewed by their next visitor, who still gets the old version once. A
+change that arrives while a page is being rendered counts for that page too (`apps/web/cache-handler.mjs`).
 
 ## Add a cached product section with its invalidation
 
 Example: "often bought together" on the product page.
 
-1. **Contract:** add the operation to `packages/contracts/src/modules/cms`, the handler to `apps/cms/src/modules/catalog`. Return
-   card data as `product-card.mapper.ts` builds it.
+1. **Contract:** add the operation to `packages/contracts/src/modules/catalog/cms.contract.ts` and its handler to
+   `apps/cms/src/modules/catalog/product.operations.ts`. Build cards with `loadProductCards`. A public read needs
+   `publicOperationAccess` (`apps/cms/src/shared/lib/operation.access.ts`): the storefront sends no credentials.
 2. **Reason:** write down every change that alters the section. For each one find the tag in the tables above. Only a reason that
-   no tag covers gets a new entry in `tags.constants.ts` (and in its test).
+   no tag covers gets a new entry in `tags.constants.ts` (and in its test), and in
+   `changedAddresses` when a much visited page carries it.
 3. **Sender**, only for a new tag: a rule in `cache-tags.util.ts` and the hook of the collection, with
-   `revalidator.hooks(...)`. A write that goes past the hooks sends after its commit (`_stock-tags.service.ts` is the pattern).
+   `revalidator.hooks(...)`. When the collection has a hook already, extend its rule. A write that goes past the hooks sends after its commit (`_stock-tags.service.ts` is the pattern).
 4. **Reader** in the web module: a function with `"use cache"`, then `cacheLife("catalog")` and the static `cacheTag(...)` **before**
-   the read, and the tags of the ids in the answer after it. Arguments: ids and slugs of existing things only.
-5. **Page:** await it beside the other reads of the page (`Promise.all`), without a `catch`.
-6. **Tests:** the rule in `cache-tags.util.test.ts`, the tags of the reader in its unit test, and a case in
-   `apps/web/e2e/zz-freshness.e2e.ts`: change it through the panel API, expect it on the page, and expect `HIT` on a page that must
-   not notice.
+   the read, and the tags of the ids in the answer after it. Arguments: ids and slugs of existing things only, so on a page of a category
+   read the filters first and check the slug. Call `rememberProductAddress` for each product. `getCatalog` is the pattern.
+5. **Page:** await it beside the other reads of the page (`Promise.all`), without a `catch`. The listings share one page,
+   `listing.page.server.tsx`: say there on which of them the section stands.
+6. **Tests:** the rule in `cache-tags.util.test.ts`, the tags of the reader in its unit test (pattern:
+   `cms-reads.service.server.test.ts`), and a case in `apps/web/e2e/zz-freshness.e2e.ts`: change it through the panel API,
+   expect it on the page, and expect `HIT` on a page that must not notice.
 7. Add both tags to the tables above.
 
 ## Add a route with an instant shell
 
 1. Decide the kind in "Routes". Prefer stored.
 2. **Stored:** the route file exports the page, `ensureStatic = "navigation"` and, with a parameter, `generateStaticParams` from
-   `apps/web/src/shared/lib/build-placeholder.constants.ts`. Answer `null` for `buildPlaceholderSlug` without a read, and
-   `notFound()` for a missing thing.
-3. **Per request:** the page component is not `async`. It renders the known parts and one component under `<Suspense>` that awaits
-   the request. Its fallback has the shape of the content; `page-loading-min-height` keeps the footer below the screen.
-4. **In both:** the header, the frame and the footer come from the layout. Give the route no `loading.tsx` of another shape.
-5. Add the route to `storedPages` in `apps/web/next.config.ts` (`private, no-cache`), to `frameAddresses` or `legalAddresses` in
-   `apps/web/src/modules/warm-up/_addresses.util.ts` when the sitemap does not list it, and to the lists in
-   `apps/web/e2e/stored-pages.e2e.ts` and `apps/web/e2e/navigation.e2e.ts`.
-6. `pnpm --filter web build` shows the route as `○` or `◐`. A `ƒ` page has no shell.
+   `apps/web/src/shared/lib/build-placeholder.constants.ts`. Decode with `safeDecodeSlug`; when `isPossibleSlug` says no, answer
+   `null` without a read. A missing thing ends in `notFound()`. A filtered list answers "empty" and not "missing", so check a
+   category or a brand against `getCatalogFacets`, which knows brands with a published product. Put the content under one
+   `<Suspense>` with a skeleton of its shape: that is what a click shows first.
+3. **Per request:** the known parts stand in the page, and one component under `<Suspense>` awaits the request. Its fallback has the
+   shape of the content; `page-loading-min-height` keeps the footer below the screen. The pages under `/profile` get the boundary
+   from `profile/loading.tsx`; each calls `requireSession` with its own address, because the frame of the account checks nothing.
+   A new one also needs its entry in the menu (`apps/web/src/modules/account/shell.layout.client.tsx`).
+4. **In both:** the header, the frame and the footer come from the layout.
+5. A **stored** route goes into `storedPages` in `apps/web/next.config.ts` (`private, no-cache`) and into the sitemap
+   (`apps/web/src/modules/site-chrome/sitemap.service.server.ts`), from which the warm-up takes it. A frame, or a page that the sitemap
+   leaves out, goes into `apps/web/src/modules/warm-up/_addresses.util.ts`. A static first part of an address is reserved in the CMS
+   ([SERVICE-BOUNDARIES.md](SERVICE-BOUNDARIES.md#reserved-addresses)).
+6. Tests: the lists in `stored-pages.e2e.ts`, a journey in `navigation.e2e.ts`, a budget in `weight.e2e.ts` (all in `apps/web/e2e`), the
+   header lists in `response-headers.constants.test.ts`. The suite has no signed-in customer: test an account page by its unit tests.
+7. `pnpm --filter web build` shows the route as `○` or `◐`. A `ƒ` page has no shell.
 
 ## Links
 
@@ -179,19 +195,23 @@ returning visitor loads only what changed.
 
 ## Prove that a change did not slow the storefront
 
-The rig starts the whole shop in production mode on this machine: a local PostgreSQL that it drops and seeds, CMS, API, the web
-with the limits of the container (1 CPU, 512 MB), and an HTTPS edge with Brotli. It needs `psql`, `openssl`, Bun and a PostgreSQL
-server (`RIG_DATABASE_URL`, by default `postgres://postgres:postgres@127.0.0.1:5432/storefront_rig`).
+The rig starts the whole shop in production mode on this machine: a local PostgreSQL that it drops and seeds with the sample shop,
+CMS, API, the web with 1 CPU and 512 MB as in the container, and an HTTPS edge with Brotli. It needs Linux, Node 24, Bun, `psql`,
+`openssl`, a PostgreSQL server (`RIG_DATABASE_URL`, by default `postgres://postgres:postgres@127.0.0.1:5432/storefront_rig`) and the free
+ports 4300 to 4399. Where the machine allows no limits, `rig up` says so.
+
+`rig build` builds the working tree and keeps the result under its name. So first the state **before** the change; when the change is
+there already, set it aside (`git stash`, or a second worktree of the base commit):
 
 ```bash
-pnpm --filter web exec playwright install chromium
+pnpm --filter web exec playwright install --with-deps chromium
 pnpm --filter web rig prepare
 pnpm --filter web rig build before
 pnpm --filter web rig up before
 pnpm --filter web measure --build=before --out=before
 ```
 
-Make the change, then:
+`prepare` takes one to two minutes, a build half a minute, all parts of `measure` about 15 minutes. Then with the change:
 
 ```bash
 pnpm --filter web rig build after
@@ -199,9 +219,23 @@ pnpm --filter web measure --build=after --out=after
 node apps/web/scripts/rig/report.mjs apps/web/.rig/results/before.json apps/web/.rig/results/after.json
 ```
 
-Run `prepare` again when the CMS, the API or a contract changed. Compare the medians with the spread in brackets, run nothing else
-on the machine, and measure one part alone while you work: `pnpm --filter web measure pages --build=after --runs=5`. The parts:
-`shells`, `pages`, `priorities`, `navigation`, `load`, `deploy`.
+When the CMS, the API or a package changed, run `rig down`, `rig prepare` and `rig up` in between.
+
+**Slower** means: the median of `after` lies outside the spread of `before` in brackets, and does so again in a second run. Run nothing
+else on the machine, and compare only numbers of the same day and machine, never your own with the committed ones. While you work,
+measure one part alone: `pnpm --filter web measure pages --build=after --out=try --runs=5`.
+
+| Part | Shows |
+| --- | --- |
+| `pages` | First visit of six pages on a phone and a desktop, all files sharing the line equally ("fair line") |
+| `priorities` | The same on the phone, styles before scripts |
+| `navigation` | From the click to the frame and to the content |
+| `deploy` | The first visitor after a new container |
+| `load` | Pages per second and memory |
+| `shells` | What the build stored |
+
+`JS KB` counts until the network is quiet, closed drawers included; the budget of the tests counts until the load event. The pages and
+links stand at the top of `measure.mjs`; a new route is measured only after you add it there.
 
 **Regression tests** run against the build `testing`, in CI as the job "Storefront regression":
 
@@ -212,8 +246,10 @@ pnpm --filter web e2e
 pnpm --filter web rig down
 ```
 
-They cover stored pages, real 404s, clicks without waiting, first-load budgets (`apps/web/e2e/weight.e2e.ts`), layout shift,
-freshness after a change in the CMS, an outage and an old image. A budget goes up only with a reason in the same commit.
+They need `rig prepare` once. They cover stored pages, real 404s, clicks without waiting, budgets for scripts and styles
+(`apps/web/e2e/weight.e2e.ts`), layout shift, freshness after a change in the CMS, an outage and an old image. They measure **no
+time**: that stays with you. A budget goes up only with a reason in the same commit. A failed run in CI keeps its logs as the artifact
+`storefront-regression`.
 
 ## Results
 

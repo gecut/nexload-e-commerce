@@ -33,6 +33,9 @@ x-node-hardening: &node-hardening
 
 x-cms-env: &cms-env
   NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  # Only for a test server: every login code is 111111 and no login SMS is sent.
+  CMS_TEST_OTP_ENABLED: ${CMS_TEST_OTP_ENABLED:-false}
   # Public storefront address, for the preview links of the panel. WEB_URL below is for the CMS itself.
   SITE_URL: ${SITE_URL:?SITE_URL is required}
   DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
@@ -161,6 +164,7 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       PORT: 3002
       HOSTNAME: 0.0.0.0
       CMS_URL: ${INTERNAL_CMS_URL:-http://cms:3001}
@@ -214,6 +218,7 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       PORT: 3000
       HOSTNAME: 0.0.0.0
       NODE_OPTIONS: --max-old-space-size=384

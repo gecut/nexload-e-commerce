@@ -513,4 +513,26 @@ Worse, and why it stays:
 - **A list with a new price filter** is not cached any more, so its speed did not change (21 against 24 per second).
 
 Reviews: three fresh reviewers on the whole difference and three refuters. 15 findings, 13 confirmed at least in part, all repaired
-with a test that was red before, except the name of a reviewer (bounded by the lifetime, written down).
+with a test that was red before, except the name of a reviewer (bounded by the lifetime, written down). One more reviewer on the
+repairs: five findings. Repaired: a price filter that came back after its chip was pressed, a price that the panel still showed after
+Back, an old page that counted as fresh after a failed render. Left: `/shop/results?category=…` can move by 67 px on a hard load
+(3 of 20 desktop loads, CLS 0.03), and `/shop?page=2` keeps its query in the redirect.
+
+**Unknown addresses inside 1 CPU and 512 MB.** 500 at a time, resident memory of the container:
+
+| Unknown addresses | 1,000 | 3,000 | 4,500 | 8,000 |
+| --- | --- | --- | --- | --- |
+| Before (heap 256 MB) | 290 MB | 357 MB | 392 MB | 451 MB, peak 504 |
+| After (heap 384 MB) | 274 MB | 296 MB | 300 MB | not run |
+
+With the heap of 384 MB of the container the old build reached the limit of 512 MB after about 7,000. Each "not found" of a few bytes in the
+cache of `"use cache"` kept a shared block of 64 KB alive (`Buffer.poolSize` of Node 24), and Next.js counts only the bytes.
+`cache-handler.mjs` sets it to 0. The home page answered in 3 to 90 ms all the time, in both.
+
+## Phase 7 results
+
+34 living documents read against the code. A script checks every link, anchor, path and `pnpm` command in them: no miss. Six fresh
+readers answered the six questions from the documents alone. They got to an answer each time, but named about 110 gaps and some wrong lines. Repaired from their lists: a rule for "slower", the case
+that the change exists already, what CI does not measure, `publicOperationAccess` and `requireSession` in the recipes, the steps for a
+price that does not appear, and in NEW-SHOP.md the mirror of the base images, the deploy secret, the volumes with fixed names and
+what a copy has to say about itself. One gap was in the code: stored listings were cleared and not renewed; they are now.

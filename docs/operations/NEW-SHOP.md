@@ -1,13 +1,14 @@
 # Start a new shop from this template
 
-This repository is a neutral shop. Copy it, then work through this page from top to bottom. The checks named here fail when two places do not agree, so nothing has to be compared by eye.
+This repository is a template with a neutral sample shop in it. Copy it, then work through this page from top to bottom. The checks named here fail when two places do not agree, so nothing has to be compared by eye.
 
 ## 1. Copy the repository
 
 1. Copy the repository into a new folder and give it its own Git remote. Do not push the copy to the remote of the template: a push to `main` publishes container images.
 
-   The template holds what every shop needs. The copy holds one shop: its name, colours, logo, pictures, texts, addresses, secrets and features that only it has. A repair or a speed-up that helps every shop goes into the template first and then into the copies.
+   The template holds what every shop needs. The copy holds one shop: its name, colours, logo, pictures, texts, addresses, secrets and features that only it has. A repair or a speed-up that helps every shop goes into the template first and then into the copies. Keep the Git history when you copy and name the template as a second remote, for example `template`: then `git fetch template` and a merge or a cherry-pick bring it over.
 2. In `package.json` change `name`. The names of the workspaces (`web`, `api`, `cms`, `@repo/*`) and of the packages `@nexload-sdk/*` stay.
+3. Say in `AGENTS.md`, `README.md`, `apps/web/AGENTS.md` and `docs/architecture/PROJECT-KNOWLEDGE-BASE.md` that this is the shop and no longer the template, or agents will keep its features out. Empty `docs/ROADMAP.md`; the history folders `docs/superpowers`, `docs/product`, `docs/migration` and `output` can go.
 
 ## 2. Name, words and colours
 
@@ -28,7 +29,7 @@ CSS cannot import that file, so write the two colours once more in:
 - `apps/cms/src/admin/theme/tokens.css`: `--accent` and `--event`
 - `apps/cms/src/admin/brand/global-error.page.client.tsx`: the brand colour, twice
 
-`pnpm brand:check` fails while they differ. White text stands on the brand colour, so choose one with a contrast of at least 4.5:1 to white. The panel writes dark numbers on the event colour, so choose a light or vivid one, not a dark one.
+Then run `pnpm brand:build`, because the icons carry the colours too, and write the new values into the colour table of `docs/design/DESIGN-SYSTEM.md`. `pnpm brand:check` fails while the places differ, in notation too. White text stands on the brand colour, so choose one with a contrast of at least 4.5:1 to white. The panel writes dark numbers on the event colour, so choose a vivid one: too dark hides the numbers, too light hides the white mark of the app icon that stands on it.
 
 The seed copies the name, the texts and the prefix into the store settings only once. In a database that has settings already, change them in the panel too.
 
@@ -67,18 +68,22 @@ The home page is closed: staff change the order, the variant and the visibility 
 - `apps/web/src/modules/landing`: hero (`_hero-content.comp.tsx`), about, banner, products, articles, questions
 - `apps/web/src/modules/content/about.page.server.tsx`: the page about the shop
 - `apps/web/src/modules/auth`: the panel beside the sign-in form
+- `apps/web/src/modules/inquiries`: the contact page and the page for suppliers
+- `apps/web/src/modules/site-chrome/footer.comp.server.tsx`: the links of the footer
 
 Legal texts, questions, contact channels, menu and articles are content of the panel.
 
 ## 6. Addresses and secrets
 
-Copy `.env.example` and fill it in. `docker-compose.prod.yml` stops with the name of the variable when a required one is missing. These belong to the shop and have no default:
+Copy the `.env.example` of the root and fill it in; those of the apps are for work on a machine. `docker-compose.prod.yml` is written for Dokploy (type Compose): it says at its top which service gets which domain and port. It stops with the name of the variable when a required one is missing, except for `CMS_SERVICE_AUTHORIZATION`, which you can fill only after step 7 of the release. These belong to the shop and have no default:
 
 - `SITE_URL`, `CDN_URL`, `API_ALLOWED_ORIGINS`, `SESSION_COOKIE_DOMAIN`, `PAYMENT_CALLBACK_URL`, `PAYMENT_RESULT_URL`
 - `IMAGE_PREFIX`: the container images of this shop, `ghcr.io/<owner>/<repository>`. The images of the template would show the template.
-- every secret. Never take one over from another shop.
+- every value marked `[SECRET]`, new for this shop and at least 32 characters long (`openssl rand -hex 32`). A forgotten placeholder passes every check.
+- `API_TRUSTED_PROXY_HEADER`: the header in which your edge sends the address of the visitor. A wrong one makes the rate limits count all visitors as one.
+- The volumes and the network `nexload-internal` in `docker-compose.prod.yml` have fixed names. Rename them when two shops run on one server, or they share pictures, search and network.
 
-In GitHub set two repository variables. `NEXT_PUBLIC_API_URL` (for example `https://api.example.com/rpc`) is built into the web image, and the workflow that publishes the images stops without it. `SITE_URL` (the public address of the shop) stands in the pages of the image until the running storefront has filled them; without it they name `http://localhost:3000` for those first seconds. Statistics are optional: [ANALYTICS.md](./ANALYTICS.md).
+In GitHub run the workflow "Mirror Base Images" once by hand: the images are built from its copies. Set the secret `DOKPLOY_DEPLOY_WEBHOOK_URL` when a push to `main` should deploy. Then set two repository variables. `NEXT_PUBLIC_API_URL` (for example `https://api.example.com/rpc`) is built into the web image, and the workflow that publishes the images stops without it. `SITE_URL` (the public address of the shop) stands in the pages of the image until the running storefront has filled them; without it they name `http://localhost:3000` for those first seconds. Statistics are optional: [ANALYTICS.md](./ANALYTICS.md).
 
 ## 7. Data
 
@@ -100,4 +105,4 @@ pnpm check-design-tokens
 pnpm build:ci
 ```
 
-Run the tests of `apps/web`, and the regression tests of the storefront ([how](../architecture/STOREFRONT-PERFORMANCE.md#prove-that-a-change-did-not-slow-the-storefront)). After the first deploy check the edge: compression and priorities ([MIZBANCLOUD-CACHE.md](./MIZBANCLOUD-CACHE.md#what-the-edge-must-do-for-the-first-paint)). Then search the repository for «فروشگاه نمونه» and `example.com`: what is left stands in tests, examples and documentation.
+Run the tests of `apps/web`, and the regression tests of the storefront ([how](../architecture/STOREFRONT-PERFORMANCE.md#prove-that-a-change-did-not-slow-the-storefront)). After the first deploy check the edge: compression and priorities ([MIZBANCLOUD-CACHE.md](./MIZBANCLOUD-CACHE.md#what-the-edge-must-do-for-the-first-paint)). Then search the repository for «فروشگاه نمونه» and `example.com`: what is left stands in tests, examples, placeholders of forms and documentation, and in the seed (`apps/cms/scripts/seed/site-globals.ts`), whose address and phone number you change in the panel.

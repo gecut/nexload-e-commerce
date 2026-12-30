@@ -34,7 +34,7 @@ function subscribe(listener: () => void): () => void {
 
 /**
  * False on the server and while the page loads, true once it has loaded and the browser had a quiet moment; it stays true
- * for the rest of the visit. For parts that are closed when the page opens: load them with `next/dynamic` once this is
+ * for the rest of the visit. For parts that are closed when the page opens: load them once this is
  * true or as soon as somebody opens them, whichever comes first. They then never compete with the first paint.
  */
 export function useAfterLoad(): boolean {

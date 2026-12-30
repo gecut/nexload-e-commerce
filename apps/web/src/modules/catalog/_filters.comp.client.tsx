@@ -54,6 +54,9 @@ export function CatalogFilters() {
 
   const debouncedCommit = useDebounceFn((range: PriceRange) => {
     commit({ patch: range, type: "filters" });
+    // From here on the address says what is applied. The panel outlives the page, so a draft that stayed would show the
+    // price again after the visitor went back.
+    setPriceDraft(null);
   }, 400);
 
   const handlePriceChange = (range: PriceRange) => {

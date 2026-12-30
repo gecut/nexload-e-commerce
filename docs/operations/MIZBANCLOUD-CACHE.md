@@ -76,10 +76,10 @@ The origin compresses with gzip (`compress: true` in `apps/web/next.config.ts`).
 Two things at the edge are worth more than any change in the code; check both
 once per shop:
 
-- **Brotli or gzip on HTML, RSC, JavaScript and CSS:**
+- **Brotli or gzip on HTML, JavaScript and CSS.** Ask for the page and for one script and the style sheet named in it:
 
   ```bash
-  curl -sI -H 'accept-encoding: br, gzip' https://example.com/ | rg -i content-encoding
+  curl -s -o /dev/null -D - -H 'accept-encoding: br, gzip' https://example.com/ | rg -i content-encoding
   ```
 
 - **HTTP/2 or HTTP/3 with priorities.** Open the shop in Chrome with a throttled

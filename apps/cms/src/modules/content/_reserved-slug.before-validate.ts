@@ -11,6 +11,7 @@ export const rejectReservedPageSlug = rejectReservedSlugs([
   "contact",
   "cooperation",
   "payment",
+  "preview",
   "profile",
   "auth",
   ...legalPageKeys,

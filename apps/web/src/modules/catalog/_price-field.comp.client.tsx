@@ -58,7 +58,9 @@ export function CatalogPriceField({
 
   const isCustomPrice = minimumPrice !== null || maximumPrice !== null;
 
+  // Leaving a field that nobody changed says nothing: the filter may have been taken off elsewhere meanwhile.
   const handleMinBlur = () => {
+    if (editingMin === null) return;
     setEditingMin(null);
     if (!inputMin) {
       onChange({ max: maximumPrice ?? null, min: null });
@@ -75,6 +77,7 @@ export function CatalogPriceField({
   };
 
   const handleMaxBlur = () => {
+    if (editingMax === null) return;
     setEditingMax(null);
     if (!inputMax) {
       onChange({ max: null, min: minimumPrice ?? null });

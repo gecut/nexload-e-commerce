@@ -37,7 +37,7 @@ test("a new product name reaches its page and the lists within seconds, and no o
   await pageShows(request, sample.product, changed).toBe(false);
 });
 
-test("a new price stands on the page of its product for the very next visitor", async ({ request }) => {
+test("a new price stands on the page of its product and on its lists for the very next visitor", async ({ request }) => {
   const staff = await staffApi(request);
   const product = await staff.find<Named>("products", "slug", productSlug);
   const variant = await staff.find<{ id: number; price: number }>("product-variants", "product", String(product.id));
@@ -53,6 +53,8 @@ test("a new price stands on the page of its product for the very next visitor", 
 
     expect(answer.html).toContain(String(price));
     expect(answer.cache).toBe("HIT");
+    // Every stored list that shows its card is renewed too.
+    for (const address of ["/shop", "/shop/c/bags"]) expect((await askWeb(request, address)).html, address).toContain(String(price));
   } finally {
     await staff.change("product-variants", variant.id, { price: variant.price });
   }

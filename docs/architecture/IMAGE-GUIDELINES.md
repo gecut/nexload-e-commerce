@@ -6,7 +6,7 @@ Payload owns uploads and the shared `cms_media` volume. The unchanged
 `ghcr.io/gecut/nginx/cdn:2.0.0` container serves that volume at
 `https://<cdn host>/media/<filename>`. CMS projections construct URLs
 from `filename` and `sizes.*.filename`, not from Payload's `/api/media/file/`
-URLs. The `mediaProjection` network shape remains unchanged.
+URLs. The `mediaProjectionSchema` network shape remains unchanged.
 
 Payload converts images to WebP at upload: original at most 1920 × 1920
 (quality 82), thumbnail 160 × 160 (quality 80), card inside 640 × 640

@@ -21,21 +21,25 @@ test("a large shop warms a limited number of products", () => {
   assert.ok(addresses.includes("/shop/p-0"));
 });
 
-const slugOf = (id: string) => (id === "4" ? "کلاه" : undefined);
+const listings: Record<string, string[]> = { "/shop": ["4", "5"], "/shop/c/hats": ["4"], "/shop/page/2": ["6"] };
+const known = {
+  knownListings: (id?: string) => Object.keys(listings).filter((address) => id === undefined || listings[address]?.includes(id)),
+  productSlugOf: (id: string) => (id === "4" ? "کلاه" : undefined),
+};
 
 test("a cleared tag names the pages to renew, each once", () => {
   const product = `/shop/${encodeURIComponent("کلاه")}`;
 
-  assert.deepEqual(changedAddresses(["product:کلاه", "product-id:4", "product-card:4"], slugOf), [product, "/", "/shop"]);
-  assert.deepEqual(changedAddresses(["article:care", "articles"], slugOf), ["/blogs/care", "/", "/blogs"]);
-  assert.deepEqual(changedAddresses(["page:about"], slugOf), ["/about"]);
+  assert.deepEqual(changedAddresses(["product:کلاه", "product-id:4", "product-card:4"], known), [product, "/", "/shop", "/shop/c/hats"]);
+  assert.deepEqual(changedAddresses(["article:care", "articles"], known), ["/blogs/care", "/", "/blogs"]);
+  assert.deepEqual(changedAddresses(["page:about"], known), ["/about"]);
 });
 
 test("a price or a sale names the product only by its id, and its page is renewed all the same", () => {
-  assert.deepEqual(changedAddresses(["product-id:4", "product-prices"], slugOf), [`/shop/${encodeURIComponent("کلاه")}`]);
-  assert.deepEqual(changedAddresses(["product-id:5", "reviews:5", "product-stock"], slugOf), []);
+  assert.deepEqual(changedAddresses(["product-id:4", "product-prices"], known), [`/shop/${encodeURIComponent("کلاه")}`]);
+  assert.deepEqual(changedAddresses(["product-id:5", "reviews:5", "product-stock"], known), []);
 });
 
 test("a change of the whole shop renews its front pages", () => {
-  assert.deepEqual(changedAddresses(["storefront"], slugOf), ["/", "/shop"]);
+  assert.deepEqual(changedAddresses(["storefront"], known), ["/", "/shop", "/shop/c/hats", "/shop/page/2"]);
 });

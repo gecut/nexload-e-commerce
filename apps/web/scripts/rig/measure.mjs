@@ -385,7 +385,7 @@ async function pageViews(browser) {
 async function measureLoad(browser) {
   const urls = Object.values(pages);
   // Before the listings had `/shop/results`, the shop took the filters itself; that one now redirects.
-  const filterPath = (await fetchPlain("/shop/results")).body.includes("data-mobile-filter-bar") ? "/shop/results" : "/shop";
+  const filterPath = (await fetchPlain("/shop?min=1")).status === 200 ? "/shop" : "/shop/results";
   // Listing addresses that nobody opened before: each one fills a cache entry of its own.
   const filters = Array.from({ length: 200 }, (_, index) => `${filterPath}?min=${index * 1000}&sort=price-asc`);
   const views = await pageViews(browser);

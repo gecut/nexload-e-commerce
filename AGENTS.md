@@ -10,7 +10,7 @@ Use this priority order:
 
 1. Explicit task or user requirements.
 2. The matching skill in `.claude/skills/` (Claude Code) or `.agents/skills/` (other agents). Both directories hold the same set; `skills-lock.json` records the sources.
-3. Project documentation: `docs/architecture`, `docs/design`, `docs/operations` and `docs/ROADMAP.md`. `docs/superpowers`, `docs/product`, `docs/migration` and `output` are history: they say why something was built, not how it works now.
+3. Project documentation: `docs/architecture`, `docs/design`, `docs/operations` and `docs/ROADMAP.md`. `docs/superpowers`, `docs/product`, `docs/migration` and `output` are history: they say why something was built, not how it works now. A plan in `docs/superpowers/plans` holds for its own piece of work and is history when that is merged.
 4. Current source code and configuration, for actual runtime behavior.
 5. enola (`.enola/`) and Graphify (`graphify-out/`), for discovery and dependency navigation only.
 
@@ -91,7 +91,7 @@ Public pages of `apps/web` are stored complete and cleared by tags. Before you a
 
 ### SDK ownership
 
-Each concern below has one owner package. The current adoption status of each package is in `docs/architecture/NEXLOAD-SDK-ADOPTION.md`. Do not add new hand-written code for a concern that has an owner; when the package is not adopted yet, follow the adoption plan instead of extending the local implementation.
+Each concern below has one owner package. The current adoption status of each package is in `docs/architecture/NEXLOAD-SDK-ADOPTION.md`. Do not add new hand-written code for a concern that has an owner; when the package is not adopted yet, look for it in `docs/ROADMAP.md` instead of extending the local implementation.
 
 | Concern                                                           | Owner                                                                      |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -160,6 +160,8 @@ packages/schema → packages/contracts → apps/cms / apps/api → apps/web
 Before a new abstraction, package, utility, component, hook or pattern: search the repository for an equivalent, check the matching skill, check `docs/`, and prefer extending the established pattern.
 
 Prefer single-responsibility files, small deterministic modules, explicit boundaries, minimal public APIs, one primary export per file where practical, `kebab-case` filenames, and clear React Server/Client separation.
+
+A push to `main` publishes container images, so work goes to a branch and into a pull request that the owner merges.
 
 ## 7. Verification
 

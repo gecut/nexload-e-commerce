@@ -44,7 +44,21 @@ Accepted risks:
 - **Cleared tags live in the memory of the web.** After a restart the warm-up clears everything once, as soon as the CMS answers.
 - The receiver keeps no list of used messages. A replay inside the 60 seconds only clears the same tags again.
 
-When a change does not appear: look for `revalidate.request.sent` in the log of the CMS and `revalidate.request.handled` in the log of the web. A `401` means that the two secrets differ; no line at all means that the document was a draft or `WEB_URL` is wrong ([V2-RELEASE.md](./V2-RELEASE.md)).
+### A changed price or text does not appear
+
+1. **Open the page again without the browser's memory.** A tab may show what it loaded ahead for up to 5 minutes.
+2. **Is the change public and valid now?** A draft and an inactive variant send nothing. During a sale the lower of the sale price and the tier price counts ([CURRENCY-AND-PRICING.md](../architecture/CURRENCY-AND-PRICING.md)).
+3. **Log of the CMS** at the time of the save:
+   - `revalidate.request.sent`: the message arrived somewhere. Go on.
+   - `revalidate.request.retried`, `revalidate.request.failed` or `catalog.storefront.refresh_failed`: `WEB_URL` is wrong or the web was away.
+   - nothing: the change sends no tag. Compare it with the [table](../architecture/STOREFRONT-PERFORMANCE.md#tags).
+4. **Log of the web** at the same time:
+   - `revalidate.request.handled`: it cleared the page. `web.changed_pages.failed` names pages that it could not renew.
+   - `revalidate.request.rejected`: the two values of `WEB_REVALIDATION_SECRET` differ.
+   - nothing, although the CMS sent: another service answers at `WEB_URL`, usually a container of the same name on a shared network ([V2-RELEASE.md](./V2-RELEASE.md#when-a-step-does-not-go-as-written)).
+5. **Ask the web itself**, past the CDN: `curl -s -o /dev/null -D - http://web:3000/shop/<slug>`. `x-nextjs-cache: HIT` is a fresh page, `STALE` an old one that is being renewed now. When the web is right and the visitor is not, a rule of the CDN keeps HTML ([MIZBANCLOUD-CACHE.md](./MIZBANCLOUD-CACHE.md)).
+
+To clear by hand, save the document again; a restart of the web clears everything.
 
 ## Rate limits
 

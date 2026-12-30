@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { readFile, writeFile } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
 
@@ -10,6 +11,11 @@ const TAGS_HEADER = "x-next-cache-tags";
 /** Longer than any render takes. An older note belongs to a render that failed or whose result was not stored. */
 const RENDER_LIMIT_MS = 60_000;
 const NOTES_LIMIT = 1_000;
+
+// Node cuts small buffers out of shared blocks of 64 KB, and one small buffer keeps its whole block alive. Next.js counts only
+// the small one against its limit of 50 MB for `"use cache"`, so a scanner with thousands of unknown addresses would fill the
+// container with "not found" answers of a few bytes.
+Buffer.poolSize = 0;
 
 /** When the render that is under way for a page started. `get` of a missing or old page is what starts one. */
 const renderStarts = new Map();
@@ -42,7 +48,8 @@ function noteStart(key, at) {
  * staff withdrew) is stored as missing, or its old version would stand for ever.
  *
  * It notices a change that arrives during a render. Next.js dates a page when its render ends, so a tag that was cleared
- * after the page read its data and before it was stored would count as older than the page, and the old content as fresh.
+ * after the page read its data and before it was stored would count as older than the page, and the old content as fresh. The
+ * same goes for the old page that it stores again after a render that failed.
  */
 export default class PageCacheHandler extends FileSystemCache {
   async get(key, context) {
@@ -60,7 +67,9 @@ export default class PageCacheHandler extends FileSystemCache {
 
       return;
     }
-    const startedAt = renderStarts.get(key);
+    const before = FileSystemCache.memoryCache?.get(key);
+    // A render that failed hands the old page in again. It stays as old as it was, so the next visit tries again.
+    const startedAt = before?.value === data ? before.lastModified : renderStarts.get(key);
 
     renderStarts.delete(key);
     if (data.status === 404 && await super.get(key, { isFallback: false, isRoutePPREnabled: true, kind: "APP_PAGE" }) === null) return;

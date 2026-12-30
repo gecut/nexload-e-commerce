@@ -68,7 +68,7 @@ pnpm --filter api dev
 pnpm --filter web dev
 ```
 
-Copy each app’s `.env.example` into the deployment environment. PostgreSQL must start empty: the migrations are one baseline. `seed` fills a demo shop and needs `CMS_SEED_ADMIN_PASSWORD`; the levels `essential` and `catalog` are for a real shop ([release runbook](docs/operations/V2-RELEASE.md)).
+For work on your machine copy the `.env.example` of each app to `.env`; the one in the root is for the server ([new shop](docs/operations/NEW-SHOP.md)). Node 24 and Bun 1.4 are needed. PostgreSQL must start empty: the migrations are one baseline. `seed` fills a demo shop and needs `CMS_SEED_ADMIN_PASSWORD`; the levels `essential` and `catalog` are for a real shop ([release runbook](docs/operations/V2-RELEASE.md)).
 
 ## Verification
 
