@@ -14,6 +14,21 @@ type OrderTotals = {
   shippingAmount: number;
 };
 
+/** The address as an order keeps it. */
+export function toAddressSnapshot(address: Address) {
+  return {
+    addressLine: address.addressLine,
+    city: address.city,
+    plaque: address.plaque,
+    postalCode: address.postalCode,
+    province: address.province,
+    recipientFirstName: address.recipientFirstName,
+    recipientLastName: address.recipientLastName,
+    recipientPhone: address.recipientPhone,
+    unit: address.unit ?? null,
+  };
+}
+
 /** The order row of a resolved checkout, with its customer, discount, address and shipping snapshots. */
 export function toOrderData(
   input: PlaceOrderInput,
@@ -51,17 +66,7 @@ export function toOrderData(
     paymentDeadline: new Date(
       Date.now() + settings.paymentTimeoutMinutes * 60_000,
     ).toISOString(),
-    shippingAddressSnapshot: {
-      addressLine: address.addressLine,
-      city: address.city,
-      plaque: address.plaque,
-      postalCode: address.postalCode,
-      province: address.province,
-      recipientFirstName: address.recipientFirstName,
-      recipientLastName: address.recipientLastName,
-      recipientPhone: address.recipientPhone,
-      unit: address.unit ?? null,
-    },
+    shippingAddressSnapshot: toAddressSnapshot(address),
     shippingAmount,
     shippingMethodSnapshot: {
       code: shipping.method.code,

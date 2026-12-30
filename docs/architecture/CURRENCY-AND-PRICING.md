@@ -55,7 +55,7 @@ Lists, filters and sorting need the same answer in SQL: `apps/cms/src/modules/ca
 
 The shop names a future sale only within one hour of its start. Before that, no public answer contains it.
 
-`checkout.placeOrder` carries `expectedTotal`, the total the customer saw. When the total has changed, or the code or the shipping method no longer fits, the CMS answers `PRICE_CHANGED` (409) and writes nothing. A repeated request of a placed order gets the same order back, even when the sale has ended.
+`checkout.placeOrder` carries `expectedTotal`, the total the customer saw. When the total has changed, or the code or the shipping method no longer fits, the CMS answers `PRICE_CHANGED` (409) and writes nothing. A repeated request of a placed order gets the same order back, even when the sale has ended. A request with a new key for a cart that already became an order gets that order only with the same total, address and shipping method; any other choice answers `CONFLICT` (409).
 
 ## Free-shipping thresholds
 
