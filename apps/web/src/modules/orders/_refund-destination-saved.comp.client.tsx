@@ -4,14 +4,14 @@ import { useEffect, useId, useRef } from "react";
 
 import { StatusMessage } from "@/shared/ui";
 
-const SAVED_TITLE = "اطلاعات حساب ثبت شد";
+export type RefundDestinationSavedProps = { text: string; title: string };
 
 /**
  * Replaces the refund destination form after a successful submit. It takes
  * focus once on mount, so focus does not drop to the page body when the form
  * unmounts and a screen reader reads the result.
  */
-export function RefundDestinationSaved() {
+export function RefundDestinationSaved({ text, title }: RefundDestinationSavedProps) {
   const region = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -32,11 +32,11 @@ export function RefundDestinationSaved() {
     >
       <StatusMessage
         isLiveRegion={false}
-        title={SAVED_TITLE}
+        title={title}
         titleId={titleId}
         tone="success"
       >
-        بازگشت وجه پس از بررسی واحد مالی به همین حساب واریز می‌شود.
+        {text}
       </StatusMessage>
     </div>
   );

@@ -9,15 +9,15 @@ import {
 } from "@solar-icons/react-perf/category/ui/Linear";
 import { useState } from "react";
 
-import { clampQuantity, formatNumber } from "@/shared/lib";
-
 import {
+  clampQuantity,
   draftForTyped,
+  formatNumber,
   type QuantityField,
   readTypedQuantity,
   reconcileDraft,
   visibleDraft,
-} from "./_quantity.util";
+} from "@/shared/lib";
 
 export type QuantityStepperProps = {
   /**

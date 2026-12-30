@@ -6,7 +6,7 @@ import { match } from "ts-pattern";
 
 import type { Notice } from "@/shared/lib";
 
-import { type CartOutcome, useCart } from "@/modules/carts/features";
+import { type CartOutcome, useCart, useCartCheckoutLink } from "@/modules/carts/features";
 import { clampQuantity } from "@/shared/lib";
 import { track } from "@/shared/lib/client";
 
@@ -14,6 +14,9 @@ import type { AwaitedProduct } from "./awaited.types";
 
 import { usePricingTime } from "./_pricing-time.feature.client";
 import * as purchase from "./_purchase-state.util";
+import { saleEndText } from "./_sale-end.util";
+
+export type ProductPurchase = NonNullable<ReturnType<typeof useProductPurchase>>;
 
 /**
  * Buying a product: the chosen variant, the count, what it costs now, and the cart. With the variant in the cart the count
@@ -37,6 +40,7 @@ export function useProductPurchase(product: AwaitedProduct) {
     removeItem,
     updateQuantity,
   } = useCart();
+  const checkout = useCartCheckoutLink();
 
   if (!selected) return null;
 
@@ -49,8 +53,14 @@ export function useProductPurchase(product: AwaitedProduct) {
   // A sold-out variant has nothing to count, so its price is that of one piece.
   const quantity = isInCart && !isSoldOut ? inCartQuantity : chosenQuantity;
   // The total comes from the same quote as the unit price, so the two agree at every moment.
-  const { baseUnitPrice, effectiveUnitPrice, lineTotal, pricingSource } =
-    purchase.variantQuote(variant, quantity, now);
+  const quote = purchase.variantQuote(variant, quantity, now);
+  const saleEndsAt = purchase.saleEnd(variant, now);
+  const offered = purchase.offeredVariants(product.variants).map((item): purchase.OfferedVariant => ({
+    ...item,
+    inCartQuantity: cart?.items.find((line) => line.variant.id === item.id)?.quantity ?? 0,
+    isSoldOut: purchase.isSoldOut(item),
+    unitPrice: purchase.variantQuote(item, 1, now).effectiveUnitPrice,
+  }));
 
   /** Shows a failed cart change; an accepted one shows `success` when it has one. */
   function report(outcome: CartOutcome, success?: string) {
@@ -99,7 +109,7 @@ export function useProductPurchase(product: AwaitedProduct) {
       variantTitle: variant.title,
     });
     report(outcome, "محصول با موفقیت به سبد خرید افزوده شد.");
-    if (outcome.ok) track({ amount: lineTotal, name: "add-to-cart", productId: product.id, quantity: chosenQuantity });
+    if (outcome.ok) track({ amount: quote.lineTotal, name: "add-to-cart", productId: product.id, quantity: chosenQuantity });
     setAdding(false);
   }
 
@@ -109,30 +119,40 @@ export function useProductPurchase(product: AwaitedProduct) {
       /** A change of this variant is on its way to the cart. */
       isPending: pendingItemIds.has(variant.id),
       open: openCart,
-      /** By variant, for all variants of the cart. */
-      quantities: new Map(cart?.items.map((item) => [item.variant.id, item.quantity])),
       /** Of the selected variant; 0 when it is not in the cart. */
       quantity: inCartQuantity,
       remove: removeFromCart,
     },
+    /** The way on, for a model in the cart. */
+    checkout,
+    /** The last pieces of the selected variant are there; `quantity.max` says how many. */
+    isLowStock: purchase.isLowStock(variant),
+    /** Nothing of the selected variant can be bought, so there is no count to choose and no total. */
     isSoldOut,
     notice,
-    /** The moment the prices are for. */
-    now,
+    /** The selected variant is sold out and the shop can tell when it is back: `useStockAlert`. */
+    offersStockAlert: isSoldOut && product.stockAlertsOffered,
     prices: {
-      lineTotal,
-      /** The end of the variant's running sale, else null. */
-      saleEndsAt: purchase.saleEnd(variant, now),
-      stops: purchase.priceStops(variant, now),
+      lineTotal: quote.lineTotal,
+      /** The end of the variant's running sale, also in words, else null. */
+      saleEnd: saleEndsAt === null ? null : { at: saleEndsAt, text: saleEndText(saleEndsAt) },
+      /** One piece, then every count with a lower price. A single stop means that the count changes no price. */
+      stops: purchase.chosenPriceStops(variant, quantity, now),
       /** Of one unit at the current quantity. */
-      unit: { baseUnitPrice, pricingSource, unitPrice: effectiveUnitPrice },
+      unit: purchase.unitPriceOf(quote),
     },
     /** `change` keeps the count between 1 and the stock. */
     quantity: { change: changeQuantity, max, value: quantity },
-    /** Loads the page again, for a variant that came back in stock after the page was drawn. */
+    /**
+     * Loads the page again, for a variant that came back in stock after the page was drawn. The purchase then takes the
+     * place of the back-in-stock request, so the look first moves the focus to something that stays.
+     */
     readStock: () => router.refresh(),
     variants: {
-      offered: purchase.offeredVariants(product.variants),
+      /** One piece of every model costs the same, so a price beside each name says nothing. */
+      haveOnePrice: new Set(offered.map(({ unitPrice }) => unitPrice)).size === 1,
+      /** The models to choose from. A sold-out one can be chosen too. */
+      offered,
       select: (id: string) => {
         setVariantId(id);
         setChosenQuantity(1);

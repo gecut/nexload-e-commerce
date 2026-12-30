@@ -21,6 +21,7 @@ function otpState(overrides: Partial<OtpSignIn> = {}): OtpSignIn {
     clearNotice: () => undefined,
     code: "",
     editPhone: () => undefined,
+    explanation: "کد تأیید به این شماره پیامک می‌شود.",
     isPending: false,
     notice: null,
     phone: "",

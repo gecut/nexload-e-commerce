@@ -29,8 +29,11 @@ const item: CartItemData = {
 test("the product title link is a control tall and clamps the title inside it", () => {
   const markup = renderToStaticMarkup(
     <CartItemRow
+      discountText={null}
       isPending={false}
       item={item}
+      nextTier={null}
+      normalUnitPrice={null}
       onQuantityChange={() => {}}
       onRemove={() => {}}
     />,

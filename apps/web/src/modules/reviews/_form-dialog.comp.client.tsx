@@ -14,9 +14,10 @@ import {
   submitWithFocus,
 } from "@/shared/ui";
 
+import { type GivenRating, reviewRatings } from "./_bounds.constants";
 import { ReviewFormFields } from "./_form-fields.comp.client";
 
-const RATING_LABELS: Record<number, string> = {
+const RATING_LABELS: Record<GivenRating, string> = {
   1: "بسیار ضعیف",
   2: "کمتر از حد انتظار",
   3: "معمولی",
@@ -27,22 +28,29 @@ const RATING_LABELS: Record<number, string> = {
 type ReviewFormDialogProps = {
   body: string;
   bodyError: string | undefined;
+  /** Who may write a review. */
+  condition: string;
+  /** What becomes of a review. */
+  explanation: string;
   isOpen: boolean;
   /** The submit failure message; `null` hides the status line. */
   message: Notice | null;
   onBodyChange: (body: string) => void;
   onClose: () => void;
-  onRatingChange: (rating: number) => void;
+  onRatingChange: (rating: GivenRating) => void;
   onSubmit: () => Promise<void>;
   onTitleChange: (title: string) => void;
   pending: boolean;
-  rating: number;
+  rating: GivenRating;
   title: string;
+  titleError: string | undefined;
 };
 
 export function ReviewFormDialog({
   body,
   bodyError,
+  condition,
+  explanation,
   isOpen,
   message,
   onBodyChange,
@@ -53,8 +61,9 @@ export function ReviewFormDialog({
   pending,
   rating,
   title,
+  titleError,
 }: ReviewFormDialogProps) {
-  const [hoveredRating, setHoveredRating] = useState<number | null>(null);
+  const [hoveredRating, setHoveredRating] = useState<GivenRating | null>(null);
   const activeStarCount = hoveredRating ?? rating;
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -75,8 +84,7 @@ export function ReviewFormDialog({
               ثبت تجربه خرید و دیدگاه
             </Modal.Heading>
             <p className="text-muted type-caption mt-1">
-              نظر و امتیاز شما پس از بررسی، برای راهنمایی سایر خریداران منتشر
-              خواهد شد.
+              {explanation}
             </p>
           </Modal.Header>
 
@@ -104,7 +112,7 @@ export function ReviewFormDialog({
                     className="flex items-center gap-1.5"
                     role="group"
                   >
-                    {[1, 2, 3, 4, 5].map((star) => (
+                    {reviewRatings.map((star) => (
                       <Button
                         key={star}
                         aria-label={`${formatNumber(star)} ستاره`}
@@ -128,7 +136,7 @@ export function ReviewFormDialog({
                     ))}
                   </div>
                   <span className="text-accent bg-accent/10 rounded-soft-sm type-label px-2.5 py-1">
-                    {RATING_LABELS[activeStarCount] ?? ""}
+                    {RATING_LABELS[activeStarCount]}
                   </span>
                 </div>
               </div>
@@ -139,11 +147,10 @@ export function ReviewFormDialog({
                 onBodyChange={onBodyChange}
                 onTitleChange={onTitleChange}
                 title={title}
+                titleError={titleError}
               />
 
-              <p className="text-muted type-caption">
-                تنها خریداران کالا مجاز به ثبت نظر معتبر هستند.
-              </p>
+              <p className="text-muted type-caption">{condition}</p>
 
               {message ? (
                 <StatusMessage tone={message.tone}>

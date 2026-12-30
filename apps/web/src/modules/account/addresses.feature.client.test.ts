@@ -152,3 +152,24 @@ test("a refused deletion keeps the question open and the address in the list", a
   assert.equal(page.now.pendingAddressId, null);
   await page.close();
 });
+
+test("a second press while an address is saved or deleted sends nothing", async () => {
+  const waiting = () => new Promise(() => {});
+  const page = await run([home, work], { "DELETE /customers/addresses/4": waiting, "POST /customers/addresses": waiting });
+
+  await page.act(({ save }) => save(null, payload));
+  await page.act(({ save }) => save(null, payload));
+  await page.act(({ remove }) => remove(4));
+  await page.act(({ remove }) => remove(4));
+  await page.act(({ setDefault }) => setDefault(4));
+
+  assert.deepEqual(requests(page.calls), ["POST /customers/addresses", "DELETE /customers/addresses/4"]);
+  await page.close();
+});
+
+test("the member can read what the default address is for", async () => {
+  const page = await run([home]);
+
+  assert.equal(page.now.explanation, "نشانی پیش‌فرض در شروع تسویه حساب انتخاب می‌شود.");
+  await page.close();
+});

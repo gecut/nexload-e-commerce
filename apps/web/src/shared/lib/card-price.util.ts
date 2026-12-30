@@ -1,6 +1,6 @@
 import { saleDiscountPercent } from "@repo/contracts/product-pricing";
 
-import type { CardPrices } from "@/shared/lib/client";
+import type { CardPrices } from "./card-prices.hook.client";
 
 export type CardPrice = {
   /** The unit price the card leads with. */

@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { ORPCError } from "@orpc/client";
 
-import { stockAlertRefusal, stockAlertRefusalText, stockAlertView } from "./_stock-alert.util";
+import { stockAlertExplanation, stockAlertRefusal, stockAlertRefusalText, stockAlertView } from "./_stock-alert.util";
 
 test("an unknown or failed list never reads as «no request»", () => {
   assert.equal(stockAlertView({ kind: "loading" }, 13), "checking");
@@ -39,4 +39,21 @@ test("another failure is no refusal", () => {
 
 test("after the shop stopped offering, no variant can be asked for", () => {
   assert.equal(stockAlertView({ kind: "not-offered" }, 13), "not-offered");
+});
+
+test("each state is explained, and a request never sounds like a reservation", () => {
+  const offer = "وقتی این مدل موجود شد، پیامک می‌فرستیم. این درخواست، کالا را برای شما رزرو نمی‌کند.";
+
+  assert.equal(stockAlertExplanation("idle"), offer);
+  // Nothing is known yet, so it promises nothing about a request of before.
+  assert.equal(stockAlertExplanation("checking"), offer);
+  assert.equal(
+    stockAlertExplanation("waiting"),
+    "درخواست شما ثبت است؛ با موجود شدن، پیامک می‌فرستیم. این درخواست، کالا را برای شما رزرو نمی‌کند.",
+  );
+  assert.equal(
+    stockAlertExplanation("failed"),
+    "ارتباط با فروشگاه برقرار نشد و نمی‌دانیم برای این مدل درخواستی دارید یا نه.",
+  );
+  assert.equal(stockAlertExplanation("not-offered"), "فعلاً نمی‌توانیم با پیامک خبر بدهیم، پس درخواستی ثبت نشد.");
 });

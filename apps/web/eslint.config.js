@@ -2,6 +2,12 @@ import { doctrineConfig } from "@nexload-sdk/eslint-config/doctrine";
 import nextJsConfig from "@nexload-sdk/eslint-config/nextjs.js";
 
 // The doors of modules and shared code, for every file.
+const parentPath = {
+  // A path through the parent folder would pass every rule below. Only a file outside `src` has no door.
+  message: "Use the door of the module or of the shared code: @/modules/<name>, @/shared/ui, @/shared/lib.",
+  regex: "^\\.\\.(?!/\\.\\./\\.\\./)",
+};
+
 const doors = [
   {
     // Forbid importing another module's internal files.
@@ -44,8 +50,11 @@ const doors = [
  * The look and the functionality of the storefront are apart, so a shop gets a new look and keeps every feature
  * (docs/architecture/STOREFRONT-FEATURES.md). The role in the file name says on which side a file stands.
  */
-const lookFiles = ["src/**/*.{page,comp,layout,skeleton,hook}{,.client,.server}.{ts,tsx}"];
-const featureFiles = ["src/**/*.{feature,service,adapter,schema,util,constants,types,provider}{,.client,.server}.{ts,tsx}"];
+const lookFiles = ["src/**/*.{page,comp,layout,skeleton,hook}{,.client,.server}.{ts,tsx}", "src/shared/ui/**"];
+const featureFiles = [
+  "src/modules/*/features.ts",
+  "src/**/*.{feature,service,adapter,schema,util,constants,types,provider}{,.client,.server}.{ts,tsx}",
+];
 
 // What the look may take from `@/shared/lib/client`: features that are ready to show, and nothing that calls the shop.
 const readyForTheLook = [
@@ -90,6 +99,12 @@ const lookBoundary = [
   },
 ];
 
+// The server reads of a page stand in its `.server` file, which gives them to the look.
+const readsBoundary = {
+  message: "Read this in the `.page.server` or `.layout.server` file and give it to the look.",
+  regex: "^(@/shared/lib/server|@/modules/[^/]+/server|\\./.*\\.server)$",
+};
+
 const featureBoundary = [
   {
     message: "A feature knows no look: no component, no icon and no type of them. Give the look data and commands.",
@@ -102,6 +117,10 @@ const featureBoundary = [
   {
     message: "A feature takes the features of another module from `@/modules/<name>/features`; the other doors bring its look.",
     regex: "^@/modules/[^/]+(/client)?$",
+  },
+  {
+    message: "Import the file itself: the doors of the module bring its look.",
+    regex: "^\\.(/(index|client|server))?$",
   },
 ];
 
@@ -158,16 +177,21 @@ export default [
   },
   {
     files: lookFiles,
-    rules: { "no-restricted-imports": ["error", { patterns: [...doors, ...lookBoundary] }] },
+    rules: { "no-restricted-imports": ["error", { patterns: [...doors, parentPath, ...lookBoundary] }] },
+  },
+  {
+    files: lookFiles,
+    ignores: ["src/**/*.server.{ts,tsx}", "src/shared/ui/server.ts"],
+    rules: { "no-restricted-imports": ["error", { patterns: [...doors, parentPath, ...lookBoundary, readsBoundary] }] },
   },
   {
     files: featureFiles,
     ignores: ["src/shared/ui/**", "src/shared/lib/**", ...wiringFiles],
-    rules: { "no-restricted-imports": ["error", { patterns: [...doors, ...featureBoundary] }] },
+    rules: { "no-restricted-imports": ["error", { patterns: [...doors, parentPath, ...featureBoundary] }] },
   },
   {
     files: ["src/shared/lib/**"],
-    rules: { "no-restricted-imports": ["error", { patterns: [...doors, ...featureBoundary.slice(0, 1)] }] },
+    rules: { "no-restricted-imports": ["error", { patterns: [...doors, parentPath, ...featureBoundary.slice(0, 1)] }] },
   },
   {
     files: ["src/shared/lib/format.util.ts"],

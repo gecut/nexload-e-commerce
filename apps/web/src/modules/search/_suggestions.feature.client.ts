@@ -23,7 +23,7 @@ const cache = createSuggestionCache(20);
  * A response is dropped when a newer request number exists (see `reduceSuggestions`).
  * Failed fetches are already logged by the API client, so nothing is logged here.
  */
-export function useSuggestions(raw: string, pageSize: 6 | 8): SuggestionState {
+export function useSuggestions(raw: string, pageSize: number): SuggestionState {
   const [store, dispatch] = useReducer(reduceSuggestions, initialSuggestionStore);
   const sequence = useRef(0);
   const query = useMemo(() => normalizeSuggestionQuery(raw), [raw]);

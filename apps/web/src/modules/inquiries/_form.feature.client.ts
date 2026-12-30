@@ -5,7 +5,9 @@ import { useState } from "react";
 import type { Notice } from "@/shared/lib";
 
 import { readableApiError } from "@/shared/lib/client";
-import { MOBILE_ERROR_MESSAGES_FA, validateIranMobile } from "@nexload-sdk/persian/mobile";
+import { normalizeIranMobile } from "@nexload-sdk/persian/mobile";
+
+import { type InquiryErrors, inquiryErrors, type InquiryValues } from "./_errors.util";
 
 type InquiryFormOptions<Values> = {
   /** What the form holds after it was sent. */
@@ -15,8 +17,12 @@ type InquiryFormOptions<Values> = {
   sentText: string;
 };
 
-/** A form that a visitor sends to the staff of the shop: its values, the check of the phone number and the answer. */
-export function useInquiryForm<Values extends Record<string, string> & { phone: string }>({
+function withoutOuterSpaces<Values extends InquiryValues>(values: Values): Values {
+  return Object.fromEntries(Object.entries(values).map(([field, value]) => [field, value.trim()])) as Values;
+}
+
+/** A form that a visitor sends to the staff of the shop: its values, the check of every field and the answer. */
+export function useInquiryForm<Values extends InquiryValues>({
   empty,
   initial = empty,
   send,
@@ -25,29 +31,30 @@ export function useInquiryForm<Values extends Record<string, string> & { phone: 
   const [values, setValues] = useState(initial);
   const [isPending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [phoneError, setPhoneError] = useState<string>();
+  const [errors, setErrors] = useState<InquiryErrors>({});
 
-  function set(field: keyof Values, value: string) {
-    if (field === "phone") setPhoneError(undefined);
+  function set(field: keyof Values & keyof InquiryValues, value: string) {
+    setErrors((current) => ({ ...current, [field]: undefined }));
     setValues((current) => ({ ...current, [field]: value }));
   }
 
+  /**
+   * Sends a complete form; otherwise every field that is wrong gets its error. The phone number stays as it was typed,
+   * so one with a digit too many is refused: the shop calls this number back.
+   */
   async function submit() {
+    if (isPending) return;
     setNotice(null);
+    const written = withoutOuterSpaces(values);
+    const found = inquiryErrors(written);
 
-    // The SDK's mobile rule (Persian digits, +98, 0098 and 9xxxxxxxxx are accepted).
-    const mobile = validateIranMobile(values.phone);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
 
-    if (!mobile.ok) {
-      setPhoneError(MOBILE_ERROR_MESSAGES_FA[mobile.reason]);
-
-      return;
-    }
-
-    setPhoneError(undefined);
     setPending(true);
     try {
-      await send({ ...values, phone: mobile.value });
+      // Every way to write the number reaches the shop as 09xxxxxxxxx.
+      await send({ ...written, phone: normalizeIranMobile(written.phone) ?? written.phone });
       setValues(empty);
       setNotice({ text: sentText, tone: "success" });
     } catch (error) {
@@ -57,5 +64,5 @@ export function useInquiryForm<Values extends Record<string, string> & { phone: 
     }
   }
 
-  return { isPending, notice, phoneError, set, submit, values };
+  return { errors, isPending, notice, set, submit, values };
 }

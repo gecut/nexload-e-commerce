@@ -12,13 +12,9 @@ import {
   TextButton,
 } from "@/shared/ui";
 
-import type { CartItemData } from "./_state.types";
+import type { CartLine } from "./_lines.feature.client";
 
-import { nextTierHint } from "./_next-tier.util";
-
-export type CartDrawerLineProps = {
-  isPending: boolean;
-  item: CartItemData;
+export type CartDrawerLineProps = Pick<CartLine, "isPending" | "item" | "nextTier"> & {
   onNavigate: () => void;
   onQuantityChange: (next: number) => void;
   onRemove: () => void;
@@ -29,13 +25,12 @@ export type CartDrawerLineProps = {
 export function CartDrawerLine({
   isPending,
   item,
+  nextTier,
   onNavigate,
   onQuantityChange,
   onRemove,
   rowError,
 }: CartDrawerLineProps) {
-  const hint = nextTierHint(item);
-
   return (
     <li
       className={`grid grid-cols-[4.5rem_1fr] items-center gap-3 py-3 transition-opacity ${
@@ -108,23 +103,23 @@ export function CartDrawerLine({
         </div>
 
         {/* The same next-tier line as the cart page, so the lever reads alike in both places. */}
-        {hint ? (
+        {nextTier ? (
           <p className="bg-accent/10 type-caption rounded-soft mt-2 flex flex-wrap items-center justify-between gap-x-2 px-2.5 py-1">
             <span className="text-foreground">
-              {formatNumber(hint.missingQuantity)} عدد دیگر تا{" "}
+              {formatNumber(nextTier.missingQuantity)} عدد دیگر تا{" "}
               <span className="text-accent font-semibold">
-                تخفیف {formatNumber(hint.discountPercent)}٪
-                {hint.isFromNormalPrice ? " از قیمت اصلی" : ""}
+                تخفیف {formatNumber(nextTier.discountPercent)}٪
+                {nextTier.isFromNormalPrice ? " از قیمت اصلی" : ""}
               </span>
             </span>
             <TextButton
               className="text-accent min-h-control-sm inline-flex cursor-pointer items-center font-semibold"
               data-base-ui-swipe-ignore
               isDisabled={isPending}
-              onPress={() => onQuantityChange(hint.targetQuantity)}
+              onPress={() => onQuantityChange(nextTier.targetQuantity)}
               type="button"
             >
-              رساندن به {formatNumber(hint.targetQuantity)}
+              رساندن به {formatNumber(nextTier.targetQuantity)}
             </TextButton>
           </p>
         ) : null}

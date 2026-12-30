@@ -8,6 +8,7 @@ import { StatusRegion } from "@/shared/ui";
 import type { PasswordSignIn } from "./_password-sign-in.feature.client";
 
 import { AuthField } from "./field.comp.client";
+import { passwordLength } from "./password-length.constants";
 import { PhoneField } from "./phone-field.comp.client";
 import { AuthSubmitButton } from "./submit-button.comp.client";
 
@@ -48,7 +49,7 @@ export function PasswordForm({ passwordSignIn }: PasswordFormProps) {
           inputProps={{
             autoComplete: "current-password",
             dir: "ltr",
-            minLength: 8,
+            minLength: passwordLength.min,
             onChange: (e) => setPassword(e.target.value),
             type: "password",
             value: password,

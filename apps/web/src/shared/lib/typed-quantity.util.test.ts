@@ -7,7 +7,7 @@ import {
   readTypedQuantity,
   reconcileDraft,
   visibleDraft,
-} from "./_quantity.util";
+} from "./typed-quantity.util";
 
 test("readTypedQuantity keeps typed text and commits each whole number", () => {
   assert.deepEqual(readTypedQuantity("۱", 1, 20), { commit: 1, draft: "۱" });

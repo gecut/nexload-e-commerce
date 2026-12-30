@@ -63,7 +63,8 @@ test("a cancelled order closes the question at once and is read again", async ()
     ["POST", "/orders/7/cancel", { reason: "پشیمان شدم" }],
     ["GET", "/orders/7", ""],
   ]);
-  assert.deepEqual(page.now.can, { cancel: false, pay: false, submitRefundDestination: false });
+  assert.deepEqual(page.now.can, { cancel: false, openReceipt: false, pay: false, submitRefundDestination: false });
+  assert.deepEqual(page.now.pay.note, { paid: false, text: "این سفارش لغو شده است." });
   assert.equal(page.now.notice?.tone, "success");
   assert.equal(page.now.cancel.reason, "");
   assert.equal(page.now.isPending, false);
@@ -83,5 +84,68 @@ test("a refused cancellation keeps the reason and the order", async () => {
   assert.deepEqual(page.now.notice, { text: "سفارش ارسال شده است.", tone: "danger" });
   assert.equal(page.now.cancel.reason, "پشیمان شدم");
   assert.equal(page.now.order, order);
+  await page.close();
+});
+
+test("a reason that is too short or too long is named and nothing is sent, until the customer writes another one", async () => {
+  const page = await run({});
+  let isDone: boolean | undefined;
+
+  await page.act(async ({ cancel }) => {
+    isDone = await cancel.run();
+  });
+  assert.equal(isDone, false);
+  assert.equal(page.now.cancel.error, "دلیل لغو را بنویسید (حداقل ۳ نویسه).");
+  await page.act(({ cancel }) => cancel.setReason("a".repeat(501)));
+  assert.equal(page.now.cancel.error, null);
+  assert.equal(page.now.cancel.canRun, false);
+  await page.act(({ cancel }) => cancel.run());
+
+  assert.equal(page.now.cancel.error, "دلیل لغو حداکثر ۵۰۰ نویسه است.");
+  assert.deepEqual(page.calls, []);
+  await page.close();
+});
+
+test("a second press while a cancellation or a payment is on its way sends nothing", async () => {
+  const page = await run({ "POST /orders/7/cancel": () => new Promise(() => {}) });
+
+  await page.act(({ cancel }) => cancel.setReason("پشیمان شدم"));
+  await page.act(({ cancel }) => cancel.run());
+  await page.act(({ cancel }) => cancel.run());
+  await page.act(({ pay }) => pay.run());
+
+  assert.deepEqual(page.calls.map(({ path }) => path), ["/orders/7/cancel"]);
+  await page.close();
+});
+
+test("the customer can read what a cancellation does; an order that waits for its payment has no receipt and no note", async () => {
+  const page = await run({});
+
+  assert.equal(page.now.cancel.explanation, "با تأیید شما، سفارش لغو و موجودی اقلام بازگردانده می‌شود.");
+  assert.equal(page.now.can.openReceipt, false);
+  assert.equal(page.now.pay.note, null);
+  await page.close();
+});
+
+test("a paid order has a receipt and says that nothing is left to pay", async () => {
+  const paid = { ...order, availableActions: [], paidAt: "2026-12-02T08:00:00.000Z", status: "paid" } as unknown as OrderDetail;
+  const page = await runFeature(() => useOrderDetail(paid));
+
+  assert.equal(page.now.can.openReceipt, true);
+  assert.deepEqual(page.now.pay.note, { paid: true, text: "این سفارش نیاز به پرداخت ندارد." });
+  await page.close();
+});
+
+test("a sent account for a refund is confirmed, and the order is read again", async () => {
+  const page = await run({ "GET /orders/7": { ...order, availableActions: [] } });
+
+  assert.equal(page.now.refundDestination.confirmation, null);
+  await page.act(({ refundDestination }) => refundDestination.saved());
+
+  assert.deepEqual(page.now.refundDestination.confirmation, {
+    text: "بازگشت وجه پس از بررسی واحد مالی به همین حساب واریز می‌شود.",
+    title: "اطلاعات حساب ثبت شد",
+  });
+  assert.deepEqual(page.calls.map(({ method, path }) => [method, path]), [["GET", "/orders/7"]]);
   await page.close();
 });

@@ -4,6 +4,7 @@ export {
   buildPlaceholderParams,
   buildPlaceholderSlugPageParams,
 } from "./build-placeholder.constants";
+export { cardDiscount, cardPrice } from "./card-price.util";
 export { catalogResultsHref, catalogResultsPath } from "./catalog-results.util";
 export { type CategoryBranch, categoryTree } from "./category-tree.util";
 export { clampQuantity } from "./clamp-quantity.util";
@@ -40,3 +41,4 @@ export {
   storeTitle,
 } from "./site.constants";
 export { assetUrl, assetVariants } from "./static-assets.util";
+export { draftForTyped, type QuantityField, readTypedQuantity, reconcileDraft, visibleDraft } from "./typed-quantity.util";

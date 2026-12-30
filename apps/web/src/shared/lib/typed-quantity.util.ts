@@ -1,4 +1,5 @@
-import { clampQuantity, parseQuantityInput } from "@/shared/lib";
+import { clampQuantity } from "./clamp-quantity.util";
+import { parseQuantityInput } from "./parse-quantity-input.util";
 
 /** What typing `text` into the stepper field does: the text to keep showing and the value to commit. */
 export type TypedQuantity = {

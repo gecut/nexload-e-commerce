@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { PriceRange } from "./_price.util";
 import type { CatalogFilterValues } from "./_state.util";
 
-import { activeFilters } from "./_filter-labels.util";
+import { activeFilters, offersSaleFilter } from "./_filter-labels.util";
 import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./listing.feature.client";
 
 /** The filters beside the results: every choice is applied at once, and a price when the visitor stops moving it. */
@@ -55,6 +55,8 @@ export function useCatalogFilters() {
     facets,
     filters,
     hasActiveFilters: activeFilters(filters, facets).length > 0,
+    /** Whether the visitor may choose to see only products on sale. */
+    offersSale: offersSaleFilter(filters, facets),
     /** What the price controls show: already the range that is not applied yet. */
     price,
     reset,

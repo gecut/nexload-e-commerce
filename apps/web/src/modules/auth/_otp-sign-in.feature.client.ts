@@ -14,7 +14,9 @@ import type { SignInCompletion } from "./_sign-in-completion.feature.client";
 
 import { authDestination } from "./_destination.util";
 import { signInRefusal } from "./_sign-in-refusal.util";
+import { sanitizeOtpCode } from "./otp-code.util";
 import { OTP_LENGTH } from "./otp-length.constants";
+import { sanitizePhoneNumber } from "./phone-number.util";
 
 const OTP_COUNTDOWN_SECONDS = 120;
 
@@ -52,6 +54,8 @@ export function useOtpSignIn({
   }, [step, secondsLeft]);
 
   async function requestCode() {
+    if (isPending) return;
+
     // The SDK's own rule and message: it also accepts 9xxxxxxxxx and +98.
     const mobile = validateIranMobile(phone);
 
@@ -112,8 +116,10 @@ export function useOtpSignIn({
     [challengeToken, phone, isPending, completeSignIn, returnUrl],
   );
 
-  /** The last digit sends the code by itself. */
-  function changeCode(newCode: string) {
+  /** Reads the digits of any keyboard. The last one sends the code by itself. */
+  function changeCode(typed: string) {
+    const newCode = sanitizeOtpCode(typed);
+
     setCode(newCode);
     if (newCode.length === OTP_LENGTH && !isPending) {
       void verifyCode(newCode);
@@ -137,6 +143,8 @@ export function useOtpSignIn({
     code,
     /** Back to the phone number, which stays as it was typed. */
     editPhone,
+    /** What the code is for, to read before the first press: the same number also makes an account. */
+    explanation: "کد تأیید به این شماره پیامک می‌شود. اگر حساب نداشته باشید، با همین شماره ساخته می‌شود.",
     isPending,
     notice,
     phone,
@@ -144,7 +152,8 @@ export function useOtpSignIn({
     resendCode,
     /** Seconds until another code may be asked for. */
     secondsLeft,
-    setPhone,
+    /** Reads the digits of any keyboard. */
+    setPhone: (typed: string) => setPhone(sanitizePhoneNumber(typed)),
     step,
     /** Sends the code that stands in the field. */
     verify: () => verifyCode(code),

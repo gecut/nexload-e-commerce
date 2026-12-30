@@ -14,7 +14,7 @@ import { useAccountAddresses } from "./addresses.feature.client";
 import { ConfirmActionDialog } from "./confirm-action-dialog.comp.client";
 
 export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
-  const { addresses, clearNotice, isSaving, notice, pendingAddressId, remove, save, setDefault } = useAccountAddresses(initial);
+  const { addresses, clearNotice, explanation, isSaving, notice, pendingAddressId, remove, save, setDefault } = useAccountAddresses(initial);
   const [editingAddress, setEditingAddress] = useState<AccountAddress | null>(
     null,
   );
@@ -48,7 +48,7 @@ export function AddressesPage({ initial }: { initial: AccountAddress[] }) {
             افزودن نشانی
           </Button>
         }
-        description="نشانی پیش‌فرض در شروع تسویه حساب انتخاب می‌شود."
+        description={explanation}
         title="نشانی‌های من"
       />
 

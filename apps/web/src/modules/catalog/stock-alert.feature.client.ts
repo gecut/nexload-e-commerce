@@ -13,7 +13,7 @@ import type { StockAlertResult } from "./_stock-alert-store.service";
 import type { StockAlerts } from "./_stock-alert.util";
 
 import { createStockAlertStore } from "./_stock-alert-store.service";
-import { stockAlertRefusalText, stockAlertView } from "./_stock-alert.util";
+import { stockAlertExplanation, stockAlertRefusalText, stockAlertView } from "./_stock-alert.util";
 
 const store = createStockAlertStore({
   create: (input) => browserApi.stockAlerts.create(input),
@@ -30,15 +30,22 @@ if (typeof window !== "undefined") {
 }
 
 export type StockAlertAnswers = {
-  /** The page is older than the stock: the variant can be bought now. */
+  /**
+   * The page is older than the stock: the variant can be bought now. Once the page shows that, the pressed button goes
+   * away, so the look first moves the focus to something that stays, then calls `readStock` of `useProductPurchase`.
+   */
   onInStock: () => void;
-  /** The shop does not offer the request any more, so `press` has nothing to do from now on. */
+  /**
+   * The shop does not offer the request any more, so `press` has nothing to do from now on. The pressed button goes away
+   * with the offer, so the look first moves the focus to something that stays, such as the box with `explanation`.
+   */
   onOfferGone: () => void;
 };
 
 /**
  * The back-in-stock request of one variant, shared by the page: one press asks for it, the next one cancels it. A guest
- * signs in first. Asking twice is safe: the shop keeps one request.
+ * signs in first. Asking twice is safe: the shop keeps one request. Give the part that uses it the variant as its key, so a
+ * message about one variant never stays under another.
  */
 export function useStockAlert(variantId: PurchaseVariant["id"], { onInStock, onOfferGone }: StockAlertAnswers) {
   const alerts = useSyncExternalStore(store.subscribe, store.snapshot, () => serverSnapshot);
@@ -82,5 +89,12 @@ export function useStockAlert(variantId: PurchaseVariant["id"], { onInStock, onO
       .exhaustive();
   }
 
-  return { isPending: isChanging || view === "checking", notice, press, view };
+  return {
+    /** What this state promises, and that the request reserves nothing. Show it in every state. */
+    explanation: stockAlertExplanation(view),
+    isPending: isChanging || view === "checking",
+    notice,
+    press,
+    view,
+  };
 }

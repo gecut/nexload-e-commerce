@@ -1,11 +1,14 @@
-import { toPersianDigits } from "@nexload-sdk/persian/digits";
+import { formatNumber } from "@/shared/lib";
 
-/** The shortest review body the form accepts, counted after trimming. */
-const MIN_BODY_LENGTH = 3;
+import { reviewBounds } from "./_bounds.constants";
 
-/** The body field's error, or `undefined` when the body is long enough to submit. */
+/** The body field's error, or `undefined` when the length of the body, counted after trimming, can be submitted. */
 export function reviewBodyError(body: string): string | undefined {
-  return body.trim().length < MIN_BODY_LENGTH
-    ? `لطفاً تجربه خرید خود را کامل‌تر بنویسید (حداقل ${toPersianDigits(MIN_BODY_LENGTH)} نویسه).`
-    : undefined;
+  const { maxLength, minLength } = reviewBounds.body;
+  const { length } = body.trim();
+
+  if (length < minLength) return `لطفاً تجربه خرید خود را کامل‌تر بنویسید (حداقل ${formatNumber(minLength)} نویسه).`;
+  if (length > maxLength) return `متن دیدگاه حداکثر ${formatNumber(maxLength)} نویسه است.`;
+
+  return undefined;
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { cardDiscount, cardPrice } from "./_card-price.util";
+import { cardDiscount, cardPrice } from "./card-price.util";
 
 const prices = {
   basePrice: null,

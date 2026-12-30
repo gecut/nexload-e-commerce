@@ -5,20 +5,17 @@ import { Label, ListBox, RadioGroup, Select } from "@heroui/react";
 import { formatNumber } from "@/shared/lib";
 import { RadioTile, TomanIcon } from "@/shared/ui";
 
-import type { PurchaseVariant } from "./_purchase-state.util";
-
-import { isSoldOut, variantQuote } from "./_purchase-state.util";
+import type { OfferedVariant } from "./_purchase-state.util";
 
 /** At most this many variants render as tiles; more use a select. */
 const maxTileVariants = 6;
 
 export type VariantSelectorProps = {
-  cartQuantities: ReadonlyMap<PurchaseVariant["id"], number>;
+  /** A price beside each name would say nothing. */
+  haveOnePrice: boolean;
   onSelect: (variantId: string) => void;
-  /** The moment the prices are for (`usePricingTime`). */
-  now: Date;
-  selected: PurchaseVariant;
-  variants: readonly PurchaseVariant[];
+  selected: Pick<OfferedVariant, "id" | "title">;
+  variants: ReadonlyArray<Pick<OfferedVariant, "id" | "inCartQuantity" | "isSoldOut" | "title" | "unitPrice">>;
 };
 
 function SoldOutMark() {
@@ -27,15 +24,12 @@ function SoldOutMark() {
 
 /** The models of the product. A sold-out one can be chosen too: its price and its back-in-stock request show below. */
 export function VariantSelector({
-  cartQuantities,
-  now,
+  haveOnePrice,
   onSelect,
   selected,
   variants,
 }: VariantSelectorProps) {
   const selectedId = String(selected.id);
-  const priceOf = (variant: PurchaseVariant) =>
-    variantQuote(variant, 1, now).effectiveUnitPrice;
 
   if (variants.length > maxTileVariants) {
     return (
@@ -56,23 +50,23 @@ export function VariantSelector({
         <Select.Popover dir="rtl">
           <ListBox>
             {variants.map((variant) => {
-              const inCart = cartQuantities.get(variant.id) ?? 0;
+              const inCart = variant.inCartQuantity;
 
               return (
                 <ListBox.Item
                   key={String(variant.id)}
                   id={String(variant.id)}
-                  textValue={`${variant.title} - ${formatNumber(priceOf(variant))} تومان${
-                    isSoldOut(variant) ? " (ناموجود)" : ""
+                  textValue={`${variant.title} - ${formatNumber(variant.unitPrice)} تومان${
+                    variant.isSoldOut ? " (ناموجود)" : ""
                   }${inCart > 0 ? ` (در سبد: ${formatNumber(inCart)})` : ""}`}
                 >
                   <Label className="flex min-w-0 items-center justify-between gap-2 font-semibold wrap-anywhere">
                     <span
-                      className={isSoldOut(variant) ? "text-muted" : undefined}
+                      className={variant.isSoldOut ? "text-muted" : undefined}
                     >
                       {variant.title}
                     </span>
-                    {isSoldOut(variant) ? <SoldOutMark /> : null}
+                    {variant.isSoldOut ? <SoldOutMark /> : null}
                     {inCart > 0 ? (
                       <span className="text-accent type-label">
                         ({formatNumber(inCart)} در سبد)
@@ -80,7 +74,7 @@ export function VariantSelector({
                     ) : null}
                   </Label>
                   <span className="text-muted type-caption inline-flex items-center gap-1">
-                    {formatNumber(priceOf(variant))}
+                    {formatNumber(variant.unitPrice)}
                     <TomanIcon className="size-3" />
                   </span>
                   <ListBox.ItemIndicator />
@@ -92,9 +86,6 @@ export function VariantSelector({
       </Select>
     );
   }
-
-  // A variant's price shows on its chip only when the variants are not all one price.
-  const hasPriceSpread = new Set(variants.map(priceOf)).size > 1;
 
   return (
     <div className="grid gap-2.5">
@@ -111,7 +102,7 @@ export function VariantSelector({
         value={selectedId}
       >
         {variants.map((variant) => {
-          const inCart = cartQuantities.get(variant.id) ?? 0;
+          const inCart = variant.inCartQuantity;
 
           return (
             <RadioTile
@@ -121,17 +112,17 @@ export function VariantSelector({
               value={String(variant.id)}
             >
               <span
-                className={`max-w-48 truncate ${isSoldOut(variant) ? "text-muted" : ""}`}
+                className={`max-w-48 truncate ${variant.isSoldOut ? "text-muted" : ""}`}
               >
                 {variant.title}
               </span>
-              {isSoldOut(variant) ? <SoldOutMark /> : null}
-              {hasPriceSpread ? (
+              {variant.isSoldOut ? <SoldOutMark /> : null}
+              {haveOnePrice ? null : (
                 <span className="text-muted inline-flex items-center gap-0.5 tabular-nums">
-                  {formatNumber(priceOf(variant))}
+                  {formatNumber(variant.unitPrice)}
                   <TomanIcon className="size-3" />
                 </span>
-              ) : null}
+              )}
               {inCart > 0 ? (
                 <span
                   aria-label={`${formatNumber(inCart)} عدد در سبد`}

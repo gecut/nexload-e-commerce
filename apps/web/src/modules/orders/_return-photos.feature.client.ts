@@ -1,5 +1,6 @@
 "use client";
 
+import { orderReturnBounds } from "@repo/contracts/return-labels";
 import { useEffect, useRef, useState } from "react";
 
 import type { ReturnPhoto, ReturnPhotos } from "./_return.types";
@@ -75,5 +76,11 @@ export function useReturnPhotos(): ReturnPhotos {
     setPhotos((current) => current.filter((photo) => photo.id !== id));
   }
 
-  return { add, notice: error ? { text: error, tone: "danger" } : null, photos, remove };
+  return {
+    add,
+    canAdd: photos.length < orderReturnBounds.photos,
+    notice: error ? { text: error, tone: "danger" } : null,
+    photos,
+    remove,
+  };
 }

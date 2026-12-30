@@ -10,7 +10,8 @@ Execution contract for AI agents working under `apps/web`.
   [STOREFRONT-PERFORMANCE.md](../../docs/architecture/STOREFRONT-PERFORMANCE.md). Read it before you touch a route, a read of the CMS,
   a link or the layout.
 - What belongs to the look and what to the functionality: [STOREFRONT-FEATURES.md](../../docs/architecture/STOREFRONT-FEATURES.md).
-  Read it before any change. A new look edits only `.page`, `.layout`, `.skeleton`, `.comp`, `.hook`, `shared/ui` and CSS.
+  Read it before any change. A new look edits only `.page`, `.layout`, `.skeleton`, `.comp`, `.hook`,
+  `shared/ui`, CSS, and the markup in a `*.page.server` or `*.layout.server`; the reads there stay.
 
 ## Skills
 
@@ -105,6 +106,7 @@ Keep routes thin:
 ### Modules
 
 - Public UI API: `src/modules/<feature>/index.ts`
+- Functionality for other modules: `src/modules/<feature>/features.ts`
 - Server API: `src/modules/<feature>/server.ts`
 - Never import another module's internals.
 - `_`-prefixed files are private to their owning module.
@@ -137,7 +139,8 @@ modules/A → modules/B (public entry point only)
 | -------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
 | Local (same directory)     | Relative                                                            | `import { CardPrice } from "./card-price.comp.client"`   |
 | Within same module         | Relative                                                            | `import { listTags } from "./_list-cache.util"` |
-| Another module             | `@/modules/<name>`                                                  | `import { useCart } from "@/modules/carts"`                 |
+| Another module (look)      | `@/modules/<name>`                                                  | `import { ProductReviews } from "@/modules/reviews"`        |
+| Another module (features)  | `@/modules/<name>/features`                                         | `import { useCart } from "@/modules/carts/features"`        |
 | Another module (server)    | `@/modules/<name>/server`                                           | `import { getCatalog } from "@/modules/catalog/server"`     |
 | Shared primitives          | `@/shared/ui`, `@/shared/lib` (or their `/server`, `/client` doors) | `import { LinkButton } from "@/shared/ui"`                  |
 | Workspace package          | package name via `exports`                                          | `import { CACHE_TAGS } from "@repo/contracts/cache-tags"`   |
@@ -155,16 +158,17 @@ import { X } from "@/modules/auth/unified-auth-card.comp.client";
 import { OtpForm } from "@/modules/auth/_otp-form.comp.client";
 
 // ✅ correct — public entry point
-import { sanitizePhoneNumber } from "@/modules/auth";
+import { sanitizePhoneNumber } from "@/modules/auth/features";
 ```
 
 ### Module public entry points
 
-Each module exposes at most three public entry points:
+Each module exposes at most four public entry points:
 
 - `index.ts` — default export surface (RSC-safe or mixed)
 - `server.ts` — server-only exports (never import on the client)
 - `client.ts` — client-only exports (never import in RSC)
+- `features.ts` — hooks and rules for other modules, no component
 
 `_`-prefixed files are always private to their owning module.
 

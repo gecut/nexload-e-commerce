@@ -182,10 +182,135 @@ test("a sold-out model shows the price of one piece, also with the model in the 
   await page.close();
 });
 
+test("with the product in the cart a member goes on to the checkout", async () => {
+  const page = await run({ "GET /cart": cartWith(2) }, "nexload_sid_set=1");
+
+  assert.equal(page.now.checkout.href, "/checkout");
+  await page.act(({ checkout }) => checkout.run());
+
+  assert.deepEqual(page.router, ["push /checkout"]);
+  assert.deepEqual(page.gates, []);
+  await page.close();
+});
+
+test("a guest signs in first and then goes on to the checkout", async () => {
+  const page = await run({ "GET /cart": cartWith(2) }, guestWithCart);
+
+  await page.act(({ checkout }) => checkout.run());
+  assert.deepEqual(page.gates.map(({ reason }) => reason), ["checkout"]);
+  assert.deepEqual(page.router, []);
+  await page.act(() => page.gates[0]?.onSignedIn());
+
+  assert.deepEqual(page.router, ["push /checkout"]);
+  await page.close();
+});
+
+// It runs by the clock of the browser, so it ends long after this test is of use.
+const sale = { endsAt: "2099-12-29T14:30:00.000Z", price: 80_000, startsAt: "2026-12-20T08:30:00.000Z" };
+
+test("each offered model tells its price for one piece, whether it is sold out, and its count in the cart", async () => {
+  const offered = productWith([variant, { ...other, sale }, { ...variant, id: 23, stockQuantity: 0 }, { ...variant, active: false, id: 24 }]);
+  const page = await run({ "GET /cart": cartWith(6) }, guestWithCart, offered);
+
+  assert.deepEqual(page.now.variants.offered.map(({ id, inCartQuantity, isSoldOut, unitPrice }) => ({ id, inCartQuantity, isSoldOut, unitPrice })), [
+    { id: 21, inCartQuantity: 6, isSoldOut: false, unitPrice: 100_000 },
+    { id: 22, inCartQuantity: 0, isSoldOut: false, unitPrice: 80_000 },
+    { id: 23, inCartQuantity: 0, isSoldOut: true, unitPrice: 100_000 },
+  ]);
+  assert.equal(page.now.variants.haveOnePrice, false);
+  await page.close();
+});
+
+test("models of one price say so", async () => {
+  const page = await run({});
+
+  assert.equal(page.now.variants.haveOnePrice, true);
+  await page.close();
+});
+
+test("a running sale tells the normal price, the percent it takes off and its end in words", async () => {
+  const page = await run({}, "", productWith([{ ...variant, sale }]));
+
+  assert.deepEqual(page.now.prices.unit, { discountPercent: 20, normalUnitPrice: 100_000, pricingSource: "sale", unitPrice: 80_000 });
+  assert.deepEqual(page.now.prices.saleEnd, { at: "2099-12-29T14:30:00.000Z", text: "تا سه‌شنبه ۹ دی، ساعت ۱۸" });
+  await page.close();
+});
+
+test("a model at its normal price has no price to strike through", async () => {
+  const page = await run({});
+
+  assert.deepEqual(page.now.prices.unit, { discountPercent: null, normalUnitPrice: null, pricingSource: "base", unitPrice: 100_000 });
+  assert.equal(page.now.prices.saleEnd, null);
+  await page.close();
+});
+
+test("the price of the chosen count is the current stop, and a stop above the stock is out of reach", async () => {
+  const tiers = [...variant.pricingTiers, { discountBasisPoints: 2000, minimumQuantity: 20, unitPrice: 80_000 }];
+  const page = await run({}, "", productWith([{ ...variant, pricingTiers: tiers }]));
+
+  await page.act(({ quantity }) => quantity.change(7));
+
+  assert.deepEqual(page.now.prices.stops, [
+    { isCurrent: false, isReachable: true, minimumQuantity: 1, unitPrice: 100_000 },
+    { isCurrent: true, isReachable: true, minimumQuantity: 5, unitPrice: 90_000 },
+    { isCurrent: false, isReachable: false, minimumQuantity: 20, unitPrice: 80_000 },
+  ]);
+  await page.close();
+});
+
+test("the last pieces are told, and nothing left is sold out, not little", async () => {
+  const stocks = productWith([5, 6, 0].map((stockQuantity) => ({ ...variant, id: 30 + stockQuantity, stockQuantity })));
+  const page = await run({}, "", stocks);
+  const told: unknown[] = [];
+
+  for (const id of ["35", "36", "30"]) {
+    await page.act(({ variants }) => variants.select(id));
+    told.push([page.now.isLowStock, page.now.isSoldOut]);
+  }
+
+  assert.deepEqual(told, [[true, false], [false, false], [false, true]]);
+  await page.close();
+});
+
+test("a sold-out model can be asked for only when the shop sends messages", async () => {
+  const soldOut = [{ ...variant, stockQuantity: 0 }];
+
+  for (const [of, offered] of [
+    [productWith(soldOut), true],
+    [{ ...productWith(soldOut), stockAlertsOffered: false }, false],
+    [product, false],
+  ] as const) {
+    const page = await run({}, "", of);
+
+    assert.equal(page.now.offersStockAlert, offered);
+    await page.close();
+  }
+});
+
 test("a product without a model on sale has nothing to buy", async () => {
   const nothing = productWith([{ ...variant, active: false }]);
   const page = await runFeature(() => useProductPurchase(nothing), { within: Within });
 
   assert.equal(page.now, null);
+  await page.close();
+});
+
+test("a sale that ended while the page was open is gone from every price", async () => {
+  // The page was made on 20 December 2026; the clock of the visitor is past the end of the sale.
+  const ended = { endsAt: "2026-12-21T08:30:00.000Z", price: 80_000, startsAt: "2026-12-19T08:30:00.000Z" };
+  const page = await run({}, "", productWith([{ ...variant, sale: ended }, other]));
+
+  assert.deepEqual(page.now.variants.offered.map(({ unitPrice }) => unitPrice), [100_000, 100_000]);
+  assert.equal(page.now.variants.haveOnePrice, true);
+  assert.equal(page.now.prices.saleEnd, null);
+  assert.equal(page.now.prices.unit.unitPrice, 100_000);
+  assert.deepEqual(page.now.prices.stops.map(({ unitPrice }) => unitPrice), [100_000, 90_000]);
+  await page.close();
+});
+
+test("a sold-out model has no price stop that can be reached", async () => {
+  const page = await run({}, "", productWith([{ ...variant, stockQuantity: 0 }]));
+
+  assert.deepEqual(page.now.prices.stops.map(({ isReachable }) => isReachable), [false, false]);
   await page.close();
 });

@@ -6,6 +6,8 @@ import type { Notice } from "@/shared/lib";
 
 import { browserApi, readableApiError } from "@/shared/lib/client";
 
+import { customerNameError } from "./customer-name.util";
+
 /** The name of a new customer: its two fields, their check and saving it. `onSaved` runs once the name is saved. */
 export function useNewCustomerName({ onSaved }: { onSaved: () => void }) {
   const [firstName, setFirstName] = useState("");
@@ -15,8 +17,11 @@ export function useNewCustomerName({ onSaved }: { onSaved: () => void }) {
 
   /** Stays pending after it worked: the page or the caller goes on. */
   async function save() {
-    if (firstName.trim().length === 0 || lastName.trim().length === 0) {
-      setNotice({ text: "نام و نام خانوادگی را وارد کنید.", tone: "danger" });
+    if (isPending) return;
+    const wrongName = customerNameError(firstName, lastName);
+
+    if (wrongName) {
+      setNotice({ text: wrongName, tone: "danger" });
 
       return;
     }

@@ -20,7 +20,7 @@ export type ReturnPhotoPickerProps = {
 /** Up to three photos with their previews. The three places keep their size, so nothing moves while a photo is prepared. */
 export function ReturnPhotoPicker({
   isDisabled,
-  photos: { add, notice, photos, remove },
+  photos: { add, canAdd, notice, photos, remove },
 }: ReturnPhotoPickerProps) {
   const labelId = useId();
 
@@ -63,7 +63,7 @@ export function ReturnPhotoPicker({
             </Button>
           </li>
         ))}
-        {photos.length < orderReturnBounds.photos ? (
+        {canAdd ? (
           <li className="aspect-square">
             <FileTrigger
               acceptedFileTypes={["image/*"]}

@@ -9,9 +9,13 @@ import { browserApi, useAddressParam } from "@/shared/lib/client";
 import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 
 import { authDestination, signInHref } from "./_destination.util";
+import { passwordError, passwordRule } from "./_password-error.util";
 import { useSignInCompletion } from "./_sign-in-completion.feature.client";
 import { signInRefusal } from "./_sign-in-refusal.util";
+import { sanitizeOtpCode } from "./otp-code.util";
 import { OTP_LENGTH } from "./otp-length.constants";
+import { passwordLength } from "./password-length.constants";
+import { sanitizePhoneNumber } from "./phone-number.util";
 
 /**
  * A new password for a phone number: `submit` first sends a code to the number, then saves the password with the code,
@@ -29,6 +33,7 @@ export function usePasswordResetForm() {
   const { completeSignIn, skippedCart } = useSignInCompletion();
 
   async function submit() {
+    if (isPending) return;
     setNotice(null);
     setPending(true);
 
@@ -55,11 +60,20 @@ export function usePasswordResetForm() {
         return;
       }
 
-      if (code.length !== OTP_LENGTH || password.length < 8) {
+      if (code.length !== OTP_LENGTH || password.length < passwordLength.min) {
         setNotice({
           text: "کد پیامک‌شده و رمز جدید (دست‌کم ۸ کاراکتر) را وارد کنید.",
           tone: "danger",
         });
+        setPending(false);
+
+        return;
+      }
+
+      const wrongPassword = passwordError(password);
+
+      if (wrongPassword) {
+        setNotice({ text: wrongPassword, tone: "danger" });
         setPending(false);
 
         return;
@@ -89,10 +103,16 @@ export function usePasswordResetForm() {
     isPending,
     notice,
     password,
+    /** What the new password must be. */
+    passwordRule,
     phone,
-    setCode,
+    /** Reads the digits of any keyboard. */
+    setCode: (typed: string) => setCode(sanitizeOtpCode(typed)),
     setPassword,
-    setPhone,
+    /** Reads the digits of any keyboard. A number whose code was sent stays, because the code belongs to it. */
+    setPhone: (typed: string) => {
+      if (!challengeToken) setPhone(sanitizePhoneNumber(typed));
+    },
     /** Back to the sign-in page, with the return address. */
     signInHref: signInHref(returnUrl),
     skippedCart,

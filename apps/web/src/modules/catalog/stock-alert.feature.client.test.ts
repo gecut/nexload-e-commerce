@@ -51,6 +51,7 @@ test("a member asks for the message and takes the request back with the same but
   assert.equal(page.now.view, "idle");
   await page.act(({ press }) => press());
   assert.equal(page.now.view, "waiting");
+  assert.equal(page.now.explanation, "درخواست شما ثبت است؛ با موجود شدن، پیامک می‌فرستیم. این درخواست، کالا را برای شما رزرو نمی‌کند.");
   // The line under the button tells that the request is there, so no message repeats it.
   assert.equal(page.now.notice, null);
   await page.act(({ press }) => press());
@@ -108,6 +109,7 @@ test("when the shop stopped sending messages the offer goes away for good", asyn
 
   await page.act(({ press }) => press());
   assert.equal(page.now.view, "not-offered");
+  assert.equal(page.now.explanation, "فعلاً نمی‌توانیم با پیامک خبر بدهیم، پس درخواستی ثبت نشد.");
   assert.deepEqual(told, ["offer-gone"]);
   assert.equal(page.now.notice, null);
   await page.act(({ press }) => press());

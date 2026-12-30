@@ -10,7 +10,9 @@ import { browserApi, fetchCurrentUser, readableApiError, useAccountGate } from "
 import type { ReviewItem, ReviewPage } from "./_api.types";
 
 import { reviewBodyError } from "./_body-error.util";
+import { type GivenRating } from "./_bounds.constants";
 import { reviewSubmitMessage } from "./_submit-message.util";
+import { reviewTitleError } from "./_title-error.util";
 
 export type ProductReviewsOptions = {
   /** The first page, loaded on the server; `null` when the CMS could not answer. */
@@ -30,7 +32,8 @@ export function useProductReviews({ initial, productId }: ProductReviewsOptions)
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [bodyError, setBodyError] = useState<string>();
-  const [rating, setRating] = useState(5);
+  const [titleError, setTitleError] = useState<string>();
+  const [rating, setRating] = useState<GivenRating>(5);
   const [formNotice, setFormNotice] = useState<Notice | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [isPending, setPending] = useState(false);
@@ -83,13 +86,13 @@ export function useProductReviews({ initial, productId }: ProductReviewsOptions)
   }
 
   async function submit() {
-    const error = reviewBodyError(body);
+    if (isPending) return;
+    const wrongBody = reviewBodyError(body);
+    const wrongTitle = reviewTitleError(title);
 
-    if (error) {
-      setBodyError(error);
-
-      return;
-    }
+    setBodyError(wrongBody);
+    setTitleError(wrongTitle);
+    if (wrongBody || wrongTitle) return;
     setPending(true);
     setFormNotice(null);
     setNotice(null);
@@ -135,11 +138,16 @@ export function useProductReviews({ initial, productId }: ProductReviewsOptions)
     form: {
       body,
       bodyError,
-      /** Keeps what was written. The error belongs to one attempt, so a reopened form does not show a stale one. */
+      /** Keeps what was written. An error belongs to one attempt, so a reopened form does not show a stale one. */
       close: () => {
         setBodyError(undefined);
+        setTitleError(undefined);
         setFormOpen(false);
       },
+      /** Who may write a review. */
+      condition: "تنها خریداران کالا مجاز به ثبت نظر معتبر هستند.",
+      /** What becomes of a review, to read before it is sent. */
+      explanation: "نظر و امتیاز شما پس از بررسی، برای راهنمایی سایر خریداران منتشر خواهد شد.",
       /** Here and not in the look, because a sign-in opens the form and a sent review closes it. */
       isOpen: isFormOpen,
       isPending,
@@ -152,9 +160,13 @@ export function useProductReviews({ initial, productId }: ProductReviewsOptions)
         setBody(next);
       },
       setRating,
-      setTitle,
+      setTitle: (next: string) => {
+        setTitleError(undefined);
+        setTitle(next);
+      },
       submit,
       title,
+      titleError,
     },
     hasMore,
     /** The server could not read the reviews. */

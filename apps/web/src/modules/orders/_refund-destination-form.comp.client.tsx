@@ -15,7 +15,7 @@ import { type RefundDestinationOptions, useOrderRefundDestination } from "./refu
 
 /** Asks the customer where the first pending refund without a destination should be paid. */
 export function RefundDestinationForm(options: RefundDestinationOptions) {
-  const { errors, isNeeded, isPending, notice, setHolderName, setKind, setValue, submit, values } = useOrderRefundDestination(options);
+  const { errors, explanation, isNeeded, isPending, notice, setHolderName, setKind, setValue, submit, values } = useOrderRefundDestination(options);
   const formRef = useRef<HTMLFormElement>(null);
 
   if (!isNeeded) return null;
@@ -37,11 +37,7 @@ export function RefundDestinationForm(options: RefundDestinationOptions) {
         validationBehavior="aria"
       >
         <Card.Content className="grid gap-4">
-          <p className="type-body text-muted">
-            برای بازگشت وجه، شماره شبا یا شماره کارت حساب خود را وارد کنید.
-            بازگشت وجه به‌صورت دستی و توسط واحد مالی انجام می‌شود. شماره شبا
-            ترجیح داده می‌شود.
-          </p>
+          <p className="type-body text-muted">{explanation}</p>
           <RadioGroup
             name="refund-destination-kind"
             onChange={setKind}

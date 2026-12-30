@@ -1,14 +1,9 @@
-import type { ProductPricingLineQuote } from "@repo/contracts/product-pricing";
-
-import { saleDiscountPercent } from "@repo/contracts/product-pricing";
 import { match } from "ts-pattern";
 
 import { formatNumber } from "@/shared/lib";
 import { TomanIcon } from "@/shared/ui";
 
-export type UnitPriceProps = Pick<ProductPricingLineQuote, "baseUnitPrice" | "pricingSource"> & {
-  unitPrice: number;
-};
+import type { UnitPrice as UnitPriceProps } from "./_purchase-state.util";
 
 type SavingProps = { percent: number; pricingSource: UnitPriceProps["pricingSource"] };
 
@@ -37,9 +32,7 @@ function Saving({ percent, pricingSource }: SavingProps) {
  * What one unit costs, as one term of a `dl`: the price, and the normal price struck through beside the saving. The
  * number is keyed by its value, so a new price fades in instead of snapping (`.price-swap` in globals.css).
  */
-export function UnitPrice({ baseUnitPrice, pricingSource, unitPrice }: UnitPriceProps) {
-  const percent = saleDiscountPercent(baseUnitPrice, unitPrice);
-
+export function UnitPrice({ discountPercent, normalUnitPrice, pricingSource, unitPrice }: UnitPriceProps) {
   return (
     <div className="grid content-start gap-1">
       <dt className="text-muted type-caption">قیمت هر عدد</dt>
@@ -49,15 +42,15 @@ export function UnitPrice({ baseUnitPrice, pricingSource, unitPrice }: UnitPrice
         </span>
         <TomanIcon aria-label="تومان" className="text-muted size-4 self-center" />
       </dd>
-      {unitPrice < baseUnitPrice ? (
+      {normalUnitPrice === null ? null : (
         <dd className="type-caption flex flex-wrap items-center gap-x-2 gap-y-1">
           <del className="text-muted tabular-nums">
             <span className="sr-only">قیمت پیش از تخفیف </span>
-            {formatNumber(baseUnitPrice)}
+            {formatNumber(normalUnitPrice)}
           </del>
-          {percent === null ? null : <Saving percent={percent} pricingSource={pricingSource} />}
+          {discountPercent === null ? null : <Saving percent={discountPercent} pricingSource={pricingSource} />}
         </dd>
-      ) : null}
+      )}
     </div>
   );
 }

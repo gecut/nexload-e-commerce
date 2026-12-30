@@ -26,10 +26,7 @@ export function InlineSignIn({ onSignedIn }: InlineSignInProps) {
     .with({ kind: "otp" }, () => (
       <div className="grid gap-5">
         {otp.step === "phone" ? (
-          <p className="type-body text-muted">
-            کد تأیید به این شماره پیامک می‌شود. اگر حساب نداشته باشید، با همین
-            شماره ساخته می‌شود.
-          </p>
+          <p className="type-body text-muted">{otp.explanation}</p>
         ) : (
           <p className="type-body text-muted">
             کد به{" "}

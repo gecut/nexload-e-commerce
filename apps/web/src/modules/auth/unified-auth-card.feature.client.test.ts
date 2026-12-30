@@ -294,3 +294,72 @@ test("products that could not join the cart are shown first, and the visitor goe
   assert.deepEqual(page.router, ["signed in", "refresh", "push /cart"]);
   await page.close();
 });
+
+test("a phone number and a code from a Persian keyboard are read as Latin digits, and the code still sends itself", async () => {
+  const page = await run({ "POST /auth/otp/request": challenge, "POST /auth/otp/verify": member });
+
+  await askForCode(page, "۰۹۱۲ ۱۲۳ ۴۵۶۷");
+  assert.equal(page.now.otp.phone, "09121234567");
+  await page.act(({ otp }) => otp.changeCode("۱۲۳"));
+  assert.equal(page.now.otp.code, "123");
+  await page.act(({ otp }) => otp.changeCode("۱۲۳۴۵۶"));
+
+  assert.deepEqual(page.calls.map(({ body }) => body), [
+    { phone: "09121234567" },
+    { challengeToken: "token-1", code: "123456", phone: "09121234567" },
+  ]);
+  await page.close();
+});
+
+test("the phone number of the password form is read as Latin digits too", async () => {
+  const page = await run({ "POST /auth/password/login": member });
+
+  await page.act(({ passwordSignIn }) => {
+    passwordSignIn.setPhone("+۹۸۹۱۲۱۲۳۴۵۶۷");
+    passwordSignIn.setPassword("secret-word");
+  });
+  assert.equal(page.now.passwordSignIn.phone, "09121234567");
+  await page.act(({ passwordSignIn }) => passwordSignIn.signIn());
+
+  assert.deepEqual(page.calls[0]?.body, { password: "secret-word", phone: "09121234567" });
+  await page.close();
+});
+
+test("a password that is longer than any password of the shop is not sent", async () => {
+  const page = await run();
+
+  await page.act(({ passwordSignIn }) => {
+    passwordSignIn.setPhone("09121234567");
+    passwordSignIn.setPassword("a".repeat(129));
+  });
+  await page.act(({ passwordSignIn }) => passwordSignIn.signIn());
+
+  assert.deepEqual(page.now.passwordSignIn.notice, { text: "رمز عبور حداکثر ۱۲۸ کاراکتر است.", tone: "danger" });
+  assert.deepEqual(page.calls, []);
+  await page.close();
+});
+
+test("a second press while a code or a sign-in is on its way sends nothing", async () => {
+  const waiting = () => new Promise(() => {});
+  const page = await run({ "POST /auth/otp/request": waiting, "POST /auth/password/login": waiting });
+
+  await askForCode(page);
+  await page.act(({ otp }) => otp.requestCode());
+  assert.equal(page.calls.length, 1);
+  await page.act(({ passwordSignIn }) => {
+    passwordSignIn.setPhone("09121234567");
+    passwordSignIn.setPassword("secret-word");
+  });
+  await page.act(({ passwordSignIn }) => passwordSignIn.signIn());
+  await page.act(({ passwordSignIn }) => passwordSignIn.signIn());
+
+  assert.equal(page.calls.length, 2);
+  await page.close();
+});
+
+test("the visitor can read before the first press that a code comes and that an account is made", async () => {
+  const page = await run();
+
+  assert.equal(page.now.otp.explanation, "کد تأیید به این شماره پیامک می‌شود. اگر حساب نداشته باشید، با همین شماره ساخته می‌شود.");
+  await page.close();
+});

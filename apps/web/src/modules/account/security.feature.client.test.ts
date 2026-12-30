@@ -56,3 +56,13 @@ test("a code to the old number proves nothing for the new one, so the next chang
   assert.equal(page.calls.length, 2);
   await page.close();
 });
+
+test("the member can read before a change what it does to the other devices", async () => {
+  const { page } = await run();
+
+  assert.equal(
+    page.now.explanation,
+    "با هر تغییر، از دستگاه‌های دیگر خارج می‌شوید و در همین دستگاه می‌مانید. خبر تغییر را هم پیامک می‌کنیم؛ برای تغییر شماره، به شماره قبلی.",
+  );
+  await page.close();
+});

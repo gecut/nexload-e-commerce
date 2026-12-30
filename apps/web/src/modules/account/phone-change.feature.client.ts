@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { match } from "ts-pattern";
 
-import { OTP_LENGTH, useResendTimer } from "@/modules/auth/features";
+import { OTP_LENGTH, sanitizeOtpCode, sanitizePhoneNumber, useResendTimer } from "@/modules/auth/features";
 import { browserApi } from "@/shared/lib/client";
 
 import type { IdentityCode } from "./_identity-code.feature.client";
 
 import {
   type ChangeErrors,
+  currentPasswordError,
   identityCodeError,
   newPhoneError,
   type ProofKind,
@@ -94,9 +95,7 @@ export function useAccountPhoneChange({
   async function submitDetails() {
     const phoneError = newPhoneError(phone, currentPhone);
     const proofError =
-      proofKind === "password" && password === ""
-        ? "رمز فعلی را وارد کنید."
-        : null;
+      proofKind === "password" ? currentPasswordError(password) : null;
 
     if (phoneError || proofError) {
       setErrors({
@@ -152,7 +151,8 @@ export function useAccountPhoneChange({
       proofKind === "password" ? requestChange("") : sendIdentityCode(),
     resendIdentityCode: sendIdentityCode,
     setPassword,
-    setPhone,
+    /** Reads the digits of any keyboard. */
+    setPhone: (typed: string) => setPhone(sanitizePhoneNumber(typed)),
     step,
     submit: () =>
       match(step)
@@ -160,12 +160,17 @@ export function useAccountPhoneChange({
         .with("identity", () => submitIdentityCode(identityCode))
         .with("confirm", () => submitConfirmCode(confirmCode))
         .exhaustive(),
-    /** A complete code sends itself. */
-    typeConfirmCode(code: string) {
+    /** Reads the digits of any keyboard. A complete code sends itself. */
+    typeConfirmCode(typed: string) {
+      const code = sanitizeOtpCode(typed);
+
       setConfirmCode(code);
       if (code.length === OTP_LENGTH) void submitConfirmCode(code);
     },
-    typeIdentityCode(code: string) {
+    /** The same for the code to the current number. */
+    typeIdentityCode(typed: string) {
+      const code = sanitizeOtpCode(typed);
+
       setIdentityCode(code);
       if (code.length === OTP_LENGTH) void submitIdentityCode(code);
     },

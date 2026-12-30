@@ -13,3 +13,8 @@ test("a body shorter than three characters after trimming has an error", () => {
 test("a body of three characters has no error", () => {
   assert.equal(reviewBodyError("خوب"), undefined);
 });
+
+test("a body over 4000 characters has an error; the spaces around it do not count", () => {
+  assert.equal(reviewBodyError("a".repeat(4001)), "متن دیدگاه حداکثر ۴٬۰۰۰ نویسه است.");
+  assert.equal(reviewBodyError(` ${"a".repeat(4000)} `), undefined);
+});

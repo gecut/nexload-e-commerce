@@ -15,7 +15,6 @@ import {
 
 import type { NotificationsResult } from "./profile.types";
 
-import { notificationLink } from "./_notification-link.util";
 import { AccountAsyncState } from "./async-state.comp";
 import { useAccountNotifications } from "./notifications.feature.client";
 import { AccountSurface } from "./surface.comp";
@@ -38,7 +37,7 @@ export function NotificationsPage({
 }: {
   initial: NotificationsResult;
 }) {
-  const { can, focusRefFor, isPending, markAllRead, markRead, notice, page, result, showPage } = useAccountNotifications(initial);
+  const { can, focusRefFor, isPending, linkOf, markAllRead, markRead, notice, page, result, showPage } = useAccountNotifications(initial);
 
   if (!result) {
     return (
@@ -75,7 +74,7 @@ export function NotificationsPage({
           tabIndex={-1}
         >
           {result.items.map((item) => {
-            const link = notificationLink(item);
+            const link = linkOf(item);
 
             return (
               <li key={String(item.id)}>

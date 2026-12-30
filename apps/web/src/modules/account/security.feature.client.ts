@@ -29,6 +29,8 @@ export function useAccountSecurity({ onPasswordSet, onPhoneChanged }: AccountSec
   return {
     /** Call it when a change starts: the result of the last one is over. */
     clearResults: () => setResults(noResults),
+    /** What every change does, to read before it starts. */
+    explanation: "با هر تغییر، از دستگاه‌های دیگر خارج می‌شوید و در همین دستگاه می‌مانید. خبر تغییر را هم پیامک می‌کنیم؛ برای تغییر شماره، به شماره قبلی.",
     /** For `useAccountPhoneChange` and `useAccountPasswordChange`. */
     identity,
     passwordChanged() {

@@ -11,6 +11,8 @@ import {
 
 import type { NotificationsResult } from "./profile.types";
 
+import { notificationLink } from "./_notification-link.util";
+
 /** The notifications of the member, page by page, and marking them as read. */
 export function useAccountNotifications(initial: NotificationsResult) {
   // Page 1 comes from the server.
@@ -42,6 +44,8 @@ export function useAccountNotifications(initial: NotificationsResult) {
     focusRefFor,
     /** Something is being marked as read. */
     isPending,
+    /** Where a notification leads, with the words for the link; null when it leads nowhere. */
+    linkOf: notificationLink,
     markAllRead: () => mark(() => browserApi.notifications.markAllRead({})),
     markRead: (notificationId: NotificationsResult["items"][number]["id"]) =>
       mark(() => browserApi.notifications.markRead({ notificationId })),

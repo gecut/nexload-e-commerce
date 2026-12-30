@@ -13,10 +13,10 @@ import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from
 const facets: AwaitedCatalogFacets = { brands: [], categories: [], hasSale: false, priceRange: null, tags: [] };
 
 /** The panel beside a listing with these filters, and every change that it asks for. */
-async function run(applied: Partial<CatalogState> = {}) {
+async function run(applied: Partial<CatalogState> = {}, hasSale = false) {
   const asked: CatalogAction[] = [];
   const within = ({ children }: { children: ReactNode }) =>
-    createElement(CatalogDataContext, { value: { facets, quantityOptions: [], resultPage: 1, totalItems: 0, totalPages: 1 } },
+    createElement(CatalogDataContext, { value: { facets: { ...facets, hasSale }, quantityOptions: [], resultPage: 1, totalItems: 0, totalPages: 1 } },
       createElement(CatalogStatusContext, { value: { filters: { ...wholeShop(), ...applied }, identity: "/shop", pending: false } },
         createElement(CatalogCommandsContext, { value: { commit: (action) => void asked.push(action), href: () => "/shop" } }, children)));
 
@@ -61,4 +61,13 @@ test("a choice is applied at once and touches no other filter", async () => {
 
   assert.deepEqual(asked, [{ patch: { category: "bags" }, type: "filters" }]);
   await page.close();
+});
+
+test("the sale filter is offered during a sale, and stays while it is on, so it can be taken off", async () => {
+  for (const [onSale, hasSale, offered] of [[false, false, false], [false, true, true], [true, false, true]] as const) {
+    const { page } = await run({ onSale }, hasSale);
+
+    assert.equal(page.now.offersSale, offered);
+    await page.close();
+  }
 });

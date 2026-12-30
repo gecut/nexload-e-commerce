@@ -39,15 +39,15 @@ const sent: OrderReturn = {
 const lost = () => refusal(503, "SERVICE_UNAVAILABLE", "خطا");
 
 /** The form as the page of an order opens it: over what the order gives it. */
-async function run(answers: Record<string, unknown>) {
+async function run(answers: Record<string, unknown>, initialOptions = options) {
   const refreshed: string[] = [];
   const page = await runFeature(() => {
     const returns = useOrderReturns({
-      initialOptions: options,
+      initialOptions,
       order: { availableActions: ["request-return"], id: 7, returns: [] },
       refreshOrder: async () => void refreshed.push("refreshed"),
     });
-    const form = useOrderReturnForm({ ...returns.formContext, options: returns.options ?? options });
+    const form = useOrderReturnForm({ ...returns.formContext, options: returns.options ?? initialOptions });
 
     return { form, returns };
   }, { answers });
@@ -133,9 +133,35 @@ test("a quantity never goes over what can go back, and starts again with another
   assert.equal(page.now.form.values.quantity, 3);
   await page.act(({ form }) => form.setQuantity(8));
   assert.equal(page.now.form.values.quantity, 3);
+  await page.act(({ form }) => form.setQuantity(0));
+  assert.equal(page.now.form.values.quantity, 1);
   await page.act(({ form }) => form.setItem("5"));
   assert.equal(page.now.form.item?.id, 5);
   assert.equal(page.now.form.values.quantity, 1);
+  await page.close();
+});
+
+test("the form tells what can go back, why the rest cannot, and which reasons and conditions the shop has", async () => {
+  const { page } = await run({}, {
+    ...options,
+    conditionText: "کالا باید استفاده‌نشده باشد.",
+    items: [item(4, 3), { ...item(5, 0), refusal: "already-requested" }, { ...item(6, 0), refusal: "excluded-category" }],
+  });
+
+  assert.deepEqual(page.now.form.items.map(({ id }) => id), [4]);
+  assert.deepEqual(page.now.form.refusedItems.map(({ item: { id }, text }) => [id, text]), [
+    [5, "برای همه تعداد آن درخواست داده‌اید."],
+    [6, "طبق شرایط فروشگاه بازگردانده نمی‌شود."],
+  ]);
+  assert.deepEqual(page.now.form.reasons, [{ id: "defect", label: "عیب کالا" }, { id: "size", label: "نامناسب بودن اندازه" }]);
+  assert.deepEqual(page.now.form.conditions, { deadline: "تا پایان ۱۲ دی ۱۴۰۵ می‌توانید درخواست بدهید.", text: "کالا باید استفاده‌نشده باشد." });
+  await page.close();
+});
+
+test("without a deadline and without conditions the form promises none", async () => {
+  const { page } = await run({}, { ...options, deadline: null });
+
+  assert.deepEqual(page.now.form.conditions, { deadline: null, text: null });
   await page.close();
 });
 
@@ -309,8 +335,10 @@ test("a file that is no photo is left out with its reason, and a removed photo i
 
   const closePhotos = letPhotosOpen();
 
+  assert.equal(page.now.form.photos.canAdd, true);
   await page.act(({ form }) => form.photos.add([1, 2, 3, 4].map((number) => picture(`${number}.png`))));
   assert.equal(page.now.form.photos.photos.length, 3);
+  assert.equal(page.now.form.photos.canAdd, false);
   assert.deepEqual(page.now.form.photos.notice, { text: "حداکثر ۳ عکس می‌توانید بفرستید. بقیه اضافه نشدند.", tone: "danger" });
   for (let left = 3; left > 0; left -= 1) await page.act(({ form }) => form.photos.remove(form.photos.photos[0]?.id ?? 0));
   assert.deepEqual(page.now.form.photos, { ...page.now.form.photos, notice: null, photos: [] });

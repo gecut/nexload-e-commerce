@@ -29,7 +29,7 @@ export function UnifiedAuthCard() {
       otp.step === "phone" ? (
         <>
           <AuthHeading
-            description="کد تأیید به این شماره پیامک می‌شود. اگر حساب نداشته باشید، با همین شماره ساخته می‌شود."
+            description={otp.explanation}
             title="ورود یا ثبت‌نام"
           />
           <div className="grid gap-6">

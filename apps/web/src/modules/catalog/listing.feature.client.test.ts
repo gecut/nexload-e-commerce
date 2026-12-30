@@ -10,12 +10,12 @@ import type { AwaitedCatalogFacets } from "./awaited.types";
 import { CatalogProvider } from "./_listing.provider.client";
 import { ListingNavigationProvider } from "./_navigation.provider.client";
 import { type CatalogState, wholeShop } from "./_state.util";
-import { useCatalogCommands, useCatalogData, useCatalogStatus } from "./listing.feature.client";
+import { type CatalogData, useCatalogCommands, useCatalogData, useCatalogQuantity, useCatalogStatus } from "./listing.feature.client";
 
 const facets: AwaitedCatalogFacets = { brands: [], categories: [], hasSale: false, priceRange: null, tags: [] };
 
-function listing(applied: CatalogState, children: ReactNode) {
-  const props = { applied, facets, quantityOptions: [], resultPage: 3, totalItems: 90, totalPages: 4 };
+function listing(applied: CatalogState, children: ReactNode, quantityOptions: CatalogData["quantityOptions"] = []) {
+  const props = { applied, facets, quantityOptions, resultPage: 3, totalItems: 90, totalPages: 4 };
 
   return createElement(ListingNavigationProvider, null, createElement(CatalogProvider, props as unknown as ComponentProps<typeof CatalogProvider>, children));
 }
@@ -41,6 +41,31 @@ test("a link of the listing has the address that its press leads to", async () =
   await page.act(({ commit }) => commit({ page: 2, type: "page" }));
 
   assert.deepEqual(page.router, ["push /shop/c/bags/page/2"]);
+  await page.close();
+});
+
+const options = [{ quantity: 6, savingPercent: 10 }, { quantity: 24, savingPercent: 30 }];
+
+test("a count between two thresholds has the price of the lower one, and choosing one keeps the page", async () => {
+  const page = await runFeature(useCatalogQuantity, {
+    within: ({ children }) => listing({ ...wholeShop(), page: 2, qty: 12 }, children, options),
+  });
+
+  assert.deepEqual(page.now.stops, [
+    { isCurrent: false, quantity: 1, savingPercent: 0 },
+    { isCurrent: true, quantity: 6, savingPercent: 10 },
+    { isCurrent: false, quantity: 24, savingPercent: 30 },
+  ]);
+  await page.act(({ choose }) => choose(24));
+
+  assert.deepEqual(page.router, ["push /shop/results?page=2&qty=24"]);
+  await page.close();
+});
+
+test("products without quantity prices give no count to choose", async () => {
+  const page = await runFeature(useCatalogQuantity, { within: ({ children }) => listing(wholeShop(), children) });
+
+  assert.deepEqual(page.now.stops, []);
   await page.close();
 });
 

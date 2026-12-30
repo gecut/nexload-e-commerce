@@ -15,16 +15,11 @@ import {
   TomanIcon,
 } from "@/shared/ui";
 
-import type { CartItemData } from "./_state.types";
+import type { CartLine } from "./_lines.feature.client";
 
-import { lineDiscountText } from "./_line-discount.util";
-import { nextTierHint } from "./_next-tier.util";
-
-export type CartItemRowProps = {
+export type CartItemRowProps = Pick<CartLine, "discountText" | "isPending" | "item" | "nextTier" | "normalUnitPrice"> & {
   /** The last failed change of this line, shown under it. */
   error?: string | null;
-  isPending: boolean;
-  item: CartItemData;
   onQuantityChange: (next: number) => void;
   onRemove: () => void;
 };
@@ -35,15 +30,15 @@ export type CartItemRowProps = {
  * offers to reach it in one press: on this store the next tier is the cart's strongest lever.
  */
 export function CartItemRow({
+  discountText,
   error = null,
   isPending,
   item,
+  nextTier,
+  normalUnitPrice,
   onQuantityChange,
   onRemove,
 }: CartItemRowProps) {
-  const hint = nextTierHint(item);
-  const discountText = lineDiscountText(item);
-  const isDiscounted = item.baseUnitPrice > item.unitPrice;
   const productHref = `/shop/${item.product.slug}`;
 
   return (
@@ -106,11 +101,11 @@ export function CartItemRow({
             {formatNumber(item.unitPrice)}{" "}
             <span className="text-muted">هر عدد</span>
           </span>
-          {isDiscounted ? (
+          {normalUnitPrice === null ? null : (
             <>
               <del className="text-muted tabular-nums">
                 <span className="sr-only">قیمت پیش از تخفیف </span>
-                {formatNumber(item.baseUnitPrice)}
+                {formatNumber(normalUnitPrice)}
               </del>
               {discountText ? (
                 // A sale is a moment and takes the event colour; a quantity price stays in the brand colour, as on the product page.
@@ -124,7 +119,7 @@ export function CartItemRow({
                 </span>
               ) : null}
             </>
-          ) : null}
+          )}
         </p>
       </div>
 
@@ -149,22 +144,22 @@ export function CartItemRow({
         />
       </div>
 
-      {hint ? (
+      {nextTier ? (
         <div className="bg-accent/10 type-caption rounded-soft col-span-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-1.5 sm:col-span-1 sm:col-start-2">
           <p className="text-foreground">
-            {formatNumber(hint.missingQuantity)} عدد دیگر تا{" "}
+            {formatNumber(nextTier.missingQuantity)} عدد دیگر تا{" "}
             <span className="text-accent font-semibold">
-              تخفیف {formatNumber(hint.discountPercent)}٪
-              {hint.isFromNormalPrice ? " از قیمت اصلی" : ""}
+              تخفیف {formatNumber(nextTier.discountPercent)}٪
+              {nextTier.isFromNormalPrice ? " از قیمت اصلی" : ""}
             </span>
           </p>
           <TextButton
             className="text-accent min-h-control-sm inline-flex shrink-0 cursor-pointer items-center gap-1 font-semibold"
             isDisabled={isPending}
-            onPress={() => onQuantityChange(hint.targetQuantity)}
+            onPress={() => onQuantityChange(nextTier.targetQuantity)}
             type="button"
           >
-            رساندن به {formatNumber(hint.targetQuantity)} عدد
+            رساندن به {formatNumber(nextTier.targetQuantity)} عدد
             <ArrowLeft aria-hidden="true" className="size-4" />
           </TextButton>
         </div>

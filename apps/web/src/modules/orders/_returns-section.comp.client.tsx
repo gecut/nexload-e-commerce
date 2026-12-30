@@ -6,7 +6,6 @@ import { match } from "ts-pattern";
 
 import { SectionHeader, StatusMessage, StatusRegion } from "@/shared/ui";
 
-import { returnDeadlineText } from "./_return-draft.util";
 import { ReturnForm } from "./_return-form.comp.client";
 import { ReturnRequest } from "./_return-request.comp";
 import { type OrderReturnsOptions, useOrderReturns } from "./returns.feature.client";
@@ -17,7 +16,7 @@ type Stage = "closed" | "form" | "sent";
 /** The return requests of an order, and the form for the next one. An order without either renders nothing. */
 export function OrderReturnsSection(props: OrderReturnsOptions) {
   const { order } = props;
-  const { can, deadline, formContext, isOpening, notice, open, options, photoUrl, refusal } = useOrderReturns(props);
+  const { can, confirmation: sentRequest, explanation, formContext, isOpening, notice, open, options, photoUrl, refusal } = useOrderReturns(props);
   const [stage, setStage] = useState<Stage>("closed");
   const titleId = useId();
   const section = useRef<HTMLElement>(null);
@@ -62,7 +61,7 @@ export function OrderReturnsSection(props: OrderReturnsOptions) {
         <>
           {stage === "sent" ? (
             <div
-              aria-label="درخواست شما ثبت شد"
+              aria-label={sentRequest.title}
               // The focus indicator follows the corners of the message inside.
               className="rounded-soft-lg"
               ref={confirmation}
@@ -71,19 +70,17 @@ export function OrderReturnsSection(props: OrderReturnsOptions) {
             >
               <StatusMessage
                 isLiveRegion={false}
-                title="درخواست شما ثبت شد"
+                title={sentRequest.title}
                 tone="success"
               >
-                پاسخ فروشگاه را همین‌جا و در اعلان‌ها می‌بینید.
+                {sentRequest.text}
               </StatusMessage>
             </div>
           ) : null}
           {can.request ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="type-body text-muted min-w-0 flex-1 basis-60">
-                {deadline
-                  ? returnDeadlineText(deadline)
-                  : "برای هر کالا یک درخواست جدا بفرستید."}
+                {explanation}
               </p>
               <Button
                 isDisabled={isOpening}

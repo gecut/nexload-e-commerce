@@ -41,3 +41,11 @@ export function activeFilters(filters: CatalogState, facets: NamedFacets): Activ
     )),
   ];
 }
+
+/**
+ * Without a sale the choice would only lead to an empty list. While it is on it stays after the last sale ended, so it can
+ * be taken off.
+ */
+export function offersSaleFilter({ onSale }: Pick<CatalogFilterValues, "onSale">, { hasSale }: Pick<AwaitedCatalogFacets, "hasSale">): boolean {
+  return hasSale || onSale;
+}

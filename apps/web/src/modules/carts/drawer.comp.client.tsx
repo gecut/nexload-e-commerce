@@ -113,11 +113,12 @@ export function CartDrawer({ closeCart, finalFocus, isOpen }: CartDrawerProps) {
           />
         ) : (
           <ul className="grid gap-1">
-            {lines.map(({ error, isPending, item, remove, setQuantity }) => (
+            {lines.map(({ error, isPending, item, nextTier, remove, setQuantity }) => (
               <CartDrawerLine
                 key={String(item.id)}
                 isPending={isPending}
                 item={item}
+                nextTier={nextTier}
                 onNavigate={() => closeCart({ isNavigating: true })}
                 onQuantityChange={setQuantity}
                 onRemove={remove}

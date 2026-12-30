@@ -41,7 +41,7 @@ test("the form opens at once when the page knows what can be asked for", async (
   const { page, press } = await run(open);
 
   assert.equal(page.now.can.request, true);
-  assert.equal(page.now.deadline, "2027-01-02T20:29:59.999Z");
+  assert.equal(page.now.explanation, "تا پایان ۱۲ دی ۱۴۰۵ می‌توانید درخواست بدهید.");
   assert.equal(await press(), "form");
   assert.equal(page.calls.length, 0);
   assert.equal(page.now.isOpening, false);
@@ -63,7 +63,8 @@ test("a time limit that ended while the page was open is told, and the order is 
   assert.equal(await press(), "refused");
   assert.deepEqual(page.now.notice, { text: endedText, tone: "danger" });
   assert.deepEqual(refreshed, ["refreshed"]);
-  assert.equal(page.now.deadline, null);
+  // Nobody promises a time any more.
+  assert.equal(page.now.explanation, "برای هر کالا یک درخواست جدا بفرستید.");
   assert.equal(page.now.isOpening, false);
   await page.close();
 });
@@ -96,5 +97,12 @@ test("a photo of a request is read from the shop", async () => {
   const { page } = await run(open);
 
   assert.match(page.now.photoUrl(31), /^https?:\/\/.+\/returns\/photos\/31$/);
+  await page.close();
+});
+
+test("the customer can read where the answer to a sent request comes", async () => {
+  const { page } = await run(open);
+
+  assert.deepEqual(page.now.confirmation, { text: "پاسخ فروشگاه را همین‌جا و در اعلان‌ها می‌بینید.", title: "درخواست شما ثبت شد" });
   await page.close();
 });

@@ -8,6 +8,7 @@ import { MobilePurchaseBar } from "./_mobile-purchase-bar.comp.client";
 test("the bar marks itself so the page reserves room for it after the footer", () => {
   const markup = renderToStaticMarkup(
     <MobilePurchaseBar
+      checkout={{ href: "/checkout", run: () => {} }}
       inCartQuantity={0}
       isItemPending={false}
       lineTotal={169000}

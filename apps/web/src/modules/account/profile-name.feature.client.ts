@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import type { Notice } from "@/shared/lib";
 
+import { customerNameError } from "@/modules/auth/features";
 import { browserApi, readableApiError } from "@/shared/lib/client";
 
 export type AccountProfileNameOptions = {
@@ -19,11 +20,12 @@ export function useAccountProfileName({ onUpdated }: AccountProfileNameOptions) 
   const [isPending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
-  const canSubmit = firstName.trim().length > 0 && lastName.trim().length > 0;
-
   async function submit() {
-    if (!canSubmit) {
-      setNotice({ text: "نام و نام خانوادگی را وارد کنید.", tone: "danger" });
+    if (isPending) return;
+    const wrongName = customerNameError(firstName, lastName);
+
+    if (wrongName) {
+      setNotice({ text: wrongName, tone: "danger" });
 
       return;
     }

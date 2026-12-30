@@ -94,3 +94,19 @@ test("a new customer whose cart lost products reads that first and gives the nam
   assert.deepEqual(told, []);
   await page.close();
 });
+
+test("a phone number and a code from a Persian keyboard sign in like Latin digits", async () => {
+  const page = await runFeature(() => useInlineSignIn({ onSignedIn: () => {} }), {
+    answers: { "POST /auth/otp/request": challenge, "POST /auth/otp/verify": member },
+  });
+
+  await page.act(({ otp }) => otp.setPhone("۰۹۱۲۱۲۳۴۵۶۷"));
+  await page.act(({ otp }) => otp.requestCode());
+  await page.act(({ otp }) => otp.changeCode("۱۲۳۴۵۶"));
+
+  assert.deepEqual(page.calls.map(({ body }) => body), [
+    { phone: "09121234567" },
+    { challengeToken: "token-2", code: "123456", phone: "09121234567" },
+  ]);
+  await page.close();
+});

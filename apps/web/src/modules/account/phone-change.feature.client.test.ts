@@ -202,3 +202,40 @@ test("another code to the new number needs a new proof, unless the password is s
   assert.deepEqual(codes.calls.map(({ path }) => path), ["/auth/identity/code", "/auth/phone/change/request", "/auth/identity/code"]);
   await codes.close();
 });
+
+test("a number and codes from a Persian keyboard are read as Latin digits, and a complete code still sends itself", async () => {
+  const { changed, page } = await run({
+    answers: { "POST /auth/identity/code": sent, "POST /auth/phone/change": { phone: "+989121111111" }, "POST /auth/phone/change/request": sent },
+    hasPassword: false,
+  });
+
+  await page.act(({ change }) => change.setPhone("۰۹۱۲۱۱۱۱۱۱۱"));
+  assert.equal(page.now.change.phone, "09121111111");
+  await page.act(({ change }) => change.submit());
+  await page.act(({ change }) => change.typeIdentityCode("۶۵۴۳۲۱"));
+  await page.act(({ change }) => change.typeConfirmCode("۱۲۳"));
+  assert.equal(page.now.change.confirmCode, "123");
+  await page.act(({ change }) => change.typeConfirmCode("۱۲۳۴۵۶"));
+
+  assert.deepEqual(requests(page.calls), [
+    ["/auth/identity/code", {}],
+    ["/auth/phone/change/request", { phone: "09121111111", proof: { code: "654321", kind: "code" } }],
+    ["/auth/phone/change", { code: "123456", phone: "09121111111" }],
+  ]);
+  assert.deepEqual(changed, ["+989121111111"]);
+  await page.close();
+});
+
+test("a password that no account can have is wrong without a request", async () => {
+  const { page } = await run({ hasPassword: true });
+
+  await page.act(({ change }) => {
+    change.setPhone("09121111111");
+    change.setPassword("1234567");
+  });
+  await page.act(({ change }) => change.submit());
+
+  assert.deepEqual(page.now.change.errors, { proof: "رمز فعلی درست نیست." });
+  assert.deepEqual(page.calls, []);
+  await page.close();
+});

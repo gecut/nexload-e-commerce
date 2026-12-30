@@ -12,7 +12,7 @@ type SearchFieldOptions = {
   /** The text of a field that was there before this one. */
   initialQuery?: string;
   /** How many products the look has room for. */
-  pageSize: 6 | 8;
+  pageSize: number;
 };
 
 /** A search field of the shop: its text, the products suggested for it, the searches of before and the way to all results. */

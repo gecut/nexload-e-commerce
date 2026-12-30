@@ -25,9 +25,9 @@ function render(offersAlert: boolean) {
         <SoldOutVariant
           offersAlert={offersAlert}
           onInStock={() => {}}
-          price={{ baseUnitPrice: 100_000, pricingSource: "sale", unitPrice: 80_000 }}
+          price={{ discountPercent: 20, normalUnitPrice: 100_000, pricingSource: "sale", unitPrice: 80_000 }}
           productId={7}
-          saleEndsAt="2026-12-29T14:30:00.000Z"
+          saleEnd={{ at: "2026-12-29T14:30:00.000Z", text: "تا سه‌شنبه ۸ دی، ساعت ۱۸" }}
           variantId={13}
         />
       </OverlayProvider>

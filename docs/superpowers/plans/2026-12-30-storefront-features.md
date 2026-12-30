@@ -41,18 +41,18 @@ The role in the file name says on which side a file stands:
 - `.hook` is behaviour of the look only: focus, a shortcut, an open panel.
 - `modules/<name>/features.ts` is the door of a module for the features of other modules.
 
-ESLint enforces it (`apps/web/eslint.config.js`), and `apps/web/src/features.test.ts` asks a test of every feature.
+ESLint enforces it (`apps/web/eslint.config.js`), and `apps/web/test/features.test.ts` asks a test of every feature.
 
 ## 3. Phases
 
 ### Phase 1: foundation
 
-- [ ] Role `feature` and door `features.ts` in `scripts/check-doctrine-names.mjs`.
-- [ ] The two import rules in `apps/web/eslint.config.js`.
-- [ ] `Notice` type in `shared/lib`; `submitWithFocus` in `shared/ui`.
-- [ ] `apps/web/test/run-feature.ts`: runs a hook with a fake API; `happy-dom` as a dev dependency (it was in the lockfile).
-- [ ] The example that the others follow: `modules/orders/detail.feature.client.ts`, its test and its page.
-- [ ] `docs/architecture/STOREFRONT-FEATURES.md`, the rule in `AGENTS.md`, a pointer in `NEW-SHOP.md`.
+- [x] Role `feature` and door `features.ts` in `scripts/check-doctrine-names.mjs`.
+- [x] The two import rules in `apps/web/eslint.config.js`.
+- [x] `Notice` type in `shared/lib`; `submitWithFocus` in `shared/ui`.
+- [x] `apps/web/test/run-feature.tsx`: runs a hook with a fake API; `happy-dom` as a dev dependency (it was in the lockfile).
+- [x] The example that the others follow: `modules/orders/detail.feature.client.ts`, its test and its page.
+- [x] `docs/architecture/STOREFRONT-FEATURES.md`, the rule in `AGENTS.md`, a pointer in `NEW-SHOP.md`.
 
 ### Phase 2: the modules
 
@@ -72,8 +72,8 @@ texts, classes and markup stay as they are.
 
 ### Phase 3: review and proof
 
-- [ ] Two independent reviews: did behaviour change; does the line hold for a shop with a new look.
-- [ ] A trial: a second look of one page, written with only the doc and the features, then thrown away.
+- [x] Two independent reviews: did behaviour change; does the line hold for a shop with a new look.
+- [x] A trial: a second look of one page, written with only the doc and the features, then thrown away.
 - [ ] All checks, `build:ci`, all browser tests, and the weight of the pages against the budgets.
 
 ## 4. Risks
@@ -87,4 +87,29 @@ texts, classes and markup stay as they are.
 
 ## 5. Result
 
-To be filled in at the end.
+| Measure (`apps/web/src`, without tests) | Before | After |
+| --- | --- | --- |
+| Files with JSX that call the API or catch its errors | 25 files, 3,482 lines | 0 of the look in the browser; two that connect stay: the server page of the cart and `overlay.provider` |
+| Files with JSX, classes and state or effects together | 46 files, 6,641 lines | 24 files, 2,976 lines: open panels, focus, scrolling, motion |
+| Tests that run a press, a failed call or a second try of a page | 0 | every public feature has a file of them |
+| Rule that keeps look and behaviour apart | none | ESLint, `features.test.ts`, `check-doctrine-names` |
+
+**Proof that nothing else changed.** The shop before and after the move was walked through in a real browser, as a guest and as a member, on a desktop and on a phone. In 191 states the HTML, the focus, the values of the fields, the calls and the picture were compared. No difference came from the move. Three independent reviews of behaviour found none either.
+
+**The trial.** An agent wrote a new cart page and a new buying part of the product page with only the document and the features. It changed no functionality, and the tests of the features stayed green. It lost what only the old look knew, and that now comes from the features:
+
+- the way from a product to the checkout, the money rows of the cart, the next quantity price, the price and stock of each model;
+- the explanations of the stock request and other promises of the shop;
+- the cleaning of codes and phone numbers from a Persian keyboard, and the checks of the contact, supplier, review and name forms.
+
+**What a visitor can notice.** The code of a password reset may be typed with a Persian keyboard; before, it was refused. The contact and supplier forms show an error at each wrong field and move the focus to the first one; before, some wrong fields ended in a message without a field. A password that no account can have is refused at its field without a call.
+
+**Found on the way and left as it was**, because a move should not change behaviour:
+
+- Checkout: the address and the way of sending can be changed while a payment is on its way, and a second order can then be asked for.
+- Password reset: no second code can be asked for, and the number cannot be corrected.
+- Sign-in: the wait before another code is 120 seconds in the page and 60 in the CMS. The way to sign in can be changed during a request.
+- Return of goods: after a conflict with one item left, the form can stop without a word.
+- Cart: a cleared discount field cannot take the code off; answers for two codes can arrive in the wrong order.
+- Purchase panel: the message of one model stays under the next one.
+- Header: a late answer can bring back the name of a visitor who signed out.

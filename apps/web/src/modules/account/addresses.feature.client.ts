@@ -43,6 +43,7 @@ export function useAccountAddresses(initial: AccountAddress[]) {
 
   /** Changes the address, or adds one for `null`. True as soon as the shop has it; the list is read again after that. */
   async function save(addressId: AddressId | null, payload: AddressPayload): Promise<boolean> {
+    if (isSaving) return false;
     setSaving(true);
     setNotice(null);
     try {
@@ -64,6 +65,7 @@ export function useAccountAddresses(initial: AccountAddress[]) {
 
   /** True as soon as the address is deleted; the list is read again after that. */
   async function remove(addressId: AddressId): Promise<boolean> {
+    if (pendingAddressId !== null) return false;
     setPendingAddressId(addressId);
     setNotice(null);
     try {
@@ -80,6 +82,7 @@ export function useAccountAddresses(initial: AccountAddress[]) {
   }
 
   async function setDefault(addressId: AddressId) {
+    if (pendingAddressId !== null) return;
     setPendingAddressId(addressId);
     setNotice(null);
     try {
@@ -96,10 +99,12 @@ export function useAccountAddresses(initial: AccountAddress[]) {
   return {
     addresses,
     clearNotice: () => setNotice(null),
+    /** What the default address is for. */
+    explanation: "نشانی پیش‌فرض در شروع تسویه حساب انتخاب می‌شود.",
     /** An address is being saved, or the list is being read after that. */
     isSaving,
     notice,
-    /** The address that is being deleted or made the default; any value means that another one has to wait. */
+    /** The address that is being deleted or made the default; until it is done, another one has to wait. */
     pendingAddressId,
     remove,
     save,

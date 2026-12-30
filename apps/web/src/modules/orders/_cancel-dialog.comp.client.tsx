@@ -4,8 +4,14 @@ import { AlertDialog, Button } from "@heroui/react";
 
 import { AlertDialogCloseTrigger, FormField, FormTextArea } from "@/shared/ui";
 
+import { cancelReasonBounds } from "./_cancel-reason.util";
+
 export type OrderCancelDialogProps = {
   canConfirm: boolean;
+  /** Why the reason was refused. */
+  error: null | string;
+  /** What a cancellation does. */
+  explanation: string;
   isOpen: boolean;
   isPending: boolean;
   onConfirm: () => Promise<void>;
@@ -16,6 +22,8 @@ export type OrderCancelDialogProps = {
 
 export function OrderCancelDialog({
   canConfirm,
+  error,
+  explanation,
   isOpen,
   isPending,
   onConfirm,
@@ -37,19 +45,18 @@ export function OrderCancelDialog({
           <AlertDialog.Heading>لغو این سفارش؟</AlertDialog.Heading>
         </AlertDialog.Header>
         <AlertDialog.Body>
-          <p className="type-body text-muted">
-            با تأیید شما، سفارش لغو و موجودی اقلام بازگردانده می‌شود.
-          </p>
+          <p className="type-body text-muted">{explanation}</p>
           <FormField
             className="mt-4"
+            error={error ?? undefined}
             isRequired
             label="دلیل لغو"
             name="reason"
           >
             <FormTextArea
               className="min-h-24"
-              maxLength={500}
-              minLength={3}
+              maxLength={cancelReasonBounds.maxLength}
+              minLength={cancelReasonBounds.minLength}
               onChange={(event) => onReasonChange(event.target.value)}
               value={reason}
             />

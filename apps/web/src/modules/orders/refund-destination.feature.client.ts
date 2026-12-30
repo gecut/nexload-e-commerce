@@ -35,7 +35,7 @@ export function useOrderRefundDestination({ onSubmitted, orderId, refunds }: Ref
   const refund = refunds.find((item) => item.status === "pending" && !item.hasDestination);
 
   async function submit() {
-    if (!refund) return;
+    if (!refund || isPending) return;
     const parsed = refundDestinationInputSchema.safeParse({ holderName, [kind]: value });
 
     if (!parsed.success) {
@@ -58,6 +58,8 @@ export function useOrderRefundDestination({ onSubmitted, orderId, refunds }: Ref
 
   return {
     errors,
+    /** How the refund is paid, to read before the form is filled in. */
+    explanation: "برای بازگشت وجه، شماره شبا یا شماره کارت حساب خود را وارد کنید. بازگشت وجه به‌صورت دستی و توسط واحد مالی انجام می‌شود. شماره شبا ترجیح داده می‌شود.",
     /** A refund waits for an account. */
     isNeeded: refund !== undefined,
     isPending,

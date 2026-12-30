@@ -6,10 +6,13 @@ import type { QuantityOption } from "./_quantity-options.util";
 import type { CatalogAction, CatalogState } from "./_state.util";
 import type { AwaitedCatalogFacets } from "./awaited.types";
 
+import { reachedQuantity } from "./_quantity-options.util";
+
 export type CatalogData = {
   facets: AwaitedCatalogFacets;
   /** The quantity thresholds of the listed products, ascending, without 1. */
   quantityOptions: QuantityOption[];
+  /** Of the whole listing. Above 0 without a product to show, the page number is past the end: lead to the first page. */
   totalItems: number;
   totalPages: number;
   resultPage: number;
@@ -51,4 +54,19 @@ export function useCatalogCommands() {
   if (!value) throw new Error("CatalogProvider is required");
 
   return value;
+}
+
+/** The count that the visitor plans to buy: every card then shows the price for it. No stops when no product has one. */
+export function useCatalogQuantity() {
+  const { quantityOptions } = useCatalogData();
+  const { filters } = useCatalogStatus();
+  const { commit } = useCatalogCommands();
+  const current = reachedQuantity(quantityOptions, filters.qty);
+  const stops = quantityOptions.length === 0 ? [] : [{ quantity: 1, savingPercent: 0 }, ...quantityOptions];
+
+  return {
+    choose: (quantity: number) => commit({ type: "quantity", quantity }),
+    /** One piece first, then every threshold with the largest saving that it gives. */
+    stops: stops.map((stop) => ({ ...stop, isCurrent: stop.quantity === current })),
+  };
 }

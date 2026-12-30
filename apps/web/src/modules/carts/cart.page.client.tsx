@@ -33,7 +33,7 @@ export type CartPageProps = {
  * beside a soft summary panel that sticks on large screens, and a sticky bar below them.
  */
 export function CartPage({ categories, initial, notes }: CartPageProps) {
-  const { cart, checkout, clear, discount, itemCount, lines, payable, reload, savings, view } = useCartPage(initial);
+  const { amounts, cart, checkout, clear, discount, itemCount, lines, reload, view } = useCartPage(initial);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
 
   async function handleClearCart() {
@@ -113,12 +113,15 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
           <div className="grid gap-6 lg:col-span-8">
             {/* Flat language: space separates the lines, not cards or hairlines. */}
             <ul aria-label="کالاهای سبد" className="grid gap-8">
-              {lines.map(({ error, isPending, item, remove, setQuantity }) => (
+              {lines.map(({ discountText, error, isPending, item, nextTier, normalUnitPrice, remove, setQuantity }) => (
                 <li key={String(item.id)}>
                   <CartItemRow
+                    discountText={discountText}
                     error={error}
                     isPending={isPending}
                     item={item}
+                    nextTier={nextTier}
+                    normalUnitPrice={normalUnitPrice}
                     onQuantityChange={setQuantity}
                     onRemove={remove}
                   />
@@ -138,18 +141,17 @@ export function CartPage({ categories, initial, notes }: CartPageProps) {
           {/* The column itself sticks: a sticky child of a column only as tall as the child never moves. */}
           <div className="lg:sticky lg:top-header-sticky lg:col-span-4">
             <CartOrderSummary
+              amounts={amounts}
               checkout={checkout}
               discount={discount}
               notes={notes}
-              savings={savings}
-              subtotal={cart.subtotal}
               totalQuantity={itemCount}
             />
           </div>
         </div>
       </div>
 
-      <CartCheckoutBar checkout={checkout} payable={payable} />
+      <CartCheckoutBar checkout={checkout} payable={amounts.payable} />
 
       {/* Confirmation Dialog for Safe Cart Clearing */}
       <LatePart isOpen={isClearDialogOpen} load={loadClearDialog} onUnavailable={() => setIsClearDialogOpen(false)}>

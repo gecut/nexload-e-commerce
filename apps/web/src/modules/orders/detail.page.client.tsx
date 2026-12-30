@@ -18,12 +18,12 @@ import {
 } from "@/shared/ui";
 
 import type { OrderDetail, ReturnOptions } from "./_api.types";
+import type { OrderPaymentNote } from "./_payment-note.util";
 
 import { OrderBreakdown } from "./_breakdown.comp";
 import { OrderCancelDialog } from "./_cancel-dialog.comp.client";
 import { OrderItems } from "./_items.comp";
 import { OrderPayAction } from "./_pay-action.comp";
-import { orderPaymentNote } from "./_payment-note.util";
 import { RefundDestinationForm } from "./_refund-destination-form.comp.client";
 import { RefundDestinationSaved } from "./_refund-destination-saved.comp.client";
 import { RefundList } from "./_refund-list.comp";
@@ -91,10 +91,9 @@ export function OrderDetailPage({
                   isPending={isPending}
                   onPay={() => void pay.run()}
                 />
-              ) : (
-                <OrderPaymentNoteLine status={order.status} />
-              )}
-              {order.paidAt === null ? null : (
+              ) : null}
+              {pay.note ? <OrderPaymentNoteLine note={pay.note} /> : null}
+              {can.openReceipt ? (
                 <LinkButton
                   className="w-full"
                   href={`/profile/orders/${order.id}/receipt`}
@@ -103,7 +102,7 @@ export function OrderDetailPage({
                   <Printer aria-hidden="true" className="size-5" />
                   چاپ فاکتور
                 </LinkButton>
-              )}
+              ) : null}
             </Card.Footer>
           </AccountSurface>
           <OrderShipment order={order} />
@@ -114,8 +113,8 @@ export function OrderDetailPage({
               orderId={order.id}
               refunds={order.refunds}
             />
-          ) : refundDestination.isSaved ? (
-            <RefundDestinationSaved />
+          ) : refundDestination.confirmation ? (
+            <RefundDestinationSaved {...refundDestination.confirmation} />
           ) : null}
           <AccountSurface>
             <Card.Header>
@@ -149,6 +148,8 @@ export function OrderDetailPage({
       ) : null}
       <OrderCancelDialog
         canConfirm={cancel.canRun}
+        error={cancel.error}
+        explanation={cancel.explanation}
         isOpen={cancelOpen}
         isPending={isPending}
         onConfirm={confirmCancel}
@@ -160,9 +161,7 @@ export function OrderDetailPage({
   );
 }
 
-function OrderPaymentNoteLine({ status }: { status: OrderDetail["status"] }) {
-  const note = orderPaymentNote(status);
-
+function OrderPaymentNoteLine({ note }: { note: OrderPaymentNote }) {
   return (
     <div className="type-caption text-muted flex items-center gap-2">
       {note.paid ? (

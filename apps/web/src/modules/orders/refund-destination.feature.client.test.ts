@@ -93,3 +93,28 @@ test("a refused account says why and keeps what was written", async () => {
   assert.equal(page.now.isPending, false);
   await page.close();
 });
+
+test("the customer can read how the refund is paid", async () => {
+  const { page } = await run({});
+
+  assert.equal(
+    page.now.explanation,
+    "برای بازگشت وجه، شماره شبا یا شماره کارت حساب خود را وارد کنید. بازگشت وجه به‌صورت دستی و توسط واحد مالی انجام می‌شود. شماره شبا ترجیح داده می‌شود.",
+  );
+  await page.close();
+});
+
+test("a second press while the account is on its way sends nothing", async () => {
+  const { page } = await run({ "POST /orders/7/refunds/31/destination": () => new Promise(() => {}) });
+
+  await page.act(({ setHolderName, setKind, setValue }) => {
+    setKind("cardNumber");
+    setValue("6037997500000006");
+    setHolderName("مریم رضایی");
+  });
+  await page.act(({ submit }) => submit());
+  await page.act(({ submit }) => submit());
+
+  assert.equal(page.calls.length, 1);
+  await page.close();
+});

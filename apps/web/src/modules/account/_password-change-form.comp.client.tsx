@@ -85,7 +85,7 @@ export function PasswordChangeForm({
                 </>
               )}
               <AuthField
-                description="دست‌کم ۸ نویسه."
+                description={change.newPasswordRule}
                 error={errors.newPassword}
                 inputProps={{
                   autoComplete: "new-password",

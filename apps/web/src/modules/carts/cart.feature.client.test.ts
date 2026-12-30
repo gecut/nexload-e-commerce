@@ -37,8 +37,7 @@ const paths = (calls: { method: string; path: string }[]) => calls.map(({ method
 test("a discount code lowers the amount to pay until the cart changes", async () => {
   const page = await run({ answers: { "POST /cart/quote": quoteOf(2, "applied", 1_800), "PUT /cart/items/7": cartOf(3) } });
 
-  assert.equal(page.now.payable, 2_000);
-  assert.deepEqual(page.now.savings, { sale: 400, tier: 0 });
+  assert.deepEqual(page.now.amounts, { code: 0, normal: 2_400, payable: 2_000, saved: 400, sale: 400, tier: 0 });
   assert.equal(page.now.discount.canApply, false);
   await page.act(({ discount }) => discount.setCode(" OFF10 "));
   assert.equal(page.now.discount.canApply, true);
@@ -48,11 +47,35 @@ test("a discount code lowers the amount to pay until the cart changes", async ()
   assert.deepEqual(page.now.discount.applied, { code: "OFF10", discountedSubtotal: 1_800 });
   assert.deepEqual(page.now.discount.feedback, { text: "کد تخفیف با موفقیت اعمال شد.", tone: "success" });
   assert.equal(page.now.discount.isPending, false);
-  assert.equal(page.now.payable, 1_800);
+  assert.deepEqual(page.now.amounts, { code: 200, normal: 2_400, payable: 1_800, saved: 600, sale: 400, tier: 0 });
   await page.act(({ lines }) => lines[0]?.setQuantity(3));
   assert.equal(page.now.discount.applied, null);
-  assert.equal(page.now.payable, 3_000);
+  assert.equal(page.now.amounts.payable, 3_000);
   assert.equal(page.now.discount.code, " OFF10 ");
+  await page.close();
+});
+
+test("a line tells its normal price, why it costs less, and how many pieces reach the next price", async () => {
+  const atNormalPrice = { ...line(1), baseUnitPrice: 1_000, id: 80, pricingSource: "base" as const, savingsAmount: 0, variant: { id: 8, sku: "KLT-2", title: "سفید" } };
+  const page = await run({
+    cart: { id: "c", items: [{ ...line(4), nextTier: { discountBasisPoints: 3_000, minimumQuantity: 6 } }, atNormalPrice], subtotal: 5_000 },
+  });
+
+  assert.deepEqual(page.now.lines.map(({ discountText, nextTier, normalUnitPrice }) => ({ discountText, nextTier, normalUnitPrice })), [
+    {
+      discountText: "۱۶٪ حراج",
+      nextTier: { discountPercent: 30, isFromNormalPrice: true, missingQuantity: 2, targetQuantity: 6 },
+      normalUnitPrice: 1_200,
+    },
+    { discountText: null, nextTier: null, normalUnitPrice: null },
+  ]);
+  await page.close();
+});
+
+test("the cart says where the cost of sending is counted, because it is not in the amount to pay", async () => {
+  const page = await run();
+
+  assert.equal(page.now.checkout.shippingNote, "هزینه ارسال در گام بعد، با انتخاب آدرس، حساب می‌شود.");
   await page.close();
 });
 
@@ -64,7 +87,7 @@ test("a refused discount code says so and leaves the amount alone", async () => 
 
   assert.deepEqual(page.now.discount.feedback, { text: "مورد درخواستی پیدا نشد.", tone: "danger" });
   assert.equal(page.now.discount.isPending, false);
-  assert.equal(page.now.payable, 2_000);
+  assert.equal(page.now.amounts.payable, 2_000);
   await page.close();
 });
 
@@ -87,7 +110,7 @@ test("a discount is asked for the quantity that the visitor chose last", async (
   await page.act(() => save());
 
   assert.deepEqual(paths(page.calls), ["PUT /cart/items/7", "POST /cart/quote"]);
-  assert.equal(page.now.payable, 3_600);
+  assert.equal(page.now.amounts.payable, 3_600);
   await page.close();
 });
 

@@ -167,3 +167,44 @@ test("a review that is too short is not sent, and its error goes with the next l
   assert.equal(page.now.form.body, "خ");
   await page.close();
 });
+
+test("a title that is too long is not sent, and its error goes with the next letter or with the form", async () => {
+  const page = await run(20, {});
+
+  await page.act(({ form }) => {
+    form.setBody("خیلی خوب بود");
+    form.setTitle("a".repeat(121));
+  });
+  await page.act(({ form }) => form.submit());
+  assert.equal(page.now.form.titleError, "عنوان دیدگاه حداکثر ۱۲۰ نویسه است.");
+  assert.equal(page.now.form.bodyError, undefined);
+  assert.equal(page.calls.length, 0);
+  await page.act(({ form }) => form.setTitle("عالی"));
+  assert.equal(page.now.form.titleError, undefined);
+
+  await page.act(({ form }) => form.setTitle("a".repeat(121)));
+  await page.act(({ form }) => form.submit());
+  assert.ok(page.now.form.titleError);
+  await page.act(({ form }) => form.close());
+  assert.equal(page.now.form.titleError, undefined);
+  await page.close();
+});
+
+test("a second press while a review is on its way sends nothing", async () => {
+  const page = await run(21, { "POST /products/21/reviews": () => new Promise(() => {}) });
+
+  await page.act(({ form }) => form.setBody("خیلی خوب بود"));
+  await page.act(({ form }) => form.submit());
+  await page.act(({ form }) => form.submit());
+
+  assert.equal(page.calls.length, 1);
+  await page.close();
+});
+
+test("the visitor can read who may write a review and when it is shown", async () => {
+  const page = await run(22, {});
+
+  assert.equal(page.now.form.condition, "تنها خریداران کالا مجاز به ثبت نظر معتبر هستند.");
+  assert.equal(page.now.form.explanation, "نظر و امتیاز شما پس از بررسی، برای راهنمایی سایر خریداران منتشر خواهد شد.");
+  await page.close();
+});

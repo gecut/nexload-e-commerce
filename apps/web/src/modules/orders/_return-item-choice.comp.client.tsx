@@ -7,17 +7,18 @@ import { RadioTile } from "@/shared/ui";
 
 import type { ReturnOptions } from "./_api.types";
 
-import { itemRefusalText, returnableItems } from "./_return-draft.util";
+type ReturnItem = ReturnOptions["items"][number];
 
 export type ReturnItemChoiceProps = {
   error: string | undefined;
   isDisabled: boolean;
+  items: ReturnItem[];
   onChange: (itemId: string) => void;
-  options: ReturnOptions;
+  refusedItems: Array<{ item: ReturnItem; text: string }>;
   value: string;
 };
 
-function ItemName({ item }: { item: ReturnOptions["items"][number] }) {
+function ItemName({ item }: { item: ReturnItem }) {
   return (
     <span className="grid min-w-0 gap-1">
       <span className="font-semibold break-words">{item.title}</span>
@@ -34,12 +35,11 @@ function ItemName({ item }: { item: ReturnOptions["items"][number] }) {
 export function ReturnItemChoice({
   error,
   isDisabled,
+  items,
   onChange,
-  options,
+  refusedItems,
   value,
 }: ReturnItemChoiceProps) {
-  const items = returnableItems(options);
-  const refused = options.items.filter((item) => item.refusal !== null);
   const [onlyItem] = items;
 
   return (
@@ -75,13 +75,12 @@ export function ReturnItemChoice({
           {error ? <FieldError>{error}</FieldError> : null}
         </RadioGroup>
       )}
-      {refused.length > 0 ? (
+      {refusedItems.length > 0 ? (
         <ul className="type-caption text-muted grid gap-1">
-          {refused.map((item) => (
+          {refusedItems.map(({ item, text }) => (
             <li className="break-words" key={String(item.id)}>
               {item.title}
-              {item.variantTitle ? `، ${item.variantTitle}` : ""}:{" "}
-              {item.refusal ? itemRefusalText(item.refusal) : ""}
+              {item.variantTitle ? `، ${item.variantTitle}` : ""}: {text}
             </li>
           ))}
         </ul>

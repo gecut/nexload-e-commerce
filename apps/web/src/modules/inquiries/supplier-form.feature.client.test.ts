@@ -43,25 +43,40 @@ test("an application reaches the shop with every field, and the form is empty af
   await page.close();
 });
 
-test("a wrong phone number is named and nothing is sent", async () => {
+test("every wrong field is named and nothing is sent", async () => {
   const page = await run({});
 
+  await page.act(({ set }) => set("website", "example.com"));
   await page.act(({ submit }) => submit());
-  assert.ok(page.now.phoneError);
-  assert.equal(page.calls.length, 0);
+
+  assert.deepEqual(page.now.errors, {
+    businessName: "نام مجموعه را وارد کنید.",
+    city: "نام شهر را وارد کنید.",
+    fullName: "نام و نام خانوادگی را وارد کنید.",
+    message: "متن را وارد کنید.",
+    phone: "شماره همراه را وارد کنید.",
+    productCategories: "گروه محصولات را وارد کنید.",
+    website: "نشانی وب‌سایت درست نیست. آن را کامل و با https:// بنویسید.",
+  });
+  assert.deepEqual(page.calls, []);
   await page.close();
 });
 
 test("a refused application says why and keeps what was written", async () => {
-  const page = await run({ "POST /inquiries/supplier": refusal(400, "BAD_REQUEST", "نشانی وب‌سایت درست نیست.") });
+  const page = await run({ "POST /inquiries/supplier": refusal(429, "TOO_MANY_REQUESTS", "کمی بعد دوباره تلاش کنید.") });
 
   await page.act(({ set }) => {
+    set("businessName", "کارگاه نمونه");
+    set("city", "تهران");
+    set("fullName", "مریم");
+    set("message", "سلام");
     set("phone", "09123456789");
-    set("website", "example");
+    set("productCategories", "کلاه");
+    set("website", "https://example.com");
   });
   await page.act(({ submit }) => submit());
 
-  assert.deepEqual(page.now.notice, { text: "نشانی وب‌سایت درست نیست.", tone: "danger" });
-  assert.equal(page.now.values.website, "example");
+  assert.deepEqual(page.now.notice, { text: "کمی بعد دوباره تلاش کنید.", tone: "danger" });
+  assert.equal(page.now.values.website, "https://example.com");
   await page.close();
 });

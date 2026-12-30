@@ -88,7 +88,7 @@ The name, the texts and the two colours of the shop stand in `packages/schema/sr
 
 ### Storefront features and look
 
-In `apps/web` the look (`.page`, `.layout`, `.skeleton`, `.comp`, `.hook`, `shared/ui`, CSS) and the functionality (`.feature` and every other role, `shared/lib`) stand in different files. For a new look edit only the look; for new behaviour edit only the functionality. Rules, recipes and the list of features: [STOREFRONT-FEATURES.md](docs/architecture/STOREFRONT-FEATURES.md).
+In `apps/web` the look (`.page`, `.layout`, `.skeleton`, `.comp`, `.hook`, `shared/ui`, CSS) and the functionality (`.feature` and every other role, `shared/lib`) stand in different files. A new look edits no functionality. New behaviour goes into the functionality first, with its test, then the look calls it. `src/app`, `*.page.server` and `*.layout.server` connect the two. Rules, recipes and the list of features: [STOREFRONT-FEATURES.md](docs/architecture/STOREFRONT-FEATURES.md).
 
 ### Storefront speed
 

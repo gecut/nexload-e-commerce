@@ -51,8 +51,7 @@ export function ProductPurchasePanel({
   if (!purchase)
     return <OutOfStock productId={product.id} />;
 
-  const { add, cart, isSoldOut, notice, now, prices, quantity, readStock, variants } = purchase;
-  const variant = variants.selected;
+  const { add, cart, checkout, isLowStock, isSoldOut, notice, offersStockAlert, prices, quantity, readStock, variants } = purchase;
 
   /** Loads the page again with the purchase block. The focus waits on the section, because the pressed button goes away. */
   function showStock() {
@@ -66,48 +65,45 @@ export function ProductPurchasePanel({
     // and the total beside the stepper and the add button.
     <section ref={sectionRef} aria-label="انتخاب مدل و خرید" className="grid gap-6 outline-none" tabIndex={-1}>
       <TierRuler
-        max={quantity.max}
         onQuantityChange={(next) => void quantity.change(next)}
-        quantity={quantity.value}
         stops={prices.stops}
       />
 
       <VariantSelector
-        cartQuantities={cart.quantities}
+        haveOnePrice={variants.haveOnePrice}
         onSelect={variants.select}
-        now={now}
-        selected={variant}
+        selected={variants.selected}
         variants={variants.offered}
       />
 
       <div className="grid gap-4">
         {isSoldOut ? (
           <SoldOutVariant
-            offersAlert={product.stockAlertsOffered}
+            offersAlert={offersStockAlert}
             onInStock={showStock}
             price={prices.unit}
             productId={product.id}
-            saleEndsAt={prices.saleEndsAt}
-            variantId={variant.id}
+            saleEnd={prices.saleEnd}
+            variantId={variants.selected.id}
           />
         ) : (
           <PurchaseSummary
             currentQuantity={quantity.value}
             inCartQuantity={cart.quantity}
             isItemPending={cart.isPending}
+            isLowStock={isLowStock}
             lineTotal={prices.lineTotal}
             max={quantity.max}
             onOpenCart={cart.open}
             onQuantityChange={(next) => void quantity.change(next)}
             onRemove={() => void cart.remove()}
             price={prices.unit}
-            saleEndsAt={prices.saleEndsAt}
-            variant={variant}
+            saleEnd={prices.saleEnd}
           >
             <ProductActions
-              isAdding={add.isPending}
-              mode={cart.quantity > 0 ? "in-cart" : "add"}
-              onAdd={() => void add.run()}
+              {...(cart.quantity > 0
+                ? { checkout, mode: "in-cart" }
+                : { isAdding: add.isPending, mode: "add", onAdd: () => void add.run() })}
               productId={product.id}
               purchaseMessage={
                 notice ? (
@@ -125,6 +121,7 @@ export function ProductPurchasePanel({
 
       {isSoldOut ? null : (
         <MobilePurchaseBar
+          checkout={checkout}
           inCartQuantity={cart.quantity}
           isItemPending={cart.isPending}
           lineTotal={prices.lineTotal}

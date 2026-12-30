@@ -1,9 +1,8 @@
 "use client";
 
 import { formatNumber } from "@/shared/lib";
+import { cardDiscount } from "@/shared/lib";
 import { type PricedCard, useCardPrices } from "@/shared/lib/client";
-
-import { cardDiscount } from "./_card-price.util";
 
 const chipClass = "type-label rounded-soft-sm absolute bottom-2 inset-s-2 z-10 px-2.5 py-0.5";
 

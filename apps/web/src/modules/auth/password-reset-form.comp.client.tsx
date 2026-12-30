@@ -12,6 +12,7 @@ import { OtpSlots } from "./_otp-slots.comp";
 import { SkippedCartNotice } from "./_skipped-cart-notice.comp.client";
 import { AuthField } from "./field.comp.client";
 import { OTP_LENGTH } from "./otp-length.constants";
+import { passwordLength } from "./password-length.constants";
 import { usePasswordResetForm } from "./password-reset-form.feature.client";
 import { PhoneField } from "./phone-field.comp.client";
 import { AuthSubmitButton } from "./submit-button.comp.client";
@@ -22,6 +23,7 @@ export function PasswordResetForm() {
     isPending,
     notice,
     password,
+    passwordRule,
     phone,
     setCode,
     setPassword,
@@ -76,10 +78,10 @@ export function PasswordResetForm() {
           </div>
 
           <AuthField
-            description="رمز عبور باید حداقل ۸ کاراکتر باشد."
+            description={passwordRule}
             inputProps={{
               autoComplete: "new-password",
-              minLength: 8,
+              minLength: passwordLength.min,
               onChange: (event) => setPassword(event.target.value),
               type: "password",
               value: password,

@@ -8,6 +8,14 @@ import { browserApi, readableApiError } from "@/shared/lib/client";
 
 import type { OrderDetail } from "./_api.types";
 
+import { cancelReasonError } from "./_cancel-reason.util";
+import { orderPaymentNote } from "./_payment-note.util";
+
+const refundDestinationSaved = {
+  text: "بازگشت وجه پس از بررسی واحد مالی به همین حساب واریز می‌شود.",
+  title: "اطلاعات حساب ثبت شد",
+};
+
 /** One order of the customer: paying it, cancelling it and reading it again. */
 export function useOrderDetail(initial: OrderDetail) {
   const orderId = initial.id;
@@ -15,9 +23,11 @@ export function useOrderDetail(initial: OrderDetail) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [paymentError, setPaymentError] = useState<null | string>(null);
   const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState<null | string>(null);
   const [isPending, setPending] = useState(false);
   const [isRefundDestinationSaved, setRefundDestinationSaved] = useState(false);
   const paymentKey = useRef<string | null>(null);
+  const canPay = order.availableActions.includes("pay");
 
   const refresh = useCallback(async () => {
     try {
@@ -36,6 +46,7 @@ export function useOrderDetail(initial: OrderDetail) {
 
   /** Leads to the gateway, and stays pending on the way there. */
   async function pay() {
+    if (isPending) return;
     begin();
     try {
       // One key for every try, so a payment that was made is found again and not made twice.
@@ -57,6 +68,11 @@ export function useOrderDetail(initial: OrderDetail) {
 
   /** True as soon as the order is cancelled; the page reads it again after that. */
   async function cancel(): Promise<boolean> {
+    if (isPending) return false;
+    const wrongReason = cancelReasonError(reason);
+
+    setReasonError(wrongReason);
+    if (wrongReason) return false;
     begin();
     try {
       await browserApi.orders.cancel({ orderId, reason });
@@ -75,19 +91,38 @@ export function useOrderDetail(initial: OrderDetail) {
   return {
     can: {
       cancel: order.availableActions.includes("cancel"),
-      pay: order.availableActions.includes("pay"),
+      /** The page of the receipt opens only for a paid order. */
+      openReceipt: order.paidAt !== null,
+      pay: canPay,
       submitRefundDestination: order.availableActions.includes("submit-refund-destination"),
     },
-    /** `canRun`: the reason says something. */
-    cancel: { canRun: !isPending && reason.trim().length >= 3, reason, run: cancel, setReason },
+    cancel: {
+      /** The reason is long enough and not too long. A press without that sends nothing, and `error` says why. */
+      canRun: !isPending && cancelReasonError(reason) === null,
+      error: reasonError,
+      /** What a cancellation does, to read before the press. */
+      explanation: "با تأیید شما، سفارش لغو و موجودی اقلام بازگردانده می‌شود.",
+      reason,
+      run: cancel,
+      setReason: (next: string) => {
+        setReasonError(null);
+        setReason(next);
+      },
+    },
     /** A payment or a cancellation is on its way. */
     isPending,
     notice,
     order,
-    pay: { error: paymentError, run: pay },
+    pay: {
+      error: paymentError,
+      /** Why the order cannot be paid now; null while it can. */
+      note: canPay ? null : orderPaymentNote(order.status),
+      run: pay,
+    },
     refresh,
     refundDestination: {
-      isSaved: isRefundDestinationSaved,
+      /** What happens after the form of the destination was sent; null before that. */
+      confirmation: isRefundDestinationSaved ? refundDestinationSaved : null,
       /** After the form of the destination was sent. */
       saved: async () => {
         setRefundDestinationSaved(true);

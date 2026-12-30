@@ -62,3 +62,31 @@ test("a refused name stays in the form and the reason is told", async () => {
   assert.equal(page.now.isPending, false);
   await page.close();
 });
+
+test("a name that is too long is not sent", async () => {
+  const { page } = await run();
+
+  await page.act(({ setFirstName, setLastName }) => {
+    setFirstName("ا".repeat(101));
+    setLastName("احمدی");
+  });
+  await page.act(({ submit }) => submit());
+
+  assert.deepEqual(page.calls, []);
+  assert.deepEqual(page.now.notice, { text: "نام و نام خانوادگی هر کدام حداکثر ۱۰۰ نویسه است.", tone: "danger" });
+  await page.close();
+});
+
+test("a second press while the name is saved sends nothing", async () => {
+  const { page } = await run({ "PATCH /customers/profile": () => new Promise(() => {}) });
+
+  await page.act(({ setFirstName, setLastName }) => {
+    setFirstName("مریم");
+    setLastName("احمدی");
+  });
+  await page.act(({ submit }) => submit());
+  await page.act(({ submit }) => submit());
+
+  assert.equal(page.calls.length, 1);
+  await page.close();
+});

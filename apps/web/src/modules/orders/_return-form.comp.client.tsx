@@ -1,10 +1,7 @@
 "use client";
 
 import { Button, Form } from "@heroui/react";
-import {
-  orderReturnBounds,
-  returnReasonLabels,
-} from "@repo/contracts/return-labels";
+import { orderReturnBounds } from "@repo/contracts/return-labels";
 import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 
@@ -23,7 +20,6 @@ import {
 import type { ReturnOptions } from "./_api.types";
 import type { ReturnFormContext } from "./_return.types";
 
-import { returnDeadlineText } from "./_return-draft.util";
 import { ReturnItemChoice } from "./_return-item-choice.comp.client";
 import { ReturnPhotoPicker } from "./_return-photo-picker.comp.client";
 import { useOrderReturnForm } from "./return-form.feature.client";
@@ -39,12 +35,16 @@ export type ReturnFormProps = {
 export function ReturnForm({ context, onClose, options }: ReturnFormProps) {
   const {
     check,
+    conditions,
     errors,
     isPending,
     isPreparing,
     item,
+    items,
     notice,
     photos,
+    reasons,
+    refusedItems,
     send,
     setDescription,
     setItem,
@@ -54,10 +54,6 @@ export function ReturnForm({ context, onClose, options }: ReturnFormProps) {
   } = useOrderReturnForm({ ...context, options });
   const form = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const reasons = options.acceptedReasons.map((reason) => ({
-    id: reason,
-    label: returnReasonLabels[reason],
-  }));
 
   // The conditions are read before the fields, by eye and by a screen reader.
   useEffect(() => {
@@ -94,14 +90,12 @@ export function ReturnForm({ context, onClose, options }: ReturnFormProps) {
             درخواست بازگرداندن کالا
           </h3>
           <div className="bg-accent/10 rounded-control type-body grid gap-2 p-4">
-            {options.deadline ? (
-              <p className="font-semibold">
-                {returnDeadlineText(options.deadline)}
-              </p>
+            {conditions.deadline ? (
+              <p className="font-semibold">{conditions.deadline}</p>
             ) : null}
-            {options.conditionText ? (
+            {conditions.text ? (
               <p className="break-words whitespace-pre-line">
-                {options.conditionText}
+                {conditions.text}
               </p>
             ) : null}
           </div>
@@ -109,8 +103,9 @@ export function ReturnForm({ context, onClose, options }: ReturnFormProps) {
         <ReturnItemChoice
           error={errors.itemId}
           isDisabled={isPending}
+          items={items}
           onChange={setItem}
-          options={options}
+          refusedItems={refusedItems}
           value={values.itemId}
         />
         {item && item.returnableQuantity > 1 ? (

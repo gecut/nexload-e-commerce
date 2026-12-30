@@ -6,11 +6,20 @@ A shop gets its own look, from nothing if it must, and keeps every feature. So t
 
 | Side | Files | For a new look |
 | --- | --- | --- |
-| **Look** | `.page`, `.layout`, `.skeleton`, `.comp`, `.hook`, `*-look.constants.ts`, all of `shared/ui`, `globals.css` | Rewrite, split or delete them |
+| **Look** | `.page`, `.layout`, `.skeleton`, `.comp`, `.hook`, `*-look.constants.ts`, `shared/ui`, `globals.css`; the markup and classes in a `*.page.server` or `*.layout.server` | Rewrite, split or delete them, except the parts of [the next list](#parts-of-the-look-files-that-stay) |
 | **Functionality** | `.feature`, `.service`, `.adapter`, `.schema`, `.util`, `.constants`, `.types`, `.provider`, all of `shared/lib` | Import them, change nothing |
-| **Wiring** | `src/app`, `*.page.server`, `*.layout.server`, the two providers named in `wiringFiles` of `apps/web/eslint.config.js` | Keep what they read, and give it to the new pages |
+| **Wiring** | `src/app`; the reads and conditions of a `*.page.server` or `*.layout.server` and what they pass on; the two providers named in `wiringFiles` of `apps/web/eslint.config.js` | Keep what they read, and give it to the new pages |
 
-**To change how something looks, edit only the look. To change what something does, edit only the functionality.** A change of the look that seems to need a change of a feature means that the feature gives too little: add the value or the command to the feature, with its test, and use it.
+**A new look edits no functionality. New behaviour goes into the functionality first, with its test; then the look calls it.** A change of the look that seems to need a change of a feature means that the feature gives too little: add the value or the command to the feature, with its test, and use it.
+
+A `.util` that only measures or places a part of the present look belongs to the look and may go with it: the brand row and the spacing of the home page (`landing/_brand-row.util.ts`, the spaces of `landing/_composition.util.ts`), the header on the hero, the panel and the sheet of the search.
+
+### Parts of the look files that stay
+
+They draw nothing, or carry behaviour that every look needs. Keep them mounted where they are:
+
+- `catalog/_product-view`, `checkout/_purchase-event`, `site-chrome/_analytics-script`: what the shop counts. `carts/seed`: the cart that the server read. `landing/_preview-bridge`: the preview in the panel.
+- In `shared/ui`: `overlay.provider` (the back button closes what is open), `late-part` (a part that loads late, with its second try and its log), `fresh-visit`, `pathname-boundary`, `json-ld-script`, `route-error`.
 
 `.feature.client.ts` is the door from the look to the functionality: a hook for one thing that a visitor does, such as `useOrderDetail`.
 
@@ -42,7 +51,7 @@ A command that the look must react to returns whether it was done: `if (await ca
 
 ## Recipes
 
-**A new look for a page.** Open its `*.page.server` or `*-route.page.server` for what it is given, and its `.feature.client.ts` for what it can do; the types say the rest. Write the new `.page` and `.comp` files. Keep every value and command of the feature reachable; an unused one is a lost feature. The rules of rendering and speed stay: [STOREFRONT-PERFORMANCE.md](STOREFRONT-PERFORMANCE.md).
+**A new look for a page.** Open its `*.page.server` or `*-route.page.server` for what it is given, and its `.feature.client.ts` for what it can do; the types say the rest. Before you delete a `.comp` or `.page`, note the `.util` and `.constants` that it imports, because the new one needs them too, and read its test: a promise there that is not about the look goes into the test of the new one. Write the new `.page` and `.comp` files. Keep every value and command of the feature reachable; an unused one is a lost feature. The rules of rendering and speed stay: [STOREFRONT-PERFORMANCE.md](STOREFRONT-PERFORMANCE.md).
 
 **A new feature.**
 
@@ -58,9 +67,12 @@ A command that the look must react to returns whether it was done: `if (await ca
 
 Some features need a place in the page, and nothing fails when it is missing:
 
-- **Cart.** The part that shows the cart beside the page calls `useCartOpener(open)`. Without it `openCart` and `addItem` open nothing.
+- **Cart.** The part that shows the cart beside the page calls `useCartOpener(open)`. Without it `openCart` and `addItem` open nothing. The cart button of the header spreads `cartFocusReturnProps("trigger")`, and the control that takes the place of the add button spreads `cartFocusReturnProps("replacement")`; without them the focus is lost when the cart closes.
+- **A bar fixed to the bottom of the phone.** It has `data-mobile-purchase-bar` on a product and in the cart, and `data-mobile-filter-bar` on the listing. `globals.css` then keeps room under the footer and moves the contact button.
+- **Search.** The look calls `chooseSuggestion()` before a suggestion is followed, and `recent.read()` when the search opens.
+- **Links that a feature handles** (checkout, member pages, filters). A press with Ctrl, Cmd, Shift, Alt or the middle button stays with the browser.
 - **Listing.** `ResultsArrival` stands with the results. The heading of the results has `data-focus-key="results"` and `tabIndex={-1}`, and each control that changes the list has a `data-focus-key` of its own, so the focus comes back after the results change. The search field takes `identity` of `useCatalogStatus` as its `key`.
-- **Questions of the home page.** `modules/landing/_preview-guard.util.ts` lets the presses through that match `#faq`; keep that id, or the preview in the panel blocks them.
+- **Questions of the home page.** `modules/landing/_preview-guard.util.ts` lets the presses through that match `#faq`; keep that id, and open the answers with `button[aria-expanded]` or `role="radio"`, or the preview in the panel blocks them.
 - **Member pages.** `<FreshVisit>` stays around every page with data of the visitor, and around the sign-in pages.
 - **Reviews.** The feature opens and closes the form (`form.isOpen`), because a sign-in and a sent review do it too.
 - **Return of goods.** `useOrderReturnForm` has `check()` beside `send()`: a missing item leads the focus to the group of items.
@@ -68,7 +80,7 @@ Some features need a place in the page, and nothing fails when it is missing:
 ## What keeps the line
 
 - `apps/web/eslint.config.js`: `lookBoundary` and `featureBoundary`. A new name in `readyForTheLook` is a decision: it must be ready to show and call nothing by itself.
-- `apps/web/test/features.test.ts`: no JSX in a feature, a test for each, and no class name in a file of the functionality.
+- `apps/web/test/features.test.ts`: no JSX in a feature, a test for each, no class name in a file of the functionality or in `shared/lib`, and no `import()` in the look that brings a call.
 - `scripts/check-doctrine-names.mjs`: the role `feature` belongs to this repository alone. The role table of the skill `nexload-way` does not know it.
 
 ## The features
@@ -97,9 +109,9 @@ Some features need a place in the page, and nothing fails when it is missing:
 |  | `seed.feature.client.ts` | `useCartSeed` | sees the cart that the server sent with the cart page, without waiting for a call |
 | `catalog` | `_filter-draft.provider.client.tsx` | `useCatalogDraft` | collects filters in the phone sheet and applies them together |
 |  | `filters.feature.client.ts` | `useCatalogFilters` | narrows the list with the filter panel; a dragged price is applied when the visitor stops |
-|  | `listing.feature.client.ts` | `useCatalogData`, `useCatalogStatus`, `useCatalogCommands` | reads a list of products and changes its filters, order, page or price quantity; presses in a row build on each other |
+|  | `listing.feature.client.ts` | `useCatalogData`, `useCatalogStatus`, `useCatalogCommands`, `useCatalogQuantity` | reads a list of products and changes its filters, order, page or price quantity; presses in a row build on each other |
 |  | `price-range.feature.client.ts` | `useCatalogPriceRange` | sets a lowest and highest price by typing or with the slider |
-|  | `product-purchase.feature.client.ts` | `useProductPurchase` | chooses a model and a count, sees what it costs now, puts it into the cart, changes the count or takes it out |
+|  | `product-purchase.feature.client.ts` | `useProductPurchase` | chooses a model and a count, sees what it costs now, puts it into the cart, changes the count or takes it out, and goes on to the checkout |
 |  | `product-view.feature.client.ts` | `useProductView` | opens a product page, which counts one view |
 |  | `search.feature.client.ts` | `useCatalogSearch` | searches inside a category and clears the search |
 |  | `sort.feature.client.ts` | `useCatalogSort` | chooses the order of the list in the phone sheet |

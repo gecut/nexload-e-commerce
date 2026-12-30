@@ -10,7 +10,9 @@ import { isValidIranMobile } from "@nexload-sdk/persian/mobile";
 import type { SignInCompletion } from "./_sign-in-completion.feature.client";
 
 import { authDestination, passwordResetHref } from "./_destination.util";
+import { passwordError } from "./_password-error.util";
 import { signInRefusal } from "./_sign-in-refusal.util";
+import { sanitizePhoneNumber } from "./phone-number.util";
 
 /** The password sign-in state; the card owns it so a tab switch keeps the typed phone. */
 export function usePasswordSignIn({
@@ -26,14 +28,18 @@ export function usePasswordSignIn({
   const [notice, setNotice] = useState<Notice | null>(null);
 
   async function signIn() {
+    if (isPending) return;
+
     if (!isValidIranMobile(phone)) {
       setNotice({ text: "لطفاً شماره موبایل خود را به طور کامل وارد کنید.", tone: "danger" });
 
       return;
     }
 
-    if (!password || password.length < 8) {
-      setNotice({ text: "رمز عبور باید حداقل ۸ کاراکتر باشد.", tone: "danger" });
+    const wrongPassword = passwordError(password);
+
+    if (wrongPassword) {
+      setNotice({ text: wrongPassword, tone: "danger" });
 
       return;
     }
@@ -68,7 +74,8 @@ export function usePasswordSignIn({
     /** The page for a forgotten password, with the return address. */
     resetHref: passwordResetHref(returnUrl),
     setPassword,
-    setPhone,
+    /** Reads the digits of any keyboard. */
+    setPhone: (typed: string) => setPhone(sanitizePhoneNumber(typed)),
     signIn,
   };
 }

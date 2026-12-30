@@ -27,7 +27,7 @@ function FilterSection({ children, title }: FilterSectionProps) {
 }
 
 export function CatalogFilters() {
-  const { change, changePrice, facets, filters, hasActiveFilters, price, reset } = useCatalogFilters();
+  const { change, changePrice, facets, filters, hasActiveFilters, offersSale, price, reset } = useCatalogFilters();
 
   return (
     // The panel takes the brand navy (owner decision 2026-12-08). tone-on-accent turns the semantic
@@ -71,8 +71,8 @@ export function CatalogFilters() {
 
       <FilterSection title="نمایش">
         <CatalogAvailabilityFields
-          hasSale={facets.hasSale}
           inStock={filters.inStock}
+          offersSale={offersSale}
           onChange={change}
           onSale={filters.onSale}
         />

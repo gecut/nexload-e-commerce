@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { CartOrderSummary, type CartOrderSummaryProps } from "./order-summary.comp.client";
 
-const checkout: CartOrderSummaryProps["checkout"] = { follow: () => true, href: "/checkout", needsSignIn: false };
+const checkout: CartOrderSummaryProps["checkout"] = { follow: () => true, href: "/checkout", needsSignIn: false, shippingNote: "هزینه ارسال جدا است." };
+const amountsOf = (payable: number): CartOrderSummaryProps["amounts"] => ({ code: 0, normal: payable, payable, saved: 0, sale: 0, tier: 0 });
 const noDiscount: CartOrderSummaryProps["discount"] = {
   applied: null,
   apply: async () => {},
@@ -19,9 +20,9 @@ const noDiscount: CartOrderSummaryProps["discount"] = {
 test("the summary leaves stickiness to the cart column that holds it", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
+      amounts={amountsOf(100000)}
       checkout={checkout}
       discount={noDiscount}
-      subtotal={100000}
       totalQuantity={1}
     />,
   );
@@ -34,9 +35,9 @@ test("the summary leaves stickiness to the cart column that holds it", () => {
 test("the discount code field has a name besides its placeholder", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
+      amounts={amountsOf(100000)}
       checkout={checkout}
       discount={noDiscount}
-      subtotal={100000}
       totalQuantity={1}
     />,
   );
@@ -51,9 +52,9 @@ test("the discount code field has a name besides its placeholder", () => {
 test("the discount row names the applied code, not the text being typed", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
+      amounts={{ ...amountsOf(1000000), code: 100000, payable: 900000, saved: 100000 }}
       checkout={checkout}
       discount={{ ...noDiscount, applied: { code: "OFF10", discountedSubtotal: 900000 }, canApply: true, code: "OFF2" }}
-      subtotal={1000000}
       totalQuantity={1}
     />,
   );
@@ -65,9 +66,9 @@ test("the discount row names the applied code, not the text being typed", () => 
 test("a failed request after an applied code answers in the danger tone", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
+      amounts={amountsOf(1000000)}
       checkout={checkout}
       discount={{ ...noDiscount, canApply: true, code: "NOPE", feedback: { text: "مورد درخواستی پیدا نشد.", tone: "danger" } }}
-      subtotal={1000000}
       totalQuantity={1}
     />,
   );
@@ -79,11 +80,10 @@ test("a failed request after an applied code answers in the danger tone", () => 
 test("the savings show under their own reason, and the payable amount stays the subtotal", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
+      amounts={{ code: 0, normal: 654000, payable: 588600, saved: 65400, sale: 20000, tier: 45400 }}
       checkout={checkout}
       discount={noDiscount}
       notes={["ارسال به سراسر کشور"]}
-      savings={{ sale: 20000, tier: 45400 }}
-      subtotal={588600}
       totalQuantity={6}
     />,
   );
@@ -99,9 +99,9 @@ test("the savings show under their own reason, and the payable amount stays the 
 test("an applied code keeps the code field open", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
+      amounts={{ ...amountsOf(1000000), code: 100000, payable: 900000, saved: 100000 }}
       checkout={checkout}
       discount={{ ...noDiscount, applied: { code: "OFF10", discountedSubtotal: 900000 } }}
-      subtotal={1000000}
       totalQuantity={1}
     />,
   );
@@ -112,10 +112,9 @@ test("an applied code keeps the code field open", () => {
 test("a cart on sale never calls its saving a quantity discount", () => {
   const html = renderToStaticMarkup(
     <CartOrderSummary
+      amounts={{ code: 0, normal: 100000, payable: 80000, saved: 20000, sale: 20000, tier: 0 }}
       checkout={checkout}
       discount={noDiscount}
-      savings={{ sale: 20000, tier: 0 }}
-      subtotal={80000}
       totalQuantity={1}
     />,
   );

@@ -9,9 +9,12 @@ import { browserApi, readableApiError, useAccountGate } from "@/shared/lib/clien
 
 import { type CartDiscount, cartQuoteKey, currentCartDiscount, requestCartDiscount } from "./_discount.service";
 import { useCartLines } from "./_lines.feature.client";
-import { cartSavings } from "./_savings.util";
+import { cartAmounts } from "./_savings.util";
 import { cartView } from "./_view.util";
 import { useCart } from "./cart.provider.client";
+
+// `payable` holds no cost of sending, so the visitor has to know that it comes.
+const shippingNote = "هزینه ارسال در گام بعد، با انتخاب آدرس، حساب می‌شود.";
 
 /** `isEmpty`: the visitor has no cart cookie, so the empty cart is known before any script runs. */
 export type CartPageInitial = { isAuthenticated: boolean; isEmpty: boolean };
@@ -83,12 +86,16 @@ export function useCartPage(initial: CartPageInitial) {
   }
 
   return {
+    /** The amounts for the cart as it is now, with the discount code that is applied. */
+    amounts: cartAmounts(cart ?? { items: [], subtotal: 0 }, shownDiscount?.applied?.discountedSubtotal ?? null),
     cart,
     checkout: {
       follow: followCheckout,
       /** Leads a guest to the sign-in page when no script runs. */
       href: initial.isAuthenticated ? "/checkout" : loginRedirect("/checkout"),
       needsSignIn: !initial.isAuthenticated,
+      /** Stands with the way to the checkout. */
+      shippingNote,
     },
     clear: {
       dismissError: () => setClearError(null),
@@ -110,10 +117,7 @@ export function useCartPage(initial: CartPageInitial) {
     },
     itemCount,
     lines,
-    payable: shownDiscount?.applied?.discountedSubtotal ?? cart?.subtotal ?? 0,
     reload: refreshCart,
-    /** What the sales and the quantity tiers already take off the normal prices of the lines. */
-    savings: cartSavings(cart?.items ?? []),
     view: status === "idle" && initial.isEmpty ? ("empty" as const) : cartView(status, cart?.items.length ?? 0),
   };
 }

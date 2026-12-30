@@ -6,14 +6,17 @@ import { type ComponentProps, createElement, type ReactNode } from "react";
 
 import { CatalogFilterDraftProvider, useCatalogDraft } from "./_filter-draft.provider.client";
 import { type CatalogAction, wholeShop } from "./_state.util";
-import { CatalogCommandsContext, CatalogStatusContext } from "./listing.feature.client";
+import { CatalogCommandsContext, CatalogDataContext, CatalogStatusContext } from "./listing.feature.client";
 
-async function run() {
+const facets = { brands: [], categories: [], hasSale: false, priceRange: null, tags: [] };
+
+async function run(onSale = false) {
   const asked: CatalogAction[] = [];
   const within = ({ children }: { children: ReactNode }) =>
-    createElement(CatalogStatusContext, { value: { filters: { ...wholeShop(), brand: ["nex"] }, identity: "/shop", pending: false } },
-      createElement(CatalogCommandsContext, { value: { commit: (action) => void asked.push(action), href: () => "/shop" } },
-        createElement(CatalogFilterDraftProvider, { resetOnNavigation: false, scope: "all" } as ComponentProps<typeof CatalogFilterDraftProvider>, children)));
+    createElement(CatalogDataContext, { value: { facets, quantityOptions: [], resultPage: 1, totalItems: 0, totalPages: 1 } },
+      createElement(CatalogStatusContext, { value: { filters: { ...wholeShop(), brand: ["nex"], onSale }, identity: "/shop", pending: false } },
+        createElement(CatalogCommandsContext, { value: { commit: (action) => void asked.push(action), href: () => "/shop" } },
+          createElement(CatalogFilterDraftProvider, { resetOnNavigation: false, scope: "all" } as ComponentProps<typeof CatalogFilterDraftProvider>, children))));
 
   return { asked, page: await runFeature(useCatalogDraft, { within }) };
 }
@@ -40,5 +43,14 @@ test("clearing the sheet empties the draft and applies nothing yet", async () =>
 
   assert.deepEqual(page.now.draft.brand, []);
   assert.deepEqual(asked, []);
+  await page.close();
+});
+
+test("after the last sale the sheet still offers the sale filter while it is chosen", async () => {
+  const { page } = await run(true);
+
+  assert.equal(page.now.offersSale, true);
+  await page.act(({ update }) => update({ onSale: false }));
+  assert.equal(page.now.offersSale, false);
   await page.close();
 });

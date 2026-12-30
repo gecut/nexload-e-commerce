@@ -96,3 +96,11 @@ test("a page that does not load tells why", async () => {
   assert.equal(page.now.can.markAllRead, false);
   await page.close();
 });
+
+test("a notification leads to what it is about, and one without an address leads nowhere", async () => {
+  const page = await run(list(1, notification(1)));
+
+  assert.deepEqual(page.now.linkOf({ actionUrl: "/profile/orders/7", type: "return-approved" }), { href: "/profile/orders/7#returns", label: "مشاهده پاسخ" });
+  assert.equal(page.now.linkOf({ actionUrl: null, type: "return-approved" }), null);
+  await page.close();
+});

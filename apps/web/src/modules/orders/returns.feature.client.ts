@@ -9,7 +9,7 @@ import { browserApi, clientEnv, readableApiError } from "@/shared/lib/client";
 import type { OrderDetail, OrderReturn, ReturnOptions } from "./_api.types";
 import type { ReturnFormContext, UnansweredReturn } from "./_return.types";
 
-import { returnRefusalText } from "./_return-draft.util";
+import { returnDeadlineText, returnRefusalText } from "./_return-draft.util";
 import { openReturn, type ReturnOpening } from "./_return-opening.service";
 
 export type OrderReturnsOptions = {
@@ -85,8 +85,12 @@ export function useOrderReturns({ initialOptions, order, refreshOrder }: OrderRe
 
   return {
     can: { request: canRequest },
-    /** Until when a request can be made; null when nobody promises it. */
-    deadline: options?.refusal === null ? options.deadline : null,
+    /** What to say after a request was sent. */
+    confirmation: { text: "پاسخ فروشگاه را همین‌جا و در اعلان‌ها می‌بینید.", title: "درخواست شما ثبت شد" },
+    /** What to know before a request: until when it can be made, or its rule while nobody promises a time. */
+    explanation: options?.refusal === null && options.deadline
+      ? returnDeadlineText(options.deadline)
+      : "برای هر کالا یک درخواست جدا بفرستید.",
     /** What `useOrderReturnForm` needs from the order. */
     formContext,
     /** An `open` is on its way. */

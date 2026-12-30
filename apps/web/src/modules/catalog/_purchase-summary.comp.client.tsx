@@ -7,10 +7,8 @@ import { ArrowLeft } from "@solar-icons/react-perf/category/arrows/Linear";
 import { formatNumber } from "@/shared/lib";
 import { QuantityStepper, TextButton, TomanIcon } from "@/shared/ui";
 
-import type { PurchaseVariant } from "./_purchase-state.util";
-import type { UnitPriceProps } from "./_unit-price.comp";
+import type { ProductPurchase } from "./product-purchase.feature.client";
 
-import { isLowStock } from "./_purchase-state.util";
 import { SaleEnd } from "./_sale-end.comp";
 import { UnitPrice } from "./_unit-price.comp";
 
@@ -20,16 +18,16 @@ export type PurchaseSummaryProps = {
   currentQuantity: number;
   inCartQuantity: number;
   isItemPending: boolean;
+  isLowStock: boolean;
   lineTotal: number;
+  /** The stock of the variant: the most that can be bought. */
   max: number;
   onOpenCart: () => void;
   onQuantityChange: (next: number) => void;
   onRemove: () => void;
   /** The price of one unit at the current quantity. */
-  price: UnitPriceProps;
-  /** The end of the variant's running sale, else null. */
-  saleEndsAt: null | string;
-  variant: PurchaseVariant;
+  price: ProductPurchase["prices"]["unit"];
+  saleEnd: ProductPurchase["prices"]["saleEnd"];
 };
 
 /**
@@ -42,17 +40,16 @@ export function PurchaseSummary({
   currentQuantity,
   inCartQuantity,
   isItemPending,
+  isLowStock,
   lineTotal,
   max,
   onOpenCart,
   onQuantityChange,
   onRemove,
   price,
-  saleEndsAt,
-  variant,
+  saleEnd,
 }: PurchaseSummaryProps) {
   const isInCart = inCartQuantity > 0;
-  const isRunningOut = isLowStock(variant);
 
   return (
     <div className="grid gap-4">
@@ -73,15 +70,15 @@ export function PurchaseSummary({
             </dd>
             {/* The event colour marks the one moment that asks for a quick decision: little stock left. */}
             <dd
-              className={`type-caption ${isRunningOut ? "text-event-soft-foreground font-semibold" : "text-muted"}`}
+              className={`type-caption ${isLowStock ? "text-event-soft-foreground font-semibold" : "text-muted"}`}
             >
-              {isRunningOut
-                ? `فقط ${formatNumber(variant.stockQuantity)} عدد باقی مانده`
-                : `${formatNumber(variant.stockQuantity)} عدد موجود`}
+              {isLowStock
+                ? `فقط ${formatNumber(max)} عدد باقی مانده`
+                : `${formatNumber(max)} عدد موجود`}
             </dd>
           </div>
         </dl>
-        {saleEndsAt === null ? null : <SaleEnd endsAt={saleEndsAt} />}
+        {saleEnd === null ? null : <SaleEnd {...saleEnd} />}
       </div>
 
       {isInCart ? (

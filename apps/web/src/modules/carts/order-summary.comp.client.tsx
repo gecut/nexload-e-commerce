@@ -9,19 +9,14 @@ import { CheckCircle } from "@solar-icons/react-perf/category/ui/Linear";
 import { formatNumber } from "@/shared/lib";
 import { CodeText, LinkButton, StatusMessage, TomanIcon } from "@/shared/ui";
 
-import type { CartSavings } from "./_savings.util";
 import type { CartPageFeature } from "./cart.feature.client";
 
-const noSavings: CartSavings = { sale: 0, tier: 0 };
-
 export type CartOrderSummaryProps = {
+  amounts: CartPageFeature["amounts"];
   checkout: CartPageFeature["checkout"];
   discount: CartPageFeature["discount"];
   /** Store-wide purchase terms from the CMS, one per entry; empty hides the list. */
   notes?: readonly string[];
-  /** What the sales and the quantity tiers already take off the normal prices of the lines. */
-  savings?: CartSavings;
-  subtotal: number;
   totalQuantity: number;
 };
 
@@ -67,18 +62,13 @@ function Row({ children, label, tone = "default" }: RowProps) {
  * One soft panel, no icons in the heading and no edge lines.
  */
 export function CartOrderSummary({
+  amounts,
   checkout,
   discount,
   notes = [],
-  savings = noSavings,
-  subtotal,
   totalQuantity,
 }: CartOrderSummaryProps) {
   const { applied, feedback } = discount;
-  const payable = applied?.discountedSubtotal ?? subtotal;
-  const codeSavings = Math.max(0, subtotal - payable);
-  const lineSavings = savings.sale + savings.tier;
-  const totalSavings = lineSavings + codeSavings;
   // Open while a code is applied, typed or answered, so the visitor never loses sight of it.
   const isCodeOpen =
     applied !== null || feedback !== null || discount.code.trim() !== "";
@@ -97,21 +87,21 @@ export function CartOrderSummary({
 
       <dl className="type-body grid gap-2.5">
         <Row label={`قیمت کالاها (${formatNumber(totalQuantity)} عدد)`}>
-          <Amount amount={subtotal + lineSavings} />
+          <Amount amount={amounts.normal} />
         </Row>
-        {savings.sale > 0 ? (
+        {amounts.sale > 0 ? (
           <Row label="تخفیف حراج" tone="saving">
             <span aria-hidden="true">− </span>
-            <Amount amount={savings.sale} />
+            <Amount amount={amounts.sale} />
           </Row>
         ) : null}
-        {savings.tier > 0 ? (
+        {amounts.tier > 0 ? (
           <Row label="تخفیف تعداد" tone="saving">
             <span aria-hidden="true">− </span>
-            <Amount amount={savings.tier} />
+            <Amount amount={amounts.tier} />
           </Row>
         ) : null}
-        {applied && codeSavings > 0 ? (
+        {applied && amounts.code > 0 ? (
           <Row
             label={
               <span className="inline-flex items-center gap-1.5">
@@ -124,18 +114,18 @@ export function CartOrderSummary({
             tone="saving"
           >
             <span aria-hidden="true">− </span>
-            <Amount amount={codeSavings} />
+            <Amount amount={amounts.code} />
           </Row>
         ) : null}
         <div className="mt-1.5 flex items-end justify-between gap-3">
           <dt className="text-foreground font-semibold">مبلغ قابل پرداخت</dt>
           <dd className="type-section-title text-foreground font-semibold">
-            <Amount amount={payable} />
+            <Amount amount={amounts.payable} />
           </dd>
         </div>
-        {totalSavings > 0 ? (
+        {amounts.saved > 0 ? (
           <p className="type-caption text-accent text-end font-semibold">
-            سود شما از این خرید: {formatNumber(totalSavings)} تومان
+            سود شما از این خرید: {formatNumber(amounts.saved)} تومان
           </p>
         ) : null}
       </dl>
@@ -198,7 +188,7 @@ export function CartOrderSummary({
           <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
         </LinkButton>
         <p className="type-caption text-muted text-center">
-          هزینه ارسال در گام بعد، با انتخاب آدرس، حساب می‌شود.
+          {checkout.shippingNote}
         </p>
       </div>
 

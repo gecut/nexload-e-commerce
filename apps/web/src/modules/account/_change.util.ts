@@ -1,6 +1,7 @@
 import { ORPCError } from "@orpc/client";
 import { match } from "ts-pattern";
 
+import { passwordLength } from "@/modules/auth/features";
 import { formatNumber } from "@/shared/lib";
 import { readableApiError } from "@/shared/lib/client";
 import {
@@ -17,8 +18,10 @@ export type ChangePlace = "code" | "form" | "newPassword" | "phone" | "proof";
 
 export type ChangeErrors = Partial<Record<ChangePlace, string>>;
 
-/** The limits of `auth.changePassword`. */
-const passwordLength = { max: 128, min: 8 } as const;
+const WRONG_PASSWORD = "رمز فعلی درست نیست.";
+
+/** What a new password must be, to read before it is typed. */
+export const newPasswordRule = `دست‌کم ${formatNumber(passwordLength.min)} نویسه.`;
 
 /** Why the number cannot be the new one. The API answers the current number with a general message, so it is caught here. */
 export function newPhoneError(
@@ -44,6 +47,13 @@ export function newPasswordError(value: string): string | null {
   return null;
 }
 
+/** Why the current password proves nothing. No account has a password outside of the limits, so such a one is not sent. */
+export function currentPasswordError(value: string): string | null {
+  if (value === "") return "رمز فعلی را وارد کنید.";
+
+  return value.length < passwordLength.min || value.length > passwordLength.max ? WRONG_PASSWORD : null;
+}
+
 export type RefusedChange = {
   /** The code to the current number was used up, so another try needs a new one. */
   isProofSpent: boolean;
@@ -65,7 +75,7 @@ export function refusedChange(
         place: "proof" as const,
         text:
           proofKind === "password"
-            ? "رمز فعلی درست نیست."
+            ? WRONG_PASSWORD
             : "کد درست نیست یا زمان آن تمام شده است.",
       }))
       .with("WRONG_CODE", () => ({

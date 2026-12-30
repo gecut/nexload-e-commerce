@@ -17,6 +17,7 @@ function render(state: Partial<PasswordChange>, hasPassword = true) {
     errors: {},
     isPending: false,
     newPassword: "",
+    newPasswordRule: "دست‌کم ۸ نویسه.",
     proofKind: "password",
     sendCode: later,
     setCode: nothing,

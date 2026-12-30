@@ -113,3 +113,53 @@ test("products that could not join the cart are shown first, and the visitor goe
   assert.deepEqual(page.router, ["refresh", "push /profile"]);
   await page.close();
 });
+
+test("a phone number and a code from a Persian keyboard are read as Latin digits", async () => {
+  const page = await run({ "POST /auth/password/reset": member, "POST /auth/password/reset/request": challenge });
+
+  await page.act(({ setPhone }) => setPhone("۰۹۱۲۱۲۳۴۵۶۷"));
+  assert.equal(page.now.phone, "09121234567");
+  await page.act(({ submit }) => submit());
+  await page.act(({ setCode }) => setCode("۱۲۳۴۵۶"));
+  assert.equal(page.now.code, "123456");
+  await sendPassword(page, "۱۲۳۴۵۶", "new-secret");
+
+  assert.deepEqual(page.calls.map(({ body }) => body), [
+    { phone: "09121234567" },
+    { challengeToken: "token-3", code: "123456", password: "new-secret", phone: "09121234567" },
+  ]);
+  await page.close();
+});
+
+test("the phone number is fixed once its code was sent", async () => {
+  const page = await run({ "POST /auth/password/reset/request": challenge });
+
+  await askForCode(page);
+  await page.act(({ setPhone }) => setPhone("09350000000"));
+
+  assert.equal(page.now.phone, "09121234567");
+  await page.close();
+});
+
+test("a new password says how long it may be, and a longer one is not sent", async () => {
+  const page = await run({ "POST /auth/password/reset/request": challenge });
+
+  assert.equal(page.now.passwordRule, "رمز عبور باید حداقل ۸ کاراکتر باشد.");
+  await askForCode(page);
+  await sendPassword(page, "123456", "a".repeat(129));
+
+  assert.deepEqual(page.now.notice, { text: "رمز عبور حداکثر ۱۲۸ کاراکتر است.", tone: "danger" });
+  assert.equal(page.calls.length, 1);
+  assert.equal(page.now.isPending, false);
+  await page.close();
+});
+
+test("a second press while the first is on its way sends nothing", async () => {
+  const page = await run({ "POST /auth/password/reset/request": () => new Promise(() => {}) });
+
+  await askForCode(page);
+  await page.act(({ submit }) => submit());
+
+  assert.equal(page.calls.length, 1);
+  await page.close();
+});

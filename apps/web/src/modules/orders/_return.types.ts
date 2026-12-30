@@ -47,6 +47,8 @@ export type ReturnPhoto = {
 
 export type ReturnPhotos = {
   add: (picked: readonly File[]) => void;
+  /** Another photo still fits. */
+  canAdd: boolean;
   /** Why a picked file was left out. */
   notice: Notice | null;
   photos: ReturnPhoto[];

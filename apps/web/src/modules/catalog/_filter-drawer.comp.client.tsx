@@ -27,7 +27,7 @@ function SheetCard({ children, title }: { children: ReactNode; title: string }) 
 /** Category, brand, availability, price and features in one sheet (owner decision 2026-12-08: no category rail above the grid). */
 export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps) {
   const { facets } = useCatalogData();
-  const { draft, update, clear, apply } = useCatalogDraft();
+  const { draft, offersSale, update, clear, apply } = useCatalogDraft();
   const applyAfterClose = useRef(false);
   const complete = (nextOpen: boolean) => {
     if (!nextOpen && applyAfterClose.current) {
@@ -87,8 +87,8 @@ export function CatalogFilterDrawer({ close, open, finish }: CatalogDrawerProps)
         ) : null}
         <SheetCard title="نمایش">
           <CatalogAvailabilityFields
-            hasSale={facets.hasSale}
             inStock={draft.inStock}
+            offersSale={offersSale}
             onCard
             onChange={update}
             onSale={draft.onSale}

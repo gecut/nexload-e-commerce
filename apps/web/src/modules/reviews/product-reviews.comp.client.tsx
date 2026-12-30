@@ -44,6 +44,8 @@ export function ProductReviews(options: ProductReviewsOptions) {
           <ReviewFormDialog
             body={form.body}
             bodyError={form.bodyError}
+            condition={form.condition}
+            explanation={form.explanation}
             isOpen={form.isOpen}
             message={form.notice}
             onBodyChange={form.setBody}
@@ -54,6 +56,7 @@ export function ProductReviews(options: ProductReviewsOptions) {
             pending={form.isPending}
             rating={form.rating}
             title={form.title}
+            titleError={form.titleError}
           />
         )}
       </LatePart>

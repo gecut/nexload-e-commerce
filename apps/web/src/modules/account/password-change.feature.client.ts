@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 
-import { OTP_LENGTH } from "@/modules/auth/features";
+import { OTP_LENGTH, sanitizeOtpCode } from "@/modules/auth/features";
 import { browserApi } from "@/shared/lib/client";
 
 import type { IdentityCode } from "./_identity-code.feature.client";
 
 import {
   type ChangeErrors,
+  currentPasswordError,
   identityCodeError,
   newPasswordError,
+  newPasswordRule,
   type ProofKind,
   refusedChange,
 } from "./_change.util";
@@ -57,8 +59,7 @@ export function useAccountPasswordChange({
   }
 
   function proofError(): string | null {
-    if (proofKind === "password")
-      return currentPassword === "" ? "رمز فعلی را وارد کنید." : null;
+    if (proofKind === "password") return currentPasswordError(currentPassword);
 
     return code.length === OTP_LENGTH
       ? null
@@ -105,9 +106,12 @@ export function useAccountPasswordChange({
     errors,
     isPending,
     newPassword,
+    /** What the new password must be. */
+    newPasswordRule,
     proofKind,
     sendCode,
-    setCode,
+    /** Reads the digits of any keyboard. */
+    setCode: (typed: string) => setCode(sanitizeOtpCode(typed)),
     setCurrentPassword,
     setNewPassword,
     step,

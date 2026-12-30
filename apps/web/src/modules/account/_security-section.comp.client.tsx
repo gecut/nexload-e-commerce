@@ -83,7 +83,7 @@ export function AccountSecuritySection({
   onPhoneChanged,
   phone,
 }: AccountSecuritySectionProps) {
-  const { clearResults, identity, passwordChanged, phoneChanged, results } = useAccountSecurity({ onPasswordSet, onPhoneChanged });
+  const { clearResults, explanation, identity, passwordChanged, phoneChanged, results } = useAccountSecurity({ onPasswordSet, onPhoneChanged });
   const [open, setOpen] = useState<null | SecurityDetail>(null);
 
   function openCard(detail: SecurityDetail) {
@@ -101,7 +101,7 @@ export function AccountSecuritySection({
   return (
     <section aria-labelledby="account-security" className="grid gap-4">
       <SectionHeader
-        description="با هر تغییر، از دستگاه‌های دیگر خارج می‌شوید و در همین دستگاه می‌مانید. خبر تغییر را هم پیامک می‌کنیم؛ برای تغییر شماره، به شماره قبلی."
+        description={explanation}
         id="account-security"
         title="ورود و امنیت"
       />
