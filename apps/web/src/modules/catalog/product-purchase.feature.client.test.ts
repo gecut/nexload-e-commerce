@@ -171,6 +171,150 @@ test("another model starts at one piece, without the message about the model bef
   await page.close();
 });
 
+const added = { text: "محصول با موفقیت به سبد خرید افزوده شد.", tone: "success" };
+const lineOf = (id: number, quantity: number) => ({
+  ...cartWith(quantity).items[0],
+  id: 280 + id,
+  variant: { id, price: 100_000, stockQuantity: 10, title: `مدل ${id}` },
+});
+
+/** Answers that wait until the test gives them, by the model they are about. */
+function waitingAnswers() {
+  const give = new Map<number, (answer: unknown) => void>();
+  const wait = (id: number) => () => new Promise((resolve) => give.set(id, resolve));
+
+  return { give: (id: number, answer: unknown) => give.get(id)?.(answer), wait };
+}
+
+test("while one model is on its way into the cart another one can be added, and each has its own state and message", async () => {
+  const { give, wait } = waitingAnswers();
+  const dearer = productWith([variant, { ...other, price: 200_000, pricingTiers: [] }]);
+  const page = await run({ "PUT /cart/items/21": wait(21), "PUT /cart/items/22": wait(22) }, "", dearer);
+
+  events.length = 0;
+  await page.act(({ quantity }) => quantity.change(3));
+  await page.act(({ add }) => add.run());
+  await page.act(({ variants }) => variants.select("22"));
+  assert.equal(page.now.add.isPending, false);
+  await page.act(({ quantity }) => quantity.change(2));
+  await page.act(({ add }) => add.run());
+  assert.equal(page.now.add.isPending, true);
+
+  await page.act(() => give(21, cartWith(3)));
+  // The answer about the first model says nothing under the second one.
+  assert.equal(page.now.notice, null);
+  assert.equal(page.now.add.isPending, true);
+  await page.act(() => give(22, { ...cartWith(3), items: [lineOf(21, 3), lineOf(22, 2)] }));
+
+  assert.deepEqual(page.now.notice, added);
+  assert.equal(page.now.add.isPending, false);
+  assert.deepEqual(page.calls.map(({ body, path }) => [path, body]), [["/cart/items/21", { quantity: 3 }], ["/cart/items/22", { quantity: 2 }]]);
+  assert.deepEqual(events, [
+    { amount: 300_000, name: "add-to-cart", productId: 7, quantity: 3 },
+    { amount: 400_000, name: "add-to-cart", productId: 7, quantity: 2 },
+  ]);
+  await page.close();
+});
+
+test("a model that is still on its way into the cart is pending again when the visitor comes back to it", async () => {
+  const { give, wait } = waitingAnswers();
+  const page = await run({ "PUT /cart/items/21": wait(21) });
+
+  await page.act(({ add }) => add.run());
+  await page.act(({ variants }) => variants.select("22"));
+  await page.act(({ variants }) => variants.select("21"));
+  assert.equal(page.now.add.isPending, true);
+  await page.act(() => give(21, cartWith(1)));
+
+  assert.equal(page.now.add.isPending, false);
+  assert.deepEqual(page.now.notice, added);
+  await page.close();
+});
+
+test("a refusal that came while another model was chosen waits for the visitor to come back, and is told once", async () => {
+  const { give, wait } = waitingAnswers();
+  const page = await run({ "PUT /cart/items/21": wait(21) });
+
+  await page.act(({ add }) => add.run());
+  await page.act(({ variants }) => variants.select("22"));
+  await page.act(() => give(21, refusal(409, "CONFLICT", "تداخل")));
+  assert.equal(page.now.notice, null);
+
+  await page.act(({ variants }) => variants.select("21"));
+  assert.deepEqual(page.now.notice, { text: "این تعداد از این مدل موجود نیست.", tone: "danger" });
+  await page.act(({ variants }) => variants.select("22"));
+  await page.act(({ variants }) => variants.select("21"));
+  assert.equal(page.now.notice, null);
+  await page.close();
+});
+
+test("a success that came while another model was chosen is not told later: the cart state of the model says it", async () => {
+  const { give, wait } = waitingAnswers();
+  const page = await run({ "PUT /cart/items/21": wait(21) });
+
+  await page.act(({ add }) => add.run());
+  await page.act(({ variants }) => variants.select("22"));
+  await page.act(() => give(21, cartWith(1)));
+  await page.act(({ variants }) => variants.select("21"));
+
+  assert.equal(page.now.cart.quantity, 1);
+  assert.equal(page.now.notice, null);
+  await page.close();
+});
+
+test("a double press adds the model once", async () => {
+  const page = await run({ "PUT /cart/items/21": cartWith(1) });
+
+  events.length = 0;
+  await page.act(({ add }) => {
+    void add.run();
+    void add.run();
+  });
+
+  assert.deepEqual(page.calls.map(({ body, path }) => [path, body]), [["/cart/items/21", { quantity: 1 }]]);
+  assert.equal(events.length, 1);
+  await page.close();
+});
+
+test("taking one model out changes neither the count nor the message of the model chosen after it", async () => {
+  const { give, wait } = waitingAnswers();
+  const page = await run({ "DELETE /cart/items/301": wait(21), "GET /cart": cartWith(2) }, guestWithCart);
+
+  await page.act(({ cart }) => cart.remove());
+  await page.act(({ variants }) => variants.select("22"));
+  await page.act(({ quantity }) => quantity.change(4));
+  await page.act(() => give(21, cartWith(0)));
+
+  assert.equal(page.now.quantity.value, 4);
+  assert.equal(page.now.notice, null);
+  await page.close();
+});
+
+test("a count chosen right after the model was taken out stays when the answer comes", async () => {
+  const { give, wait } = waitingAnswers();
+  const page = await run({ "DELETE /cart/items/301": wait(21), "GET /cart": cartWith(2) }, guestWithCart);
+
+  await page.act(({ cart }) => cart.remove());
+  await page.act(({ quantity }) => quantity.change(4));
+  await page.act(() => give(21, cartWith(0)));
+
+  assert.equal(page.now.quantity.value, 4);
+  await page.close();
+});
+
+test("a refused change of the count stays with its model", async () => {
+  const { give, wait } = waitingAnswers();
+  const page = await run({ "GET /cart": cartWith(2), "PUT /cart/items/21": wait(21) }, guestWithCart);
+
+  await page.act(({ quantity }) => quantity.change(5));
+  await page.act(({ variants }) => variants.select("22"));
+  await page.act(() => give(21, refusal(409, "CONFLICT", "تداخل")));
+
+  assert.equal(page.now.notice, null);
+  assert.equal(page.now.quantity.value, 1);
+  await page.close();
+});
+
 test("a sold-out model shows the price of one piece, also with the model in the cart", async () => {
   const soldOut = productWith([{ ...variant, stockQuantity: 0 }]);
   const page = await run({ "GET /cart": cartWith(6) }, guestWithCart, soldOut);

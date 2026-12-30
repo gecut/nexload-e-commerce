@@ -7,7 +7,7 @@ import type { CheckoutCart } from "./_state.types";
 
 type CheckoutItemsReviewProps = {
   cart: CheckoutCart;
-  /** False once the order is placed: its cart is gone, so there is nothing to edit. */
+  /** False while a payment is on its way, and once the order is placed: its cart is gone, so there is nothing to edit. */
   isEditable: boolean;
 };
 
@@ -25,6 +25,8 @@ export function CheckoutItemsReview({ cart, isEditable }: CheckoutItemsReviewPro
             </Link>
           ) : undefined
         }
+        // The height of the link, so nothing below moves when it goes at the press to pay.
+        className="min-h-control-sm"
         step={3}
         title="مرور اقلام"
       />

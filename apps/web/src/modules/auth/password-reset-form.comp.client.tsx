@@ -1,43 +1,50 @@
 "use client";
 
-import { InputOTP, Label } from "@heroui/react";
 import { ArrowRight } from "@solar-icons/react-perf/category/arrows/Linear";
 import { Lock } from "@solar-icons/react-perf/category/security/Linear";
 import Link from "next/link";
 
-import { formatNumber } from "@/shared/lib";
-import { StatusMessage } from "@/shared/ui";
+import { HiddenUsername, Ltr, StatusMessage, TextButton } from "@/shared/ui";
 
-import { OtpSlots } from "./_otp-slots.comp";
 import { SkippedCartNotice } from "./_skipped-cart-notice.comp.client";
+import { AuthCodeField } from "./code-field.comp.client";
 import { AuthField } from "./field.comp.client";
-import { OTP_LENGTH } from "./otp-length.constants";
 import { passwordLength } from "./password-length.constants";
-import { usePasswordResetForm } from "./password-reset-form.feature.client";
+import { type PasswordReset, usePasswordResetForm } from "./password-reset-form.feature.client";
 import { PhoneField } from "./phone-field.comp.client";
 import { AuthSubmitButton } from "./submit-button.comp.client";
 
 export function PasswordResetForm() {
+  const reset = usePasswordResetForm();
+
+  if (reset.skippedCart) {
+    return <SkippedCartNotice items={reset.skippedCart.items} onContinue={reset.skippedCart.proceed} />;
+  }
+
+  return <PasswordResetSteps reset={reset} />;
+}
+
+/** The phone number, then its code with the new password; exported for its render test. */
+export function PasswordResetSteps({ reset }: { reset: PasswordReset }) {
   const {
     code,
+    codeError,
+    editPhone,
     isPending,
     notice,
     password,
     passwordRule,
     phone,
+    resendCode,
+    secondsLeft,
     setCode,
     setPassword,
     setPhone,
     signInHref,
-    skippedCart,
     step,
     submit,
-  } = usePasswordResetForm();
+  } = reset;
   const isCodeSent = step === "code";
-
-  if (skippedCart) {
-    return <SkippedCartNotice items={skippedCart.items} onContinue={skippedCart.proceed} />;
-  }
 
   return (
     <form
@@ -47,35 +54,34 @@ export function PasswordResetForm() {
         void submit();
       }}
     >
-      <PhoneField
-        disabled={isCodeSent || isPending}
-        label="شماره موبایل"
-        onChange={setPhone}
-        value={phone}
-      />
-
       {isCodeSent ? (
         <>
-          <div className="grid gap-2">
-            {/* The field label the phone and password fields wear, so the three read as one form. */}
-            <Label htmlFor="reset-otp-input">
-              کد {formatNumber(OTP_LENGTH)} رقمی پیامک‌شده
-            </Label>
-            <div className="flex justify-center" dir="ltr">
-              <InputOTP
-                autoFocus
-                id="reset-otp-input"
-                inputMode="numeric"
-                isDisabled={isPending}
-                maxLength={OTP_LENGTH}
-                onChange={setCode}
-                value={code}
-                variant="secondary"
-              >
-                <OtpSlots />
-              </InputOTP>
-            </div>
-          </div>
+          <p className="type-body text-muted">
+            کد به{" "}
+            <span className="text-foreground font-semibold tabular-nums">
+              <Ltr>{phone}</Ltr>
+            </span>{" "}
+            پیامک شد.{" "}
+            <TextButton
+              className="text-accent min-h-control-sm inline-flex cursor-pointer items-center font-semibold"
+              isDisabled={isPending}
+              onPress={editPhone}
+              type="button"
+            >
+              ویرایش شماره
+            </TextButton>
+          </p>
+          <HiddenUsername value={phone} />
+          <AuthCodeField
+            code={code}
+            countdown={secondsLeft}
+            error={codeError}
+            id="reset-otp-input"
+            isLabelVisible
+            isPending={isPending}
+            onChange={setCode}
+            onResend={() => void resendCode()}
+          />
 
           <AuthField
             description={passwordRule}
@@ -93,7 +99,14 @@ export function PasswordResetForm() {
             size="lg"
           />
         </>
-      ) : null}
+      ) : (
+        <PhoneField
+          disabled={isPending}
+          label="شماره موبایل"
+          onChange={setPhone}
+          value={phone}
+        />
+      )}
 
       {notice ? (
         <StatusMessage tone={notice.tone}>{notice.text}</StatusMessage>

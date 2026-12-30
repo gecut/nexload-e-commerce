@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { match } from "ts-pattern";
 
 import type { Notice } from "@/shared/lib";
 
+import { discountStep } from "@/modules/carts/features";
 import { browserApi, readableApiError, useVisitEvent } from "@/shared/lib/client";
 
 import type { ConfirmedOrder } from "./_place-and-pay.service";
@@ -36,36 +37,60 @@ export function useCheckoutPanel(initial: CheckoutState) {
   const [appliedDiscountCode, setAppliedDiscountCode] = useState<
     string | undefined
   >();
-  const [loading, setLoading] = useState(false);
-  const [previewPending, setPreviewPending] = useState(false);
+  /** What is being read: the whole checkout, or the amounts for a new choice. */
+  const [reading, setReading] = useState<"all" | "amounts" | null>(null);
   const [message, setMessage] = useState<Notice | null>(null);
   const [discountError, setDiscountError] = useState<string | undefined>();
   const [discountNotice, setDiscountNotice] = useState<string | null>(null);
-  const previewRequest = useRef(0);
+  const lastRead = useRef(0);
+  // A ref beside `reading`, because a press can come before the page is drawn again.
+  const isReading = useRef(false);
 
-  const applyCheckoutState = useCallback((state: CheckoutState) => {
+  function applyCheckoutState(state: CheckoutState) {
     setAddressId(state.addressId);
     setAddresses(state.addresses);
     setCart(state.cart);
     setPreview(state.preview);
     setLoadFailure(state.previewFailure);
     setShippingMethodId(state.shippingMethodId);
-  }, []);
+  }
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  /** The last read wins: the answer to an earlier one is dropped, and only the last one ends the waiting. */
+  function beginRead(what: "all" | "amounts") {
+    const id = ++lastRead.current;
+    const isLast = () => id === lastRead.current;
+
+    isReading.current = true;
+    setReading(what);
+
+    return {
+      end: () => {
+        if (!isLast()) return;
+        isReading.current = false;
+        setReading(null);
+      },
+      isLast,
+    };
+  }
+
+  async function load() {
+    if (isLocked()) return;
+    const read = beginRead("all");
+
     setMessage(null);
     // The first state is priced without a code, so a code of before is no longer applied.
     setAppliedDiscountCode(undefined);
     setDiscountNotice(null);
     try {
-      applyCheckoutState(await resolveCheckoutState(browserApi));
+      const state = await resolveCheckoutState(browserApi);
+
+      if (read.isLast()) applyCheckoutState(state);
     } catch (error) {
-      setMessage(danger(readableApiError(error)));
+      if (read.isLast()) setMessage(danger(readableApiError(error)));
     } finally {
-      setLoading(false);
+      read.end();
     }
-  }, [applyCheckoutState]);
+  }
 
   /**
    * One preview call for the new selection. The server falls back to its first method when the
@@ -84,8 +109,8 @@ export function useCheckoutPanel(initial: CheckoutState) {
     );
 
     if (!selectedAddress) return null;
-    const requestId = ++previewRequest.current;
-    setPreviewPending(true);
+    const read = beginRead("amounts");
+
     setMessage(null);
     try {
       const knownShipping = preview?.availableShippingMethods.find(
@@ -97,7 +122,7 @@ export function useCheckoutPanel(initial: CheckoutState) {
         ...(knownShipping ? { shippingMethodId: knownShipping.id } : {}),
       });
 
-      if (requestId !== previewRequest.current) return null;
+      if (!read.isLast()) return null;
       if (
         requireAppliedDiscount &&
         nextState.preview?.discountResult.status !== "applied"
@@ -107,7 +132,7 @@ export function useCheckoutPanel(initial: CheckoutState) {
 
       return nextState.preview;
     } catch (error) {
-      if (requestId === previewRequest.current) {
+      if (read.isLast()) {
         // A new code the preview rejects keeps the last valid preview and marks only the field.
         const failure = previewFailure(error, {
           isNewDiscountCode: requireAppliedDiscount && Boolean(nextDiscountCode),
@@ -120,18 +145,19 @@ export function useCheckoutPanel(initial: CheckoutState) {
 
       return null;
     } finally {
-      if (requestId === previewRequest.current) setPreviewPending(false);
+      read.end();
     }
   }
 
-  const discountAction = !appliedDiscountCode ? "apply" : discountInput.trim() === appliedDiscountCode ? "remove" : "change";
+  const { action: discountAction, canSubmit: hasDiscountStep, code: nextDiscountCode } = discountStep(discountInput, appliedDiscountCode ?? null);
 
-  /** Applies the code in the field, or takes the applied one off when the field still holds it. */
+  /** Applies the code in the field, or takes the applied one off when the field is empty or still holds it. */
   async function submitDiscount() {
+    if (isLocked() || isReading.current || !hasDiscountStep) return;
     setDiscountError(undefined);
     setDiscountNotice(null);
-    const code = discountAction === "remove" ? undefined : discountInput.trim() || undefined;
-    const nextPreview = await updatePreview(addressId, shippingMethodId, code ?? null, {
+    const code = nextDiscountCode ?? undefined;
+    const nextPreview = await updatePreview(addressId, shippingMethodId, nextDiscountCode, {
       requireAppliedDiscount: Boolean(code),
     });
 
@@ -149,9 +175,8 @@ export function useCheckoutPanel(initial: CheckoutState) {
 
   /** After a refused total: the new amounts for the same choices. The customer reads them and presses pay again. */
   async function showNewAmounts({ addressId, discountCode, shippingMethodId }: ConfirmedOrder) {
-    // The pay button is already pending; disabling it as well would drop the keyboard focus from it.
-    const requestId = ++previewRequest.current;
-
+    // Not a `beginRead`: the pay button is already pending, and disabling it as well would drop the keyboard focus from it.
+    // No other read can come between, because the choices are locked and a payment waits for a read on its way.
     try {
       const nextState = await readCheckoutState(browserApi, {
         addressId,
@@ -159,7 +184,6 @@ export function useCheckoutPanel(initial: CheckoutState) {
         shippingMethodId,
       });
 
-      if (requestId !== previewRequest.current) return;
       applyCheckoutState(nextState);
       if (discountCode && nextState.preview?.discountResult.status !== "applied") {
         setAppliedDiscountCode(undefined);
@@ -176,14 +200,12 @@ export function useCheckoutPanel(initial: CheckoutState) {
         kind: "failed",
         message: "مبلغ سفارش تغییر کرده است، اما مبلغ تازه خوانده نشد. هنوز سفارشی ثبت نشده است.",
       });
-    } finally {
-      if (requestId === previewRequest.current) setPreviewPending(false);
     }
   }
 
   const selectedAddress = addresses.find((item) => String(item.id) === addressId);
   const selectedShipping = preview?.availableShippingMethods.find((item) => String(item.id) === shippingMethodId);
-  const { payOnce, pending, resetCheckoutIntent, unpaidOrderId } = useCheckoutPayment({
+  const { isLocked, pay, pending, resetCheckoutIntent, unpaidOrderId } = useCheckoutPayment({
     confirmed: preview && selectedAddress && selectedShipping
       ? {
           addressId: selectedAddress.id,
@@ -207,13 +229,23 @@ export function useCheckoutPanel(initial: CheckoutState) {
         },
   );
 
+  // The placed order keeps its address, method and code, and its cart is gone, so no new preview can be read.
+  const canChoose = !pending && unpaidOrderId === null;
+
+  /** The amounts on the page may belong to an earlier choice while new ones are read, so nothing is paid then. */
+  async function payShownAmount() {
+    if (!isReading.current) await pay();
+  }
+
   function chooseAddress(nextId: string) {
+    if (isLocked()) return;
     setAddressId(nextId);
     resetCheckoutIntent();
     void updatePreview(nextId, shippingMethodId);
   }
 
   function chooseShipping(nextId: string) {
+    if (isLocked()) return;
     setShippingMethodId(nextId);
     resetCheckoutIntent();
     void updatePreview(addressId, nextId);
@@ -229,32 +261,36 @@ export function useCheckoutPanel(initial: CheckoutState) {
   return {
     address: { choose: chooseAddress, id: addressId, options: addresses },
     can: {
-      // The placed order keeps its address, method and code, and its cart is gone, so no new preview can be read.
-      choose: unpaidOrderId === null,
-      // Zero methods for the chosen address leave no method: another address brings one.
-      pay: !previewPending && selectedShipping !== undefined,
+      /** False from the press to pay until the shop refused it, and for good once the order is placed. */
+      choose: canChoose,
+      // Zero methods for the chosen address leave no method: another address brings one. It stays true while a payment is
+      // on its way: `isPending` says that, and a button that is disabled loses the focus.
+      pay: reading === null && selectedShipping !== undefined,
     },
     cart,
     discount: {
       /** What `submit` does with the code in the field. */
       action: discountAction,
+      /** False also when there is no code to apply or to take off. */
+      canSubmit: canChoose && reading === null && hasDiscountStep,
       error: discountError,
       input: discountInput,
       notice: discountNotice,
       setInput: (value: string) => {
+        if (isLocked()) return;
         setDiscountInput(value);
         setDiscountError(undefined);
       },
       submit: submitDiscount,
     },
     /** The whole checkout is read again. */
-    isLoading: loading,
+    isLoading: reading === "all",
     /** A payment is on its way; it stays so while the browser leaves for the gateway. */
     isPending: pending,
     /** The amounts for a new choice are on their way. */
-    isPreviewPending: previewPending,
+    isPreviewPending: reading === "amounts",
     notice: message,
-    pay: payOnce,
+    pay: payShownAmount,
     reload: load,
     shipping: { choose: chooseShipping, id: shippingMethodId, selected: selectedShipping },
     /** The placed order whose payment did not start. */

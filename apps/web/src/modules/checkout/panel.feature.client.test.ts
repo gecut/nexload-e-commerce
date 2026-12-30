@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { refusal, runFeature } from "@test/run-feature";
+import { keptPage, refusal, runFeature } from "@test/run-feature";
+import { createElement, type ReactNode } from "react";
 
 import { CartProvider } from "@/modules/carts/features";
 
@@ -298,5 +299,391 @@ test("the cart is read again as soon as the order exists, because its goods left
   await page.act(({ pay }) => pay());
 
   assert.deepEqual(paths(page.calls).filter((path) => path !== "POST /payments/attempts"), ["POST /checkout/orders", "GET /cart"]);
+  await page.close();
+});
+
+/** An answer of the shop that the test gives when it wants to. */
+function later() {
+  let answer = (_value: unknown) => {};
+  const value = new Promise((resolve) => {
+    answer = resolve;
+  });
+
+  return { answer: (given: unknown) => answer(given), value };
+}
+
+type Page = Awaited<ReturnType<typeof run>>;
+/** Every way to change what is ordered. */
+async function tryEveryChoice(page: Page) {
+  await page.act(({ address }) => address.choose("12"));
+  await page.act(({ shipping }) => shipping.choose("32"));
+  await page.act(({ discount }) => discount.setInput("OFF10"));
+  await page.act(({ discount }) => discount.submit());
+  await page.act(({ reload }) => reload());
+}
+function assertFirstChoice({ calls, now }: Page) {
+  assert.equal(now.address.id, "11");
+  assert.equal(now.shipping.id, "31");
+  assert.equal(now.discount.input, "");
+  assert.equal(now.preview?.finalAmount, 1_080_000);
+  assert.equal(now.isLoading, false);
+  assert.deepEqual(bodiesOf(calls, "/checkout/preview"), []);
+}
+const comeBack = () => window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+
+test("nothing of the order changes while its payment is on its way, and one order is placed", async () => {
+  const order = later();
+  const page = await run({
+    "GET /cart": emptyCart,
+    "POST /checkout/orders": () => order.value,
+    "POST /checkout/preview": previewOf({ addressId: 12, finalAmount: 999 }),
+    "POST /payments/attempts": { redirectUrl: "https://gateway.test/20" },
+  });
+
+  await page.act(({ pay }) => pay());
+  // The button to pay stays enabled, so it keeps the focus.
+  assert.deepEqual(page.now.can, { choose: false, pay: true });
+  await tryEveryChoice(page);
+  assertFirstChoice(page);
+  await page.act(() => order.answer({ id: 20 }));
+  // The browser is on its way to the gateway.
+  assert.equal(page.now.isPending, true);
+  assert.deepEqual(page.now.can, { choose: false, pay: true });
+  await tryEveryChoice(page);
+  await page.act(({ pay }) => pay());
+
+  assertFirstChoice(page);
+  assert.equal(bodiesOf(page.calls, "/checkout/orders").length, 1);
+  assert.equal(bodiesOf(page.calls, "/payments/attempts").length, 1);
+  assert.deepEqual(page.left, ["https://gateway.test/20"]);
+  await page.close();
+});
+
+test("a code that is typed or applied stays as it is while the payment is on its way", async () => {
+  const presses = [later(), later()];
+  let press = 0;
+  const page = await run({
+    "GET /cart": emptyCart,
+    "POST /checkout/orders": () => presses[press++]?.value,
+    "POST /checkout/preview": previewOf({ finalAmount: 900_000, status: "applied" }),
+    "POST /payments/attempts": { redirectUrl: "https://gateway.test/26" },
+  });
+
+  // Typed only: a press does not apply it any more.
+  await page.act(({ discount }) => discount.setInput("OFF10"));
+  await page.act(({ pay }) => pay());
+  await page.act(({ discount }) => discount.submit());
+  assert.deepEqual(bodiesOf(page.calls, "/checkout/preview"), []);
+  assert.equal(amountOf(page), 1_080_000);
+  assert.equal(page.now.discount.notice, null);
+
+  // Applied: a press does not take it off any more.
+  await page.act(() => presses[0]?.answer(refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست.")));
+  await page.act(({ discount }) => discount.submit());
+  assert.equal(amountOf(page), 900_000);
+  await page.act(({ pay }) => pay());
+  await page.act(({ discount }) => discount.submit());
+  assert.equal(bodiesOf(page.calls, "/checkout/preview").length, 1);
+  assert.equal(page.now.discount.input, "OFF10");
+  await page.act(() => presses[1]?.answer({ id: 26 }));
+  await page.close();
+});
+
+test("a choice in the same moment as the press to pay does not change the order", async () => {
+  const page = await run({
+    "POST /checkout/orders": refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست."),
+    "POST /checkout/preview": previewOf({ addressId: 12 }),
+  });
+
+  await page.act(({ address, pay }) => {
+    void pay();
+    address.choose("12");
+  });
+  assert.equal(page.now.address.id, "11");
+  assert.deepEqual(bodiesOf(page.calls, "/checkout/preview"), []);
+  await page.close();
+});
+
+test("the amounts of an old choice cannot be paid while the new ones are on their way", async () => {
+  const amounts = later();
+  const page = await run({ "POST /checkout/preview": () => amounts.value });
+
+  await page.act(({ address, pay }) => {
+    address.choose("12");
+
+    return pay();
+  });
+  await page.act(({ pay }) => pay());
+  assert.equal(page.now.can.pay, false);
+  assert.equal(page.now.isPending, false);
+  await page.act(() => amounts.answer(previewOf({ addressId: 12, finalAmount: 1_090_000 })));
+
+  assert.equal(page.now.can.pay, true);
+  assert.equal(amountOf(page), 1_090_000);
+  assert.deepEqual(bodiesOf(page.calls, "/checkout/orders"), []);
+  await page.close();
+});
+
+test("an order waits for a discount code that is on its way", async () => {
+  const amounts = later();
+  const page = await run({ "POST /checkout/preview": () => amounts.value });
+
+  await page.act(({ discount }) => discount.setInput("OFF10"));
+  await page.act(({ discount }) => discount.submit());
+  assert.equal(page.now.discount.canSubmit, false);
+  await page.act(({ discount }) => discount.submit());
+  await page.act(({ pay }) => pay());
+  await page.act(() => amounts.answer(previewOf({ finalAmount: 980_000, status: "applied" })));
+
+  assert.equal(amountOf(page), 980_000);
+  assert.equal(bodiesOf(page.calls, "/checkout/preview").length, 1);
+  assert.deepEqual(bodiesOf(page.calls, "/checkout/orders"), []);
+  await page.close();
+});
+
+test("nothing can be paid while the whole checkout is read again, and a late first state does not replace a newer choice", async () => {
+  const first = later();
+  const page = await run({
+    "POST /checkout/preview": ({ body }: { body: { addressId?: number } }) => (body.addressId ? previewOf({ addressId: 12, finalAmount: 1_090_000 }) : first.value),
+  });
+
+  await page.act(({ reload }) => reload());
+  assert.equal(page.now.isLoading, true);
+  assert.equal(page.now.can.pay, false);
+  await page.act(({ pay }) => pay());
+  assert.deepEqual(bodiesOf(page.calls, "/checkout/orders"), []);
+  await page.act(({ address }) => address.choose("12"));
+  await page.act(() => first.answer(previewOf()));
+
+  assert.equal(page.now.address.id, "12");
+  assert.equal(amountOf(page), 1_090_000);
+  assert.equal(page.now.isLoading, false);
+  assert.equal(page.now.can.pay, true);
+  await page.close();
+});
+
+test("a changed total opens the choices again only when the new amounts are there", async () => {
+  const amounts = later();
+  let isFirst = true;
+  const page = await run({
+    "POST /checkout/orders": refusal(409, "PRICE_CHANGED", "مبلغ سفارش تغییر کرده است."),
+    "POST /checkout/preview": () => {
+      if (!isFirst) return previewOf({ addressId: 12, finalAmount: 1_250_000 });
+      isFirst = false;
+
+      return amounts.value;
+    },
+  });
+
+  await page.act(({ pay }) => pay());
+  assert.deepEqual(page.now.can, { choose: false, pay: true });
+  await page.act(({ address }) => address.choose("12"));
+  assert.equal(page.now.address.id, "11");
+  await page.act(() => amounts.answer(previewOf({ finalAmount: 1_200_000 })));
+  assert.deepEqual(page.now.can, { choose: true, pay: true });
+  assert.equal(amountOf(page), 1_200_000);
+  await page.act(({ address }) => address.choose("12"));
+
+  assert.equal(amountOf(page), 1_250_000);
+  await page.close();
+});
+
+test("a placed order whose payment did not start keeps its choices", async () => {
+  const page = await run({
+    "GET /cart": emptyCart,
+    "POST /checkout/orders": { id: 21 },
+    "POST /payments/attempts": refusal(503, "SERVICE_UNAVAILABLE", "درگاه پاسخ نمی‌دهد."),
+  });
+
+  await page.act(({ pay }) => pay());
+  await tryEveryChoice(page);
+  assertFirstChoice(page);
+  await page.act(({ pay }) => pay());
+
+  assert.equal(page.now.unpaidOrderId, 21);
+  assert.equal(bodiesOf(page.calls, "/checkout/orders").length, 1);
+  assert.deepEqual(bodiesOf(page.calls, "/payments/attempts").map(({ orderId }) => orderId), [21, 21]);
+  await page.close();
+});
+
+test("a payment that ended at the gateway is started anew for the same order", async () => {
+  let first: unknown;
+  const page = await run({
+    "GET /cart": emptyCart,
+    "POST /checkout/orders": { id: 22 },
+    // The shop refuses the key of an attempt that has ended.
+    "POST /payments/attempts": ({ body }: { body: { idempotencyKey: string } }) => {
+      if (first === undefined) {
+        first = body.idempotencyKey;
+
+        return refusal(503, "SERVICE_UNAVAILABLE", "درگاه پاسخ نمی‌دهد.");
+      }
+
+      return first === body.idempotencyKey ? refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست.") : { redirectUrl: "https://gateway.test/22" };
+    },
+  });
+
+  await page.act(({ pay }) => pay());
+  await page.act(({ pay }) => pay());
+
+  assert.deepEqual(page.left, ["https://gateway.test/22"]);
+  assert.equal(bodiesOf(page.calls, "/checkout/orders").length, 1);
+  assert.deepEqual(bodiesOf(page.calls, "/payments/attempts").map(({ orderId }) => orderId), [22, 22, 22]);
+  await page.close();
+});
+
+test("a refused order opens the choices again", async () => {
+  const page = await run({
+    "POST /checkout/orders": refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست."),
+    "POST /checkout/preview": previewOf({ addressId: 12, finalAmount: 1_090_000 }),
+  });
+
+  await page.act(({ pay }) => pay());
+  assert.deepEqual(page.now.can, { choose: true, pay: true });
+  await page.act(({ address }) => address.choose("12"));
+
+  assert.equal(page.now.address.id, "12");
+  assert.equal(amountOf(page), 1_090_000);
+  await page.close();
+});
+
+test("a lost answer is asked for again with the same key, and another choice starts another order", async () => {
+  const page = await run({
+    "POST /checkout/orders": () => Promise.reject(new TypeError("fetch failed")),
+    "POST /checkout/preview": previewOf({ addressId: 12 }),
+  });
+
+  await page.act(({ pay }) => pay());
+  assert.deepEqual(page.now.notice, { text: "ارتباط با سرویس فروشگاه برقرار نشد.", tone: "danger" });
+  assert.deepEqual(page.now.can, { choose: true, pay: true });
+  await page.act(({ pay }) => pay());
+  await page.act(({ address }) => address.choose("12"));
+  await page.act(({ pay }) => pay());
+  const keys = bodiesOf(page.calls, "/checkout/orders").map(({ idempotencyKey }) => idempotencyKey);
+
+  assert.equal(keys.length, 3);
+  assert.equal(keys[0], keys[1]);
+  assert.notEqual(keys[1], keys[2]);
+  await page.close();
+});
+
+test("a visitor who comes back from the gateway can pay the same order again", async () => {
+  const page = await run({
+    "GET /cart": emptyCart,
+    "POST /checkout/orders": { id: 23 },
+    "POST /payments/attempts": { redirectUrl: "https://gateway.test/23" },
+  });
+
+  await page.act(({ pay }) => pay());
+  await page.act(comeBack);
+  assert.equal(page.now.isPending, false);
+  assert.equal(page.now.unpaidOrderId, 23);
+  assert.deepEqual(page.now.can, { choose: false, pay: true });
+  assert.deepEqual(page.now.notice, {
+    text: "سفارش شما ثبت شده است. اگر هنوز پرداخت نکرده‌اید، دوباره پرداخت را بزنید یا از صفحهٔ سفارش پرداخت کنید.",
+    tone: "warning",
+  });
+  await tryEveryChoice(page);
+  assertFirstChoice(page);
+  await page.act(({ pay }) => pay());
+
+  assert.deepEqual(page.left, ["https://gateway.test/23", "https://gateway.test/23"]);
+  assert.equal(page.now.isPending, true);
+  assert.equal(bodiesOf(page.calls, "/checkout/orders").length, 1);
+  await page.close();
+});
+
+test("a visitor who was on another page when the gateway opened can pay the same order after the way back", async () => {
+  const order = later();
+  const { hide, Kept, show } = keptPage();
+  const page = await runFeature(() => useCheckoutPanel(stateOf()), {
+    answers: {
+      "GET /cart": emptyCart,
+      "POST /checkout/orders": () => order.value,
+      "POST /payments/attempts": { redirectUrl: "https://gateway.test/27" },
+    },
+    cookie: "nexload_sid_set=1",
+    within: ({ children }: { children: ReactNode }) => createElement(CartProvider, null, createElement(Kept, null, children)),
+  });
+
+  await page.act(({ pay }) => pay());
+  await page.act(hide);
+  await page.act(() => order.answer({ id: 27 }));
+  assert.deepEqual(page.left, ["https://gateway.test/27"]);
+  await page.act(comeBack);
+  await page.act(show);
+
+  assert.equal(page.now.isPending, false);
+  assert.equal(page.now.unpaidOrderId, 27);
+  assert.equal(page.now.notice?.tone, "warning");
+  assert.deepEqual(page.now.can, { choose: false, pay: true });
+  await page.close();
+});
+
+test("an order that cannot be paid now leads to its page and does not ask for another press", async () => {
+  const page = await run({
+    "GET /cart": emptyCart,
+    "POST /checkout/orders": { id: 28 },
+    "POST /payments/attempts": refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سازگار نیست."),
+  });
+
+  await page.act(({ pay }) => pay());
+
+  assert.equal(page.now.isPending, false);
+  assert.equal(page.now.unpaidOrderId, 28);
+  assert.deepEqual(page.now.notice, {
+    text: "سفارش شما ثبت شده است، اما اکنون نمی‌توان آن را پرداخت کرد. وضعیت پرداخت را در صفحهٔ سفارش ببینید.",
+    tone: "warning",
+  });
+  await page.close();
+});
+
+test("a page that comes back without a payment, or before its answer, stays as it was", async () => {
+  const order = later();
+  const page = await run({
+    "POST /checkout/orders": () => order.value,
+    "POST /payments/attempts": { redirectUrl: "https://gateway.test/24" },
+  });
+
+  await page.act(comeBack);
+  assert.equal(page.now.notice, null);
+  assert.deepEqual(page.now.can, { choose: true, pay: true });
+  await page.act(({ pay }) => pay());
+  await page.act(comeBack);
+  assert.equal(page.now.isPending, true);
+  assert.equal(page.now.unpaidOrderId, null);
+  await page.act(() => order.answer({ id: 24 }));
+
+  assert.deepEqual(page.left, ["https://gateway.test/24"]);
+  await page.close();
+});
+
+test("emptying the field of an applied code takes the code off", async () => {
+  const page = await run({
+    "POST /checkout/preview": ({ body }: { body: { discountCode?: string } }) =>
+      (body.discountCode ? previewOf({ finalAmount: 980_000, status: "applied" }) : previewOf()),
+  });
+
+  await page.act(({ discount }) => discount.setInput("OFF10"));
+  await page.act(({ discount }) => discount.submit());
+  await page.act(({ discount }) => discount.setInput(" "));
+  assert.equal(page.now.discount.action, "remove");
+  assert.equal(page.now.discount.canSubmit, true);
+  await page.act(({ discount }) => discount.submit());
+
+  assert.equal(amountOf(page), 1_080_000);
+  assert.equal(page.now.discount.input, "");
+  assert.equal(page.now.discount.notice, "کد تخفیف حذف شد.");
+  await page.close();
+});
+
+test("an empty field without an applied code sends nothing and says nothing", async () => {
+  const page = await run({});
+
+  assert.equal(page.now.discount.canSubmit, false);
+  await page.act(({ discount }) => discount.submit());
+
+  assert.equal(page.now.discount.notice, null);
+  assert.deepEqual(bodiesOf(page.calls, "/checkout/preview"), []);
   await page.close();
 });

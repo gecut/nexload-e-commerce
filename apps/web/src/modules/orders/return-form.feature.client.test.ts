@@ -207,6 +207,128 @@ test("a refusal that leaves something to ask for keeps the form with its reason"
   await page.close();
 });
 
+const conflict = refusal(409, "CONFLICT", "درخواست با وضعیت فعلی سفارش هم‌خوان نیست.");
+/** What the second press sends, after the first one was refused and the options were read again. */
+const secondRequest = (calls: { body: unknown; method: string }[]) =>
+  (calls.filter(({ method }) => method === "POST")[1]?.body as undefined | { request: string })?.request;
+
+/** The shop refuses the first request and takes the next one. */
+async function runOutdated(next: Partial<ReturnOptions>, initialOptions = options) {
+  let isFirst = true;
+  const opened = await run({
+    "GET /orders/7/returns/options": { ...options, ...next },
+    "POST /orders/7/returns": () => {
+      const answer = isFirst ? conflict : sent;
+
+      isFirst = false;
+
+      return answer;
+    },
+  }, initialOptions);
+
+  await opened.fill();
+  assert.equal(await opened.send(), "open");
+  assert.equal(opened.page.now.form.notice?.tone, "danger");
+
+  return opened;
+}
+
+test("when the chosen item is gone and one is left, the customer chooses it before their words are sent for it", async () => {
+  const { page, send } = await runOutdated({ items: [{ ...item(4, 0), refusal: "already-requested" }, item(5, 1)] });
+
+  assert.equal(page.now.form.asksForItem, true);
+  assert.equal(page.now.form.item, undefined);
+  assert.equal(page.now.form.values.itemId, "");
+  assert.equal(await send(), "open");
+  assert.deepEqual(page.now.form.errors, { itemId: "کالایی را که می‌خواهید بازگردانید انتخاب کنید." });
+  assert.equal(secondRequest(page.calls), undefined);
+
+  await page.act(({ form }) => form.setItem("5"));
+  // The question stays where it was pressed.
+  assert.equal(page.now.form.asksForItem, true);
+  assert.equal(await send(), "sent");
+  assert.equal(secondRequest(page.calls), '{"description":"دوخت باز است","orderItemId":5,"quantity":1,"reason":"defect"}');
+  await page.close();
+});
+
+test("when one of three items is gone, the customer chooses between the two that are left", async () => {
+  const { page, send } = await runOutdated({ items: [item(5, 1), item(6, 2)] }, { ...options, items: [item(4, 3), item(5, 1), item(6, 2)] });
+
+  assert.equal(page.now.form.asksForItem, true);
+  assert.equal(page.now.form.values.itemId, "");
+  await page.act(({ form }) => form.setItem("6"));
+  assert.equal(await send(), "sent");
+  assert.equal(secondRequest(page.calls), '{"description":"دوخت باز است","orderItemId":6,"quantity":1,"reason":"defect"}');
+  await page.close();
+});
+
+test("another item is asked for also when the form opened with a single one", async () => {
+  const { page } = await runOutdated({ items: [item(5, 1)] }, { ...options, items: [item(4, 3)] });
+
+  assert.equal(page.now.form.asksForItem, true);
+  assert.equal(page.now.form.item, undefined);
+  await page.close();
+});
+
+test("the only item of an opened form is chosen already and is not asked for", async () => {
+  const { page } = await run({}, { ...options, items: [item(4, 3), { ...item(5, 0), refusal: "excluded-category" }] });
+
+  assert.equal(page.now.form.asksForItem, false);
+  assert.equal(page.now.form.item?.id, 4);
+  await page.close();
+  const choice = await run({});
+
+  assert.equal(choice.page.now.form.asksForItem, true);
+  await choice.page.close();
+});
+
+test("a reason that the shop takes no longer is asked for again, also when one is left", async () => {
+  const { page, send } = await runOutdated({ acceptedReasons: ["size"] });
+
+  assert.equal(page.now.form.values.reason, null);
+  assert.equal(await send(), "open");
+  assert.deepEqual(page.now.form.errors, { reason: "دلیل را انتخاب کنید." });
+  assert.equal(secondRequest(page.calls), undefined);
+
+  await page.act(({ form }) => form.setReason("size"));
+  assert.equal(await send(), "sent");
+  assert.equal(secondRequest(page.calls), '{"description":"دوخت باز است","orderItemId":4,"quantity":2,"reason":"size"}');
+  await page.close();
+});
+
+test("a quantity over the new limit comes down to it, and the customer still sees it when one piece is left", async () => {
+  const { page, send } = await runOutdated({ items: [item(4, 1), item(5, 1)] });
+
+  assert.equal(page.now.form.values.quantity, 1);
+  assert.equal(page.now.form.asksForQuantity, true);
+  assert.equal(await send(), "sent");
+  assert.equal(secondRequest(page.calls), '{"description":"دوخت باز است","orderItemId":4,"quantity":1,"reason":"defect"}');
+  await page.close();
+});
+
+test("the count stays while the customer types in it, also when only one piece can go back now", async () => {
+  const { page } = await runOutdated({ items: [item(4, 1), item(5, 1)] });
+
+  await page.act(({ form }) => form.setQuantity(2));
+  assert.equal(page.now.form.values.quantity, 1);
+  assert.equal(page.now.form.asksForQuantity, true);
+  // An item that never had more than one piece needs no count.
+  await page.act(({ form }) => form.setItem("5"));
+  assert.equal(page.now.form.asksForQuantity, false);
+  await page.close();
+});
+
+test("the quantity is asked for only where the customer can send more than one piece", async () => {
+  const { page } = await run({});
+
+  assert.equal(page.now.form.asksForQuantity, false);
+  await page.act(({ form }) => form.setItem("4"));
+  assert.equal(page.now.form.asksForQuantity, true);
+  await page.act(({ form }) => form.setItem("5"));
+  assert.equal(page.now.form.asksForQuantity, false);
+  await page.close();
+});
+
 test("a refusal that leaves nothing to ask for closes the form, and the order keeps the reason", async () => {
   const { fill, page, refreshed, send } = await run({
     "GET /orders/7/returns/options": { ...options, refusal: "window-ended" },

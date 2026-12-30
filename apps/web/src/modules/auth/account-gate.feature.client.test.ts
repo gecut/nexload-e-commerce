@@ -59,3 +59,35 @@ test("the way with a password leads to the sign-in page, which returns to this p
   assert.deepEqual(page.left, ["/auth?return=%2Fshop%3Ftag%3Da"]);
   await page.close();
 });
+
+test("a sign-in that ends after the gate was closed runs nothing", async () => {
+  const done: string[] = [];
+  const page = await run();
+
+  await page.act(({ open }) => open({ onSignedIn: () => void done.push("review"), reason: "review" }));
+  // The answer of the shop comes back to the form of before.
+  const { signedIn } = page.now;
+
+  await page.act(({ close }) => close());
+  await page.act(() => signedIn());
+
+  assert.deepEqual(done, []);
+  await page.close();
+});
+
+test("a sign-in that ends after the gate was opened for something else runs only that, once", async () => {
+  const done: string[] = [];
+  const page = await run();
+
+  await page.act(({ open }) => open({ onSignedIn: () => void done.push("review"), reason: "review" }));
+  const { signedIn } = page.now;
+
+  await page.act(({ close }) => close());
+  await page.act(({ open }) => open({ onSignedIn: () => void done.push("checkout"), reason: "checkout" }));
+  await page.act(() => signedIn());
+  assert.equal(page.now.isOpen, false);
+  await page.act(({ signedIn: again }) => again());
+
+  assert.deepEqual(done, ["checkout"]);
+  await page.close();
+});

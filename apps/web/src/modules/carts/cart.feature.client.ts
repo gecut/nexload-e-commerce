@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { match } from "ts-pattern";
 
 import { loginRedirect } from "@/shared/lib";
@@ -12,6 +12,7 @@ import { useCartLines } from "./_lines.feature.client";
 import { cartAmounts } from "./_savings.util";
 import { cartView } from "./_view.util";
 import { useCart } from "./cart.provider.client";
+import { discountStep } from "./discount-step.util";
 
 // `payable` holds no cost of sending, so the visitor has to know that it comes.
 const shippingNote = "هزینه ارسال در گام بعد، با انتخاب آدرس، حساب می‌شود.";
@@ -28,27 +29,30 @@ export function useCartPage(initial: CartPageInitial) {
   const [discount, setDiscount] = useState<CartDiscount | null>(null);
   const [discountCode, setDiscountCode] = useState("");
   const [isDiscountPending, setDiscountPending] = useState(false);
+  const lastDiscountRequest = useRef(0);
   const [clearError, setClearError] = useState<string | null>(null);
   const router = useRouter();
   const openAccountGate = useAccountGate();
   const shownDiscount = cart && currentCartDiscount(discount, cartQuoteKey(cart));
+  const { action: discountAction, canSubmit: canSubmitDiscount, code: nextDiscountCode } = discountStep(discountCode, shownDiscount?.applied?.code ?? null);
 
-  async function applyDiscount() {
-    if (!cart) return;
-    const code = discountCode.trim();
+  /** Applies the code in the field, or takes the applied one off. The last request wins, whatever order the answers have. */
+  async function submitDiscount() {
+    if (!cart || !canSubmitDiscount) return;
+    const request = ++lastDiscountRequest.current;
+
     setDiscountPending(true);
-    try {
-      setDiscount(
-        await requestCartDiscount(code, cartQuoteKey(cart), {
-          flushPendingUpdates,
-          quote: (value) =>
-            browserApi.cart.quote(value ? { discountCode: value } : {}),
-          readableError: readableApiError,
-        }),
-      );
-    } finally {
-      setDiscountPending(false);
-    }
+    const answer = await requestCartDiscount(nextDiscountCode, cartQuoteKey(cart), {
+      flushPendingUpdates,
+      quote: (code) => browserApi.cart.quote(code === null ? {} : { discountCode: code }),
+      readableError: readableApiError,
+    });
+
+    if (request !== lastDiscountRequest.current) return;
+    setDiscount(answer);
+    setDiscountPending(false);
+    // A code that was typed meanwhile stays.
+    if (nextDiscountCode === null) setDiscountCode((now) => (now === discountCode ? "" : now));
   }
 
   /** True when the cart is empty now. */
@@ -104,10 +108,13 @@ export function useCartPage(initial: CartPageInitial) {
       run: clear,
     },
     discount: {
+      /** What `apply` does with the text in the field. */
+      action: discountAction,
       /** The discount the server quoted for the cart as it is now. */
       applied: shownDiscount?.applied ?? null,
-      apply: applyDiscount,
-      canApply: discountCode.trim() !== "",
+      apply: submitDiscount,
+      /** False when there is nothing to apply and nothing to take off. */
+      canApply: canSubmitDiscount,
       /** The text in the discount field. */
       code: discountCode,
       /** The answer to the last discount request. */

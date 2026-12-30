@@ -12,6 +12,8 @@ import { useInlineSignIn } from "./inline-sign-in.feature.client";
 export type InlineSignInProps = {
   /** Runs once the visitor is signed in (and named); the page stays where it is. */
   onSignedIn: () => void;
+  /** Keeps the codes when this can be closed and opened again. */
+  sentCodesRef?: Parameters<typeof useInlineSignIn>[0]["sentCodesRef"];
 };
 
 /**
@@ -19,8 +21,8 @@ export type InlineSignInProps = {
  * needs one. It renders no card, heading or brand panel of its own and never navigates, so the
  * caller's state stays in memory. It holds its own `<form>`s: do not render it inside a form.
  */
-export function InlineSignIn({ onSignedIn }: InlineSignInProps) {
-  const { continueAfterNotice, name, otp, stage } = useInlineSignIn({ onSignedIn });
+export function InlineSignIn({ onSignedIn, sentCodesRef }: InlineSignInProps) {
+  const { continueAfterNotice, name, otp, stage } = useInlineSignIn({ onSignedIn, sentCodesRef });
 
   return match(stage)
     .with({ kind: "otp" }, () => (

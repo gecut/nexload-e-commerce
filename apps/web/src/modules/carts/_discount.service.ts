@@ -62,6 +62,15 @@ export function cartDiscountFromQuote(
     .exhaustive();
 }
 
+/** The quote without a code, after the applied one was taken off. */
+function cartDiscountRemoved(quote: CartQuote): CartDiscount {
+  return {
+    applied: null,
+    cartKey: cartQuoteKey(quote),
+    feedback: { text: "کد تخفیف حذف شد.", tone: "success" },
+  };
+}
+
 /** A failed request drops any earlier quote, so the summary never shows money from it. */
 export function cartDiscountFromError(
   message: string,
@@ -85,23 +94,25 @@ export function currentCartDiscount(
 export type CartDiscountRequestDeps = {
   /** Settles every queued line change, so the server prices the quantities the shopper chose. */
   flushPendingUpdates: () => Promise<void>;
-  quote: (code: string) => Promise<CartQuote>;
+  quote: (code: null | string) => Promise<CartQuote>;
   readableError: (error: unknown) => string;
 };
 
 /**
- * Asks the server for a quote after the queued line changes reach it. `visibleCartKey`
- * keys only a failure; a quote is keyed to the cart it priced.
+ * Asks the server for a quote after the queued line changes reach it; null for `code` takes the applied code off.
+ * `visibleCartKey` keys only a failure; a quote is keyed to the cart it priced.
  */
 export async function requestCartDiscount(
-  code: string,
+  code: null | string,
   visibleCartKey: string,
   deps: CartDiscountRequestDeps,
 ): Promise<CartDiscount> {
   try {
     await deps.flushPendingUpdates();
 
-    return cartDiscountFromQuote(code, await deps.quote(code));
+    const quote = await deps.quote(code);
+
+    return code === null ? cartDiscountRemoved(quote) : cartDiscountFromQuote(code, quote);
   } catch (error) {
     return cartDiscountFromError(deps.readableError(error), visibleCartKey);
   }

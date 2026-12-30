@@ -2,7 +2,7 @@
 
 import type { SkippedCartItem } from "@repo/contracts/cms";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { announceSignedIn } from "@/shared/lib";
 
@@ -28,6 +28,7 @@ const profileCompletionDestination = authDestination({
 /**
  * Finishes a sign-in without leaving the page: the page follows the event, then the caller
  * continues. Nothing navigates; the destination only tells whether the profile still needs a name.
+ * A visitor who closes this sign-in halfway may be a member by then, so the page follows also in that case.
  */
 export function useInlineSignInCompletion({
   onSignedIn,
@@ -36,7 +37,23 @@ export function useInlineSignInCompletion({
 }) {
   const [stage, setStage] = useState<InlineSignInStage>({ kind: "otp" });
 
+  const isClosedRef = useRef(false);
+  /** Signed in, but the visitor is still at the cart notice or the name. */
+  const isUntoldRef = useRef(false);
+
+  useEffect(() => {
+    isClosedRef.current = false;
+
+    return () => {
+      isClosedRef.current = true;
+      if (!isUntoldRef.current) return;
+      isUntoldRef.current = false;
+      announceSignedIn();
+    };
+  }, []);
+
   const finish = useCallback(() => {
+    isUntoldRef.current = false;
     // Nothing navigates, so the page outlives this sign-in: the header, the cart, the wishlist and the server tree follow this event.
     announceSignedIn();
     onSignedIn();
@@ -46,6 +63,13 @@ export function useInlineSignInCompletion({
     (destination, skippedCartItems) => {
       const needsName = destination === profileCompletionDestination;
 
+      // The answer came after the visitor closed this: nobody can read a notice or give a name. The caller knows whether it still goes on.
+      if (isClosedRef.current) {
+        finish();
+
+        return;
+      }
+      isUntoldRef.current = true;
       if (skippedCartItems && skippedCartItems.length > 0) {
         setStage({ items: skippedCartItems, kind: "skipped-cart", needsName });
 

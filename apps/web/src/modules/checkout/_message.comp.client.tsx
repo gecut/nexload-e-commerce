@@ -13,8 +13,8 @@ export type CheckoutMessageProps = {
 };
 
 /**
- * The answer to the last checkout action, above the pay button. A changed total and a payment that did not start
- * (`warning`) take the focus: the pay button dropped it while it was pending, and the customer must read them first.
+ * The answer to the last checkout action, above the pay button. What the customer must read before the next press
+ * (`warning`) takes the focus: a changed total, and an order that still waits for its payment.
  */
 export function CheckoutMessage({ message, unpaidOrderId }: CheckoutMessageProps) {
   const region = useRef<HTMLDivElement>(null);

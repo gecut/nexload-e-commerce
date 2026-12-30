@@ -205,3 +205,152 @@ test("a cart that never loaded can be read again", async () => {
   assert.equal(page.now.itemCount, 1);
   await page.close();
 });
+
+type QuoteCall = { body: { discountCode?: string } };
+/** The shop answers one amount for every code, and the full amount without one. */
+const quoteFor = ({ body }: QuoteCall) => (body.discountCode ? quoteOf(2, "applied", body.discountCode === "OFF10" ? 1_800 : 1_600) : quoteOf(2, "not-applied", 2_000));
+const quotesOf = (calls: { body: unknown; path: string }[]) => calls.filter(({ path }) => path === "/cart/quote").map(({ body }) => body);
+
+test("an applied code is taken off with an empty field, or with a field that still holds it", async () => {
+  for (const field of ["", "OFF10"]) {
+    const page = await run({ answers: { "POST /cart/quote": quoteFor } });
+
+    assert.equal(page.now.discount.action, "apply");
+    await page.act(({ discount }) => discount.setCode("OFF10"));
+    await page.act(({ discount }) => discount.apply());
+    assert.equal(page.now.amounts.payable, 1_800);
+    await page.act(({ discount }) => discount.setCode(field));
+    assert.equal(page.now.discount.action, "remove");
+    assert.equal(page.now.discount.canApply, true);
+    await page.act(({ discount }) => discount.apply());
+
+    assert.deepEqual(quotesOf(page.calls), [{ discountCode: "OFF10" }, {}]);
+    assert.equal(page.now.discount.applied, null);
+    assert.equal(page.now.discount.code, "");
+    assert.deepEqual(page.now.discount.feedback, { text: "کد تخفیف حذف شد.", tone: "success" });
+    assert.equal(page.now.amounts.payable, 2_000);
+    assert.equal(page.now.discount.action, "apply");
+    assert.equal(page.now.discount.canApply, false);
+    await page.close();
+  }
+});
+
+test("another code takes the place of the applied one", async () => {
+  const page = await run({ answers: { "POST /cart/quote": quoteFor } });
+
+  await page.act(({ discount }) => discount.setCode("OFF10"));
+  await page.act(({ discount }) => discount.apply());
+  await page.act(({ discount }) => discount.setCode("OFF20"));
+  assert.equal(page.now.discount.action, "change");
+  await page.act(({ discount }) => discount.apply());
+
+  assert.deepEqual(page.now.discount.applied, { code: "OFF20", discountedSubtotal: 1_600 });
+  assert.equal(page.now.discount.action, "remove");
+  await page.close();
+});
+
+test("a code that a change of the cart dropped is applied again", async () => {
+  const page = await run({ answers: { "POST /cart/quote": quoteFor, "PUT /cart/items/7": cartOf(3) } });
+
+  await page.act(({ discount }) => discount.setCode("OFF10"));
+  await page.act(({ discount }) => discount.apply());
+  await page.act(({ lines }) => lines[0]?.setQuantity(3));
+  assert.equal(page.now.discount.action, "apply");
+  assert.equal(page.now.discount.canApply, true);
+  await page.act(({ discount }) => discount.setCode(""));
+
+  assert.equal(page.now.discount.canApply, false);
+  await page.close();
+});
+
+test("a press with nothing to apply and nothing to take off sends nothing", async () => {
+  const page = await run();
+
+  await page.act(({ discount }) => discount.setCode("  "));
+  await page.act(({ discount }) => discount.apply());
+
+  assert.deepEqual(page.calls, []);
+  assert.equal(page.now.discount.feedback, null);
+  await page.close();
+});
+
+test("a code typed while the applied one is taken off stays in the field", async () => {
+  let answer = () => {};
+  const page = await run({
+    answers: {
+      "POST /cart/quote": (call: QuoteCall) => (call.body.discountCode ? quoteFor(call) : new Promise((resolve) => {
+        answer = () => resolve(quoteFor(call));
+      })),
+    },
+  });
+
+  await page.act(({ discount }) => discount.setCode("OFF10"));
+  await page.act(({ discount }) => discount.apply());
+  await page.act(({ discount }) => discount.apply());
+  await page.act(({ discount }) => discount.setCode("OFF20"));
+  await page.act(() => answer());
+
+  assert.equal(page.now.discount.applied, null);
+  assert.equal(page.now.discount.code, "OFF20");
+  await page.close();
+});
+
+test("the last of two discount requests wins, in whatever order the answers come", async () => {
+  const answers: Record<string, () => void> = {};
+  const page = await run({
+    answers: {
+      "POST /cart/quote": (call: QuoteCall) => new Promise((resolve) => {
+        answers[call.body.discountCode ?? ""] = () => resolve(quoteFor(call));
+      }),
+    },
+  });
+
+  await page.act(({ discount }) => discount.setCode("OFF10"));
+  await page.act(({ discount }) => discount.apply());
+  await page.act(({ discount }) => discount.setCode("OFF20"));
+  await page.act(({ discount }) => discount.apply());
+  await page.act(() => answers.OFF10?.());
+  // The first answer shows no money and does not end the waiting.
+  assert.equal(page.now.discount.applied, null);
+  assert.equal(page.now.discount.isPending, true);
+  await page.act(() => answers.OFF20?.());
+  assert.deepEqual(page.now.discount.applied, { code: "OFF20", discountedSubtotal: 1_600 });
+  assert.equal(page.now.discount.isPending, false);
+
+  await page.act(({ discount }) => discount.setCode("OFF10"));
+  await page.act(({ discount }) => discount.apply());
+  await page.act(({ discount }) => discount.setCode("OFF20-B"));
+  await page.act(({ discount }) => discount.apply());
+  await page.act(() => answers["OFF20-B"]?.());
+  await page.act(() => answers.OFF10?.());
+
+  assert.deepEqual(page.now.discount.applied, { code: "OFF20-B", discountedSubtotal: 1_600 });
+  assert.equal(page.now.amounts.payable, 1_600);
+  await page.close();
+});
+
+test("an answer for the cart before a change shows no money, and a new request does", async () => {
+  const answers: (() => void)[] = [];
+  const page = await run({
+    answers: {
+      "POST /cart/quote": () => new Promise((resolve) => {
+        const quote = answers.length === 0 ? quoteOf(2, "applied", 1_800) : quoteOf(3, "applied", 2_700);
+
+        answers.push(() => resolve(quote));
+      }),
+      "PUT /cart/items/7": cartOf(3),
+    },
+  });
+
+  await page.act(({ discount }) => discount.setCode("OFF10"));
+  await page.act(({ discount }) => discount.apply());
+  await page.act(({ lines }) => lines[0]?.setQuantity(3));
+  await page.act(({ discount }) => discount.apply());
+  await page.act(() => answers[1]?.());
+  await page.act(() => answers[0]?.());
+
+  assert.deepEqual(page.now.discount.applied, { code: "OFF10", discountedSubtotal: 2_700 });
+  assert.equal(page.now.amounts.payable, 2_700);
+  assert.equal(page.now.discount.isPending, false);
+  await page.close();
+});

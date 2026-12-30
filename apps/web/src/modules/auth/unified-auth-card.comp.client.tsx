@@ -18,7 +18,7 @@ const switchClassName =
  * second tab of equal weight. The title follows the step, so the visitor always reads what to do now.
  */
 export function UnifiedAuthCard() {
-  const { mode, otp, passwordSignIn, skippedCart, switchTo } = useUnifiedAuthCard();
+  const { canSwitch, mode, otp, passwordSignIn, skippedCart, switchTo } = useUnifiedAuthCard();
 
   if (skippedCart) {
     return <SkippedCartNotice items={skippedCart.items} onContinue={skippedCart.proceed} />;
@@ -38,6 +38,7 @@ export function UnifiedAuthCard() {
               رمز عبور ساخته‌اید؟{" "}
               <TextButton
                 className={switchClassName}
+                isDisabled={!canSwitch}
                 onPress={() => switchTo("password")}
                 type="button"
               >
@@ -85,6 +86,7 @@ export function UnifiedAuthCard() {
             رمز ندارید؟{" "}
             <TextButton
               className={switchClassName}
+              isDisabled={!canSwitch}
               onPress={() => switchTo("otp")}
               type="button"
             >

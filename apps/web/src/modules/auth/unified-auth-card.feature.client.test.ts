@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { refusal, runFeature } from "@test/run-feature";
+import { keptPage, refusal, runFeature } from "@test/run-feature";
 
 import { signedInEvent } from "@/shared/lib";
 
@@ -102,7 +102,7 @@ test("an incomplete phone number says what is missing and sends nothing", async 
 });
 
 test("a code that could not be sent keeps the phone number and says why", async () => {
-  const page = await run({ "POST /auth/otp/request": refusal(429, "RATE_LIMITED", "کمی بعد دوباره تلاش کنید.") });
+  const page = await run({ "POST /auth/otp/request": refusal(503, "SMS_DELIVERY_FAILED", "کمی بعد دوباره تلاش کنید.") });
 
   await askForCode(page);
 
@@ -174,32 +174,229 @@ test("changing the phone number goes one step back, keeps the number and drops t
   await page.close();
 });
 
-test("another code can be asked for after two minutes, not before", async () => {
-  const waitFor = globalThis.setTimeout;
-  const page = await run({ "POST /auth/otp/request": challenge });
-  const secondsLeft = () => page.now.otp.secondsLeft;
+/** Runs a test with a clock that it moves by itself. */
+async function withClock(run: (passSeconds: (page: Page, seconds: number) => Promise<void>) => Promise<void>) {
+  const readClock = Date.now;
+  let now = 1_000_000;
 
+  Date.now = () => now;
   try {
-    await askForCode(page);
-    await page.act(({ otp }) => otp.resendCode());
-    assert.equal(secondsLeft(), 120);
-    assert.equal(page.calls.length, 1);
+    await run(async (page, seconds) => {
+      now += seconds * 1_000;
+      await page.act(() => document.dispatchEvent(new Event("visibilitychange")));
+    });
+  } finally {
+    Date.now = readClock;
+  }
+}
 
-    // From here a second of the countdown passes at once; the clock runs again from the next change of the state.
-    globalThis.setTimeout = ((run: () => void, delay?: number) => waitFor(run, delay === 1_000 ? 0 : delay)) as typeof setTimeout;
+test("another code can be asked for after a minute by the clock, not before", async () => {
+  await withClock(async (passSeconds) => {
+    const page = await run({ "POST /auth/otp/request": challenge });
+
+    await askForCode(page);
+    assert.equal(page.now.otp.secondsLeft, 60);
+    await passSeconds(page, 59);
+    assert.equal(page.now.otp.secondsLeft, 1);
+    await page.act(({ otp }) => otp.resendCode());
+    assert.equal(page.calls.length, 1);
+    await passSeconds(page, 1);
+    assert.equal(page.now.otp.secondsLeft, 0);
+    await page.act(({ otp }) => otp.changeCode("123"));
+    await page.act(({ otp }) => otp.resendCode());
+
+    assert.equal(page.calls.length, 2);
+    assert.equal(page.now.otp.secondsLeft, 60);
+    assert.equal(page.now.otp.code, "");
+    assert.equal(page.now.otp.step, "code");
+    await page.close();
+  });
+});
+
+test("the same number goes back to the code it already got, and the wait goes on", async () => {
+  await withClock(async (passSeconds) => {
+    const page = await run({ "POST /auth/otp/request": challenge, "POST /auth/otp/verify": member });
+
+    await askForCode(page);
     await page.act(({ otp }) => otp.editPhone());
+    await passSeconds(page, 20);
     await page.act(({ otp }) => otp.requestCode());
-    for (let turn = 0; turn < 200 && secondsLeft() > 0; turn += 1) await page.act(() => {});
-    assert.equal(secondsLeft(), 0);
-    globalThis.setTimeout = waitFor;
+
+    // The shop would refuse a second code within the minute, and the first one is still good.
+    assert.equal(page.calls.length, 1);
+    assert.equal(page.now.otp.step, "code");
+    assert.equal(page.now.otp.secondsLeft, 40);
+    await page.act(({ otp }) => otp.changeCode("123456"));
+    assert.deepEqual(page.calls.at(-1)?.body, { challengeToken: "token-1", code: "123456", phone: "09121234567" });
+    await page.close();
+  });
+});
+
+test("the same number gets another code once the minute is over", async () => {
+  await withClock(async (passSeconds) => {
+    const page = await run({ "POST /auth/otp/request": challenge });
+
+    await askForCode(page);
+    await page.act(({ otp }) => otp.editPhone());
+    await passSeconds(page, 60);
+    await page.act(({ otp }) => otp.requestCode());
+
+    assert.equal(page.calls.length, 2);
+    assert.equal(page.now.otp.secondsLeft, 60);
+    await page.close();
+  });
+});
+
+test("another number gets its own code and its own minute at once", async () => {
+  await withClock(async (passSeconds) => {
+    let sent = 0;
+    const page = await run({
+      "POST /auth/otp/request": () => ({ ...challenge, challengeToken: `token-${(sent += 1)}` }),
+      "POST /auth/otp/verify": member,
+    });
+
+    await askForCode(page);
+    await page.act(({ otp }) => otp.editPhone());
+    await passSeconds(page, 20);
+    await askForCode(page, "09350000000");
+    assert.equal(page.now.otp.secondsLeft, 60);
+    await page.act(({ otp }) => otp.changeCode("123456"));
+
+    assert.deepEqual(page.calls.map(({ body }) => body), [
+      { phone: "09121234567" },
+      { phone: "09350000000" },
+      { challengeToken: "token-2", code: "123456", phone: "09350000000" },
+    ]);
+    await page.close();
+  });
+});
+
+test("a visitor who comes back to the first number uses its own code", async () => {
+  await withClock(async (passSeconds) => {
+    let sent = 0;
+    const page = await run({
+      "POST /auth/otp/request": () => ({ ...challenge, challengeToken: `token-${(sent += 1)}` }),
+      "POST /auth/otp/verify": member,
+    });
+
+    await askForCode(page);
+    await page.act(({ otp }) => otp.editPhone());
+    await passSeconds(page, 20);
+    await askForCode(page, "09350000000");
+    await page.act(({ otp }) => otp.editPhone());
+    await askForCode(page);
+    assert.equal(page.now.otp.secondsLeft, 40);
+    await page.act(({ otp }) => otp.changeCode("123456"));
+
+    assert.equal(page.calls.length, 3);
+    assert.deepEqual(page.calls.at(-1)?.body, { challengeToken: "token-1", code: "123456", phone: "09121234567" });
+    await page.close();
+  });
+});
+
+test("another code that could not be sent says why, and can be asked for again at once", async () => {
+  await withClock(async (passSeconds) => {
+    let isDown = false;
+    const page = await run({
+      "POST /auth/otp/request": () => (isDown ? refusal(503, "SMS_DELIVERY_FAILED", "ارسال پیامک ممکن نشد.") : challenge),
+    });
+
+    await askForCode(page);
+    await passSeconds(page, 60);
+    isDown = true;
+    await page.act(({ otp }) => otp.resendCode());
+    assert.deepEqual(page.now.otp.notice, { text: "ارسال پیامک ممکن نشد.", tone: "danger" });
+    assert.equal(page.now.otp.step, "code");
+    assert.equal(page.now.otp.secondsLeft, 0);
+    isDown = false;
     await page.act(({ otp }) => otp.resendCode());
 
     assert.equal(page.calls.length, 3);
-    assert.equal(secondsLeft(), 120);
-    assert.equal(page.now.otp.step, "code");
-  } finally {
-    globalThis.setTimeout = waitFor;
-  }
+    assert.equal(page.now.otp.notice, null);
+    assert.equal(page.now.otp.secondsLeft, 60);
+    await page.close();
+  });
+});
+
+test("too many codes say how to go on", async () => {
+  const page = await run({ "POST /auth/otp/request": refusal(429, "RATE_LIMITED", "تعداد درخواست‌ها بیش از حد مجاز است.") });
+
+  await askForCode(page);
+
+  assert.deepEqual(page.now.otp.notice, {
+    text: "به‌تازگی کد فرستاده‌ایم یا تعداد کدها زیاد شده است. چند دقیقه صبر کنید و دوباره تلاش کنید.",
+    tone: "danger",
+  });
+  await page.close();
+});
+
+/** An answer of the shop that comes when the test wants it. */
+function lateAnswer() {
+  let give: (answer: unknown) => void = () => {};
+  const answer = new Promise((resolve) => {
+    give = resolve;
+  });
+
+  return { answer: () => answer, give: (value: unknown) => give(value) };
+}
+
+test("the phone number stays while its code is on the way", async () => {
+  const late = lateAnswer();
+  const page = await run({ "POST /auth/otp/request": late.answer });
+
+  await askForCode(page);
+  await page.act(({ otp }) => otp.setPhone("09350000000"));
+  await page.act(() => late.give(challenge));
+
+  assert.equal(page.now.otp.step, "code");
+  assert.equal(page.now.otp.phone, "09121234567");
+  await page.close();
+});
+
+test("the phone number cannot be changed while its code is checked", async () => {
+  const late = lateAnswer();
+  const page = await run({ "POST /auth/otp/request": challenge, "POST /auth/otp/verify": late.answer });
+
+  await askForCode(page);
+  await page.act(({ otp }) => otp.changeCode("123456"));
+  await page.act(({ otp }) => otp.editPhone());
+  assert.equal(page.now.otp.step, "code");
+  assert.equal(page.now.otp.code, "123456");
+  await page.act(() => late.give(wrongCode));
+  assert.equal(page.now.otp.notice?.text, "کد درست نیست یا زمان آن تمام شده است.");
+  await page.act(({ otp }) => otp.editPhone());
+
+  assert.equal(page.now.otp.step, "phone");
+  await page.close();
+});
+
+test("the way to sign in stays while a code or a password is on its way", async () => {
+  const lateCode = lateAnswer();
+  const latePassword = lateAnswer();
+  const page = await run({ "POST /auth/otp/request": lateCode.answer, "POST /auth/password/login": latePassword.answer });
+
+  assert.equal(page.now.canSwitch, true);
+  await askForCode(page);
+  assert.equal(page.now.canSwitch, false);
+  await page.act(({ switchTo }) => switchTo("password"));
+  assert.equal(page.now.mode, "otp");
+  await page.act(() => lateCode.give(refusal(503, "SMS_DELIVERY_FAILED", "ارسال پیامک ممکن نشد.")));
+  assert.equal(page.now.otp.notice?.text, "ارسال پیامک ممکن نشد.");
+  assert.equal(page.now.canSwitch, true);
+  await page.act(({ switchTo }) => switchTo("password"));
+  assert.equal(page.now.mode, "password");
+  await page.act(({ passwordSignIn }) => {
+    passwordSignIn.setPhone("09121234567");
+    passwordSignIn.setPassword("secret-word");
+  });
+  await page.act(({ passwordSignIn }) => passwordSignIn.signIn());
+  assert.equal(page.now.canSwitch, false);
+  await page.act(({ switchTo }) => switchTo("otp"));
+  assert.equal(page.now.mode, "password");
+  await page.act(() => latePassword.give(wrongCode));
+
+  assert.equal(page.now.passwordSignIn.notice?.text, "شماره موبایل یا رمز عبور درست نیست.");
+  assert.equal(page.now.canSwitch, true);
   await page.close();
 });
 
@@ -361,5 +558,67 @@ test("the visitor can read before the first press that a code comes and that an 
   const page = await run();
 
   assert.equal(page.now.otp.explanation, "کد تأیید به این شماره پیامک می‌شود. اگر حساب نداشته باشید، با همین شماره ساخته می‌شود.");
+  await page.close();
+});
+
+test("the same number written without its zero, or with +98, goes on with the code it already got", async () => {
+  const page = await run({ "POST /auth/otp/request": challenge });
+
+  await askForCode(page, "9121234567");
+  await page.act(({ otp }) => otp.editPhone());
+  await askForCode(page, "09121234567");
+
+  assert.equal(page.now.otp.step, "code");
+  assert.equal(page.calls.length, 1);
+  await page.close();
+});
+
+test("a visitor who comes back after a sign-in finds forms that work", async () => {
+  const { hide, Kept, show } = keptPage();
+  const page = await runFeature(() => useUnifiedAuthCard(), {
+    answers: { "POST /auth/otp/request": challenge, "POST /auth/otp/verify": member, "POST /auth/password/login": member },
+    url: "http://localhost:3000/auth",
+    within: Kept,
+  });
+  const leaveAndComeBack = async () => {
+    await page.act(hide);
+    await page.act(show);
+  };
+
+  await askForCode(page);
+  await page.act(({ otp }) => otp.changeCode("123456"));
+  // Until the page is left, nothing may be pressed again.
+  assert.equal(page.now.otp.isPending, true);
+  await leaveAndComeBack();
+  assert.equal(page.now.otp.isPending, false);
+  assert.equal(page.now.otp.step, "phone");
+  assert.equal(page.now.otp.code, "");
+  assert.equal(page.now.otp.phone, "09121234567");
+
+  await page.act(({ switchTo }) => switchTo("password"));
+  await page.act(({ passwordSignIn }) => passwordSignIn.setPhone("09121234567"));
+  await page.act(({ passwordSignIn }) => passwordSignIn.setPassword("long-password"));
+  await page.act(({ passwordSignIn }) => passwordSignIn.signIn());
+  assert.equal(page.now.canSwitch, false);
+  await leaveAndComeBack();
+  assert.equal(page.now.canSwitch, true);
+  assert.equal(page.now.passwordSignIn.password, "");
+  await page.close();
+});
+
+test("a visitor who looks at another page while a code is on its way finds the form still waiting", async () => {
+  const { hide, Kept, show } = keptPage();
+  let answer: (value: unknown) => void = () => {};
+  const page = await runFeature(() => useUnifiedAuthCard(), {
+    answers: { "POST /auth/otp/request": () => new Promise((resolve) => { answer = resolve; }) },
+    within: Kept,
+  });
+
+  await askForCode(page);
+  await page.act(hide);
+  await page.act(show);
+  assert.equal(page.now.otp.isPending, true);
+  await page.act(() => answer(challenge));
+  assert.equal(page.now.otp.step, "code");
   await page.close();
 });

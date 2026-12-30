@@ -55,9 +55,9 @@ A command that the look must react to returns whether it was done: `if (await ca
 
 **A new feature.**
 
-1. Write the test against the hook in `<what>.feature.client.test.ts` with `runFeature` of `apps/web/test/run-feature.tsx`: it runs the hook in a browser without a page, answers the API by method and path, and tells of every call, change of address and question to sign in.
+1. Write the test against the hook in `<what>.feature.client.test.ts` with `runFeature` of `apps/web/test/run-feature.tsx`: it runs the hook in a browser without a page, answers the API by method and path, and tells of every call, change of address and question to sign in. `keptPage` hides the page and shows it again, as Next.js does with back and forward: a wait that outlives its page must end there.
 2. Write `<what>.feature.client.ts`. `modules/orders/detail.feature.client.ts` is the example.
-3. Write the look on top.
+3. Write the look on top. When a rule needs a connection that nobody would miss, such as a control that rests during a request, draw the look in a test with `runLook` of `apps/web/test/run-look.tsx` and press it.
 
 **A press that needs an account.** The feature opens the gate with `useAccountGate()` and goes on in `onSignedIn`; the look does nothing.
 
@@ -75,7 +75,9 @@ Some features need a place in the page, and nothing fails when it is missing:
 - **Questions of the home page.** `modules/landing/_preview-guard.util.ts` lets the presses through that match `#faq`; keep that id, and open the answers with `button[aria-expanded]` or `role="radio"`, or the preview in the panel blocks them.
 - **Member pages.** `<FreshVisit>` stays around every page with data of the visitor, and around the sign-in pages.
 - **Reviews.** The feature opens and closes the form (`form.isOpen`), because a sign-in and a sent review do it too.
-- **Return of goods.** `useOrderReturnForm` has `check()` beside `send()`: a missing item leads the focus to the group of items.
+- **Return of goods.** `useOrderReturnForm` has `check()` beside `send()`: a missing item leads the focus to the group of items. The look follows `asksForItem` and `asksForQuantity` and never counts the items itself: after a conflict a single item can still wait to be chosen.
+- **Account gate.** It passes `sentCodesRef` of `useAccountGateRequest` to the sign-in inside it. Without it a gate that is opened again cannot use the code that was already sent, and the shop refuses another one for a minute.
+- **Requests that lock the page.** The feature refuses a change while a payment or a sign-in is on its way; `can.choose` and `canSwitch` tell the look, so that it shows it. The button to pay stays enabled with `isPending`, or it loses the focus.
 
 ## What keeps the line
 
@@ -99,10 +101,10 @@ Some features need a place in the page, and nothing fails when it is missing:
 | `auth` | `account-gate.feature.client.ts` | `useAccountGateRequest` | signs in when an action needs an account, and that action then runs |
 |  | `complete-profile-form.feature.client.ts` | `useCompleteProfileForm` | gives the missing name on its own page and goes back to where they came from |
 |  | `inline-sign-in.feature.client.ts` | `useInlineSignIn` | signs in inside another flow without leaving the page, and gives a name if it is missing |
-|  | `password-reset-form.feature.client.ts` | `usePasswordResetForm` | sets a new password with an SMS code and is signed in |
+|  | `password-reset-form.feature.client.ts` | `usePasswordResetForm` | sets a new password with an SMS code, asks for another code, corrects the number, and is signed in |
 |  | `resend-timer.feature.client.ts` | `useResendTimer` | sees how long to wait before another code can be asked for |
 |  | `unified-auth-card.feature.client.ts` | `useUnifiedAuthCard` | signs in or signs up by SMS code or password and goes back to the page they came from |
-| `carts` | `cart.feature.client.ts` | `useCartPage` | changes or empties the cart, tries a discount code and goes on to the checkout; a guest signs in first |
+| `carts` | `cart.feature.client.ts` | `useCartPage` | changes or empties the cart, applies, changes or takes off a discount code and goes on to the checkout; a guest signs in first |
 |  | `cart.provider.client.tsx` | `useCart` | has the cart on every page: adds, changes, removes and clears products, and asks the look to show the cart |
 |  | `checkout-link.feature.client.ts` | `useCartCheckoutLink` | goes from a product straight to the checkout when the cart is saved; a guest signs in first |
 |  | `drawer.feature.client.ts` | `useCartDrawer` | changes the cart beside any page and goes to the checkout from there; a guest signs in first |
@@ -116,7 +118,7 @@ Some features need a place in the page, and nothing fails when it is missing:
 |  | `search.feature.client.ts` | `useCatalogSearch` | searches inside a category and clears the search |
 |  | `sort.feature.client.ts` | `useCatalogSort` | chooses the order of the list in the phone sheet |
 |  | `stock-alert.feature.client.ts` | `useStockAlert` | asks for a message when a sold-out model is back, or cancels it; a guest signs in first |
-| `checkout` | `panel.feature.client.ts` | `useCheckoutPanel` | chooses the address and the way of sending, uses a discount code, sees the amounts and pays once |
+| `checkout` | `panel.feature.client.ts` | `useCheckoutPanel` | chooses the address and the way of sending, applies, changes or takes off a discount code, sees the amounts and pays once; after the way back from the gateway pays the same order |
 |  | `purchase-event.feature.client.ts` | `usePurchaseEvent` | has a paid order counted once in the statistics on the payment result page |
 | `inquiries` | `contact-form.feature.client.ts` | `useInquiryContactForm` | sends a message to the shop |
 |  | `supplier-form.feature.client.ts` | `useInquirySupplierForm` | applies to work with the shop as a supplier |

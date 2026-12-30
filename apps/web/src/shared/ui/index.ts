@@ -19,6 +19,7 @@ export { FormSelect } from "./form-select.comp.client";
 export { FormTextArea } from "./form-text-area.comp.client";
 export { FreshVisit } from "./fresh-visit.comp.client";
 export { HiddenInput } from "./hidden-input.comp";
+export { HiddenUsername } from "./hidden-username.comp";
 export { IntentLink } from "./intent-link.comp.client";
 export { LatePart } from "./late-part.comp.client";
 export { LinkButton } from "./link-button.comp";

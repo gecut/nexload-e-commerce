@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { ORPCError } from "@orpc/client";
 
-import { signInRefusal } from "./_sign-in-refusal.util";
+import { codeRequestRefusal, signInRefusal } from "./_sign-in-refusal.util";
 
 const refusal = (code: string) =>
   new ORPCError(code, { defined: true, message: `پیام ${code}` });
@@ -29,4 +29,12 @@ test("a failed connection keeps its own message", () => {
 
   assert.notEqual(text, signInRefusal(refusal("UNAUTHORIZED"), "password"));
   assert.doesNotMatch(text, /Failed/);
+});
+
+test("a code that was asked for too often says how to go on, and any other refusal keeps the message of the API", () => {
+  assert.equal(
+    codeRequestRefusal(refusal("RATE_LIMITED")),
+    "به‌تازگی کد فرستاده‌ایم یا تعداد کدها زیاد شده است. چند دقیقه صبر کنید و دوباره تلاش کنید.",
+  );
+  assert.equal(codeRequestRefusal(refusal("SMS_DELIVERY_FAILED")), "پیام SMS_DELIVERY_FAILED");
 });

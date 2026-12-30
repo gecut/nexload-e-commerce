@@ -8,6 +8,7 @@ import { CartOrderSummary, type CartOrderSummaryProps } from "./order-summary.co
 const checkout: CartOrderSummaryProps["checkout"] = { follow: () => true, href: "/checkout", needsSignIn: false, shippingNote: "هزینه ارسال جدا است." };
 const amountsOf = (payable: number): CartOrderSummaryProps["amounts"] => ({ code: 0, normal: payable, payable, saved: 0, sale: 0, tier: 0 });
 const noDiscount: CartOrderSummaryProps["discount"] = {
+  action: "apply",
   applied: null,
   apply: async () => {},
   canApply: false,
@@ -121,4 +122,19 @@ test("a cart on sale never calls its saving a quantity discount", () => {
 
   assert.match(html, /تخفیف حراج/);
   assert.doesNotMatch(html, /تخفیف تعداد/);
+});
+
+test("the discount button says what a press does, and can be pressed with an empty field to take a code off", () => {
+  const buttonOf = (discount: Partial<CartOrderSummaryProps["discount"]>) =>
+    /<button([^>]*)>([^<]*)<\/button>/.exec(renderToStaticMarkup(
+      <CartOrderSummary amounts={amountsOf(1000000)} checkout={checkout} discount={{ ...noDiscount, ...discount }} totalQuantity={1} />,
+    ))?.slice(1) ?? [];
+  const [nothingToDo, apply] = buttonOf({});
+  const [removable, remove] = buttonOf({ action: "remove", applied: { code: "OFF10", discountedSubtotal: 900000 }, canApply: true });
+
+  assert.equal(apply, "اعمال");
+  assert.match(nothingToDo ?? "", /\sdisabled=""/);
+  assert.equal(remove, "حذف");
+  assert.doesNotMatch(removable ?? "", /\sdisabled=""/);
+  assert.equal(buttonOf({ action: "change", canApply: true, code: "OFF20" })[1], "تغییر");
 });

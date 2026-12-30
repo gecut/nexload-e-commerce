@@ -15,7 +15,7 @@ export type PaymentClient = {
 export type ConfirmedOrder = Omit<InferContractRouterInputs<ApiContract>["checkout"]["placeOrder"], "idempotencyKey">;
 
 /**
- * One checkout the customer pays for. Every retry sends the same keys, so an order whose answer was lost is found
+ * One checkout the customer pays for. Every retry sends the same order key, so an order whose answer was lost is found
  * again and never placed twice; a new address, shipping method or code starts a new intent.
  */
 export type PaymentIntent = {
@@ -24,14 +24,38 @@ export type PaymentIntent = {
   placedOrderId: null | number | string
 };
 
-/** `payment-not-started`: the order is placed and waits for its payment, but the gateway gave no address. */
+type PaymentAttempt = Awaited<ReturnType<PaymentClient["payments"]["createAttempt"]>>;
+
+/**
+ * `payment-not-started`: the order is placed and waits for its payment, but the gateway gave no address.
+ * `payment-refused`: the order is placed, and the shop takes no payment for it now, such as one that is paid already.
+ */
 export type PaymentStep =
   | { kind: "payment-not-started"; orderId: number | string }
+  | { kind: "payment-refused"; orderId: number | string }
   | { kind: "price-changed" }
   | { kind: "redirect"; url: string };
 
 export function newPaymentIntent(): PaymentIntent {
   return { orderKey: crypto.randomUUID(), paymentKey: crypto.randomUUID(), placedOrderId: null };
+}
+
+const isConflict = (error: unknown) => error instanceof ORPCError && error.code === "CONFLICT";
+
+/**
+ * Asks for the gateway address of a placed order. The same key finds a payment that is still open. The shop refuses the
+ * key of a payment that has ended, such as one that the gateway refused, so a new key starts another payment then. A
+ * paid order, or one whose payment is being checked, is refused for every key.
+ */
+async function startPayment(client: PaymentClient, intent: PaymentIntent, orderId: number | string): Promise<PaymentAttempt> {
+  try {
+    return await client.payments.createAttempt({ idempotencyKey: intent.paymentKey, orderId });
+  } catch (error) {
+    if (!isConflict(error)) throw error;
+    intent.paymentKey = crypto.randomUUID();
+
+    return client.payments.createAttempt({ idempotencyKey: intent.paymentKey, orderId });
+  }
 }
 
 /**
@@ -55,14 +79,9 @@ export async function placeAndPay(
     onPlaced?.();
   }
   try {
-    const attempt = await client.payments.createAttempt({
-      idempotencyKey: intent.paymentKey,
-      orderId: intent.placedOrderId,
-    });
-
-    return { kind: "redirect", url: attempt.redirectUrl };
-  } catch {
+    return { kind: "redirect", url: (await startPayment(client, intent, intent.placedOrderId)).redirectUrl };
+  } catch (error) {
     // The API client logged the failure; the customer hears that the order exists and where to pay it.
-    return { kind: "payment-not-started", orderId: intent.placedOrderId };
+    return { kind: isConflict(error) ? "payment-refused" : "payment-not-started", orderId: intent.placedOrderId };
   }
 }

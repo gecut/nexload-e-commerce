@@ -34,6 +34,8 @@ export type ReturnFormProps = {
 /** One request for one item of the order. The conditions of the shop and the deadline come before the first question. */
 export function ReturnForm({ context, onClose, options }: ReturnFormProps) {
   const {
+    asksForItem,
+    asksForQuantity,
     check,
     conditions,
     errors,
@@ -102,13 +104,14 @@ export function ReturnForm({ context, onClose, options }: ReturnFormProps) {
         </div>
         <ReturnItemChoice
           error={errors.itemId}
+          isAsked={asksForItem}
           isDisabled={isPending}
           items={items}
           onChange={setItem}
           refusedItems={refusedItems}
           value={values.itemId}
         />
-        {item && item.returnableQuantity > 1 ? (
+        {item && asksForQuantity ? (
           <div className="reveal-in grid justify-items-start gap-2">
             <span className="type-label">تعداد</span>
             <div className="tone-on-soft flex flex-wrap items-center gap-3">

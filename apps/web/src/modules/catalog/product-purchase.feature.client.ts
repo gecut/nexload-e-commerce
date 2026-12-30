@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { match } from "ts-pattern";
 
 import type { Notice } from "@/shared/lib";
@@ -18,6 +18,8 @@ import { saleEndText } from "./_sale-end.util";
 
 export type ProductPurchase = NonNullable<ReturnType<typeof useProductPurchase>>;
 
+type VariantId = purchase.PurchaseVariant["id"];
+
 /**
  * Buying a product: the chosen variant, the count, what it costs now, and the cart. With the variant in the cart the count
  * is the one of the cart. Null when no variant is on sale at all; a sold-out one still counts as on sale.
@@ -29,9 +31,12 @@ export function useProductPurchase(product: AwaitedProduct) {
   );
   const selected = purchase.selectedVariant(product.variants, variantId);
   const [chosenQuantity, setChosenQuantity] = useState(1);
-  const [isAdding, setAdding] = useState(false);
+  // An answer can come after the visitor chose another variant, so these name the variant they are about.
+  const [adding, setAdding] = useState<ReadonlySet<VariantId>>(new Set());
+  const [notices, setNotices] = useState<ReadonlyMap<VariantId, Notice>>(new Map());
+  /** Knows of a press before the next render, so a double press adds once. */
+  const addingNow = useRef(new Set<VariantId>());
   const router = useRouter();
-  const [notice, setNotice] = useState<Notice | null>(null);
   const {
     addItem,
     cart,
@@ -62,6 +67,21 @@ export function useProductPurchase(product: AwaitedProduct) {
     unitPrice: purchase.variantQuote(item, 1, now).effectiveUnitPrice,
   }));
 
+  /** Keeps the message about the variant of this press, whichever is chosen when it comes; null takes it away. */
+  function setNotice(next: Notice | null) {
+    setNotices((current) => {
+      const others = [...current].filter(([id]) => id !== variant.id);
+
+      return new Map(next ? [...others, [variant.id, next]] : others);
+    });
+  }
+
+  function setAddingNow(isAdding: boolean) {
+    if (isAdding) addingNow.current.add(variant.id);
+    else addingNow.current.delete(variant.id);
+    setAdding(new Set(addingNow.current));
+  }
+
   /** Shows a failed cart change; an accepted one shows `success` when it has one. */
   function report(outcome: CartOutcome, success?: string) {
     match(outcome)
@@ -87,14 +107,14 @@ export function useProductPurchase(product: AwaitedProduct) {
 
   async function removeFromCart() {
     if (!inCartItem) return;
-    const outcome = await removeItem(inCartItem.id, variant.id);
-
-    if (outcome.ok) setChosenQuantity(1);
-    report(outcome, "محصول از سبد خرید شما حذف شد.");
+    // Now and not with the answer: by then the visitor may have chosen another count. Until it is gone, the cart's count shows.
+    setChosenQuantity(1);
+    report(await removeItem(inCartItem.id, variant.id), "محصول از سبد خرید شما حذف شد.");
   }
 
   async function addToCart() {
-    setAdding(true);
+    if (addingNow.current.has(variant.id)) return;
+    setAddingNow(true);
     setNotice(null);
     const outcome = await addItem({
       variantId: variant.id,
@@ -110,11 +130,11 @@ export function useProductPurchase(product: AwaitedProduct) {
     });
     report(outcome, "محصول با موفقیت به سبد خرید افزوده شد.");
     if (outcome.ok) track({ amount: quote.lineTotal, name: "add-to-cart", productId: product.id, quantity: chosenQuantity });
-    setAdding(false);
+    setAddingNow(false);
   }
 
   return {
-    add: { isPending: isAdding, run: addToCart },
+    add: { isPending: adding.has(variant.id), run: addToCart },
     cart: {
       /** A change of this variant is on its way to the cart. */
       isPending: pendingItemIds.has(variant.id),
@@ -129,7 +149,8 @@ export function useProductPurchase(product: AwaitedProduct) {
     isLowStock: purchase.isLowStock(variant),
     /** Nothing of the selected variant can be bought, so there is no count to choose and no total. */
     isSoldOut,
-    notice,
+    /** The last message about the selected variant. A refusal that came while another variant was chosen waits here. */
+    notice: notices.get(variant.id) ?? null,
     /** The selected variant is sold out and the shop can tell when it is back: `useStockAlert`. */
     offersStockAlert: isSoldOut && product.stockAlertsOffered,
     prices: {
@@ -156,7 +177,8 @@ export function useProductPurchase(product: AwaitedProduct) {
       select: (id: string) => {
         setVariantId(id);
         setChosenQuantity(1);
-        setNotice(null);
+        // The message of the model that the visitor leaves was read. A success of the next one is old: its cart state shows it.
+        setNotices((current) => new Map([...current].filter(([key, { tone }]) => key !== variant.id && !(String(key) === id && tone === "success"))));
       },
       selected: variant,
     },

@@ -155,3 +155,13 @@ test("a failed flush or quote answers in the danger tone for the visible cart", 
     feedback: { text: "اتصال برقرار نشد.", tone: "danger" },
   });
 });
+
+test("a quote without a code tells that the code was taken off", async () => {
+  const discount = await requestCartDiscount(null, pricedKey, {
+    flushPendingUpdates: async () => {},
+    quote: async () => quote("not-applied", 1_000_000),
+    readableError: () => "خطا",
+  });
+
+  assert.deepEqual(discount, { applied: null, cartKey: pricedKey, feedback: { text: "کد تخفیف حذف شد.", tone: "success" } });
+});

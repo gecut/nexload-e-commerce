@@ -3,6 +3,7 @@ import { Button } from "@heroui/react";
 import type { LegalLink } from "@/modules/content/features";
 import type { Notice } from "@/shared/lib";
 
+import { discountButtonText } from "@/modules/carts";
 import {
   FormField,
   FormInput,
@@ -10,7 +11,6 @@ import {
   SectionHeader,
   ShippingAmount,
   StatusMessage,
-  SubmitButton,
   TaxLine,
 } from "@/shared/ui";
 
@@ -20,14 +20,8 @@ import type { CheckoutPanelFeature } from "./panel.feature.client";
 import { CheckoutLegalConsent } from "./_legal-consent.comp";
 import { CheckoutMessage } from "./_message.comp.client";
 
-const discountButtonText: Record<CheckoutPanelFeature["discount"]["action"], string> = {
-  apply: "اعمال",
-  change: "تغییر",
-  remove: "حذف",
-};
-
 type CheckoutPaymentSummaryProps = {
-  /** False once the order is placed: its code stays. */
+  /** False while a payment is on its way and once the order is placed: its code stays. */
   canChoose: boolean;
   canPay: boolean;
   discount: CheckoutPanelFeature["discount"];
@@ -113,7 +107,7 @@ export function CheckoutPaymentSummary({
             <FormInput className="min-w-0 flex-1" />
             <Button
               className="shrink-0 font-semibold"
-              isDisabled={isPreviewPending || !canChoose}
+              isDisabled={!discount.canSubmit}
               type="submit"
               variant="secondary"
             >
@@ -129,16 +123,22 @@ export function CheckoutPaymentSummary({
       ) : null}
       <CheckoutMessage message={message} unpaidOrderId={unpaidOrderId} />
       <CheckoutLegalConsent legalLinks={legalLinks} />
-      <SubmitButton
-        className="mt-6 w-full"
+      {/* Not a `SubmitButton`: that one is disabled while it is pending, which takes the keyboard focus away. */}
+      <Button
+        className="mt-6 w-full font-semibold"
         isDisabled={!canPay}
         isPending={isPending}
         onPress={() => void onPay()}
-        pendingLabel="در حال انتقال به درگاه…"
-        type="button"
+        variant="primary"
       >
-        پرداخت <Money amount={preview.finalAmount} />
-      </SubmitButton>
+        {isPending ? (
+          "در حال انتقال به درگاه…"
+        ) : (
+          <>
+            پرداخت <Money amount={preview.finalAmount} />
+          </>
+        )}
+      </Button>
       <p className="type-caption text-muted mt-3 text-center">
         موجودی، قیمت و شرایط تخفیف هنگام ثبت سفارش دوباره بررسی می‌شود.
       </p>

@@ -106,12 +106,12 @@ texts, classes and markup stay as they are.
 
 **What a visitor can notice.** The code of a password reset may be typed with a Persian keyboard; before, it was refused. The contact and supplier forms show an error at each wrong field and move the focus to the first one; before, some wrong fields ended in a message without a field. A password that no account can have is refused at its field without a call.
 
-**Found on the way and left as it was**, because a move should not change behaviour:
+**Found on the way, left as it was during the move, and repaired after it** (each with a test of its feature):
 
-- Checkout: the address and the way of sending can be changed while a payment is on its way, and a second order can then be asked for.
-- Password reset: no second code can be asked for, and the number cannot be corrected.
-- Sign-in: the wait before another code is 120 seconds in the page and 60 in the CMS. The way to sign in can be changed during a request.
-- Return of goods: after a conflict with one item left, the form can stop without a word.
-- Cart: a cleared discount field cannot take the code off; answers for two codes can arrive in the wrong order.
-- Purchase panel: the message of one model stays under the next one.
-- Header: a late answer can bring back the name of a visitor who signed out.
+- Checkout: from the press to pay, the address, the way of sending and the discount code stay as they are until the shop refuses the order, so no second order can be asked for. After the way back from the gateway the same order can be paid.
+- Password reset: another code can be asked for and the number can be corrected.
+- Sign-in: the wait before another code is 60 seconds, as in the CMS, and counts by the clock. The way to sign in stays during a request.
+- Return of goods: after a conflict the form asks again for an item or a reason that is gone.
+- Discount code: an emptied field takes the code off, in the cart and in the checkout, by one rule (`discount-step.util.ts`). The last request wins.
+- Purchase panel: a message and a wait belong to their model.
+- Header: the last sign-in or sign-out wins over a late answer, and a read that starts after it never joins an older one.

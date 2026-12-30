@@ -2,7 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 
 import { Window } from "happy-dom";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { act, Fragment } from "react";
+import { act, Activity, Fragment, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { AccountGateContext, type AccountGateRequest } from "@/shared/lib/client";
@@ -18,6 +18,8 @@ export type FeatureShop = {
   answers?: Record<string, Answer>;
   /** The cookies of the visitor, such as `nexload_sid_set=1` for a member. */
   cookie?: string;
+  /** Every name of the browser stands in the global scope: `runLook` needs them to draw the look. */
+  isWhole?: boolean;
   /** The address of the page. */
   url?: string;
   /** The provider that the feature reads, such as the one of the cart. */
@@ -44,13 +46,31 @@ const apiPrefix = "/rpc";
 // A press may lead to a call, an answer, a state and one more call; each needs its turn.
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+/**
+ * A page that Next.js keeps while the visitor is elsewhere: hidden, its effects are stopped and its state stays. Give
+ * `Kept` as `within`, and call `hide` and `show` inside `act`.
+ */
+export function keptPage() {
+  let setHidden: (isHidden: boolean) => void = () => {};
+
+  function Kept({ children }: { children: ReactNode }) {
+    const [isHidden, change] = useState(false);
+
+    setHidden = change;
+
+    return <Activity mode={isHidden ? "hidden" : "visible"}>{children}</Activity>;
+  }
+
+  return { hide: () => setHidden(true), Kept, show: () => setHidden(false) };
+}
+
 /** The refusal of the shop, as the API sends it. */
 export function refusal(status: number, code: string, message: string): Response {
   return Response.json({ code, data: null, defined: true, message, status }, { status });
 }
 
 /** Puts a browser into the global scope and gives the way to take it out again: the other tests run without one. */
-function openBrowser({ cookie, url }: Required<Pick<FeatureShop, "cookie" | "url">>, fetch: typeof globalThis.fetch, left: string[]) {
+function openBrowser({ cookie, isWhole, url }: Required<Pick<FeatureShop, "cookie" | "isWhole" | "url">>, fetch: typeof globalThis.fetch, left: string[]) {
   const browser = new Window({ url });
 
   for (const part of cookie.split("; ")) browser.document.cookie = part;
@@ -58,6 +78,8 @@ function openBrowser({ cookie, url }: Required<Pick<FeatureShop, "cookie" | "url
     left.push(address);
   };
   const globals: Record<string, unknown> = {
+    // What a look needs beside the names below, such as `KeyboardEvent` and `getComputedStyle`.
+    ...(isWhole ? Object.fromEntries(Reflect.ownKeys(browser).filter((name) => typeof name === "string" && !(name in globalThis)).map((name) => [name, Reflect.get(browser, name) as unknown])) : {}),
     CSS: browser.CSS,
     document: browser.document,
     Element: browser.Element,
@@ -91,14 +113,14 @@ function openBrowser({ cookie, url }: Required<Pick<FeatureShop, "cookie" | "url
 /** Runs the hook of a feature as a page would, without a page: the test presses and reads what the look would get. */
 export async function runFeature<Feature>(
   useFeature: () => Feature,
-  { answers = {}, cookie = "", url = "http://localhost:3000/", within: Within = Fragment }: FeatureShop = {},
+  { answers = {}, cookie = "", isWhole = false, url = "http://localhost:3000/", within: Within = Fragment }: FeatureShop = {},
 ): Promise<FeatureRun<Feature>> {
   const calls: Call[] = [];
   const left: string[] = [];
   const router: string[] = [];
   const gates: AccountGateRequest[] = [];
   const unanswered: string[] = [];
-  const closeBrowser = openBrowser({ cookie, url }, (async (input: Request) => {
+  const closeBrowser = openBrowser({ cookie, isWhole, url }, (async (input: Request) => {
     const { pathname, search } = new URL(input.url);
     const text = await input.text();
     const isJson = input.headers.get("content-type")?.includes("json");
@@ -116,7 +138,7 @@ export async function runFeature<Feature>(
     return value instanceof Response ? value.clone() : Response.json(value ?? null);
   }) as typeof globalThis.fetch, left);
   const run = { calls, gates, left, router } as FeatureRun<Feature>;
-  const root = createRoot(document.createElement("div"));
+  const root = createRoot(document.body.appendChild(document.createElement("div")));
   const routes = {
     back: () => void router.push("back"),
     bfcacheId: "0",

@@ -11,6 +11,8 @@ import { CodeText, LinkButton, StatusMessage, TomanIcon } from "@/shared/ui";
 
 import type { CartPageFeature } from "./cart.feature.client";
 
+import { discountButtonText } from "./discount-look.constants";
+
 export type CartOrderSummaryProps = {
   amounts: CartPageFeature["amounts"];
   checkout: CartPageFeature["checkout"];
@@ -164,7 +166,7 @@ export function CartOrderSummary({
               type="submit"
               variant="secondary"
             >
-              اعمال
+              {discountButtonText[discount.action]}
             </Button>
           </div>
           {feedback ? (

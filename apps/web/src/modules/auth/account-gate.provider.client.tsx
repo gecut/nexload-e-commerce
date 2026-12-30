@@ -25,7 +25,7 @@ const loadGateDialog = () => import("./_account-gate-dialog.comp.client").then((
  * </AccountGateProvider>
  */
 export function AccountGateProvider({ children }: { children: ReactNode }) {
-  const { close, isOpen, open, reason, signedIn, signInWithPassword } = useAccountGateRequest();
+  const { close, isOpen, open, reason, sentCodesRef, signedIn, signInWithPassword } = useAccountGateRequest();
 
   return (
     <AccountGateContext.Provider value={open}>
@@ -40,6 +40,7 @@ export function AccountGateProvider({ children }: { children: ReactNode }) {
             onPasswordSignIn={signInWithPassword}
             onSignedIn={signedIn}
             reason={reason}
+            sentCodesRef={sentCodesRef}
           />
         )}
       </LatePart>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 /** The CMS sends one code a minute to one number for one purpose. */
-const RESEND_PAUSE_MS = 60_000;
+export const RESEND_PAUSE_MS = 60_000;
 
 /**
  * The seconds until another code may be asked for. It counts to a moment, not ticks, because a phone holds the timers
@@ -32,8 +32,8 @@ export function useResendTimer() {
 
   return {
     secondsLeft,
-    /** Starts the pause; call it when a code was sent. */
-    start: () =>
-      setTimer({ endsAt: Date.now() + RESEND_PAUSE_MS, now: Date.now() }),
+    /** Starts the pause; call it when a code was sent, or later with the moment when it was. */
+    start: (sentAt = Date.now()) =>
+      setTimer({ endsAt: sentAt + RESEND_PAUSE_MS, now: Date.now() }),
   };
 }

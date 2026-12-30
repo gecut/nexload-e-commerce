@@ -10,7 +10,7 @@ import type { AccountGateReason } from "@/shared/lib/client";
 import { ModalCloseTrigger, TextButton } from "@/shared/ui";
 
 import { accountGateCopy } from "./_account-gate-reasons.comp";
-import { InlineSignIn } from "./inline-sign-in.comp.client";
+import { InlineSignIn, type InlineSignInProps } from "./inline-sign-in.comp.client";
 
 export type AccountGateDialogProps = {
   isOpen: boolean;
@@ -19,6 +19,8 @@ export type AccountGateDialogProps = {
   onPasswordSignIn: () => void;
   onSignedIn: () => void;
   reason: AccountGateReason | null;
+  /** From the feature of the gate, for `InlineSignIn`. */
+  sentCodesRef: InlineSignInProps["sentCodesRef"];
 };
 
 type Step = "invite" | "sign-in";
@@ -28,7 +30,7 @@ type Step = "invite" | "sign-in";
  * account and that it takes under a minute. Step two signs in on the spot with the SMS code, so
  * the page and what the visitor was doing stay put. It always reopens on step one.
  */
-export function AccountGateDialog({ isOpen, onOpenChange, onPasswordSignIn, onSignedIn, reason }: AccountGateDialogProps) {
+export function AccountGateDialog({ isOpen, onOpenChange, onPasswordSignIn, onSignedIn, reason, sentCodesRef }: AccountGateDialogProps) {
   const [step, setStep] = useState<Step>("invite");
   const [wasOpen, setWasOpen] = useState(isOpen);
 
@@ -66,7 +68,7 @@ export function AccountGateDialog({ isOpen, onOpenChange, onPasswordSignIn, onSi
                 <Modal.Heading className="type-section-title text-foreground font-semibold">ورود یا ثبت‌نام</Modal.Heading>
               </Modal.Header>
               <Modal.Body className="px-6 pt-2 pb-6">
-                <InlineSignIn onSignedIn={onSignedIn} />
+                <InlineSignIn onSignedIn={onSignedIn} sentCodesRef={sentCodesRef} />
               </Modal.Body>
             </>
           )}

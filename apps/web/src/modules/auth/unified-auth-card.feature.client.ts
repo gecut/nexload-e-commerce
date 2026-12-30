@@ -26,11 +26,22 @@ export function useUnifiedAuthCard() {
   const otp = useOtpSignIn({ completeSignIn, returnUrl });
   const passwordSignIn = usePasswordSignIn({ completeSignIn, returnUrl });
 
+  const canSwitch = !otp.isPending && !passwordSignIn.isPending;
+
   function switchTo(next: SignInMode) {
+    if (!canSwitch) return;
     setMode(next);
     otp.clearNotice();
     passwordSignIn.clearNotice();
   }
 
-  return { mode: chosen ?? asked, otp, passwordSignIn, skippedCart, switchTo };
+  return {
+    /** False while a code or a password is on its way: its answer belongs to the form that sent it. */
+    canSwitch,
+    mode: chosen ?? asked,
+    otp,
+    passwordSignIn,
+    skippedCart,
+    switchTo,
+  };
 }

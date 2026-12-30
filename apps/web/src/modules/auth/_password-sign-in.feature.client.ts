@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import type { Notice } from "@/shared/lib";
 
@@ -11,6 +11,7 @@ import type { SignInCompletion } from "./_sign-in-completion.feature.client";
 
 import { authDestination, passwordResetHref } from "./_destination.util";
 import { passwordError } from "./_password-error.util";
+import { useSignInPending } from "./_sign-in-pending.feature.client";
 import { signInRefusal } from "./_sign-in-refusal.util";
 import { sanitizePhoneNumber } from "./phone-number.util";
 
@@ -24,8 +25,8 @@ export function usePasswordSignIn({
 }) {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [isPending, setPending] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const { isPending, setPending, waitUntilLeft } = useSignInPending(useCallback(() => setPassword(""), []));
 
   async function signIn() {
     if (isPending) return;
@@ -53,6 +54,7 @@ export function usePasswordSignIn({
         phone,
       });
 
+      waitUntilLeft();
       const destination = authDestination({
         requiresProfileCompletion: result.requiresProfileCompletion,
         returnUrl,
