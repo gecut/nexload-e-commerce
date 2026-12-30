@@ -9,7 +9,7 @@ import {
 import { productVariantEntity } from "@repo/schema/catalog/product-variant";
 import { APIError } from "payload";
 
-import { productRelationTags, revalidator } from "@/modules/integration";
+import { revalidator, variantTags } from "@/modules/integration";
 import { mergeSearchHooks, productRelationSearchHooks } from "@/modules/search";
 import { formatStaffNumber, publishedOrStaff, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
@@ -123,8 +123,9 @@ export const ProductVariants: CollectionConfig = {
   ],
   hooks: mergeSearchHooks({
     ...revalidator.hooks("product-variants", {
-      isPublic: (doc,) => doc.active !== false,
-      tags: ({ doc, },) => productRelationTags(doc,),
+      // The rule itself decides what a visitor sees.
+      isPublic: () => true,
+      tags: ({ doc, previousDoc, },) => variantTags(doc, previousDoc,),
     },),
     beforeChange: [validateVariantPricing],
     beforeDelete: [clearVariantRelations],

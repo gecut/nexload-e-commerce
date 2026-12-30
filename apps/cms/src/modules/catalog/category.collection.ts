@@ -58,7 +58,7 @@ export const Categories: CollectionConfig = {
   hooks: mergeSearchHooks({
     ...revalidator.hooks("categories", {
       isPublic: (doc,) => doc.active !== false,
-      tags: ({ doc, previousDoc, },) => categoryTags(doc, previousDoc,),
+      tags: categoryTags,
     },),
     beforeChange: [preventCategoryCycle],
   }, taxonomySearchHooks(["slug", "title", "parent"])),

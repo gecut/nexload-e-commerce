@@ -3,7 +3,7 @@ import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 import { productMediaEntity } from "@repo/schema/catalog/product-media";
 import { APIError } from "payload";
 
-import { productRelationTags, revalidator } from "@/modules/integration";
+import { productMediaTags, revalidator } from "@/modules/integration";
 import { publicRead, staffOnly } from "@/shared/lib";
 import { payloadFields } from "@nexload-sdk/payload-schema/payload";
 
@@ -78,7 +78,7 @@ export const ProductMedia: CollectionConfig = {
   hooks: {
     ...revalidator.hooks("product-media", {
       isPublic: () => true,
-      tags: ({ doc, },) => productRelationTags(doc,),
+      tags: ({ doc, previousDoc, },) => productMediaTags(doc, previousDoc,),
     },),
     beforeChange: [synchronizePrimaryProductMedia],
   },

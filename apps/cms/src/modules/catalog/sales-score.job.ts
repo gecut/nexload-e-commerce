@@ -3,7 +3,7 @@ import type { PayloadRequest, TaskConfig } from "payload";
 import { sql } from "@payloadcms/db-postgres/drizzle";
 import { commitTransaction, initTransaction, killTransaction } from "payload";
 
-import { revalidator } from "@/modules/integration";
+import { revalidator, salesScoreTags } from "@/modules/integration";
 import { enqueueProductSearchSyncs } from "@/modules/search";
 import { postgresTransaction, withCmsJob } from "@/shared/lib";
 
@@ -57,7 +57,7 @@ export async function refreshSalesScores(
     if (started) await killTransaction(req);
     throw error;
   }
-  if (changed.length > 0) await refreshStorefrontCatalog(revalidate);
+  if (changed.length > 0) await refreshStorefrontCatalog(revalidate, salesScoreTags());
 
   return { synced: changed.length, };
 }

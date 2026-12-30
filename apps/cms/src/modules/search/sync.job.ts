@@ -2,11 +2,6 @@ import type { PayloadRequest, TaskConfig } from "payload";
 
 import { randomUUID } from "node:crypto";
 
-import { CACHE_TAGS } from "@repo/contracts/cache-tags";
-
-import type { Revalidator } from "@nexload-sdk/payload-revalidate";
-
-import { revalidator } from "@/modules/integration";
 import { currentCmsLogger, withCmsJob } from "@/shared/lib";
 
 import type { ProductSearchDocument } from "./product-document.mapper";
@@ -85,7 +80,6 @@ async function syncUnderLock(
   req: PayloadRequest,
   index: ProductIndexPort,
   workerId: string,
-  revalidate: Pick<Revalidator, "send">,
   options: Required<SearchSyncOptions>,
 ): Promise<SearchSyncResult> {
   const result = { ...IDLE_SEARCH_SYNC, };
@@ -130,18 +124,6 @@ async function syncUnderLock(
     if (!batch.written || batch.claimed < options.claimLimit || Date.now() - startedAt >= options.timeBudgetMs) break;
   }
 
-  if (result.synced + result.removed > 0 || result.rebuilt) {
-    // After the delivery commit: the index already holds the new state, so a failed send never fails the batch.
-    try {
-      await revalidate.send({ tags: [CACHE_TAGS.catalog, CACHE_TAGS.products], });
-    } catch (error) {
-      currentCmsLogger("search").warn(
-        { err: error, event: "search.sync.revalidate_failed", outcome: "failure", },
-        "Search sync could not revalidate the storefront catalog",
-      );
-    }
-  }
-
   return result;
 }
 
@@ -149,18 +131,17 @@ async function syncUnderLock(
  * One sync pass: a settings probe (an unreachable index returns an idle
  * result without claiming), an optional drift rebuild, then claimed batches of
  * search outbox events written to `index` and marked delivered until fewer
- * than the claim limit are due or the time budget is spent, then one
- * storefront revalidation. Runs never overlap: a run that finds the lock held
- * returns an idle result without claiming. A failed index write fails every
- * claimed event of its batch and ends the run; the writes are idempotent, so
- * the batch retries. An event that fails for the last time enqueues one
- * catalog rebuild.
+ * than the claim limit are due or the time budget is spent. The storefront
+ * hears nothing: it stores no page of a text search, and only those read the
+ * index. Runs never overlap: a run that finds the lock held returns an idle
+ * result without claiming. A failed index write fails every claimed event of
+ * its batch and ends the run; the writes are idempotent, so the batch retries.
+ * An event that fails for the last time enqueues one catalog rebuild.
  */
 export async function runSearchSync(
   req: PayloadRequest,
   index: ProductIndexPort,
   workerId: string,
-  revalidate: Pick<Revalidator, "send">,
   options: SearchSyncOptions = {},
 ): Promise<SearchSyncResult> {
   const release = await acquireSyncLock(req);
@@ -168,7 +149,7 @@ export async function runSearchSync(
   if (release === null) return { ...IDLE_SEARCH_SYNC, };
 
   try {
-    return await syncUnderLock(req, index, workerId, revalidate, {
+    return await syncUnderLock(req, index, workerId, {
       claimLimit: options.claimLimit ?? CLAIM_LIMIT,
       timeBudgetMs: options.timeBudgetMs ?? SYNC_TIME_BUDGET_MS,
     });
@@ -185,7 +166,7 @@ export const searchSyncJob: TaskConfig<SearchSyncTaskContract> = {
 
     if (index === null) return { output: { ...IDLE_SEARCH_SYNC, }, };
 
-    return { output: await runSearchSync(req, index, randomUUID(), revalidator), };
+    return { output: await runSearchSync(req, index, randomUUID()), };
   }),
   inputSchema: [],
   outputSchema: [

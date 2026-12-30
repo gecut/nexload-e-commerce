@@ -80,7 +80,8 @@ export const Products: CollectionConfig = {
   ),
   hooks: mergeSearchHooks({
     ...revalidator.hooks("products", {
-      isPublic: (doc,) => doc.status === "published",
+      // The rule itself decides what a visitor sees.
+      isPublic: () => true,
       tags: ({ doc, previousDoc, },) => productDocumentTags(doc, previousDoc,),
     },),
     beforeChange: [enforcePublishInvariant],

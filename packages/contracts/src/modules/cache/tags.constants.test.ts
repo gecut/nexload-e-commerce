@@ -17,31 +17,18 @@ test("global tag prefixes the global slug", () => {
   assert.equal(CACHE_TAGS.global("home-page"), "global:home-page");
 });
 
-test("every tag the map produces matches the receiver pattern", () => {
-  const produced = [
-    CACHE_TAGS.catalog,
-    CACHE_TAGS.products,
-    CACHE_TAGS.product("کلاه-نقابدار"),
-    CACHE_TAGS.productById(12),
-    CACHE_TAGS.productById("12"),
-    CACHE_TAGS.brands,
-    CACHE_TAGS.categories,
-    CACHE_TAGS.category("کلاه-زمستانی"),
-    CACHE_TAGS.tags,
-    CACHE_TAGS.content,
-    CACHE_TAGS.page("درباره-ما"),
-    CACHE_TAGS.articles,
-    CACHE_TAGS.article("راهنمای-خرید"),
-    CACHE_TAGS.faqs,
-    CACHE_TAGS.navigation,
-    CACHE_TAGS.storeSettings,
-    CACHE_TAGS.shippingMethods,
-    CACHE_TAGS.global("home-page"),
-    CACHE_TAGS.reviews(12),
-    CACHE_TAGS.reviews("12"),
-  ];
+test("a page, its cards and its reviews have tags of their own", () => {
+  assert.deepEqual(
+    [CACHE_TAGS.productById(12), CACHE_TAGS.productCard(12), CACHE_TAGS.reviews(12)],
+    ["product-id:12", "product-card:12", "reviews:12"],
+  );
+});
+
+test("every tag the map produces matches the receiver pattern, and no two are the same", () => {
+  const produced = Object.values(CACHE_TAGS).map((tag) => (typeof tag === "string" ? tag : tag("کلاه-نقابدار")));
 
   for (const tag of produced) {
     assert.match(tag, RECEIVER_TAG_PATTERN);
   }
+  assert.equal(new Set(produced).size, produced.length);
 });

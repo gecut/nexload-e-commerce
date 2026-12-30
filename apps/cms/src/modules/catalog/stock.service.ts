@@ -2,12 +2,11 @@ import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
 
-import { productRelationTags, revalidator } from "@/modules/integration";
 import { enqueueProductSearchSync } from "@/modules/search";
 import { readCommercePolicy } from "@/modules/settings";
 import { postgresTransaction } from "@/shared/lib";
-import { runAfterCommit } from "@nexload-sdk/payload-hooks";
 
+import { collectStockTags } from "./_stock-tags.service";
 import { StockError } from "./stock.errors";
 
 /**
@@ -22,21 +21,6 @@ export type StockReason = "order-placed" | "order-cancelled" | "order-expired" |
 export type StockActor = { type: "customer" | "staff" | "service" | "system"; id: string | null };
 
 type ReleaseReason = Extract<StockReason, "order-cancelled" | "order-expired" | "refund-restock" | "return">;
-
-/** Cache tags of the storefront pages that show a product's stock. */
-export function stockChangeTags(productId: number): string[] {
-  return productRelationTags({ product: productId, });
-}
-
-function revalidateProductAfterCommit(req: PayloadRequest, productId: number): void {
-  // Same opt-out as the revalidation hooks: seeds and tests write without a storefront.
-  if (req.context.skipRevalidate === true) return;
-  runAfterCommit(
-    req,
-    `stock-tags:${productId}`,
-    () => revalidator.send({ tags: stockChangeTags(productId), }),
-  );
-}
 
 /**
  * Queues the alert of the admins when a sale takes the stock from above the alert level to it or below. The sales after
@@ -96,10 +80,12 @@ export async function adjustStock(
     if (delta > 0) return;
     throw new StockError("INSUFFICIENT_STOCK");
   }
+  const quantity = Number(row.stock_quantity);
+
   // The search filters by stock, and this write passes no hook of the collection.
   await enqueueProductSearchSync(req, row.product_id);
-  await queueLowStockAlert(req, { delta, quantity: Number(row.stock_quantity), variantId, });
-  revalidateProductAfterCommit(req, row.product_id);
+  await queueLowStockAlert(req, { delta, quantity, variantId, });
+  collectStockTags(req, { before: quantity - delta, productId: row.product_id, quantity, });
 }
 
 /** Adds every order item quantity back and sets orders.stock_released_at. Throws StockError("STOCK_ALREADY_RELEASED") when it is already set. */

@@ -29,7 +29,7 @@ if (!payload) {
     const { calls, revalidator } = createTestRevalidator();
     const output = await applySaleBoundaries(await createLocalReq({}, database), new Date(time), send ? { send } : revalidator);
 
-    return { output, sends: calls.length };
+    return { output, sends: calls.map(({ tags }) => tags) };
   }
 
   async function syncRows(productId: number): Promise<number> {
@@ -54,14 +54,17 @@ if (!payload) {
     overrideAccess: true,
   });
 
-  test("each boundary is followed once: one search sync per product, one message to the storefront", async () => {
+  test("each boundary is followed once: one search sync per product, one message with exactly this product to the storefront", async () => {
     await run(new Date(start - 1));
     const first = await createFixtureVariant(database, { stockQuantity: 1, variant: window, });
     const second = await secondModel(first);
     const product = relationId(first.product);
     const before = await syncRows(product);
-    const nothing = { output: { failed: 0, synced: 0, }, sends: 0, };
-    const both = { output: { failed: 0, synced: 2, }, sends: 1, };
+    const nothing = { output: { failed: 0, synced: 0, }, sends: [], };
+    const both = {
+      output: { failed: 0, synced: 2, },
+      sends: [["product-prices", `product-id:${product}`, `product-card:${product}`]],
+    };
 
     assert.deepEqual(await run(new Date(start - 1)), nothing);
     // The start belongs to the window.

@@ -9,12 +9,16 @@ export {
   navigationTags,
   pageTags,
   productDocumentTags,
-  productRelationTags,
+  productLinkTags,
+  productMediaTags,
   reviewTags,
-  shippingMethodTags,
+  saleBoundaryTags,
+  salesScoreTags,
   smsSettingsTags,
+  stockChangeTags,
   storeSettingsTags,
   tagCollectionTags,
+  variantTags,
 } from "./cache-tags.util";
 export { claimOutboxEvents, markOutboxDelivered, markOutboxFailed } from "./outbox-claim.service";
 export { OutboxEvents } from "./outbox-event.collection";
