@@ -18,6 +18,8 @@ export const webHealthCheck = createHealthManager({
     environment: webEnv.nodeEnv,
   },
   runtime: nodeRuntimeAdapter(),
+  // Next.js ends the process itself; this only fails the readiness probe while the open requests finish.
+  shutdownSignals: ["SIGTERM", "SIGINT"],
   defaults: {
     timeoutMs: 1_000,
     concurrency: 8,
@@ -35,6 +37,7 @@ export const webHealthCheck = createHealthManager({
     runtimeInfoCheck({ scopes: ["diagnostics"], critical: false }),
     containerResourceCheck({ scopes: ["diagnostics"] }),
     httpCheck("cms.readiness", new URL("/api/health/readyz", webEnv.cmsUrl), {
+      method: "HEAD",
       scopes: ["readiness", "diagnostics"],
       timeoutMs: 1_000,
     }),

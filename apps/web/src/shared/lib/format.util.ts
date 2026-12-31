@@ -9,13 +9,13 @@ const numberFormatter = new Intl.NumberFormat("fa-IR", {
 
 export function formatMoney(value: number): string {
   // `money` throws for anything but a safe integer. A render must not throw, so other values keep the Intl output.
-  if (!Number.isSafeInteger(value) || value < 0) return `${numberFormatter.format(value)} تومان`;
+  if (!Number.isSafeInteger(value)) return `${numberFormatter.format(value)} تومان`;
 
   return persianMoney.formatMoney(persianMoney.money(value, "IRT")) ?? "";
 }
 
 export function formatNumber(value: number): string {
-  // Kept Intl: @nexload-sdk/persian formatNumber(-5, { fractionDigits: 0 }) renders '-۵' instead of U+200E U+2212 '۵'.
+  // Kept Intl: formatNumber of @nexload-sdk/persian throws for a value that is no number, and a render must not throw.
   return numberFormatter.format(value);
 }
 

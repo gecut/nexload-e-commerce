@@ -2,34 +2,10 @@ import type { Config, Field, Plugin } from "payload";
 
 import { createServiceLogger } from "@repo/observability";
 
-import { cmsEnv, isAdmin, PAYMENT_METHOD_TYPES } from "@/shared/lib";
+import { cmsEnv, isAdmin, logSettledOperation, PAYMENT_METHOD_TYPES } from "@/shared/lib";
 import { type PaymentEventHandlers, paymentPlugin } from "@nexload-sdk/payment/payload";
 
-/** The SDK task that re-dispatches undispatched payment events; the host schedules it. */
-const REDISPATCH_TASK_SLUG = "payment-redispatch-events";
-
 export const PAYMENT_QUEUE = "commerce-payments";
-
-/** Schedules the SDK's `payment-redispatch-events` task every minute on the `commerce-payments` queue. */
-export function withPaymentTaskSchedule(config: Config): Config {
-  const tasks = config.jobs?.tasks ?? [];
-
-  if (!tasks.some((task) => task.slug === REDISPATCH_TASK_SLUG)) {
-    throw new Error("PAYMENT_REDISPATCH_TASK_MISSING");
-  }
-
-  return {
-    ...config,
-    jobs: {
-      ...config.jobs,
-      tasks: tasks.map((task) => (
-        task.slug === REDISPATCH_TASK_SLUG
-          ? { ...task, schedule: [{ cron: "* * * * *", queue: PAYMENT_QUEUE, }], }
-          : task
-      )),
-    },
-  };
-}
 
 function hideField(field: Field): Field {
   return { ...field, admin: { ...field.admin, condition: () => false, }, } as Field;
@@ -61,16 +37,22 @@ function withoutRefundAction(config: Config): Config {
  */
 export function createShopPaymentPlugin(options: { events?: Partial<PaymentEventHandlers> } = {}): Plugin {
   const plugin = paymentPlugin({
+    // `resolveInvoice` refuses it first; this closes the gap between that answer and the start of the attempt.
+    blockWhileVerifying: true,
     cardToCard: { enabled: false, },
     isAdmin: (req) => isAdmin(req.user),
+    logFailures: false,
     logger: createServiceLogger("cms", "payment").child({ component: "payment", }),
     // `PAYMENT_METHOD_TYPES` keeps the mock type in every environment; see its comment.
     methodTypes: PAYMENT_METHOD_TYPES,
+    onSettled: logSettledOperation,
     ownerCollection: "customers",
+    // Without it an event whose handler failed is never tried again. The other task is for card-to-card, which is off.
+    schedules: { redispatchEvents: [{ cron: "* * * * *", queue: PAYMENT_QUEUE, }], },
     sealPublicKey: cmsEnv.sealPublicKey,
     serviceToken: cmsEnv.paymentServiceToken,
     ...(options.events ? { events: options.events, } : {}),
   });
 
-  return async (config) => withPaymentTaskSchedule(withoutRefundAction(await plugin(config)));
+  return async (config) => withoutRefundAction(await plugin(config));
 }

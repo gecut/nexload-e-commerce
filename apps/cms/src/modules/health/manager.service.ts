@@ -33,6 +33,8 @@ export const cmsHealthCheck = createHealthManager({
     environment: cmsEnv.nodeEnv,
   },
   runtime: nodeRuntimeAdapter(),
+  // src/modules/health/shutdown.service.ts ends the process; this fails the readiness probe while the open requests finish.
+  shutdownSignals: ["SIGTERM", "SIGINT"],
   defaults: {
     timeoutMs: 1_000,
     concurrency: 8,

@@ -1,6 +1,6 @@
 import type { PayloadRequest } from "payload";
 
-import { commitTransaction, initTransaction, killTransaction } from "payload";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import { passwordAttemptState, verifyCustomerPassword } from "./customer-credentials.service";
 import { lockCustomer, type LockedCustomer } from "./customer-lock.service";
@@ -24,9 +24,8 @@ export async function checkCustomerPassword(
   password: string,
 ): Promise<PasswordCheck> {
   const now = new Date();
-  const started = await initTransaction(req);
 
-  try {
+  return withTransaction(req, async () => {
     const customer = await lockCustomer(req, customerId);
     const result = await compare(customer, password, now);
 
@@ -40,11 +39,7 @@ export async function checkCustomerPassword(
         req,
       });
     }
-    if (started) await commitTransaction(req);
 
     return result;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }

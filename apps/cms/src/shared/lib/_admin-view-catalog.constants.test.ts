@@ -205,8 +205,7 @@ test("what a code needs, but the database lets out, asks for a value like a requ
     return admin && "className" in admin ? admin.className?.split(" ") ?? [] : [];
   };
 
-  // The third, `fixedAmount`, is named in the theme: the money field of the SDK drops the class.
-  for (const name of ["kind", "basisPoints"]) {
+  for (const name of ["kind", "basisPoints", "fixedAmount"]) {
     assert.ok(classesOf(name).includes("field-needed"), name);
     assert.ok(!("required" in fieldOf("discounts", name) && (fieldOf("discounts", name) as { required?: boolean }).required), name);
   }

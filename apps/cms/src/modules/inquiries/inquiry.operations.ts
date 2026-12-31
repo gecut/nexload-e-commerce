@@ -1,9 +1,10 @@
 import type { PayloadRequest, RequiredDataFromCollectionSlug } from "payload";
 
 import { type cmsOperations } from "@repo/contracts/cms";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 type InquiryHandlers = CMSOperationHandlers<typeof cmsOperations>["inquiries"];
 
@@ -18,9 +19,7 @@ async function submitInquiry(
   req: PayloadRequest,
   data: RequiredDataFromCollectionSlug<"inquiries">,
 ): Promise<{ inquiryId: number; received: true }> {
-  const started = await initTransaction(req);
-
-  try {
+  return withTransaction(req, async () => {
     const inquiry = await req.payload.create({
       collection: "inquiries",
       data,
@@ -43,13 +42,9 @@ async function submitInquiry(
       req,
       user: req.user,
     });
-    if (started) await commitTransaction(req);
 
     return { inquiryId: inquiry.id, received: true, };
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }
 
 export const inquiryHandlers: InquiryHandlers = {

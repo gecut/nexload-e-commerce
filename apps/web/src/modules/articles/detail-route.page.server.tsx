@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { getArticle, getStorefrontSeoSite } from "@/modules/content/server";
-import { articleSeo, getSeoSite } from "@/shared/lib/server";
+import { articleJsonLd, articleMetadata, getSeoSite } from "@/shared/lib/server";
 import { JsonLdScript } from "@/shared/ui/server";
 
 import { BlogPostPage } from "./post.page.server";
@@ -19,7 +19,7 @@ export async function generateArticleDetailRouteMetadata({
   if (!article) return {};
 
   // Metadata takes `getSeoSite` (no sameAs needed); the JSON-LD below takes `getStorefrontSeoSite` for the sameAs. Do not swap them.
-  return articleSeo(article, await getSeoSite()).metadata;
+  return articleMetadata(article, await getSeoSite());
 }
 
 export function ArticleDetailRoutePage(props: BlogRouteProps) {
@@ -31,7 +31,7 @@ export function ArticleDetailRoutePage(props: BlogRouteProps) {
           load={async ({ slug }) => {
             const article = await getArticle(slug);
 
-            return article && articleSeo(article, await getStorefrontSeoSite()).jsonLd;
+            return article && articleJsonLd(article, await getStorefrontSeoSite());
           }}
         />
       </Suspense>

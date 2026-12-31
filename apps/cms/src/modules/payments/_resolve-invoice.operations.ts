@@ -1,6 +1,5 @@
 import type { PayloadRequest } from "payload";
 
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
 
 import { requireCustomer } from "@/modules/auth";
@@ -15,6 +14,7 @@ import {
   targetAmountDue,
   TargetInvoiceSettlingError,
 } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { PaymentHandlers } from "./payment.types";
 
@@ -59,9 +59,9 @@ async function lockPayableTarget(req: PayloadRequest, errors: ResolveErrors, tar
 export const resolveInvoiceHandler: PaymentHandlers["resolveInvoice"] = async ({ errors, input, req, }) => {
   const customer = await requireCustomer(req, errors, input.customerId);
   const target = invoiceTargetOf(input.target);
-  const started = await initTransaction(req);
 
   try {
+    return await withTransaction(req, async () => {
     const refs = await lockPayableTarget(req, errors, target, customer.id);
 
     if (await hasVerifyingInvoiceAttempt(req, refs) || await hasPaidInvoice(req, [invoiceRefOf(target)])) {
@@ -70,11 +70,9 @@ export const resolveInvoiceHandler: PaymentHandlers["resolveInvoice"] = async ({
     if (await targetAmountDue(req, target) <= 0) throw errors.CONFLICT({ data: { reason: "nothing-to-pay", }, });
     const { amount, invoiceId, } = await ensureTargetInvoice(req, target);
 
-    if (started) await commitTransaction(req);
-
     return { amount, invoiceId, };
+    });
   } catch (error) {
-    if (started) await killTransaction(req);
     // The stale invoice was paid while it was being replaced: the payment is under way.
     if (error instanceof TargetInvoiceSettlingError) throw errors.CONFLICT({ data: { reason: "payment-in-progress", }, });
     throw error;

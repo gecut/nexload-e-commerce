@@ -90,7 +90,7 @@ for (const [name, cookie] of [["no session", null], ["a forged session", `${SESS
   });
 }
 
-for (const query of ["", "?status=paid", "?attemptId=abc&status=paid", "?attemptId=42", "?attemptId=42&status=won", "?attemptId=1234567890123&status=paid"]) {
+for (const query of ["?attemptId=42&status=paid&late=yes", "", "?status=paid", "?attemptId=abc&status=paid", "?attemptId=42", "?attemptId=42&status=won", "?attemptId=1234567890123&status=paid"]) {
   test(`a malformed query "${query}" redirects as error without any CMS call`, async () => {
     const location = redirect(await setup()(result(query), freshClient()));
 
@@ -98,6 +98,13 @@ for (const query of ["", "?status=paid", "?attemptId=abc&status=paid", "?attempt
     assert.deepEqual(described, []);
   });
 }
+
+test("a payment that came too late is rejected although the shop has not booked it yet", async () => {
+  const handle = setup(async () => ({ ...booked, settlement: null, }));
+  const location = redirect(await handle(result("?attemptId=42&status=paid&late=1"), freshClient()));
+
+  assert.equal(location, `${WEB}/payment/result?outcome=rejected&target=order&orderId=7`);
+});
 
 test("status=error redirects as error without any CMS call", async () => {
   const location = redirect(await setup()(result("?attemptId=42&status=error"), freshClient()));

@@ -1,0 +1,86 @@
+/* The Jalali calendar of a date field and of the filter of a list. Its place and its shadow are in controls.css and overlay.css. */
+.jalali-date-field__calendar .rdp-root {
+  width: fit-content;
+  padding: var(--space-12);
+}
+
+.jalali-date-field__calendar .rdp-month_caption {
+  align-items: center;
+  margin-block-end: var(--space-8);
+  font-weight: 700;
+}
+
+.jalali-date-field__calendar .rdp-weekday {
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.jalali-date-field__calendar .rdp-day_button,
+.jalali-date-field__calendar .rdp-button_previous,
+.jalali-date-field__calendar .rdp-button_next {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-soft-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .jalali-date-field__calendar .rdp-day_button:hover,
+  .jalali-date-field__calendar .rdp-button_previous:hover,
+  .jalali-date-field__calendar .rdp-button_next:hover {
+    background: var(--surface-tertiary);
+  }
+}
+
+/* A finger needs 44px: seven days are 308px, and the card is 326px wide at 390px. */
+@media (pointer: coarse) {
+  .jalali-date-field__calendar .rdp-root {
+    --rdp-day-width: 44px;
+    --rdp-day-height: 44px;
+    padding: var(--space-8);
+  }
+
+  .jalali-date-field__calendar .rdp-day {
+    padding: 0;
+  }
+
+  .jalali-date-field__calendar .rdp-day_button,
+  .jalali-date-field__calendar .rdp-button_previous,
+  .jalali-date-field__calendar .rdp-button_next {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.jalali-date-field__calendar .rdp-chevron {
+  fill: var(--accent);
+}
+
+.jalali-date-field__calendar .rdp-today .rdp-day_button {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.jalali-date-field__calendar .rdp-selected .rdp-day_button {
+  background: var(--accent);
+  color: var(--background);
+  font-weight: 700;
+}
+
+.jalali-date-field__calendar .rdp-outside {
+  opacity: 0.4;
+}
+
+/* The month and year lists are invisible; the visible label beside them has the ring. */
+.jalali-date-field__calendar .rdp-dropdown:focus-visible ~ .rdp-caption_label {
+  outline: var(--accessibility-outline);
+  outline-offset: var(--accessibility-outline-offset);
+}

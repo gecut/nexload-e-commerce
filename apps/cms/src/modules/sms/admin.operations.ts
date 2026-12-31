@@ -18,7 +18,7 @@ export const smsHandlers: SmsHandlers = {
   },
   async sendTest({ input, req, }) {
     // The admin-sms-failing template with a zero count: it carries no customer or order data. Each test send is
-    // intended, so there is no dispatch key.
+    // intended, so there is no idempotency key.
     const result = await enqueueSms(req, {
       template: "admin-sms-failing",
       to: input.phone,

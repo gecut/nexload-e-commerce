@@ -1,12 +1,9 @@
 import { type cmsOperations } from "@repo/contracts/cms";
 import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
-import {
-  commitTransaction,
-  initTransaction,
-  killTransaction,
-} from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import { issueChallenge } from "./_challenge-issue.service";
 import { challengePurpose, readVerificationToken } from "./_challenge.service";
@@ -102,10 +99,9 @@ export const authHandlers: AuthHandlers = {
     }
 
     const passwordHash = await hashCustomerPassword(input.password);
-    // The new password and the end of every old session commit together.
-    const started = await initTransaction(req);
 
-    try {
+    // The new password and the end of every old session commit together.
+    return withTransaction(req, async () => {
       const customer = await lockCustomer(req, verification.userId);
 
       // The token is from before another change, or it was used already.
@@ -125,13 +121,8 @@ export const authHandlers: AuthHandlers = {
       });
       const sessionVersion = await bumpSessionVersion(req, verification.userId);
 
-      if (started) await commitTransaction(req);
-
       return { sessionVersion, userId: verification.userId };
-    } catch (error) {
-      if (started) await killTransaction(req);
-      throw error;
-    }
+    });
   },
 
   verifyOtp: verifyOtpHandler,

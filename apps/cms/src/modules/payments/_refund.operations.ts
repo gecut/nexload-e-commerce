@@ -1,4 +1,3 @@
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import {
   bookSettledRefund,
@@ -9,6 +8,7 @@ import {
   refundProjection,
 } from "@/modules/refunds";
 import { isAdmin, staffActor } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { PaymentHandlers } from "./payment.types";
 
@@ -16,9 +16,7 @@ export const rejectRefundHandler: PaymentHandlers["rejectRefund"] = async ({ err
   const admin = isAdmin(req.user) ? staffActor(req.user) : null;
 
   if (!admin) throw errors.FORBIDDEN();
-  const started = await initTransaction(req);
-
-  try {
+  const { ids, row } = await withTransaction(req, async () => {
     const { orderId, paymentId, refund } = await lockPendingRefund(req, errors, input.refundId);
     // Deliberate overrideAccess exception: refunds have no update access; the admin check above guards it.
     const rejected = await req.payload.update({
@@ -47,23 +45,19 @@ export const rejectRefundHandler: PaymentHandlers["rejectRefund"] = async ({ err
       user: req.user,
     });
 
-    if (started) await commitTransaction(req);
-    logRefundMilestone("rejected", { orderId, paymentId, refundId: refund.id, });
+    return { ids: { orderId, paymentId, refundId: refund.id, }, row: rejected };
+  });
 
-    return refundProjection(rejected);
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  logRefundMilestone("rejected", ids);
+
+  return refundProjection(row);
 };
 
 export const settleRefundHandler: PaymentHandlers["settleRefund"] = async ({ errors, input, req, }) => {
   const admin = isAdmin(req.user) ? staffActor(req.user) : null;
 
   if (!admin) throw errors.FORBIDDEN();
-  const started = await initTransaction(req);
-
-  try {
+  const { ids, row } = await withTransaction(req, async () => {
     const { orderId, payment, paymentId, refund } = await lockPendingRefund(req, errors, input.refundId);
 
     if (await isRefundReferenceUsed(req, input.transferReference)) throw errors.CONFLICT();
@@ -82,12 +76,10 @@ export const settleRefundHandler: PaymentHandlers["settleRefund"] = async ({ err
     });
     await bookSettledRefund(req, { actor: admin, orderId, payment, paymentId, refund, });
 
-    if (started) await commitTransaction(req);
-    logRefundMilestone("settled", { orderId, paymentId, refundId: refund.id, });
+    return { ids: { orderId, paymentId, refundId: refund.id, }, row: settled };
+  });
 
-    return refundProjection(settled);
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  logRefundMilestone("settled", ids);
+
+  return refundProjection(row);
 };

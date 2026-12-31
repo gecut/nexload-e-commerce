@@ -68,7 +68,7 @@ for (const [name, config] of Object.entries(globals,)) {
 // The revalidator logs every sent batch at info level; keep the test output quiet.
 process.env.LOG_LEVEL ??= "error";
 
-type Sent = { paths: unknown[]; tags: string[] };
+type Sent = { expire?: string[]; paths: unknown[]; tags: string[] };
 
 const sent: Sent[] = [];
 
@@ -169,6 +169,21 @@ for (const [change, config, input] of [
     await changeCollection(config, input,);
 
     assert.deepEqual(sent, [],);
+  },);
+}
+
+for (const [change, input, expired] of [
+  ["the withdrawal of a product", { doc: { ...hat, status: "draft", }, previousDoc: hat, }, ["product-id:7", "product:hat"]],
+  ["a new address of a product", { doc: { ...hat, slug: "cap", }, previousDoc: hat, }, ["product-id:7", "product-card:7", "product:hat"]],
+  ["a new name of a product", { doc: { ...hat, title: "new", }, previousDoc: hat, }, undefined]
+] as const) {
+  test(`${change} expires ${expired ? "its page at once" : "nothing"}`, async (t,) => {
+    stubWebReceiver();
+    t.after(() => mock.restoreAll(),);
+
+    await changeCollection(Products, input,);
+
+    assert.deepEqual(sent.map(({ expire, },) => expire?.toSorted(),), [expired?.toSorted()],);
   },);
 }
 

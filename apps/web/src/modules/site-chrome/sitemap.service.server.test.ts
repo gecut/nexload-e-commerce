@@ -62,7 +62,7 @@ test("generateSitemap includes the /cooperation entry", async () => {
 test("a CMS that does not answer is an error, never a sitemap without products", async () => {
   cmsFailure = new Error("CMS unavailable");
   try {
-    await assert.rejects(generateSitemap(), /CMS unavailable/);
+    await assert.rejects(generateSitemap(), { cause: cmsFailure, message: "Sitemap sources failed: products" });
   } finally {
     cmsFailure = null;
   }

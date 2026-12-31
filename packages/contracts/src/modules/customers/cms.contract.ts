@@ -1,5 +1,5 @@
 import { addressEntity, createAddressInput, customerEntity, updateAddressInput } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
 

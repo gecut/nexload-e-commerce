@@ -33,6 +33,8 @@ if (!payload) {
     const { calls, revalidator } = createTestRevalidator();
     const output = await refreshSalesScores(await createLocalReq({}, database), time, revalidator);
 
+    await revalidator.flush();
+
     return { sends: calls.map(({ tags }) => tags), synced: output.synced };
   }
 

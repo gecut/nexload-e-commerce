@@ -6,7 +6,7 @@ import {
   refundProjectionSchema
 } from "@repo/schema";
 import { shippingPaymentModes, shippingProviders } from "@repo/schema/checkout/shipping-method";
-import { z } from "zod";
+import * as z from "zod";
 
 import { canonicalPhoneSchema, isoTimestampSchema, moneyAmountSchema } from "../../shared/lib/index";
 import { pricingSnapshotSchema } from "../catalog/index";

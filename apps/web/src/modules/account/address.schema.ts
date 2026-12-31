@@ -1,5 +1,5 @@
 import { addressBounds } from "@repo/contracts/address-bounds";
-import { z } from "zod";
+import * as z from "zod";
 
 import { formatMobile, formatNumber } from "@/shared/lib";
 import { findProvince, IRAN_PROVINCES } from "@nexload-sdk/persian/geo";

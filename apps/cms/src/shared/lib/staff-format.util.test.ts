@@ -42,7 +42,7 @@ test("an amount is whole Toman with its unit", () => {
 
 test("an amount that is stored in Rial is shown as its Toman, and never as a wrong amount", () => {
   assert.equal(formatToman(12_500_000, "IRR"), "۱٬۲۵۰٬۰۰۰ تومان");
-  assert.equal(formatToman(-12_500_000, "IRR"), "-۱٬۲۵۰٬۰۰۰ تومان");
+  assert.equal(formatToman(-12_500_000, "IRR"), "\u200E−۱٬۲۵۰٬۰۰۰ تومان");
   assert.equal(formatToman(15, "IRR"), "۱۵ ریال", "it is no whole Toman");
 });
 

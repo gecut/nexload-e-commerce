@@ -1,5 +1,5 @@
 import { writeSuccess, writeWarn } from "@repo/observability";
-import { z } from "zod";
+import * as z from "zod";
 
 import type { Opener } from "@nexload-sdk/seal/open";
 import type { SmsCmsClient } from "@nexload-sdk/sms/server";

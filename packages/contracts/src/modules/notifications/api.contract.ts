@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import { notificationEntity } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { emptyInputSchema, pageInputSchema } from "../../shared/lib/index";
 import { notificationProjectionSchema } from "./projection.schema";

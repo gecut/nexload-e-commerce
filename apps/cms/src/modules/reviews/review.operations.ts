@@ -1,11 +1,13 @@
+import type { PayloadRequest } from "payload";
+
 import { type cmsOperations } from "@repo/contracts/cms";
-import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { requireCustomer } from "@/modules/auth";
 import { readCommercePolicy } from "@/modules/settings";
 import { isStaff, isUniqueViolation, relationId } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import { ratingSummary } from "./aggregates.util";
 
@@ -39,22 +41,6 @@ async function reviewerNames(req: PayloadRequest, customerIds: number[]): Promis
   });
 
   return new Map(customers.docs.map((customer) => [customer.id, customerName(customer)]));
-}
-
-/** Runs one review write in its own transaction, so the collection hooks apply the aggregate with it. */
-async function inTransaction<T>(req: PayloadRequest, write: () => Promise<T>): Promise<T> {
-  const started = await initTransaction(req);
-
-  try {
-    const result = await write();
-
-    if (started) await commitTransaction(req);
-
-    return result;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
 }
 
 export const reviewHandlers: ReviewHandlers = {
@@ -112,7 +98,7 @@ export const reviewHandlers: ReviewHandlers = {
     const staff = req.user;
 
     if (!staff || !isStaff(staff)) throw errors.FORBIDDEN();
-    const review = await inTransaction(req, () => req.payload.update({
+    const review = await withTransaction(req, () => req.payload.update({
       collection: "reviews",
       data: {
         moderatedAt: new Date().toISOString(),
@@ -154,7 +140,7 @@ export const reviewHandlers: ReviewHandlers = {
 
     try {
       // The reviews collection derives `verifiedPurchase` and the initial status (POL-6).
-      review = await inTransaction(req, () => req.payload.create({
+      review = await withTransaction(req, () => req.payload.create({
         collection: "reviews",
         data: {
           body: input.body,

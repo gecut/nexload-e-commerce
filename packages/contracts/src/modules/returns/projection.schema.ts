@@ -7,7 +7,7 @@ import {
   returnPhotoEntity,
   returnReasons
 } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { canonicalPhoneSchema, isoTimestampSchema, moneyAmountSchema } from "../../shared/lib/index";
 

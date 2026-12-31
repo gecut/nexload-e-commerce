@@ -1,16 +1,17 @@
 import type { PaymentSettlementKind } from "@repo/schema/payments/settlement";
 import type { PayloadRequest } from "payload";
 
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
-import { z } from "zod";
+import * as z from "zod";
+
+import type { Money } from "@nexload-sdk/persian";
 
 import { applyOrderTransition, logOrderTransitioned, type TransitionRequest } from "@/modules/orders";
 import { type InvoiceTarget, writeCmsError } from "@/shared/lib";
-import { runAfterCommit } from "@nexload-sdk/payload-hooks";
+import { runAfterCommit, withTransaction } from "@nexload-sdk/payload-hooks";
 import { type PaymentEvent, type PaymentEventHandlers } from "@nexload-sdk/payment/payload";
 
-import { bookIncident, mismatchedAmount, writePaymentOutbox } from "./_incident.service";
+import { bookIncident, writePaymentOutbox } from "./_incident.service";
 import {
   addCapture,
   capturedToman,
@@ -37,19 +38,23 @@ const defaultDependencies: PaymentEventDependencies = { applyOrderTransition, };
 
 const attemptIdSchema = z.string().regex(/^\d{1,12}$/u);
 
-/** The SDK's `onInvoicePaid` / `onInvoicePaidLate` payload (`sdk:payment/src/payload/settle/settle.ts:150`). */
+/** The SDK's `onInvoicePaid` / `onInvoicePaidLate` payload. */
 const paidPayloadSchema = z.object({ amount: moneySchema, attemptId: attemptIdSchema, methodType: z.string().min(1), });
 
-/** The SDK's `onAttemptFailed` payload (`sdk:payment/src/payload/operations/record-verification.ts:77`). */
-const failedPayloadSchema = z.object({ attemptId: attemptIdSchema, failureCode: z.string().min(1), });
+/** The SDK's `onAttemptFailed` payload. `verifiedAmount` comes with an amount mismatch, `null` when the provider named none. */
+const failedPayloadSchema = z.object({
+  attemptId: attemptIdSchema,
+  failureCode: z.string().min(1),
+  verifiedAmount: moneySchema.nullish(),
+});
 
 /** The SDK failure code of a capture whose verified amount differs from the attempt's payable amount. */
 const AMOUNT_MISMATCH = "AMOUNT_MISMATCH";
 
 /**
  * Reads an SDK event payload. A payload of the wrong shape is logged once and dropped: throwing would leave the event
- * undispatched, and the SDK redispatch job retries without a limit (`sdk:payment/src/payload/events/jobs.ts:17-50`, no `tries` cap),
- * so a payload that can never parse would be retried for ever. Only the issue count is logged, never the payload.
+ * undispatched, and the SDK redispatch job never gives an event up, so a payload that can never parse would be retried
+ * for ever. Only the issue count is logged, never the payload.
  */
 function parsePayload<Schema extends z.ZodType>(schema: Schema, event: PaymentEvent): z.infer<Schema> | null {
   const parsed = schema.safeParse(event.payload);
@@ -63,20 +68,6 @@ function parsePayload<Schema extends z.ZodType>(schema: Schema, event: PaymentEv
   );
 
   return null;
-}
-
-/** Runs `work` in one transaction on the event's request: every write of a handler commits or rolls back together. */
-async function inTransaction(req: PayloadRequest, work: () => Promise<void>): Promise<void> {
-  const started = await initTransaction(req);
-
-  try {
-    await work();
-    if (started) await commitTransaction(req);
-  } catch (error) {
-    // Rethrown, not logged: the SDK dispatcher logs the failed event once and its redispatch job retries it.
-    if (started) await killTransaction(req);
-    throw error;
-  }
 }
 
 /** What applying an on-time capture did; `logTransition` writes the target's milestone log after commit. */
@@ -117,7 +108,7 @@ export function createPaymentEventHandlers(
     if (!paid) return;
     const { amount, attemptId, methodType, } = paid;
 
-    await inTransaction(req, async () => {
+    await withTransaction(req, async () => {
       const context = await settlementContext(req, event.invoiceId);
       const captured = capturedToman(amount);
       const kind: PaymentSettlementKind = captured.exact ? "paid" : "mismatch";
@@ -153,7 +144,7 @@ export function createPaymentEventHandlers(
     if (!paid) return;
     const { amount, attemptId, } = paid;
 
-    await inTransaction(req, async () => {
+    await withTransaction(req, async () => {
       const context = await settlementContext(req, event.invoiceId);
       const captured = capturedToman(amount);
       const kind = captured.exact ? "late" as const : "mismatch" as const;
@@ -167,11 +158,12 @@ export function createPaymentEventHandlers(
   }
 
   /** A wrong-amount capture: the customer's money arrived but the SDK refused it. Booked as an incident. */
-  async function settleMismatch(event: PaymentEvent, req: PayloadRequest, attemptId: string): Promise<void> {
-    await inTransaction(req, async () => {
+  async function settleMismatch(event: PaymentEvent, req: PayloadRequest, attemptId: string, verified: Money | null): Promise<void> {
+    // A success reported with no amount is a mismatch too; nothing is known to be captured, so nothing is booked.
+    const amount = verified === null ? 0 : capturedToman(verified).amount;
+
+    await withTransaction(req, async () => {
       const context = await settlementContext(req, event.invoiceId);
-      // A success reported with no amount is a mismatch too; nothing is known to be captured, so nothing is booked.
-      const amount = (await mismatchedAmount(req, attemptId))?.amount ?? 0;
       // The target lock comes first: the settlement row's foreign keys hold the payment row (target -> payment -> refund).
       await lockTarget(req, context.target);
       const booked = await recordSettlement(req, { amount, attemptId, invoiceId: event.invoiceId, kind: "mismatch", paymentId: context.paymentId, });
@@ -183,7 +175,7 @@ export function createPaymentEventHandlers(
 
   /** Any other failure moves no money; an order is told its payment did not go through. */
   async function recordFailure(event: PaymentEvent, req: PayloadRequest): Promise<void> {
-    await inTransaction(req, async () => {
+    await withTransaction(req, async () => {
       const context = await settlementContext(req, event.invoiceId);
 
       await writePaymentOutbox(req, context.paymentId, {
@@ -197,10 +189,10 @@ export function createPaymentEventHandlers(
     const failed = parsePayload(failedPayloadSchema, event);
 
     if (!failed) return;
-    const { attemptId, failureCode, } = failed;
+    const { attemptId, failureCode, verifiedAmount, } = failed;
 
     await match(failureCode)
-      .with(AMOUNT_MISMATCH, () => settleMismatch(event, req, attemptId))
+      .with(AMOUNT_MISMATCH, () => settleMismatch(event, req, attemptId, verifiedAmount ?? null))
       // Failure codes are open: adapters and the API report their own codes; only a mismatch captured money.
       .otherwise(() => recordFailure(event, req));
   }

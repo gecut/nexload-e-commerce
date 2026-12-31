@@ -14,7 +14,7 @@ import { articleEntity } from "../content/article.entity";
 import { pageEntity } from "../content/page.entity";
 import { canonicalSlug } from "./canonical-slug.util";
 
-const linkEntity = defineEntity({ name: "Link", fields: canonicalSlug(), });
+const linkEntity = defineEntity({ name: "Link", fields: canonicalSlug({ overrides: { slug: { required: true, }, }, }), });
 const defaultSlug = payloadFields(linkEntity).field("slug") as TextField;
 const articleSlug = payloadFields(articleEntity).field("slug") as TextField;
 
@@ -22,24 +22,37 @@ const winter = "کلاه زمستانی";
 const summer = "کلاه تابستانی";
 const stored = { publishedAt: null, slug: "کلاه-زمستانی", slugLock: true, title: winter, };
 
-// Runs the hooks the way Payload does, but without `req`: then no database is asked for a taken slug.
+const req = { locale: "fa", payload: { config: {}, }, t: (key: string) => key, };
+
+// Runs the hooks and the check the way Payload does, but without a collection: then no database is asked for a taken slug.
 async function save (
   field: TextField,
   data: Record<string, unknown>,
   originalDoc?: Record<string, unknown>
 ): Promise<unknown> {
+  const operation = originalDoc ? "update" : "create";
   let value = data[field.name];
 
   for (const hook of field.hooks?.beforeValidate ?? []) {
     value = await hook({
       data,
-      operation: originalDoc ? "update" : "create",
+      field,
+      operation,
       originalDoc,
       previousSiblingDoc: originalDoc,
+      req,
       siblingData: data,
       value,
     } as unknown as FieldHookArgs);
   }
+
+  // Payload checks no draft, so staff can store unfinished work.
+  if (data._status === "draft") return value;
+
+  const validate = field.validate as (value: unknown, options: unknown) => Promise<string | true>;
+  const answer = await validate(value, { ...field, data, operation, req, siblingData: data, });
+
+  if (answer !== true) throw new Error(`refused: ${answer}`);
 
   return value;
 }
@@ -81,8 +94,8 @@ const emptied = { ...stored, slug: "", slugLock: false, };
 for (const [rule, slugField] of [["the default rule", defaultSlug], ["the rule of articles", articleSlug]] as const) {
   test(`${rule}: an emptied link does not stop the save of a draft, but it stops the publication`, async () => {
     assert.equal(await save(slugField, { ...emptied, _status: "draft", }, stored), null);
-    await assert.rejects(save(slugField, { ...emptied, _status: "published", }, stored), { name: "ValidationError", });
-    await assert.rejects(save(slugField, emptied, stored), { name: "ValidationError", }, "a collection without drafts");
+    await assert.rejects(save(slugField, { ...emptied, _status: "published", }, stored), /^Error: refused: /u);
+    await assert.rejects(save(slugField, emptied, stored), /^Error: refused: /u, "a collection without drafts");
   });
 
   test(`${rule}: a title without letters gives a draft no link, and the next title builds it`, async () => {
@@ -94,8 +107,8 @@ for (const [rule, slugField] of [["the default rule", defaultSlug], ["the rule o
   });
 }
 
-test("an article that was never published loses its link with a title without letters, and the draft is saved", async () => {
-  assert.equal(await save(articleSlug, { ...stored, _status: "draft", title: "!!!", }, stored), null);
+test("an article that was never published keeps its link with a title without letters", async () => {
+  assert.equal(await save(articleSlug, { ...stored, _status: "draft", title: "!!!", }, stored), "کلاه-زمستانی");
 });
 
 // Saving a draft skips the validation, so a document can be stored before it has a title.

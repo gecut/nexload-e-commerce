@@ -1,6 +1,6 @@
 import type { cmsOperations } from "@repo/contracts/cms";
+import type { PayloadRequest } from "payload";
 
-import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from "payload";
 import { match, P } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
@@ -10,6 +10,7 @@ import { needsRefundDestination } from "@/modules/refunds";
 import { ordersTakingReturns } from "@/modules/returns";
 import { type CommercePolicy, readCommercePolicy } from "@/modules/settings";
 import { staffActor } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { Order } from "../../generated/payload-types";
 import type { TransitionRefusal, TransitionTarget } from "./lifecycle.service";
@@ -39,25 +40,25 @@ export async function writeOrderInTransaction<T extends { order: Order }>(
   policy: CommercePolicy,
   steps: { apply: () => Promise<T>; log: (result: T) => void; toError: (error: unknown) => unknown },
 ) {
-  const started = await initTransaction(req);
-
   try {
-    const result = await steps.apply();
-    const verifying = await hasVerifyingAttempt(req, result.order.id);
-    const needsDestination = await needsRefundDestination(req, result.order.id);
-    const takingReturns = await ordersTakingReturns(req, policy.returns, [result.order]);
+    const { context, result } = await withTransaction(req, async () => {
+      const written = await steps.apply();
+      const { id } = written.order;
 
-    if (started) await commitTransaction(req);
+      return {
+        context: orderSummaryContext(policy, {
+          needsRefundDestination: await needsRefundDestination(req, id),
+          takesReturns: (await ordersTakingReturns(req, policy.returns, [written.order])).has(id),
+          verifying: await hasVerifyingAttempt(req, id),
+        }),
+        result: written,
+      };
+    });
+
     steps.log(result);
 
-    return toOrderSummary(result.order, orderSummaryContext(policy, {
-      needsRefundDestination: needsDestination,
-      takesReturns: takingReturns.has(result.order.id),
-      verifying,
-    }));
+    return toOrderSummary(result.order, context);
   } catch (error) {
-    if (started) await killTransaction(req);
-
     throw steps.toError(error);
   }
 }

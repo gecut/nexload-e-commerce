@@ -92,7 +92,6 @@ export interface Config {
     reviews: Review;
     inquiries: Inquiry;
     'outbox-events': OutboxEvent;
-    'sms-dispatch-keys': SmsDispatchKey;
     media: Media;
     categories: Category;
     brands: Brand;
@@ -185,7 +184,6 @@ export interface Config {
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'outbox-events': OutboxEventsSelect<false> | OutboxEventsSelect<true>;
-    'sms-dispatch-keys': SmsDispatchKeysSelect<false> | SmsDispatchKeysSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
@@ -259,6 +257,7 @@ export interface Config {
       expirePendingOrders: TaskExpirePendingOrders;
       projectNotifications: TaskProjectNotifications;
       smsHealth: TaskSmsHealth;
+      smsPurge: TaskSmsPurge;
       syncSearchIndex: TaskSyncSearchIndex;
       applySaleBoundaries: TaskApplySaleBoundaries;
       refreshSalesScores: TaskRefreshSalesScores;
@@ -959,6 +958,7 @@ export interface PaymentAttempt {
     type: string;
     title: string;
     adjustmentPercent: number;
+    mode?: string | null;
   };
   baseAmount: {
     amount: number;
@@ -1004,6 +1004,9 @@ export interface PaymentAttempt {
     | boolean
     | null;
   expiresAt: string;
+  redirectedAt?: string | null;
+  nextReconcileAt?: string | null;
+  reconcileTries?: number | null;
   overdueNotifiedAt?: string | null;
   authorityKey?: string | null;
   updatedAt: string;
@@ -1532,103 +1535,6 @@ export interface OutboxEvent {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sms-dispatch-keys".
- */
-export interface SmsDispatchKey {
-  id: number;
-  key: string;
-  message?: (number | null) | SmsMessage;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * پیامک‌هایی که برای مشتریان و مدیران فرستاده شده و نتیجه هر کدام.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sms-messages".
- */
-export interface SmsMessage {
-  id: number;
-  status: 'queued' | 'claimed' | 'sent' | 'failed';
-  tries: number;
-  sentAt?: string | null;
-  receptor: string;
-  template: string;
-  lastError?: string | null;
-  provider?: (number | null) | SmsProvider;
-  providerType?: string | null;
-  /**
-   * برای پیامک‌های محرمانه، مثل کد ورود، نمایش داده نمی‌شود.
-   */
-  tokens?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  sensitive?: boolean | null;
-  mode: 'queued' | 'immediate';
-  /**
-   * ارسال‌هایی که به‌خاطر مشکل سرویس پیامک متوقف شده‌اند. تنظیمات سرویس پیامک را بررسی کنید.
-   */
-  heldTries: number;
-  claims: number;
-  nextAttemptAt?: string | null;
-  claimedAt?: string | null;
-  expiresAt?: string | null;
-  providerMessageId?: string | null;
-  providerData?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * سرویسی که پیامک‌های فروشگاه با آن فرستاده می‌شود. همیشه فقط یک سرویس فعال است.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sms-providers".
- */
-export interface SmsProvider {
-  id: number;
-  /**
-   * با روشن کردن این سرویس، بقیه خاموش می‌شوند.
-   */
-  isActive?: boolean | null;
-  title: string;
-  type: 'kavenegar' | 'mock';
-  /**
-   * پیامک از این شماره فرستاده می‌شود. برای کاوه‌نگار لازم نیست.
-   */
-  sender?: string | null;
-  /**
-   * کلیدهایی که از شرکت پیامک گرفته‌اید. بعد از ذخیره دیده نمی‌شوند. برای نگه‌داشتن کلیدهای فعلی، خالی بگذارید.
-   */
-  credentialsInput?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  hasCredentials?: boolean | null;
-  sealedCredentials?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * دسته‌بندی مقاله‌ها. اگر یکی غیرفعال شود، مقاله‌های آن در سایت دیده نمی‌شوند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1834,6 +1740,7 @@ export interface PaymentRefund {
     | number
     | boolean
     | null;
+  idempotencyScope?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1937,6 +1844,41 @@ export interface ShippingMethod {
   createdAt: string;
 }
 /**
+ * سرویسی که پیامک‌های فروشگاه با آن فرستاده می‌شود. همیشه فقط یک سرویس فعال است.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-providers".
+ */
+export interface SmsProvider {
+  id: number;
+  /**
+   * با روشن کردن این سرویس، بقیه خاموش می‌شوند.
+   */
+  isActive?: boolean | null;
+  title: string;
+  type: 'kavenegar' | 'mock';
+  /**
+   * پیامک از این شماره فرستاده می‌شود. برای کاوه‌نگار لازم نیست.
+   */
+  sender?: string | null;
+  /**
+   * کلیدهایی که از شرکت پیامک گرفته‌اید. بعد از ذخیره دیده نمی‌شوند. برای نگه‌داشتن کلیدهای فعلی، خالی بگذارید.
+   */
+  credentialsInput?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  hasCredentials?: boolean | null;
+  sealedCredentials?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * حساب‌هایی که بخش‌های سایت با آن‌ها به هم وصل می‌شوند. بدون هماهنگی با مسئول فنی سایت تغییر ندهید.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1995,6 +1937,61 @@ export interface Notification {
     | boolean
     | null;
   updatedAt: string;
+}
+/**
+ * پیامک‌هایی که برای مشتریان و مدیران فرستاده شده و نتیجه هر کدام.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-messages".
+ */
+export interface SmsMessage {
+  id: number;
+  status: 'queued' | 'claimed' | 'sent' | 'failed';
+  tries: number;
+  sentAt?: string | null;
+  receptor: string;
+  template: string;
+  lastError?: string | null;
+  provider?: (number | null) | SmsProvider;
+  providerType?: string | null;
+  /**
+   * برای پیامک‌های محرمانه، مثل کد ورود، نمایش داده نمی‌شود.
+   */
+  tokens?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sensitive?: boolean | null;
+  mode: 'queued' | 'immediate';
+  /**
+   * ارسال‌هایی که به‌خاطر مشکل سرویس پیامک متوقف شده‌اند. تنظیمات سرویس پیامک را بررسی کنید.
+   */
+  heldTries: number;
+  claims: number;
+  /**
+   * سایت با این کد نمی‌گذارد یک پیامک دو بار ثبت شود.
+   */
+  idempotencyKey?: string | null;
+  nextAttemptAt?: string | null;
+  claimedAt?: string | null;
+  expiresAt?: string | null;
+  providerMessageId?: string | null;
+  providerData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * پاسخ درگاه درباره هر پرداخت. فقط برای پیگیری مشکل است و کاری لازم ندارد.
@@ -2061,6 +2058,8 @@ export interface PaymentTask {
     | number
     | boolean
     | null;
+  claims?: number | null;
+  polls?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2096,6 +2095,7 @@ export interface PaymentEvent {
     | number
     | boolean
     | null;
+  nextDispatchAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2173,6 +2173,7 @@ export interface PayloadJob {
           | 'expirePendingOrders'
           | 'projectNotifications'
           | 'smsHealth'
+          | 'smsPurge'
           | 'syncSearchIndex'
           | 'applySaleBoundaries'
           | 'refreshSalesScores'
@@ -2218,6 +2219,7 @@ export interface PayloadJob {
         | 'expirePendingOrders'
         | 'projectNotifications'
         | 'smsHealth'
+        | 'smsPurge'
         | 'syncSearchIndex'
         | 'applySaleBoundaries'
         | 'refreshSalesScores'
@@ -2342,10 +2344,6 @@ export interface PayloadLockedDocument {
         value: number | OutboxEvent;
       } | null)
     | ({
-        relationTo: 'sms-dispatch-keys';
-        value: number | SmsDispatchKey;
-      } | null)
-    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -2394,18 +2392,6 @@ export interface PayloadLockedDocument {
         value: number | PaymentSettlement;
       } | null)
     | ({
-        relationTo: 'payment-invoices';
-        value: number | PaymentInvoice;
-      } | null)
-    | ({
-        relationTo: 'payment-attempts';
-        value: number | PaymentAttempt;
-      } | null)
-    | ({
-        relationTo: 'payment-refunds';
-        value: number | PaymentRefund;
-      } | null)
-    | ({
         relationTo: 'shipping-methods';
         value: number | ShippingMethod;
       } | null)
@@ -2428,22 +2414,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'notifications';
         value: number | Notification;
-      } | null)
-    | ({
-        relationTo: 'sms-messages';
-        value: number | SmsMessage;
-      } | null)
-    | ({
-        relationTo: 'payment-verifications';
-        value: number | PaymentVerification;
-      } | null)
-    | ({
-        relationTo: 'payment-tasks';
-        value: number | PaymentTask;
-      } | null)
-    | ({
-        relationTo: 'payment-events';
-        value: number | PaymentEvent;
       } | null);
   globalSlug?: string | null;
   user:
@@ -2926,16 +2896,6 @@ export interface OutboxEventsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sms-dispatch-keys_select".
- */
-export interface SmsDispatchKeysSelect<T extends boolean = true> {
-  key?: T;
-  message?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -3258,6 +3218,7 @@ export interface PaymentAttemptsSelect<T extends boolean = true> {
         type?: T;
         title?: T;
         adjustmentPercent?: T;
+        mode?: T;
       };
   baseAmount?:
     | T
@@ -3295,6 +3256,9 @@ export interface PaymentAttemptsSelect<T extends boolean = true> {
   redirect?: T;
   providerRef?: T;
   expiresAt?: T;
+  redirectedAt?: T;
+  nextReconcileAt?: T;
+  reconcileTries?: T;
   overdueNotifiedAt?: T;
   authorityKey?: T;
   updatedAt?: T;
@@ -3325,6 +3289,7 @@ export interface PaymentRefundsSelect<T extends boolean = true> {
   reason?: T;
   items?: T;
   providerData?: T;
+  idempotencyScope?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3487,6 +3452,7 @@ export interface SmsMessagesSelect<T extends boolean = true> {
   mode?: T;
   heldTries?: T;
   claims?: T;
+  idempotencyKey?: T;
   nextAttemptAt?: T;
   claimedAt?: T;
   expiresAt?: T;
@@ -3532,6 +3498,8 @@ export interface PaymentTasksSelect<T extends boolean = true> {
   lastError?: T;
   payload?: T;
   result?: T;
+  claims?: T;
+  polls?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3546,6 +3514,7 @@ export interface PaymentEventsSelect<T extends boolean = true> {
   invoice?: T;
   lastError?: T;
   payload?: T;
+  nextDispatchAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4477,6 +4446,16 @@ export interface TaskSmsHealth {
   input?: unknown;
   output: {
     alerts: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSmsPurge".
+ */
+export interface TaskSmsPurge {
+  input?: unknown;
+  output: {
+    deleted: number;
   };
 }
 /**

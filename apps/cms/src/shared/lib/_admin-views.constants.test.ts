@@ -28,7 +28,6 @@ test("every screen of the menu has an entry and every visible field is placed on
     "payload-migrations",
     "payload-preferences",
     "return-photos",
-    "sms-dispatch-keys",
   ]);
   assert.deepEqual(
     config.globals.map(({ slug }) => slug).filter((slug) => !adminGlobalViews[slug]),
@@ -74,7 +73,7 @@ const outlines = {
     "reviewActions",
     "invoice",
     "method",
-    { methodSnapshot: ["type", "title", "adjustmentPercent"] },
+    { methodSnapshot: ["type", "title", "adjustmentPercent", "mode"] },
     { baseAmount: ["amount", "unit"] },
     { adjustmentAmount: ["amount", "unit"] },
     { payableAmount: ["amount", "unit"] },
@@ -92,6 +91,9 @@ const outlines = {
         "redirect",
         "providerRef",
         "expiresAt",
+        "redirectedAt",
+        "nextReconcileAt",
+        "reconcileTries",
         "overdueNotifiedAt",
       ],
     },
@@ -101,7 +103,7 @@ const outlines = {
     "name",
     "invoice",
     "lastError",
-    { "اطلاعات فنی": ["payload"] },
+    { "اطلاعات فنی": ["payload", "nextDispatchAt"] },
   ],
   "payment-invoices": [
     { sidebar: ["status", "paidAt", "expiresAt"] },
@@ -146,7 +148,7 @@ const outlines = {
     "kind",
     "attempt",
     "lastError",
-    { "اطلاعات فنی": ["payload", "result"] },
+    { "اطلاعات فنی": ["payload", "result", "claims", "polls"] },
   ],
   "payment-verifications": [
     { sidebar: ["outcome", "receivedAt"] },
@@ -186,6 +188,7 @@ const outlines = {
         "mode",
         "heldTries",
         "claims",
+        "idempotencyKey",
         "nextAttemptAt",
         "claimedAt",
         "expiresAt",

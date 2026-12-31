@@ -1,5 +1,5 @@
 import { match } from "ts-pattern";
-import { z } from "zod";
+import * as z from "zod";
 
 /** What a payment pays for. Each target type allows only its own purposes and names only its own relation. */
 export type PaymentTarget = { targetType: "order"; orderId: number; purpose: "full" };

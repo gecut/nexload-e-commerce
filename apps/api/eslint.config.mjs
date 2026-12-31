@@ -1,11 +1,12 @@
+import { defineConfig } from "eslint/config";
+
 import { baseConfig } from "@nexload-sdk/eslint-config/base.js";
 import { doctrineConfig } from "@nexload-sdk/eslint-config/doctrine";
-import { defineConfig } from "eslint/config";
 
 export default defineConfig(
   baseConfig,
   {
-    // node:test registers tests through un-awaited top-level `test()` calls.
+    // `mock.module` of bun:test gives a promise only for an async factory, and no test here has one.
     files: ["**/*.test.ts"],
     rules: { "@typescript-eslint/no-floating-promises": "off" },
   },

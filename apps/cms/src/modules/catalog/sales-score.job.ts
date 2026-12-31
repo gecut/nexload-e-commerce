@@ -1,13 +1,14 @@
 import type { PayloadRequest, TaskConfig } from "payload";
 
 import { sql } from "@payloadcms/db-postgres/drizzle";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
+
+import type { Revalidator } from "@nexload-sdk/payload-revalidate";
 
 import { revalidator, salesScoreTags } from "@/modules/integration";
 import { enqueueProductSearchSyncs } from "@/modules/search";
 import { postgresTransaction, withCmsJob } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
-import { type CatalogRevalidator, refreshStorefrontCatalog } from "./_storefront-refresh.service";
 import { recentlySoldItems } from "./recent-sales.service";
 
 const JOB = "refreshSalesScores";
@@ -24,12 +25,9 @@ type SalesScoreTaskContract = {
 export async function refreshSalesScores(
   req: PayloadRequest,
   now: Date,
-  revalidate: CatalogRevalidator,
+  revalidate: Pick<Revalidator, "enqueue">,
 ): Promise<SalesScoreTaskContract["output"]> {
-  const started = await initTransaction(req);
-  let changed: number[];
-
-  try {
+  const changed = await withTransaction(req, async () => {
     const { rows } = await postgresTransaction(req).execute<{ id: number }>(sql`
       WITH sold AS (
         SELECT item.product_id, sum(item.quantity) AS quantity
@@ -50,14 +48,15 @@ export async function refreshSalesScores(
       RETURNING products.id
     `);
 
-    changed = rows.map(({ id }) => id);
-    await enqueueProductSearchSyncs(req, changed);
-    if (started) await commitTransaction(req);
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
-  if (changed.length > 0) await refreshStorefrontCatalog(revalidate, salesScoreTags());
+    const ids = rows.map(({ id }) => id);
+
+    await enqueueProductSearchSyncs(req, ids);
+
+    return ids;
+  });
+
+  // One message for the whole run. It never fails: a storefront that does not answer keeps its pages until their time ends.
+  if (changed.length > 0) revalidate.enqueue(req, { tags: salesScoreTags(), });
 
   return { synced: changed.length, };
 }

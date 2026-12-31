@@ -81,7 +81,7 @@ async function listForProduct(database: Payload, productId: number, caller: "ano
   req.user = caller === "service" ? fixtureServiceUser() as unknown as PayloadRequest["user"] : null;
 
   return reviewHandlers.listForProduct({
-    errors: fixtureOperationErrors,
+    errors: {},
     input: { page: 1, pageSize: 10, productId, },
     operation,
     req,

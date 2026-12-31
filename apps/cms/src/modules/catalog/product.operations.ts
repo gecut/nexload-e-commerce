@@ -1,8 +1,8 @@
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { EMPTY_REVIEW_AGGREGATES } from "@/modules/reviews";
 import { isStaff } from "@/shared/lib";
 import { formatSlug } from "@nexload-sdk/payload-fields";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { CatalogHandlers } from "./product.types";
 
@@ -12,9 +12,8 @@ import { listStorefrontProductsHandler } from "./_storefront-products.operations
 
 export const catalogHandlers: CatalogHandlers = {
   async createProductQuick({ errors, input, req, }) {
-    const ownsTransaction = await initTransaction(req);
-
     try {
+      return await withTransaction(req, async () => {
       const product = await req.payload.create({
         collection: "products",
         data: {
@@ -70,11 +69,9 @@ export const catalogHandlers: CatalogHandlers = {
         });
       }
 
-      if (ownsTransaction) await commitTransaction(req);
-
       return { productId: product.id, status: "draft", variantId: variant.id, };
+      });
     } catch (error) {
-      if (ownsTransaction) await killTransaction(req);
       throw errors.CONFLICT({ cause: error, });
     }
   },

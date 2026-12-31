@@ -1,6 +1,6 @@
 # CI passes the ghcr.io mirrors of these images (see .github/workflows/mirror-base-images.yml), so a
 # build does not depend on Docker Hub's anonymous pull limit. Local builds use Docker Hub.
-ARG NODE_IMAGE=node:24.16.0-alpine
+ARG NODE_IMAGE=node:24.24.0-alpine
 FROM ${NODE_IMAGE} AS base
 
 ENV PNPM_HOME=/pnpm
@@ -14,7 +14,7 @@ RUN corepack enable && corepack prepare pnpm@10.26.0 --activate
 # --- Prune Monorepo ---
 FROM base AS prepare
 
-RUN pnpm add -g turbo@2.9.16
+RUN pnpm add -g turbo@2.11.13
 
 COPY . .
 
@@ -53,6 +53,8 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3001
 ENV HOSTNAME=0.0.0.0
+# src/modules/health/shutdown.service.ts ends the process: Next.js alone would drop the messages to the storefront that still wait.
+ENV NEXT_MANUAL_SIG_HANDLE=1
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 # The uploads: public pictures, and the private photos of returns. A new volume that is mounted here

@@ -76,39 +76,48 @@ if (!payload) {
     assert.ok(Math.abs(new Date(expiresAt).getTime() - (before + OTP_TTL_MS)) <= OTP_TTL_TOLERANCE_MS);
   });
 
-  test("claimDispatchKey is true once, then false, and the transaction stays writable", async () => {
-    const { claimDispatchKey } = await import("./dispatch-key.service");
+  test("a repeated idempotency key queues nothing, and the transaction stays writable", async () => {
     const { enqueueSms } = await import("@nexload-sdk/sms/payload");
-    const key = `test:${randomUUID()}`;
+    const idempotencyKey = `test:${randomUUID()}`;
+    const receptor = uniqueReceptor();
+    const message = { template: "order-placed", to: receptor, tokens: { token: "1042", }, } as const;
     const first = await localReq(payload);
 
     assert.ok(await initTransaction(first));
-    assert.equal(await claimDispatchKey(first, key), true);
+    const queued = await enqueueSms(first, message, { idempotencyKey, });
+
     await commitTransaction(first);
+    assert.ok(queued.queued);
 
     const second = await localReq(payload);
-    const receptor = uniqueReceptor();
 
     assert.ok(await initTransaction(second));
-    assert.equal(await claimDispatchKey(second, key), false);
+    assert.deepEqual(await enqueueSms(second, message, { idempotencyKey, }), { id: queued.id, queued: false, reason: "duplicate", });
     // A unique violation would have aborted the transaction: this write proves it did not.
-    await enqueueSms(second, { template: "order-placed", to: receptor, tokens: { token: "1", }, });
+    await enqueueSms(second, message);
     await commitTransaction(second);
-    assert.equal((await messagesFor(payload, receptor)).totalDocs, 1);
-
-    const rows = await payload.find({ collection: "sms-dispatch-keys", depth: 0, overrideAccess: true, where: { key: { equals: key, }, }, });
-
-    assert.equal(rows.totalDocs, 1);
+    assert.equal((await messagesFor(payload, receptor)).totalDocs, 2);
   });
 
-  test("two claims of one key inside a transaction give true then false", async () => {
-    const { claimDispatchKey } = await import("./dispatch-key.service");
-    const key = `test:${randomUUID()}`;
-    const req = await localReq(payload);
+  test("the purge job deletes a finished message past the retention and keeps the others", async () => {
+    const { smsPurgeJob } = await import("./purge.job");
+    const receptor = uniqueReceptor();
+    const old = new Date(Date.now() - 91 * 24 * 60 * 60_000).toISOString();
+    const recent = new Date(Date.now() - 89 * 24 * 60 * 60_000).toISOString();
 
-    assert.ok(await initTransaction(req));
-    assert.equal(await claimDispatchKey(req, key), true);
-    assert.equal(await claimDispatchKey(req, key), false);
-    await commitTransaction(req);
+    for (const [status, updatedAt] of [["sent", old], ["failed", old], ["queued", old], ["sent", recent]] as const) {
+      await payload.db.create({
+        collection: "sms-messages",
+        data: {
+          claims: 0, createdAt: updatedAt, heldTries: 0, mode: "queued", receptor, status, template: "order-placed", tokens: { token: "1042", }, tries: 1, updatedAt,
+        },
+      });
+    }
+    const { handler } = smsPurgeJob;
+
+    assert.ok(typeof handler === "function");
+    await handler({ req: await localReq(payload), } as Parameters<typeof handler>[0]);
+
+    assert.deepEqual((await messagesFor(payload, receptor)).docs.map(({ status, }) => status).sort(), ["queued", "sent"]);
   });
 }

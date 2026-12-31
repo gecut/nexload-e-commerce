@@ -38,11 +38,14 @@ export function paymentResultQuery (
 
 /**
  * Maps the SDK result status of an attempt, and what CMS says about it, to the web result query.
- * Only the shop's settlement makes a payment `succeeded`: a `paid` attempt the event handler has not booked yet is `pending`.
+ * Only the shop's settlement makes a payment `succeeded`: a `paid` attempt the event handler has not booked yet is
+ * `pending`, or `rejected` when the payment server already knows that it came too late.
  * `description: null` means CMS could not describe the attempt (unknown id, CMS failure): the outcome is `error`.
  */
 export function mapAttemptResult (input: {
   description: DescribeAttemptOutput | null
+  /** The payment server says that the money arrived for an invoice that could not take it. */
+  late?: boolean
   status: CallbackResultStatus
 }): URLSearchParams {
   const { description, } = input;
@@ -54,9 +57,13 @@ export function mapAttemptResult (input: {
     .with(
       "paid", () => match(description.settlement)
         .with(
-          null, () => paymentResultQuery(
-            "pending", { target, }
-          )
+          null, () => input.late
+            ? paymentResultQuery(
+              "rejected", { reason: description.rejectionReason, target, }
+            )
+            : paymentResultQuery(
+              "pending", { target, }
+            )
         )
         .with(
           "paid", () => paymentResultQuery(

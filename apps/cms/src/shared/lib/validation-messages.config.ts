@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { fa } from "zod/locales";
 
 import { persianIssueMessage } from "./_validation-messages.util";

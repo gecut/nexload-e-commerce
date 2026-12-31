@@ -1,2 +1,3 @@
 export { healthQueryGet, healthQueryHead } from "./query-route.endpoint";
-export { createCmsHealthRoute, createProtectedCmsHealthRoute } from "./route.endpoint";
+export { cmsDiagnosticsRoute, cmsLivenessRoute, cmsReadinessRoute } from "./route.endpoint";
+export { shutdownCms } from "./shutdown.service";

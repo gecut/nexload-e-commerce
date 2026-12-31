@@ -1,8 +1,9 @@
-import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from "payload";
+import type { PayloadRequest } from "payload";
 
 import { requireCustomer } from "@/modules/auth";
 import { readCommercePolicy } from "@/modules/settings";
 import { cleanupStagedFiles, lockOrderForUpdate, relationId, stagedFiles } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { Order } from "../../generated/payload-types";
 import type { ReturnHandlers } from "./return.types";
@@ -52,10 +53,10 @@ export const createHandler: ReturnHandlers["create"] = async ({ errors, input, r
   const own = await findOwnOrder(req, customer.id, input.orderId);
 
   if (!own) throw errors.NOT_FOUND();
-  const started = await initTransaction(req);
   const staged = stagedFiles(req, "return-photos");
 
   try {
+    const { created, orderId, returnId } = await withTransaction(req, async () => {
     const photos = input.photos.map(({ contentBase64 }) => decodePhoto(contentBase64));
 
     // Two requests for the last unit come here one after the other, so the second reads the first.
@@ -70,7 +71,7 @@ export const createHandler: ReturnHandlers["create"] = async ({ errors, input, r
     if (!acceptsReturnRequest(returnEligibility({ lines, now: new Date(), order, policy, }), policy, request)) {
       throw errors.CONFLICT();
     }
-    const { id: returnId } = await req.payload.create({
+    const { id } = await req.payload.create({
       collection: "order-returns",
       data: {
         customer: customer.id,
@@ -86,20 +87,20 @@ export const createHandler: ReturnHandlers["create"] = async ({ errors, input, r
       req,
     });
 
-    for (const data of photos) await stageReturnPhoto(req, staged, { data, returnId, });
-    await queueReturnEvent(req, { payload: { orderId: order.id, returnId, }, type: "return.requested", });
+    for (const data of photos) await stageReturnPhoto(req, staged, { data, returnId: id, });
+    await queueReturnEvent(req, { payload: { orderId: order.id, returnId: id, }, type: "return.requested", });
     // The row that `create` returns does not know its photos yet.
-    const row = await findReturn(req, returnId);
+    const row = await findReturn(req, id);
 
     if (!row) throw new Error("RETURN_NOT_STORED");
-    const created = await returnProjection(req, row);
 
-    if (started) await commitTransaction(req);
-    logReturnMilestone("requested", { orderId: order.id, returnId, });
+    return { created: await returnProjection(req, row), orderId: order.id, returnId: id };
+    });
+
+    logReturnMilestone("requested", { orderId, returnId, });
 
     return created;
   } catch (error) {
-    if (started) await killTransaction(req);
     await cleanupStagedFiles(staged);
 
     throw error instanceof UnreadablePhotoError ? errors.BAD_REQUEST({ cause: error, }) : error;

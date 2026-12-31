@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { normalizePersianLetters } from "@nexload-sdk/persian/text";
 import { cardNumberSchema, shebaSchema } from "@nexload-sdk/persian/zod";

@@ -8,7 +8,7 @@ import {
   productEntity,
   productVariantEntity
 } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { moneyAmountSchema } from "../../shared/lib/index";
 

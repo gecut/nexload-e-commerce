@@ -13,7 +13,7 @@ export const reportViews: Record<string, AdminView> = {
     list: { columns: ["title", "type", "customer", "readAt", "createdAt"] },
   },
   "payment-events": {
-    form: [{ sidebar: ["dispatchedAt", "tries"] }, "name", "invoice", "lastError", { technical: ["payload"] }],
+    form: [{ sidebar: ["dispatchedAt", "tries"] }, "name", "invoice", "lastError", { technical: ["payload", "nextDispatchAt"] }],
     list: { columns: ["name", "invoice", "dispatchedAt", "tries"] },
   },
   "payment-tasks": {
@@ -23,7 +23,7 @@ export const reportViews: Record<string, AdminView> = {
       "kind",
       "attempt",
       "lastError",
-      { technical: ["payload", "result"] },
+      { technical: ["payload", "result", "claims", "polls"] },
     ],
     list: { columns: ["id", "status", "kind", "updatedAt", "tries"] },
   },
@@ -55,6 +55,7 @@ export const reportViews: Record<string, AdminView> = {
           "mode",
           "heldTries",
           "claims",
+          "idempotencyKey",
           "nextAttemptAt",
           "claimedAt",
           "expiresAt",

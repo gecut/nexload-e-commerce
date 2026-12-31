@@ -1,5 +1,5 @@
 import { notificationEntity, notificationRouteKeySchema, notificationTypeSchema, orderEntity } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { isoTimestampSchema } from "../../shared/lib/index";
 

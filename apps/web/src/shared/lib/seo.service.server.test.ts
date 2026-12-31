@@ -480,11 +480,13 @@ test("robots.txt matches the recorded text", async () => {
   );
 });
 
-const { articleSeo, contentPageSeo, getSeoSite, productSeo } =
+const {
+  articleJsonLd, articleMetadata, contentPageMetadata, getSeoSite, productJsonLd, productMetadata,
+} =
   await import("./seo.service.server");
 
-test("productSeo adds escaped Product JSON-LD without a price offer", async () => {
-  const { jsonLd, metadata } = productSeo(
+test("productJsonLd gives an escaped Product without a price offer", async () => {
+  const jsonLd = productJsonLd(
     { ...productWithSeo, title: "کلاه </script><b>" },
     await getSeoSite(),
   );
@@ -492,7 +494,6 @@ test("productSeo adds escaped Product JSON-LD without a price offer", async () =
   assert.ok(jsonLd);
   assert.equal(jsonLd.includes("</script"), false);
   // The panel title is for search results; the product keeps its own name in the JSON-LD.
-  assert.equal(metadata.title, "کلاه شاپو نمدی مشکی | خرید آنلاین");
   assert.equal(jsonLd.includes("IRR"), false);
 
   const graph = (
@@ -514,15 +515,16 @@ test("the JSON-LD names the brand, escaped, and a product without a brand has no
     (JSON.parse(jsonLd ?? "{}") as { "@graph": Array<Record<string, unknown>> })["@graph"]
       .find((node) => node["@type"] === "Product");
   const title = 'کلاه & "بورسا" </script><b>';
-  const { jsonLd } = productSeo({ ...productWithSeo, brand: { title } }, site);
+  const jsonLd = productJsonLd({ ...productWithSeo, brand: { title } }, site);
 
   assert.equal(/<|>|&/.test(jsonLd ?? "<"), false);
   assert.deepEqual(productNode(jsonLd)?.brand, { "@type": "Brand", name: title });
-  assert.equal(productNode(productSeo(productWithoutSeo, site).jsonLd)?.brand, undefined);
+  assert.equal(productNode(productJsonLd(productWithoutSeo, site))?.brand, undefined);
 });
 
-test("productSeo adds only metadataBase and openGraph.siteName next to the recorded keys", async () => {
-  const { metadata } = productSeo(productWithoutSeo, await getSeoSite());
+test("productMetadata adds only metadataBase and two keys of the site next to the recorded keys", async () => {
+  const metadata = productMetadata(productWithoutSeo, await getSeoSite());
+  const openGraph = metadata.openGraph as Record<string, unknown>;
 
   assert.deepEqual(Object.keys(metadata).sort(), [
     "alternates",
@@ -533,14 +535,14 @@ test("productSeo adds only metadataBase and openGraph.siteName next to the recor
     "twitter",
   ]);
   assert.equal(String(metadata.metadataBase), "https://shop.example/");
-  assert.equal(
-    (metadata.openGraph as Record<string, unknown>).siteName,
-    shopIdentity.name,
-  );
+  assert.equal(openGraph.siteName, shopIdentity.name);
+  assert.equal(openGraph.locale, "fa_IR");
 });
 
-test("articleSeo adds Article JSON-LD and publish times when the author is known", async () => {
-  const { jsonLd, metadata } = articleSeo(articleWithSeo, await getSeoSite());
+test("an article gets Article JSON-LD and publish times when the author is known", async () => {
+  const site = await getSeoSite();
+  const jsonLd = articleJsonLd(articleWithSeo, site);
+  const metadata = articleMetadata(articleWithSeo, site);
   const openGraph = metadata.openGraph as Record<string, unknown>;
 
   assert.equal(openGraph.publishedTime, "2026-11-01T08:00:00.000Z");
@@ -557,8 +559,8 @@ test("articleSeo adds Article JSON-LD and publish times when the author is known
   assert.equal(article.datePublished, "2026-11-01T08:00:00.000Z");
 });
 
-test("articleSeo without an author emits no Article node", async () => {
-  const { jsonLd } = articleSeo(articleWithoutSeo, await getSeoSite());
+test("articleJsonLd without an author has no Article node", async () => {
+  const jsonLd = articleJsonLd(articleWithoutSeo, await getSeoSite());
   const graph = (
     JSON.parse(jsonLd ?? "{}") as { "@graph": Array<Record<string, unknown>> }
   )["@graph"];
@@ -569,8 +571,8 @@ test("articleSeo without an author emits no Article node", async () => {
   );
 });
 
-test("contentPageSeo uses the seo title over the title and canonicalizes the page path", async () => {
-  const metadata = contentPageSeo(
+test("contentPageMetadata uses the seo title over the title and canonicalizes the page path", async () => {
+  const metadata = contentPageMetadata(
     {
       id: "terms",
       path: "/terms",
@@ -593,8 +595,8 @@ test("contentPageSeo uses the seo title over the title and canonicalizes the pag
   );
 });
 
-test("contentPageSeo falls back to the title when the seo title is empty", async () => {
-  const metadata = contentPageSeo(
+test("contentPageMetadata falls back to the title when the seo title is empty", async () => {
+  const metadata = contentPageMetadata(
     {
       id: "about",
       path: "/about",
@@ -612,7 +614,7 @@ test("the organization lists the shown social channels as sameAs", async () => {
   const { getStorefrontSeoSite } =
     await import("@/modules/content/seo-site.service.server");
   const site = await getStorefrontSeoSite();
-  const { jsonLd } = productSeo(productWithSeo, site);
+  const jsonLd = productJsonLd(productWithSeo, site);
   const organization = (
     JSON.parse(jsonLd ?? "{}") as { "@graph": Array<Record<string, unknown>> }
   )["@graph"].find((node) => node["@type"] === "Organization");

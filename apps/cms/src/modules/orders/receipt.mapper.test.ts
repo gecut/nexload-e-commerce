@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { orderReceiptSchema } from "@repo/contracts/cms";
-import { z } from "zod";
+import * as z from "zod";
 
 import type { Order, OrderItem, OrderRefund } from "../../generated/payload-types";
 

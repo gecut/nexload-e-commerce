@@ -5,7 +5,7 @@ import test from "node:test";
 
 import { staffOrderViewSchema } from "@repo/contracts/cms";
 import { createLocalReq } from "payload";
-import { z } from "zod";
+import * as z from "zod";
 
 import {
   createFixtureCustomer,

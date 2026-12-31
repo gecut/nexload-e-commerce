@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { contentPageSeo, getSeoSite } from "@/shared/lib/server";
+import { contentPageMetadata, getSeoSite } from "@/shared/lib/server";
 import { RouteLoading } from "@/shared/ui";
 
 import { getContentPage } from "./cms-reads.service.server";
@@ -17,7 +17,7 @@ export async function generateContentSlugRouteMetadata({ params }: ContentRouteP
 
   if (!page) return {};
 
-  return contentPageSeo({ ...page, id: page.slug, path: `/${page.slug}` }, await getSeoSite());
+  return contentPageMetadata({ ...page, id: page.slug, path: `/${page.slug}` }, await getSeoSite());
 }
 
 // `params` is read inside `<Suspense>`, so a navigation to this route shows the fallback at once.

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { contentPageSeo, getSeoSite, skipInBuild } from "@/shared/lib/server";
+import { contentPageMetadata, getSeoSite, skipInBuild } from "@/shared/lib/server";
 import { RouteLoading } from "@/shared/ui";
 
 import type { LegalPageKey } from "./site-chrome.types";
@@ -22,7 +22,7 @@ export function createLegalRoute(key: LegalPageKey) {
 
     if (!page) return {};
 
-    return contentPageSeo({ ...page, id: page.key, path: legalPagePath(key) }, await getSeoSite());
+    return contentPageMetadata({ ...page, id: page.key, path: legalPagePath(key) }, await getSeoSite());
   }
 
   async function LegalRouteBody() {

@@ -13,8 +13,8 @@ export default [
   },
   ...nextJsConfig,
   {
-    // node:test registers tests through un-awaited top-level `test()` calls.
-    files: ["**/*.test.ts"],
+    // Integration tests register their `test()` calls inside a branch: only with a test database.
+    files: ["**/*.integration.test.ts"],
     rules: { "@typescript-eslint/no-floating-promises": "off" },
   },
   {

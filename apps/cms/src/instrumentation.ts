@@ -11,8 +11,24 @@ import {
 
 type OnRequestError = Instrumentation.onRequestError;
 
+/**
+ * Takes the place of the signal handler of Next.js, which ends the process at once and with it the messages to the
+ * storefront that still wait. `NEXT_MANUAL_SIG_HANDLE` turns that one off; the image and `pnpm start` set it.
+ */
+function closeOnSignal (): void {
+  let closing: Promise<void> | undefined;
+
+  // `on` and not `once`: without a listener a second signal would end the process at once.
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.on(signal, () => {
+      closing ??= import("@/modules/health").then(({ shutdownCms }) => shutdownCms(signal));
+    });
+  }
+}
+
 export function register (): void {
   configureServiceLogger("cms");
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NEXT_MANUAL_SIG_HANDLE) closeOnSignal();
 }
 
 /**

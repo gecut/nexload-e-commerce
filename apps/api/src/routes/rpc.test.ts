@@ -144,7 +144,7 @@ function cookieWrites (response: Response): string[] {
 
 function errorEvents (): unknown[] {
   return logs.records()
-    .filter((record) => record.level === "error" || record.level === 50)
+    .filter((record) => record.level === "error")
     .map((record) => record.event);
 }
 
@@ -786,7 +786,7 @@ for (const path of otpRoutePaths) {
 
       assert.equal(response.status, 200);
       assert.equal(cancelCalls().length, 0);
-      assert.ok(logs.records().some((record) => record.event === "auth.login_code.skipped" && (record.level === "warn" || record.level === 40)));
+      assert.ok(logs.records().some((record) => record.event === "auth.login_code.skipped" && record.level === "warn"));
       assert.equal(JSON.stringify(logs.records()).includes(LOGIN_CODE), false);
     }
   );

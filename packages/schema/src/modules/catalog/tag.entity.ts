@@ -1,3 +1,5 @@
+import * as z from "zod";
+
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import { canonicalSlug } from "../fields/index";
@@ -44,4 +46,4 @@ export const tagEntity = defineEntity({
   },
 });
 
-export const publicTagSchema = tagEntity.schema(({ fields, z, }) => z.object({ id: tagEntity.idSchema, slug: fields.slug, title: fields.title, }));
+export const publicTagSchema = tagEntity.schema(({ fields, }) => z.object({ id: tagEntity.idSchema, slug: fields.slug, title: fields.title, }));

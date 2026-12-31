@@ -1,10 +1,11 @@
 import type { StaffReturnView } from "@repo/contracts/cms";
+import type { PayloadRequest } from "payload";
 
-import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from "payload";
 import { match, P } from "ts-pattern";
 
 import { logRefundMilestone, recordTransferredRefund } from "@/modules/refunds";
 import { isAdmin, type StaffActor, staffActor } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { OrderReturn } from "../../generated/payload-types";
 import type { ReturnHandlers } from "./return.types";
@@ -29,23 +30,18 @@ async function writeAsAdmin<T extends { row: OrderReturn }>({ action, errors, lo
   const admin = isAdmin(req.user) ? staffActor(req.user) : null;
 
   if (!admin) throw errors.FORBIDDEN();
-  const started = await initTransaction(req);
-
-  try {
+  const { ids, projection, result } = await withTransaction(req, async () => {
     const { orderId, row } = await lockReturn(req, errors, returnId);
 
     if (!returnActions(row.status).includes(action)) throw errors.CONFLICT();
-    const result = await write({ admin, orderId, row, });
-    const projection = await returnProjection(req, result.row);
+    const written = await write({ admin, orderId, row, });
 
-    if (started) await commitTransaction(req);
-    log(result, { orderId, returnId: row.id, });
+    return { ids: { orderId, returnId: row.id }, projection: await returnProjection(req, written.row), result: written };
+  });
 
-    return projection;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  log(result, ids);
+
+  return projection;
 }
 
 function updateReturn(req: PayloadRequest, id: number, data: Partial<OrderReturn>): Promise<OrderReturn> {

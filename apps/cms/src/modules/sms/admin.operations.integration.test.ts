@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { createLocalReq } from "payload";
 
-import { fixtureOperationErrors, fixtureServiceUser, fixtureStaffUser } from "../../../test/commerce-fixtures";
+import { fixtureServiceUser, fixtureStaffUser } from "../../../test/commerce-fixtures";
 import { integrationPayload } from "../../../test/integration";
 
 const payload = await integrationPayload();
@@ -23,7 +23,7 @@ if (!payload) {
 
     return req;
   };
-  const call = { errors: fixtureOperationErrors, operation, };
+  const call = { errors: {}, operation, };
 
   test("recordCredit then getCredit returns the value and the time, and keeps the other settings", async (t) => {
     const req = await adminReq();

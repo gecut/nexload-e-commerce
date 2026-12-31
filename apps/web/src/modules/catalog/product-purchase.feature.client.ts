@@ -121,7 +121,7 @@ export function useProductPurchase(product: AwaitedProduct) {
       quantity: chosenQuantity,
       product: {
         id: product.id,
-        image: product.image ?? null,
+        image: product.image,
         slug: product.slug,
         title: product.title,
       },

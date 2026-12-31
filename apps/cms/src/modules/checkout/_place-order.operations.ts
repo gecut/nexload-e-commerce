@@ -1,7 +1,6 @@
 import type { PayloadRequest, Where } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
 
 import { requireCustomer } from "@/modules/auth";
@@ -15,6 +14,7 @@ import {
   postgresTransaction,
   writeCmsEvent,
 } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { Order } from "../../generated/payload-types";
 import type { CheckoutHandlers } from "./order-placement.types";
@@ -92,16 +92,14 @@ async function hasSameChoices(req: PayloadRequest, order: Order, input: PlaceOrd
 export async function placeOrderAt({ errors, input, req }: PlaceOrderArgs, now: Date) {
   await requireCustomer(req, errors, input.customerId);
   const customerId = Number(input.customerId);
-  const started = await initTransaction(req);
 
   try {
+    return await withTransaction(req, async () => {
     // The cart lock serialises every placeOrder of this customer.
     const cart = await lockNewestCartForCustomer(req, customerId);
     const existing = await findOrderByIdempotencyKey(req, customerId, input.idempotencyKey);
 
     if (existing) {
-      if (started) await commitTransaction(req);
-
       return orderSummary(req, existing);
     }
     if (!cart) throw new Error("ACTIVE_CART_NOT_FOUND");
@@ -120,8 +118,6 @@ export async function placeOrderAt({ errors, input, req }: PlaceOrderArgs, now: 
       .exhaustive();
 
     if (converted) {
-      if (started) await commitTransaction(req);
-
       return orderSummary(req, converted);
     }
     const checkout = await resolveCheckout(req, {
@@ -242,11 +238,9 @@ export async function placeOrderAt({ errors, input, req }: PlaceOrderArgs, now: 
       user: req.user,
     });
 
-    if (started) await commitTransaction(req);
-
     return orderSummary(req, order);
+    });
   } catch (error) {
-    if (started) await killTransaction(req);
     if (isUniqueViolation(error, { collection: "orders", path: "idempotency", })) {
       // A parallel call with the same key committed first: answer with its order.
       const order = await findOrderByIdempotencyKey(req, customerId, input.idempotencyKey);

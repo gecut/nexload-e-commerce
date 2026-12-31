@@ -1,3 +1,3 @@
-import { createWebHealthRoute } from "@/modules/health/server";
+import { webLivenessRoute } from "@/modules/health/server";
 
-export const { GET, HEAD } = createWebHealthRoute("liveness");
+export const { GET, HEAD } = webLivenessRoute;

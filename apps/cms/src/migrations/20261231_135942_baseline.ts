@@ -75,9 +75,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_payment_tasks_status" AS ENUM('queued', 'claimed', 'succeeded', 'failed');
   CREATE TYPE "public"."enum_payment_tasks_kind" AS ENUM('deliver', 'cancel', 'update');
   CREATE TYPE "public"."enum_payment_events_name" AS ENUM('onInvoicePaid', 'onInvoicePaidLate', 'onInvoiceRefunded', 'onInvoicePartiallyRefunded', 'onInvoiceDelivered', 'onAttemptFailed', 'onCardToCardSubmitted', 'onCardToCardRejected', 'onCardToCardReviewOverdue', 'onTaskFailed');
-  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'expirePendingOrders', 'projectNotifications', 'smsHealth', 'syncSearchIndex', 'applySaleBoundaries', 'refreshSalesScores', 'sendStockAlerts', 'payment-redispatch-events', 'payment-card-review-overdue', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'expirePendingOrders', 'projectNotifications', 'smsHealth', 'smsPurge', 'syncSearchIndex', 'applySaleBoundaries', 'refreshSalesScores', 'sendStockAlerts', 'payment-redispatch-events', 'payment-card-review-overdue', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
-  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'expirePendingOrders', 'projectNotifications', 'smsHealth', 'syncSearchIndex', 'applySaleBoundaries', 'refreshSalesScores', 'sendStockAlerts', 'payment-redispatch-events', 'payment-card-review-overdue', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'expirePendingOrders', 'projectNotifications', 'smsHealth', 'smsPurge', 'syncSearchIndex', 'applySaleBoundaries', 'refreshSalesScores', 'sendStockAlerts', 'payment-redispatch-events', 'payment-card-review-overdue', 'schedulePublish');
   CREATE TYPE "public"."enum_home_page_sections_key" AS ENUM('about', 'brands', 'categories', 'products', 'banner', 'articles', 'faq');
   CREATE TYPE "public"."enum_home_page_sections_variant" AS ENUM('story', 'marquee', 'tiles', 'grid', 'band', 'split', 'overlay', 'carousel', 'hub');
   CREATE TYPE "public"."enum_home_page_hero_variant" AS ENUM('full', 'compact');
@@ -431,14 +431,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "sms_dispatch_keys" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"key" varchar NOT NULL,
-  	"message_id" integer,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
   CREATE TABLE "media" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"alt" varchar NOT NULL,
@@ -727,6 +719,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"method_snapshot_type" varchar NOT NULL,
   	"method_snapshot_title" varchar NOT NULL,
   	"method_snapshot_adjustment_percent" numeric NOT NULL,
+  	"method_snapshot_mode" varchar,
   	"base_amount_amount" numeric NOT NULL,
   	"base_amount_unit" "enum_payment_attempts_base_amount_unit" NOT NULL,
   	"adjustment_amount_amount" numeric NOT NULL,
@@ -747,6 +740,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"redirect" jsonb,
   	"provider_ref" jsonb,
   	"expires_at" timestamp(3) with time zone NOT NULL,
+  	"redirected_at" timestamp(3) with time zone,
+  	"next_reconcile_at" timestamp(3) with time zone,
+  	"reconcile_tries" numeric DEFAULT 0,
   	"overdue_notified_at" timestamp(3) with time zone,
   	"authority_key" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -767,6 +763,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"reason" varchar,
   	"items" jsonb,
   	"provider_data" jsonb,
+  	"idempotency_scope" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -917,6 +914,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"mode" "enum_sms_messages_mode" DEFAULT 'queued' NOT NULL,
   	"held_tries" numeric DEFAULT 0 NOT NULL,
   	"claims" numeric DEFAULT 0 NOT NULL,
+  	"idempotency_key" varchar,
   	"next_attempt_at" timestamp(3) with time zone,
   	"claimed_at" timestamp(3) with time zone,
   	"expires_at" timestamp(3) with time zone,
@@ -954,6 +952,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"last_error" varchar,
   	"payload" jsonb,
   	"result" jsonb,
+  	"claims" numeric DEFAULT 0,
+  	"polls" numeric DEFAULT 0,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -966,6 +966,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"invoice_id" integer,
   	"last_error" varchar,
   	"payload" jsonb,
+  	"next_dispatch_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -1041,7 +1042,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"reviews_id" integer,
   	"inquiries_id" integer,
   	"outbox_events_id" integer,
-  	"sms_dispatch_keys_id" integer,
   	"media_id" integer,
   	"categories_id" integer,
   	"brands_id" integer,
@@ -1054,19 +1054,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"faqs_id" integer,
   	"order_refunds_id" integer,
   	"payment_settlements_id" integer,
-  	"payment_invoices_id" integer,
-  	"payment_attempts_id" integer,
-  	"payment_refunds_id" integer,
   	"shipping_methods_id" integer,
   	"sms_providers_id" integer,
   	"payment_methods_id" integer,
   	"staff_id" integer,
   	"service_accounts_id" integer,
-  	"notifications_id" integer,
-  	"sms_messages_id" integer,
-  	"payment_verifications_id" integer,
-  	"payment_tasks_id" integer,
-  	"payment_events_id" integer
+  	"notifications_id" integer
   );
   
   CREATE TABLE "payload_preferences" (
@@ -1333,7 +1326,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "reviews" ADD CONSTRAINT "reviews_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reviews" ADD CONSTRAINT "reviews_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reviews" ADD CONSTRAINT "reviews_order_item_id_order_items_id_fk" FOREIGN KEY ("order_item_id") REFERENCES "public"."order_items"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "sms_dispatch_keys" ADD CONSTRAINT "sms_dispatch_keys_message_id_sms_messages_id_fk" FOREIGN KEY ("message_id") REFERENCES "public"."sms_messages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "categories" ADD CONSTRAINT "categories_parent_id_categories_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."categories"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "categories" ADD CONSTRAINT "categories_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "brands" ADD CONSTRAINT "brands_logo_id_media_id_fk" FOREIGN KEY ("logo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
@@ -1398,7 +1390,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_reviews_fk" FOREIGN KEY ("reviews_id") REFERENCES "public"."reviews"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_inquiries_fk" FOREIGN KEY ("inquiries_id") REFERENCES "public"."inquiries"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_outbox_events_fk" FOREIGN KEY ("outbox_events_id") REFERENCES "public"."outbox_events"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_sms_dispatch_keys_fk" FOREIGN KEY ("sms_dispatch_keys_id") REFERENCES "public"."sms_dispatch_keys"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_categories_fk" FOREIGN KEY ("categories_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_brands_fk" FOREIGN KEY ("brands_id") REFERENCES "public"."brands"("id") ON DELETE cascade ON UPDATE no action;
@@ -1411,19 +1402,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_faqs_fk" FOREIGN KEY ("faqs_id") REFERENCES "public"."faqs"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_order_refunds_fk" FOREIGN KEY ("order_refunds_id") REFERENCES "public"."order_refunds"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_settlements_fk" FOREIGN KEY ("payment_settlements_id") REFERENCES "public"."payment_settlements"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_invoices_fk" FOREIGN KEY ("payment_invoices_id") REFERENCES "public"."payment_invoices"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_attempts_fk" FOREIGN KEY ("payment_attempts_id") REFERENCES "public"."payment_attempts"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_refunds_fk" FOREIGN KEY ("payment_refunds_id") REFERENCES "public"."payment_refunds"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_shipping_methods_fk" FOREIGN KEY ("shipping_methods_id") REFERENCES "public"."shipping_methods"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_sms_providers_fk" FOREIGN KEY ("sms_providers_id") REFERENCES "public"."sms_providers"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_methods_fk" FOREIGN KEY ("payment_methods_id") REFERENCES "public"."payment_methods"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_staff_fk" FOREIGN KEY ("staff_id") REFERENCES "public"."staff"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "public"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_notifications_fk" FOREIGN KEY ("notifications_id") REFERENCES "public"."notifications"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_sms_messages_fk" FOREIGN KEY ("sms_messages_id") REFERENCES "public"."sms_messages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_verifications_fk" FOREIGN KEY ("payment_verifications_id") REFERENCES "public"."payment_verifications"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_tasks_fk" FOREIGN KEY ("payment_tasks_id") REFERENCES "public"."payment_tasks"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_payment_events_fk" FOREIGN KEY ("payment_events_id") REFERENCES "public"."payment_events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_staff_fk" FOREIGN KEY ("staff_id") REFERENCES "public"."staff"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_service_accounts_fk" FOREIGN KEY ("service_accounts_id") REFERENCES "public"."service_accounts"("id") ON DELETE cascade ON UPDATE no action;
@@ -1576,10 +1560,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "outbox_events_next_attempt_at_idx" ON "outbox_events" USING btree ("next_attempt_at");
   CREATE INDEX "outbox_events_updated_at_idx" ON "outbox_events" USING btree ("updated_at");
   CREATE INDEX "outbox_events_created_at_idx" ON "outbox_events" USING btree ("created_at");
-  CREATE UNIQUE INDEX "sms_dispatch_keys_key_idx" ON "sms_dispatch_keys" USING btree ("key");
-  CREATE INDEX "sms_dispatch_keys_message_idx" ON "sms_dispatch_keys" USING btree ("message_id");
-  CREATE INDEX "sms_dispatch_keys_updated_at_idx" ON "sms_dispatch_keys" USING btree ("updated_at");
-  CREATE INDEX "sms_dispatch_keys_created_at_idx" ON "sms_dispatch_keys" USING btree ("created_at");
   CREATE INDEX "media_updated_at_idx" ON "media" USING btree ("updated_at");
   CREATE INDEX "media_created_at_idx" ON "media" USING btree ("created_at");
   CREATE UNIQUE INDEX "media_filename_idx" ON "media" USING btree ("filename");
@@ -1695,6 +1675,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE UNIQUE INDEX "payment_attempts_idempotency_scope_idx" ON "payment_attempts" USING btree ("idempotency_scope");
   CREATE INDEX "payment_attempts_authority_idx" ON "payment_attempts" USING btree ("authority");
   CREATE INDEX "payment_attempts_expires_at_idx" ON "payment_attempts" USING btree ("expires_at");
+  CREATE INDEX "payment_attempts_next_reconcile_at_idx" ON "payment_attempts" USING btree ("next_reconcile_at");
   CREATE UNIQUE INDEX "payment_attempts_authority_key_idx" ON "payment_attempts" USING btree ("authority_key");
   CREATE INDEX "payment_attempts_updated_at_idx" ON "payment_attempts" USING btree ("updated_at");
   CREATE INDEX "payment_attempts_created_at_idx" ON "payment_attempts" USING btree ("created_at");
@@ -1702,6 +1683,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payment_refunds_recorded_by_idx" ON "payment_refunds" USING btree ("recorded_by_id");
   CREATE INDEX "payment_refunds_invoice_idx" ON "payment_refunds" USING btree ("invoice_id");
   CREATE INDEX "payment_refunds_attempt_idx" ON "payment_refunds" USING btree ("attempt_id");
+  CREATE UNIQUE INDEX "payment_refunds_idempotency_scope_idx" ON "payment_refunds" USING btree ("idempotency_scope");
   CREATE INDEX "payment_refunds_updated_at_idx" ON "payment_refunds" USING btree ("updated_at");
   CREATE INDEX "payment_refunds_created_at_idx" ON "payment_refunds" USING btree ("created_at");
   CREATE INDEX "shipping_methods_provinces_order_idx" ON "shipping_methods_provinces" USING btree ("order");
@@ -1746,6 +1728,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "sms_messages_receptor_idx" ON "sms_messages" USING btree ("receptor");
   CREATE INDEX "sms_messages_template_idx" ON "sms_messages" USING btree ("template");
   CREATE INDEX "sms_messages_provider_idx" ON "sms_messages" USING btree ("provider_id");
+  CREATE UNIQUE INDEX "sms_messages_idempotency_key_idx" ON "sms_messages" USING btree ("idempotency_key");
   CREATE INDEX "sms_messages_next_attempt_at_idx" ON "sms_messages" USING btree ("next_attempt_at");
   CREATE INDEX "sms_messages_claimed_at_idx" ON "sms_messages" USING btree ("claimed_at");
   CREATE INDEX "sms_messages_expires_at_idx" ON "sms_messages" USING btree ("expires_at");
@@ -1765,6 +1748,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payment_events_dispatched_at_idx" ON "payment_events" USING btree ("dispatched_at");
   CREATE INDEX "payment_events_name_idx" ON "payment_events" USING btree ("name");
   CREATE INDEX "payment_events_invoice_idx" ON "payment_events" USING btree ("invoice_id");
+  CREATE INDEX "payment_events_next_dispatch_at_idx" ON "payment_events" USING btree ("next_dispatch_at");
   CREATE INDEX "payment_events_updated_at_idx" ON "payment_events" USING btree ("updated_at");
   CREATE INDEX "payment_events_created_at_idx" ON "payment_events" USING btree ("created_at");
   CREATE UNIQUE INDEX "payload_kv_key_idx" ON "payload_kv" USING btree ("key");
@@ -1808,7 +1792,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_reviews_id_idx" ON "payload_locked_documents_rels" USING btree ("reviews_id");
   CREATE INDEX "payload_locked_documents_rels_inquiries_id_idx" ON "payload_locked_documents_rels" USING btree ("inquiries_id");
   CREATE INDEX "payload_locked_documents_rels_outbox_events_id_idx" ON "payload_locked_documents_rels" USING btree ("outbox_events_id");
-  CREATE INDEX "payload_locked_documents_rels_sms_dispatch_keys_id_idx" ON "payload_locked_documents_rels" USING btree ("sms_dispatch_keys_id");
   CREATE INDEX "payload_locked_documents_rels_media_id_idx" ON "payload_locked_documents_rels" USING btree ("media_id");
   CREATE INDEX "payload_locked_documents_rels_categories_id_idx" ON "payload_locked_documents_rels" USING btree ("categories_id");
   CREATE INDEX "payload_locked_documents_rels_brands_id_idx" ON "payload_locked_documents_rels" USING btree ("brands_id");
@@ -1821,19 +1804,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_faqs_id_idx" ON "payload_locked_documents_rels" USING btree ("faqs_id");
   CREATE INDEX "payload_locked_documents_rels_order_refunds_id_idx" ON "payload_locked_documents_rels" USING btree ("order_refunds_id");
   CREATE INDEX "payload_locked_documents_rels_payment_settlements_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_settlements_id");
-  CREATE INDEX "payload_locked_documents_rels_payment_invoices_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_invoices_id");
-  CREATE INDEX "payload_locked_documents_rels_payment_attempts_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_attempts_id");
-  CREATE INDEX "payload_locked_documents_rels_payment_refunds_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_refunds_id");
   CREATE INDEX "payload_locked_documents_rels_shipping_methods_id_idx" ON "payload_locked_documents_rels" USING btree ("shipping_methods_id");
   CREATE INDEX "payload_locked_documents_rels_sms_providers_id_idx" ON "payload_locked_documents_rels" USING btree ("sms_providers_id");
   CREATE INDEX "payload_locked_documents_rels_payment_methods_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_methods_id");
   CREATE INDEX "payload_locked_documents_rels_staff_id_idx" ON "payload_locked_documents_rels" USING btree ("staff_id");
   CREATE INDEX "payload_locked_documents_rels_service_accounts_id_idx" ON "payload_locked_documents_rels" USING btree ("service_accounts_id");
   CREATE INDEX "payload_locked_documents_rels_notifications_id_idx" ON "payload_locked_documents_rels" USING btree ("notifications_id");
-  CREATE INDEX "payload_locked_documents_rels_sms_messages_id_idx" ON "payload_locked_documents_rels" USING btree ("sms_messages_id");
-  CREATE INDEX "payload_locked_documents_rels_payment_verifications_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_verifications_id");
-  CREATE INDEX "payload_locked_documents_rels_payment_tasks_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_tasks_id");
-  CREATE INDEX "payload_locked_documents_rels_payment_events_id_idx" ON "payload_locked_documents_rels" USING btree ("payment_events_id");
   CREATE INDEX "payload_preferences_key_idx" ON "payload_preferences" USING btree ("key");
   CREATE INDEX "payload_preferences_updated_at_idx" ON "payload_preferences" USING btree ("updated_at");
   CREATE INDEX "payload_preferences_created_at_idx" ON "payload_preferences" USING btree ("created_at");
@@ -1899,7 +1875,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "reviews" CASCADE;
   DROP TABLE "inquiries" CASCADE;
   DROP TABLE "outbox_events" CASCADE;
-  DROP TABLE "sms_dispatch_keys" CASCADE;
   DROP TABLE "media" CASCADE;
   DROP TABLE "categories" CASCADE;
   DROP TABLE "brands" CASCADE;

@@ -11,11 +11,10 @@ export {
   writeCmsEvent,
   writeCmsTrace,
 } from "./logging.service";
-export { instrumentCmsOperationHandlers } from "./operation-logging.service";
+export { logSettledOperation } from "./operation-logging.service";
 export {
   cmsOperationAccess,
-  RETURN_OPERATION_MAX_BODY_BYTES,
-  returnPhotoOperationAccess,
+  cmsOperationBodyLimits,
   serviceOperationAccess,
 } from "./operation.access";
 export { panelRead, withinPanelLimit } from "./panel-read.service";
@@ -64,6 +63,7 @@ export { type StaffActor, staffActor } from "./staff-actor.util";
 export { formatStaffNumber } from "./staff-format.util";
 export { storefrontPreview } from "./storefront-preview.util";
 export {
+  hasOpenInvoiceAttempt,
   hasPaidInvoice,
   hasVerifyingInvoiceAttempt,
   type InvoiceRef,

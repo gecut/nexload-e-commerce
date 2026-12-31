@@ -8,7 +8,7 @@ import {
   tagEntity,
   variantPricingTierFields
 } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { isoTimestampSchema, moneyAmountSchema } from "../../shared/lib/index";
 import { ratingSummarySchema } from "../reviews/index";

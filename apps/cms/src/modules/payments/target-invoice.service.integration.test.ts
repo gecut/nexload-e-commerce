@@ -169,9 +169,9 @@ if (!payload) {
     );
   });
 
-  // Zibal's verify deadline (20 min) plus the shop's margin (5 min): the window a verifying attempt counts as a payment.
-  const IN_WINDOW_AGE_MS = 24 * 60_000;
-  const PAST_WINDOW_AGE_MS = 26 * 60_000;
+  // Zibal's verify deadline (30 min) plus the margin of the SDK (5 min): the window an attempt counts as a payment.
+  const IN_WINDOW_AGE_MS = 34 * 60_000;
+  const PAST_WINDOW_AGE_MS = 36 * 60_000;
 
   test("a verifying attempt younger than its method's verify window keeps the payment in progress", async () => {
     const { hasVerifyingInvoiceAttempt, invoiceRefOf } = await import("@/shared/lib");
@@ -273,6 +273,25 @@ if (!payload) {
 
     assert.equal(await expireOrder(await localReq(payload), order.id), false);
     assert.equal((await orderOf(payload, order.id)).status, "pending-payment");
+  });
+
+  test("the expiry job waits for a customer who can still be at the provider, and no longer than the verify window", async () => {
+    const { expireOrder } = await import("@/modules/orders");
+    const order = await pendingOrder(payload, new Date(Date.now() - 60_000).toISOString());
+    const target = { orderId: order.id, purpose: "full", targetType: "order", } as const;
+    const attempt = await createFixtureSdkAttempt(payload, { status: "redirected", target, });
+    const redirectedAt = async (ageMs: number) => payload.update({
+      collection: "payment-attempts",
+      data: { redirectedAt: new Date(Date.now() - ageMs).toISOString(), },
+      id: attempt.id,
+      overrideAccess: true,
+    });
+
+    await redirectedAt(IN_WINDOW_AGE_MS);
+    assert.equal(await expireOrder(await localReq(payload), order.id), false);
+    await redirectedAt(PAST_WINDOW_AGE_MS);
+    assert.equal(await expireOrder(await localReq(payload), order.id), true);
+    assert.equal((await orderOf(payload, order.id)).status, "expired");
   });
 
   test("the expiry job expires an order with no payment under way and cancels its invoice", async () => {

@@ -1,5 +1,5 @@
 import { createEnv } from "@t3-oss/env-core";
-import { z } from "zod";
+import * as z from "zod";
 
 import { deploymentUrlSchema } from "./_deployment-url.util";
 import { enforceSecrets, secretSchema } from "./_secret.util";

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /**
  * A URL the deployment must set: required when `enforce` is true (production), the local default otherwise. Either

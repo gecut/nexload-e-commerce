@@ -5,7 +5,6 @@ import { match, P } from "ts-pattern";
 
 import {
   buildSmsTokens,
-  claimDispatchKey,
   isUnderSmsDailyLimit,
   readSmsSettings,
   resolveSmsSend,
@@ -139,16 +138,15 @@ async function eventContext(
 const maskedPhone = (phone: string): string => maskReceptor(normalizeReceptor(phone) ?? "");
 
 /**
- * Queues one planned SMS on the projector's transaction. The dispatch key makes a replay of the same outbox event
- * (or the same inquiry-alert hour) queue nothing; the daily limit exempts admin recipients only.
+ * Queues one planned SMS on the projector's transaction. The idempotency key makes a replay of the same outbox
+ * event (or the same inquiry-alert hour) queue nothing; the daily limit exempts admin recipients only.
  */
 export async function ensureSmsMessage(
   req: PayloadRequest,
-  dispatchKey: string,
+  idempotencyKey: string,
   message: PlannedMessage,
   settings: Pick<SmsRuntimeSettings, "adminPhones" | "dailyLimitPerPhone">,
 ): Promise<"duplicate" | "queued" | "skipped"> {
-  if (!await claimDispatchKey(req, dispatchKey)) return "duplicate";
   const template = message.sms.key;
   const withinLimit = await isUnderSmsDailyLimit(req, settings, message.recipient, {
     exemptAdminPhones: message.audience === "admin",
@@ -164,13 +162,15 @@ export async function ensureSmsMessage(
     return "skipped";
   }
   // buildSmsTokens yields exactly the tokens each template declares; the per-template input union cannot follow a dynamic key.
-  const queued = await enqueueSms(req, {
+  const input = {
     template,
     to: message.recipient,
     tokens: buildSmsTokens(message.sms),
-  } as Parameters<typeof enqueueSms>[1]);
+  } as Parameters<typeof enqueueSms>[1];
+  const result = await enqueueSms(req, input, { idempotencyKey, });
 
-  if (queued.queued) return "queued";
+  if (result.queued) return "queued";
+  if (result.reason === "duplicate") return "duplicate";
   currentCmsLogger("notification-projector").warn(
     { event: "sms.message.invalid_receptor", outcome: "failure", receptor: maskedPhone(message.recipient), template, },
     "SMS not queued: the receptor is not a valid mobile number",

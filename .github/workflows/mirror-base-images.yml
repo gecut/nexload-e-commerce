@@ -37,5 +37,5 @@ jobs:
             return 1
           }
           copy moby/buildkit:buildx-stable-1 "$repo/mirror-buildkit:buildx-stable-1"
-          copy library/node:24.16.0-alpine "$repo/mirror-node:24.16.0-alpine"
-          copy oven/bun:1.3.5-slim "$repo/mirror-bun:1.3.5-slim"
+          copy library/node:24.24.0-alpine "$repo/mirror-node:24.24.0-alpine"
+          copy oven/bun:1.4.5-slim "$repo/mirror-bun:1.4.5-slim"

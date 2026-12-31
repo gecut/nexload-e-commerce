@@ -1,88 +1,29 @@
-import type { HealthManager, HealthScope } from "@nexload-sdk/healthcheck";
-
 import { cmsEnv } from "@/shared/lib";
 import "server-only";
 
-import {
-  STRICT_READINESS_HTTP_STATUS_POLICY,
-  toHealthJson,
-} from "@nexload-sdk/healthcheck";
+import { STRICT_READINESS_HTTP_STATUS_POLICY } from "@nexload-sdk/healthcheck";
 import { createNextHealthRoute } from "@nexload-sdk/healthcheck-next";
 
 import { cmsHealthCheck } from "./manager.service";
 
-const protectedRouteHeaders = {
-  "cache-control": "no-store, max-age=0",
-  "content-type": "application/json; charset=utf-8",
-};
+/** API and web wait 1 s for the readiness of the CMS; one slow optional check must not make them give up. */
+const READINESS_BUDGET_MS = 800;
 
-function missingTokenResponse(head = false) {
-  return new Response(
-    head
-      ? null
-      : JSON.stringify({
-          code: "HEALTHCHECK_TOKEN_MISSING",
-          message: "Healthcheck token is not configured.",
-        }),
-    {
-      status: 503,
-      headers: protectedRouteHeaders,
-    },
-  );
-}
+export const cmsLivenessRoute = createNextHealthRoute(cmsHealthCheck, {
+  format: "summary",
+  scope: "liveness",
+});
 
-const sanitizedHealthCheck: HealthManager = {
-  ...cmsHealthCheck,
-  async run(scope, options) {
-    const report = await cmsHealthCheck.run(scope, options);
+export const cmsReadinessRoute = createNextHealthRoute(cmsHealthCheck, {
+  budgetMs: READINESS_BUDGET_MS,
+  format: "summary",
+  httpStatus: STRICT_READINESS_HTTP_STATUS_POLICY,
+  scope: "readiness",
+});
 
-    return toHealthJson(report, {
-      includeDetails: true,
-      redaction: {
-        includeErrorMessage: false,
-        includeStack: false,
-      },
-    });
-  },
-};
-
-export function createCmsHealthRoute(scope: HealthScope) {
-  return createNextHealthRoute(cmsHealthCheck, {
-    scope,
-    format: "summary",
-    httpStatus:
-      scope === "readiness"
-        ? STRICT_READINESS_HTTP_STATUS_POLICY
-        : undefined,
-    cache: "no-store",
-  });
-}
-
-export function createProtectedCmsHealthRoute(scope: HealthScope) {
-  if (!cmsEnv.healthcheckToken) {
-    return {
-      GET: async () => missingTokenResponse(),
-      HEAD: async () => missingTokenResponse(true),
-    };
-  }
-
-  const route = createNextHealthRoute(sanitizedHealthCheck, {
-    scope,
-    format: "json",
-    includeDetails: true,
-    cache: "no-store",
-    protect: { bearerToken: cmsEnv.healthcheckToken },
-  });
-
-  return {
-    GET: route.GET,
-    async HEAD(request: Request) {
-      const response = await route.HEAD(request);
-
-      return new Response(null, {
-        status: response.status,
-        headers: response.headers,
-      });
-    },
-  };
-}
+/** Without a token the route answers 503 and runs no check, so a build needs no secret. */
+export const cmsDiagnosticsRoute = createNextHealthRoute(cmsHealthCheck, {
+  includeDetails: true,
+  protect: { bearerToken: cmsEnv.healthcheckToken, onMissingToken: "unavailable" },
+  scope: "diagnostics",
+});

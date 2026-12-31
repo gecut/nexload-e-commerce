@@ -13,6 +13,5 @@ export * from "./modules/payments/index";
 export * from "./modules/returns/index";
 export * from "./modules/reviews/index";
 export * from "./modules/settings/index";
-export * from "./modules/sms/index";
 export * from "./modules/stock-alerts/index";
 export * from "./modules/wishlist/index";

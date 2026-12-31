@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
@@ -41,7 +41,7 @@ export const discountEntity = defineEntity({
       ] as const,
     }),
     fixedAmount: canonicalMoney(
-      "fixedAmount", { nullable: true, overrides: { label: "مبلغ تخفیف", }, }
+      "fixedAmount", { nullable: true, overrides: { admin: neededField, label: "مبلغ تخفیف", }, }
     ),
     basisPoints: field.number({
       integer: true,
@@ -118,7 +118,7 @@ export const discountEntity = defineEntity({
   },
 });
 
-export const discountPreviewSchema = discountEntity.schema(({ fields, z: schema, }) => schema
+export const discountPreviewSchema = discountEntity.schema(({ fields, }) => z
   .object({
     basisPoints: fields.basisPoints,
     code: fields.code,

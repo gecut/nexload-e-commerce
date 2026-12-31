@@ -1,6 +1,6 @@
 import type { PayloadRequest } from "payload";
 
-import { z } from "zod";
+import * as z from "zod";
 
 const storedCreditSchema = z.object({
   credit: z.object({

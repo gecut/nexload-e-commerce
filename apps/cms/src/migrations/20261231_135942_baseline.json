@@ -4757,126 +4757,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.sms_dispatch_keys": {
-      "name": "sms_dispatch_keys",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "key": {
-          "name": "key",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "message_id": {
-          "name": "message_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "sms_dispatch_keys_key_idx": {
-          "name": "sms_dispatch_keys_key_idx",
-          "columns": [
-            {
-              "expression": "key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "sms_dispatch_keys_message_idx": {
-          "name": "sms_dispatch_keys_message_idx",
-          "columns": [
-            {
-              "expression": "message_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "sms_dispatch_keys_updated_at_idx": {
-          "name": "sms_dispatch_keys_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "sms_dispatch_keys_created_at_idx": {
-          "name": "sms_dispatch_keys_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "sms_dispatch_keys_message_id_sms_messages_id_fk": {
-          "name": "sms_dispatch_keys_message_id_sms_messages_id_fk",
-          "tableFrom": "sms_dispatch_keys",
-          "tableTo": "sms_messages",
-          "columnsFrom": [
-            "message_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.media": {
       "name": "media",
       "schema": "",
@@ -8545,6 +8425,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "method_snapshot_mode": {
+          "name": "method_snapshot_mode",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "base_amount_amount": {
           "name": "base_amount_amount",
           "type": "numeric",
@@ -8667,6 +8553,25 @@
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "redirected_at": {
+          "name": "redirected_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "next_reconcile_at": {
+          "name": "next_reconcile_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reconcile_tries": {
+          "name": "reconcile_tries",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
         },
         "overdue_notified_at": {
           "name": "overdue_notified_at",
@@ -8791,6 +8696,21 @@
           "columns": [
             {
               "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payment_attempts_next_reconcile_at_idx": {
+          "name": "payment_attempts_next_reconcile_at_idx",
+          "columns": [
+            {
+              "expression": "next_reconcile_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -8981,6 +8901,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "idempotency_scope": {
+          "name": "idempotency_scope",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -9053,6 +8979,21 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payment_refunds_idempotency_scope_idx": {
+          "name": "payment_refunds_idempotency_scope_idx",
+          "columns": [
+            {
+              "expression": "idempotency_scope",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -10672,6 +10613,12 @@
           "notNull": true,
           "default": 0
         },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "next_attempt_at": {
           "name": "next_attempt_at",
           "type": "timestamp(3) with time zone",
@@ -10774,6 +10721,21 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "sms_messages_idempotency_key_idx": {
+          "name": "sms_messages_idempotency_key_idx",
+          "columns": [
+            {
+              "expression": "idempotency_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -11134,6 +11096,20 @@
           "primaryKey": false,
           "notNull": false
         },
+        "claims": {
+          "name": "claims",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "polls": {
+          "name": "polls",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -11310,6 +11286,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "next_dispatch_at": {
+          "name": "next_dispatch_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -11361,6 +11343,21 @@
           "columns": [
             {
               "expression": "invoice_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payment_events_next_dispatch_at_idx": {
+          "name": "payment_events_next_dispatch_at_idx",
+          "columns": [
+            {
+              "expression": "next_dispatch_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -12081,12 +12078,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "sms_dispatch_keys_id": {
-          "name": "sms_dispatch_keys_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "media_id": {
           "name": "media_id",
           "type": "integer",
@@ -12159,24 +12150,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "payment_invoices_id": {
-          "name": "payment_invoices_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payment_attempts_id": {
-          "name": "payment_attempts_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payment_refunds_id": {
-          "name": "payment_refunds_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "shipping_methods_id": {
           "name": "shipping_methods_id",
           "type": "integer",
@@ -12209,30 +12182,6 @@
         },
         "notifications_id": {
           "name": "notifications_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sms_messages_id": {
-          "name": "sms_messages_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payment_verifications_id": {
-          "name": "payment_verifications_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payment_tasks_id": {
-          "name": "payment_tasks_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "payment_events_id": {
-          "name": "payment_events_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -12629,21 +12578,6 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_sms_dispatch_keys_id_idx": {
-          "name": "payload_locked_documents_rels_sms_dispatch_keys_id_idx",
-          "columns": [
-            {
-              "expression": "sms_dispatch_keys_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "payload_locked_documents_rels_media_id_idx": {
           "name": "payload_locked_documents_rels_media_id_idx",
           "columns": [
@@ -12824,51 +12758,6 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_payment_invoices_id_idx": {
-          "name": "payload_locked_documents_rels_payment_invoices_id_idx",
-          "columns": [
-            {
-              "expression": "payment_invoices_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_payment_attempts_id_idx": {
-          "name": "payload_locked_documents_rels_payment_attempts_id_idx",
-          "columns": [
-            {
-              "expression": "payment_attempts_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_payment_refunds_id_idx": {
-          "name": "payload_locked_documents_rels_payment_refunds_id_idx",
-          "columns": [
-            {
-              "expression": "payment_refunds_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "payload_locked_documents_rels_shipping_methods_id_idx": {
           "name": "payload_locked_documents_rels_shipping_methods_id_idx",
           "columns": [
@@ -12949,66 +12838,6 @@
           "columns": [
             {
               "expression": "notifications_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_sms_messages_id_idx": {
-          "name": "payload_locked_documents_rels_sms_messages_id_idx",
-          "columns": [
-            {
-              "expression": "sms_messages_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_payment_verifications_id_idx": {
-          "name": "payload_locked_documents_rels_payment_verifications_id_idx",
-          "columns": [
-            {
-              "expression": "payment_verifications_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_payment_tasks_id_idx": {
-          "name": "payload_locked_documents_rels_payment_tasks_id_idx",
-          "columns": [
-            {
-              "expression": "payment_tasks_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payload_locked_documents_rels_payment_events_id_idx": {
-          "name": "payload_locked_documents_rels_payment_events_id_idx",
-          "columns": [
-            {
-              "expression": "payment_events_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -13333,19 +13162,6 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_sms_dispatch_keys_fk": {
-          "name": "payload_locked_documents_rels_sms_dispatch_keys_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "sms_dispatch_keys",
-          "columnsFrom": [
-            "sms_dispatch_keys_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
         "payload_locked_documents_rels_media_fk": {
           "name": "payload_locked_documents_rels_media_fk",
           "tableFrom": "payload_locked_documents_rels",
@@ -13502,45 +13318,6 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_payment_invoices_fk": {
-          "name": "payload_locked_documents_rels_payment_invoices_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "payment_invoices",
-          "columnsFrom": [
-            "payment_invoices_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_payment_attempts_fk": {
-          "name": "payload_locked_documents_rels_payment_attempts_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "payment_attempts",
-          "columnsFrom": [
-            "payment_attempts_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_payment_refunds_fk": {
-          "name": "payload_locked_documents_rels_payment_refunds_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "payment_refunds",
-          "columnsFrom": [
-            "payment_refunds_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
         "payload_locked_documents_rels_shipping_methods_fk": {
           "name": "payload_locked_documents_rels_shipping_methods_fk",
           "tableFrom": "payload_locked_documents_rels",
@@ -13612,58 +13389,6 @@
           "tableTo": "notifications",
           "columnsFrom": [
             "notifications_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_sms_messages_fk": {
-          "name": "payload_locked_documents_rels_sms_messages_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "sms_messages",
-          "columnsFrom": [
-            "sms_messages_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_payment_verifications_fk": {
-          "name": "payload_locked_documents_rels_payment_verifications_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "payment_verifications",
-          "columnsFrom": [
-            "payment_verifications_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_payment_tasks_fk": {
-          "name": "payload_locked_documents_rels_payment_tasks_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "payment_tasks",
-          "columnsFrom": [
-            "payment_tasks_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_payment_events_fk": {
-          "name": "payload_locked_documents_rels_payment_events_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "payment_events",
-          "columnsFrom": [
-            "payment_events_id"
           ],
           "columnsTo": [
             "id"
@@ -16380,6 +16105,7 @@
         "expirePendingOrders",
         "projectNotifications",
         "smsHealth",
+        "smsPurge",
         "syncSearchIndex",
         "applySaleBoundaries",
         "refreshSalesScores",
@@ -16405,6 +16131,7 @@
         "expirePendingOrders",
         "projectNotifications",
         "smsHealth",
+        "smsPurge",
         "syncSearchIndex",
         "applySaleBoundaries",
         "refreshSalesScores",
@@ -16568,6 +16295,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "1ea8953b-7aac-4af8-a975-251cc32d9bee",
+  "id": "35896e55-ceee-4656-9f74-35db4d065bc5",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

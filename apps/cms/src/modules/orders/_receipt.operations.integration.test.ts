@@ -6,7 +6,7 @@ import test from "node:test";
 
 import { orderReceiptSchema } from "@repo/contracts/cms";
 import { createLocalReq, initTransaction, killTransaction } from "payload";
-import { z } from "zod";
+import * as z from "zod";
 
 import type { Order } from "../../generated/payload-types";
 

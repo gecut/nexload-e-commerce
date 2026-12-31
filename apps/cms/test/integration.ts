@@ -32,6 +32,17 @@ export function assertTestDatabase(configuredDatabaseUrl: string, testDatabaseUr
   }
 }
 
+/** Stands in for the storefront. Without an answer the messages of one test file would be tried again during the next ones. */
+function answerRevalidation(): void {
+  const { fetch } = globalThis;
+
+  globalThis.fetch = Object.assign((...args: Parameters<typeof fetch>) => (
+    args[0] instanceof Request || !String(args[0]).endsWith("/api/revalidate")
+      ? fetch(...args)
+      : Promise.resolve(new Response(null, { status: 200 }))
+  ), fetch);
+}
+
 export async function startIntegrationPayload(
   databaseUrl: string,
   load: () => Promise<HarnessModules> = loadHarnessModules,
@@ -46,6 +57,7 @@ export async function startIntegrationPayload(
   // rows and write log lines in the middle of a test. Tests run their jobs themselves.
   payload._initializeCrons = () => Promise.resolve();
   await payload.db.migrate();
+  answerRevalidation();
 
   return payload;
 }

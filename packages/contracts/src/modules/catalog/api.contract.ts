@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import { productEntity } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { pageInputSchema } from "../../shared/lib/index";
 import { productCardSchema, productPageSchema, productSortSchema, storefrontFacetsSchema } from "./projection.schema";

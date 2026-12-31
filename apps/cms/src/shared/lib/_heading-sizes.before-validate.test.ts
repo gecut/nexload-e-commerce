@@ -23,7 +23,7 @@ const block = (type: string, extra: object = {}) => ({
 });
 const textOf = (...children: object[]) => ({ root: { ...block("root"), children } });
 
-const run = (hook: FieldHook, value: unknown) => hook({ value } as Parameters<FieldHook>[0]) as unknown;
+const run = (hook: FieldHook, value: unknown) => hook({ field: {}, req: {}, value } as Parameters<FieldHook>[0]) as unknown;
 
 test("every size that the editor does not know becomes the smaller one, at every depth", () => {
   const nested = block("list", { children: [block("listitem", { children: [block("heading", { tag: "h5" })] })] });

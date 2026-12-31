@@ -28,7 +28,7 @@ const sessionJwt = createJwt<SessionClaims>({
 
 export function signSession (session: Session): string {
   const payload: Session = {
-    displayName: session.displayName ?? null,
+    displayName: session.displayName,
     phone: session.phone,
     profileComplete: Boolean(session.profileComplete),
     sessionVersion: session.sessionVersion,

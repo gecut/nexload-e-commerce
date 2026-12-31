@@ -14,12 +14,9 @@ export function meilisearchHealthChecks(
   if (meilisearchUrl === "" || meilisearchApiKey === "") return [];
 
   return [
-    {
-      ...httpCheck("meilisearch", new URL("/health", meilisearchUrl), {
-        scopes: ["readiness", "diagnostics"],
-        timeoutMs: 1_000,
-      }),
+    httpCheck("meilisearch", new URL("/health", meilisearchUrl), {
       critical: false,
-    },
+      scopes: ["readiness", "diagnostics"],
+    }),
   ];
 }

@@ -3,7 +3,7 @@ import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 import { productEntity } from "@repo/schema/catalog/product";
 import { APIError } from "payload";
 
-import { productDocumentTags, revalidator } from "@/modules/integration";
+import { productDocumentTags, revalidator, withdrawnProductTags } from "@/modules/integration";
 import { mergeSearchHooks, productSearchHooks } from "@/modules/search";
 import {
   configureRichTextEditor,
@@ -84,6 +84,7 @@ export const Products: CollectionConfig = {
     ...revalidator.hooks("products", {
       // The rule itself decides what a visitor sees.
       isPublic: () => true,
+      expire: ({ doc, previousDoc, },) => withdrawnProductTags(doc, previousDoc,),
       tags: ({ doc, previousDoc, },) => productDocumentTags(doc, previousDoc,),
     },),
     beforeChange: [enforcePublishInvariant],

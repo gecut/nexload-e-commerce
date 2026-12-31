@@ -3,7 +3,7 @@ import type { CollectionConfig, DateField, Field } from "payload";
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
+import { attachFieldComponents, withDateFilters, withExplicitTimestamps } from "./_admin-field-components.util";
 import { serverOnlyField } from "./principal.access";
 
 const FIELD_PATH = "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent";
@@ -40,6 +40,21 @@ test("a date gets the Jalali field and cell", () => {
   });
   assert.equal(admin.readOnly, true);
   assert.equal(admin.disableListFilter, true);
+});
+
+test("only a date at the top level of a list has a filter, and it is the Jalali one", () => {
+  const paidAt: DateField = { name: "paidAt", type: "date" };
+  const unseen: DateField = { name: "seenAt", type: "date", admin: { disableListColumn: true } };
+  const [top, row, hidden] = withDateFilters(attachFieldComponents([paidAt, { fields: [paidAt], type: "row" }, unseen]));
+
+  assert.ok(top?.type === "date" && row?.type === "row" && hidden?.type === "date");
+  assert.equal(top.admin?.disableListFilter, false);
+  assert.deepEqual(top.admin.components?.Filter, {
+    clientProps: { appearance: "dayOnly", calendarYearsAhead: 1, display, name: "paidAt", timeZone: "Asia/Tehran" },
+    path: "@nexload-sdk/payload-fields/admin/jalali-date-filter#JalaliDateFilter",
+  });
+  assert.equal((row.fields[0] as DateField | undefined)?.admin?.disableListFilter, true);
+  assert.equal(hidden.admin?.disableListFilter, true);
 });
 
 test("a date without admin.readOnly has no readOnly key, so the permissions still lock it", () => {

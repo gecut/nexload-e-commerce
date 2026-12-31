@@ -1,5 +1,5 @@
 import { customerEntity, reviewEntity } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 /** The public rating of a product: the approved-review average and count, `null` without approved reviews. */
 export const ratingSummarySchema = z.object({

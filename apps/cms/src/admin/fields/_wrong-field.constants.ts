@@ -4,6 +4,6 @@
  */
 export const WRONG_FIELD_SENTENCE = [
   ".field-error",
-  ".money-field > p[role='alert']",
-  ".jalali-date-field > p[role='alert']",
+  ".money-field__error",
+  ".jalali-date-field__error",
 ].join(", ");

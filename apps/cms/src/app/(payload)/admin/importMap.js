@@ -1,6 +1,7 @@
 import { StatusCell as StatusCell_953300768c5f12a6190b515ad20c939a } from '@/admin/lists/status-cell.comp.client'
 import { DateCell as DateCell_5c1a797ff9372e01545580e54909b004 } from '@/admin/lists/date-cell.comp.client'
 import { JalaliDateFieldComponent as JalaliDateFieldComponent_865e05ac6eddcc6082db861d0a1cf2a4 } from '@nexload-sdk/payload-fields/admin/jalali-date-field'
+import { JalaliDateFilter as JalaliDateFilter_99fee1c327281f03fcee988b65be5c3a } from '@nexload-sdk/payload-fields/admin/jalali-date-filter'
 import { FormattedCell as FormattedCell_d1190b1db5f7d5e22da493abf96a674d } from '@nexload-sdk/payload-fields/admin/formatted-cell'
 import { NumberCell as NumberCell_077f3d56f24cf2309a462484eefc2875 } from '@/admin/lists/number-cell.comp.client'
 import { FirstWrongField as FirstWrongField_2214d366d702932c8aab27b970fc1ae4 } from '@/admin/fields/first-wrong-field.comp.client'
@@ -21,6 +22,7 @@ import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997e
 import { SlugFieldComponent as SlugFieldComponent_e7b1554fa803596bbd486cec03b27156 } from '@nexload-sdk/payload-fields/admin/slug-field'
 import { MoneyCell as MoneyCell_e50527327d8290904f3906a0777d1faa } from '@nexload-sdk/payload-fields/admin/money-cell'
 import { MoneyFieldComponent as MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df } from '@nexload-sdk/payload-fields/admin/money-field'
+import { MoneyFilter as MoneyFilter_60e155a55528b593288c0bf52fbe3130 } from '@nexload-sdk/payload-fields/admin/money-filter'
 import { OrderActionsPanel as OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2 } from '@/admin/order-actions/panel.comp'
 import { MarkedMoneyCell as MarkedMoneyCell_737086470da681451c49a2d58b7729d3 } from '@/admin/lists/money-cell.comp.client'
 import { BuyerCell as BuyerCell_150d1eddaa38eca09f0f235a2bee671e } from '@/admin/lists/buyer-cell.comp.client'
@@ -70,6 +72,7 @@ export const importMap = {
   "@/admin/lists/status-cell.comp.client#StatusCell": StatusCell_953300768c5f12a6190b515ad20c939a,
   "@/admin/lists/date-cell.comp.client#DateCell": DateCell_5c1a797ff9372e01545580e54909b004,
   "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent": JalaliDateFieldComponent_865e05ac6eddcc6082db861d0a1cf2a4,
+  "@nexload-sdk/payload-fields/admin/jalali-date-filter#JalaliDateFilter": JalaliDateFilter_99fee1c327281f03fcee988b65be5c3a,
   "@nexload-sdk/payload-fields/admin/formatted-cell#FormattedCell": FormattedCell_d1190b1db5f7d5e22da493abf96a674d,
   "@/admin/lists/number-cell.comp.client#NumberCell": NumberCell_077f3d56f24cf2309a462484eefc2875,
   "@/admin/fields/first-wrong-field.comp.client#FirstWrongField": FirstWrongField_2214d366d702932c8aab27b970fc1ae4,
@@ -90,6 +93,7 @@ export const importMap = {
   "@nexload-sdk/payload-fields/admin/slug-field#SlugFieldComponent": SlugFieldComponent_e7b1554fa803596bbd486cec03b27156,
   "@nexload-sdk/payload-fields/admin/money-cell#MoneyCell": MoneyCell_e50527327d8290904f3906a0777d1faa,
   "@nexload-sdk/payload-fields/admin/money-field#MoneyFieldComponent": MoneyFieldComponent_33ff63b637b1e5baea0d3e66f51e74df,
+  "@nexload-sdk/payload-fields/admin/money-filter#MoneyFilter": MoneyFilter_60e155a55528b593288c0bf52fbe3130,
   "@/admin/order-actions/panel.comp#OrderActionsPanel": OrderActionsPanel_9328a799c6e0fb882797fa98cda322d2,
   "@/admin/lists/money-cell.comp.client#MarkedMoneyCell": MarkedMoneyCell_737086470da681451c49a2d58b7729d3,
   "@/admin/lists/buyer-cell.comp.client#BuyerCell": BuyerCell_150d1eddaa38eca09f0f235a2bee671e,

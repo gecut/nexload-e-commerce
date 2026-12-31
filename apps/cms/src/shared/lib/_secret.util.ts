@@ -1,6 +1,6 @@
 // Intentional copy: keep identical to apps/api/src/shared/lib/_secret.util.ts and apps/web/src/shared/lib/_secret.util.ts.
 // Tests for all three live in apps/api/src/shared/lib/_secret.util.test.ts.
-import { z } from "zod";
+import * as z from "zod";
 
 export const DEVELOPMENT_SECRET = "development-only-change-me";
 

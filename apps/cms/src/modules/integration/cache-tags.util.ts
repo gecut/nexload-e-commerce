@@ -70,6 +70,13 @@ export function productDocumentTags(doc: ProductDoc, previousDoc?: ProductDoc,):
   ];
 }
 
+/** The page of a product that staff took off the shop: it must not be shown once more, unlike a page with an old text. */
+export function withdrawnProductTags(doc: ProductDoc, previousDoc?: ProductDoc,): string[] {
+  if (doc.status === "published" || previousDoc?.status !== "published") return [];
+
+  return [CACHE_TAGS.productById(doc.id,), ...slugTags(CACHE_TAGS.product, doc, previousDoc,),];
+}
+
 function isActive(doc: undefined | VariantDoc,): boolean {
   return doc !== undefined && doc.active !== false;
 }

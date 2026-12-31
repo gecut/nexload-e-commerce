@@ -35,7 +35,7 @@ export async function payTarget(req: PayloadRequest, target: InvoiceTarget): Pro
       idempotencyKey,
       idempotencyScope: `${invoice}:${idempotencyKey}`,
       invoice,
-      methodSnapshot: { adjustmentPercent: 0, title: "درگاه زیبال", type: METHOD_TYPE, },
+      methodSnapshot: { adjustmentPercent: 0, mode: "live", title: "درگاه زیبال", type: METHOD_TYPE, },
       payableAmount: money,
       status: "paid",
     },

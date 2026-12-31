@@ -1,13 +1,10 @@
-import { createCmsHealthRoute } from "./route.endpoint";
-
-const liveness = createCmsHealthRoute("liveness");
-const readiness = createCmsHealthRoute("readiness");
+import { cmsLivenessRoute, cmsReadinessRoute } from "./route.endpoint";
 
 function routeFor(request: Request) {
   const type = new URL(request.url).searchParams.get("type");
 
-  if (!type || type === "liveness") return liveness;
-  if (type === "readiness") return readiness;
+  if (!type || type === "liveness") return cmsLivenessRoute;
+  if (type === "readiness") return cmsReadinessRoute;
 
   return null;
 }
