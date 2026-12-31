@@ -59,7 +59,6 @@ const expectedKeys = {
     "variantPricingTierProjectionSchema"
   ],
   "@repo/contracts/refund-destination": ["refundDestinationInputSchema", "refundHolderNameBounds"],
-  "@repo/contracts/payment-descriptors": ["zibalDescriptor"],
   "@repo/contracts/product-pricing": ["activeSale", "quoteVariantPricing", "saleDiscountPercent"],
   "@repo/contracts/return-labels": [
     "orderReturnBounds",

@@ -9,7 +9,7 @@ import { type InvoiceTarget, writeCmsError } from "@/shared/lib";
 import { runAfterCommit } from "@nexload-sdk/payload-hooks";
 
 import { lateRejection } from "./_invoice-target.service";
-import { addCapture, type CapturedToman, capturedToman, moneySchema, type SettlementContext } from "./_settlement.service";
+import { addCapture, type SettlementContext } from "./_settlement.service";
 
 /**
  * A payment outbox row of an order (`payment.verified`, `payment.rejected`). System write: event handlers run on a
@@ -87,26 +87,4 @@ export async function bookIncident(
     );
     if (openedRefund) logRefundMilestone("opened", openedRefund);
   });
-}
-
-/** The verified amount of a mismatched attempt, from its newest failed SDK verification row (SDK gap G-P4). */
-export async function mismatchedAmount(req: PayloadRequest, attemptId: string): Promise<CapturedToman | null> {
-  const verifications = await req.payload.find({
-    collection: "payment-verifications",
-    depth: 0,
-    limit: 1,
-    overrideAccess: true,
-    req,
-    sort: "-createdAt",
-    where: {
-      and: [
-        { attempt: { equals: Number(attemptId), }, },
-        { outcome: { equals: "failed", }, },
-        { "verifiedAmount.amount": { exists: true, }, },
-      ],
-    },
-  });
-  const parsed = moneySchema.safeParse(verifications.docs[0]?.verifiedAmount);
-
-  return parsed.success ? capturedToman(parsed.data) : null;
 }

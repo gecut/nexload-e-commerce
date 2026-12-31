@@ -32,7 +32,7 @@ function wholeTehranHour(date: Date): string {
 }
 
 /** The storefront is not there to refresh while the seed runs. */
-const noStorefront = { send: () => Promise.resolve(), };
+const noStorefront = { enqueue: () => undefined, };
 
 /**
  * The window that a variant needs now, or null when its stored one still tells the same story. A running sale is only

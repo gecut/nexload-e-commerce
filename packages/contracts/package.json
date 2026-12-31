@@ -58,11 +58,6 @@
       "types": "./src/modules/sms/templates.constants.ts",
       "import": "./src/modules/sms/templates.constants.ts",
       "default": "./src/modules/sms/templates.constants.js"
-    },
-    "./payment-descriptors": {
-      "types": "./src/modules/payments/zibal.constants.ts",
-      "import": "./src/modules/payments/zibal.constants.ts",
-      "default": "./src/modules/payments/zibal.constants.js"
     }
   },
   "scripts": {
@@ -72,17 +67,17 @@
     "lint:fix": "pnpm lint --fix"
   },
   "devDependencies": {
-    "@nexload-sdk/eslint-config": "^9.40.0",
-    "@nexload-sdk/typescript-config": "^5.9.3",
+    "@nexload-sdk/eslint-config": "10.0.0",
+    "@nexload-sdk/typescript-config": "6.0.0",
     "@types/node": "^25.9.12",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "typescript": "6.0.3"
   },
   "dependencies": {
-    "@nexload-sdk/payload-operations": "2.1.0",
-    "@nexload-sdk/payment": "0.1.0",
-    "@nexload-sdk/persian": "1.2.0",
-    "@nexload-sdk/sms": "0.1.0",
+    "@nexload-sdk/payload-operations": "3.0.0",
+    "@nexload-sdk/payment": "0.2.0",
+    "@nexload-sdk/persian": "2.0.0",
+    "@nexload-sdk/sms": "0.2.0",
     "@orpc/contract": "^1.17.3",
     "@repo/schema": "workspace:*",
     "ts-pattern": "5.9.2",

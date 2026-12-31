@@ -5,6 +5,7 @@ import { orderReturnBounds } from "@repo/schema/returns/labels";
 import type {
   CMSOperationAccess,
   CMSOperationAccessOverrides,
+  CMSOperationBodyLimitOverrides,
 } from "@nexload-sdk/payload-operations/server";
 
 import { isAdmin, isService, isStaff } from "./principal.access";
@@ -31,15 +32,13 @@ const publicOperationAccess: CMSOperationAccess = () => true;
 
 const BYTES_PER_MB = 1_024 * 1_024;
 
-/** The body limit of `returns.create`: every photo at its largest, base64-encoded, plus 1 MB for the rest of the body. */
-export const RETURN_OPERATION_MAX_BODY_BYTES =
-  Math.ceil((orderReturnBounds.photos * orderReturnBounds.photoBytes * 4) / 3) + BYTES_PER_MB;
-
-/** Access of the operation that carries the photos of a return request; mounted apart, with its own body limit. */
-export const returnPhotoOperationAccess = {
-  // The default (`apps/api` for the customer, whose assertion the handler checks).
-  returns: { create: commerceOperationAccess, },
-} as const satisfies CMSOperationAccessOverrides<typeof cmsOperations>;
+/** The operations that take more than the default of 1 MB. */
+export const cmsOperationBodyLimits: CMSOperationBodyLimitOverrides<typeof cmsOperations> = {
+  returns: {
+    // Every photo at its largest, base64-encoded, plus 1 MB for the rest of the body.
+    create: Math.ceil((orderReturnBounds.photos * orderReturnBounds.photoBytes * 4) / 3) + BYTES_PER_MB,
+  },
+};
 
 export const cmsOperationAccess: CMSOperationAccessOverrides<typeof cmsOperations> = {
   auth: {

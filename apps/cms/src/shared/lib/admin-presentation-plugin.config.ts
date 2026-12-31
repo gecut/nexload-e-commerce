@@ -2,13 +2,12 @@ import type { CollectionConfig, Config, CustomComponent, DocumentTabCondition, E
 
 import { deepMergeSimple } from "@payloadcms/translations/utilities";
 
-import { attachFieldComponents, withExplicitTimestamps } from "./_admin-field-components.util";
+import { attachFieldComponents, withDateFilters, withExplicitTimestamps } from "./_admin-field-components.util";
 import { adminCollectionGroups, adminGlobalGroups, type AdminNavGroup, adminNavGroups } from "./_admin-navigation.constants";
 import { applySdkCopy } from "./_admin-sdk-copy.util";
 import { adminTranslations } from "./_admin-translations.constants";
 import { adminGlobalViews, adminViews } from "./_admin-views.constants";
 import { withoutLockedBulkEdit } from "./_locked-bulk-edit.util";
-import { nameInvalidFields } from "./_validation-messages.util";
 import { applyFormView } from "./admin-form-view.util";
 import { applyListView } from "./admin-view.util";
 
@@ -64,11 +63,11 @@ const withFirstWrongField = <Slots extends { beforeDocumentControls?: CustomComp
 });
 
 function presentCollection(collection: CollectionConfig): CollectionConfig {
-  const named = withExplicitTimestamps({ ...collection, fields: nameInvalidFields(collection.fields) });
+  const named = withExplicitTimestamps(collection);
   const view = adminViews[collection.slug];
   const fields = attachFieldComponents(named.fields);
   const arranged = view?.form ? applyFormView(fields, view.form, collection.slug) : fields;
-  const attached = { ...named, fields: withoutLockedBulkEdit(arranged) };
+  const attached = { ...named, fields: withDateFilters(withoutLockedBulkEdit(arranged)) };
   const presented = view ? applyListView(attached, view.list) : attached;
   const group = adminCollectionGroups[collection.slug];
 
@@ -87,7 +86,7 @@ function presentCollection(collection: CollectionConfig): CollectionConfig {
 }
 
 function presentGlobal(global: GlobalConfig): GlobalConfig {
-  const fields = attachFieldComponents(nameInvalidFields(global.fields));
+  const fields = attachFieldComponents(global.fields);
   const form = adminGlobalViews[global.slug];
   const presented = { ...global, fields: form ? applyFormView(fields, form, global.slug) : fields };
   const group = adminGlobalGroups[global.slug];

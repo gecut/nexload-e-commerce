@@ -72,7 +72,7 @@ Shape **confirmed (Node README sample, PHP `map()`):** for `verify/lookup` the N
 The array form carries the same fields: `"entries": [ { "messageid": 0, ... } ]`.
 
 - `return.status` is the API result code. `200` means the request was accepted; any other value is a refusal (see the error table). The official client throws an `ApiException` when it is not `200`.
-- The field that holds the provider message id is `messageid`. For `verify/lookup` it sits on `entries` itself (object form, Node README sample). When `entries` is an array it sits on the first element. The SDK adapter reads `entries[0].messageid` and stores it as a string; when `entries` is not an array it records the send without a provider message id ([SMS-1](../architecture/NEXLOAD-SDK-DEFECTS.md)). The answer counts as accepted only when `return.status` is `200`.
+- The field that holds the provider message id is `messageid`. For `verify/lookup` it sits on `entries` itself (object form, Node README sample). When `entries` is an array it sits on the first element. The SDK adapter reads both forms and stores the id as a string. The answer counts as accepted only when `return.status` is `200`.
 - `entries.status` (or `entries[0].status` in array form) is the delivery state at send time (the Node README sample shows `5`, "sent to the operator"). It is not the API result code.
 - A non-`200` HTTP status with a body that is not JSON is reported by the client as an HTTP error.
 
@@ -200,9 +200,11 @@ The worker (`createSmsServer(...).worker`) sends each claimed message once per p
 
 Delivery is at-least-once: a timed-out send may have reached the provider and is sent again, and a worker whose lease ran out can send a message another worker also sends. An admin can retry a `failed` message from the `sms-messages` list (`POST /api/sms-messages/:id/retry`); a `sensitive` or expired message cannot be retried.
 
-**Failing alert.** The `smsHealth` CMS job (every minute, queue `commerce-notifications-sms`) counts `sms-messages` that became `failed` in the last 15 minutes, `admin-sms-failing` excluded. At 5 or more, and only when the master switch and the `admin-sms-failing` switch are on, it queues one `admin-sms-failing` message per admin phone, once per 15-minute window (dispatch key `sms-failing:<bucket>:<phone>`). The same job logs the queue backlog (`cms.queue.backlog`, message `Commerce queue backlog snapshot`) with the counts of `queued`, `claimed` and `failed` messages and of pending outbox events.
+**Failing alert.** The `smsHealth` CMS job (every minute, queue `commerce-notifications-sms`) counts `sms-messages` that became `failed` in the last 15 minutes, `admin-sms-failing` excluded. At 5 or more, and only when the master switch and the `admin-sms-failing` switch are on, it queues one `admin-sms-failing` message per admin phone, once per 15-minute window (idempotency key `sms-failing:<bucket>:<phone>`). The same job logs the queue backlog (`cms.queue.backlog`, message `Commerce queue backlog snapshot`) with the counts of `queued`, `claimed` and `failed` messages and of pending outbox events.
 
-**Event projection.** The notification projector (CMS, queue `commerce-notifications`) turns each outbox event into messages. A dispatch key row in `sms_dispatch_keys` (`ON CONFLICT DO NOTHING`) makes a replayed event queue nothing. A new-inquiry alert goes to each admin phone at most once per hour.
+**Event projection.** The notification projector (CMS, queue `commerce-notifications`) turns each outbox event into messages. Each message has an `idempotencyKey`, which `enqueueSms` stores on its row in `sms-messages`, so a replayed event queues nothing. A new-inquiry alert goes to each admin phone at most once per hour.
+
+**Retention.** The `smsPurge` CMS job (daily at 00:30, queue `commerce-notifications-sms`, `apps/cms/src/modules/sms/purge.job.ts`) deletes `sent` and `failed` messages after 90 days (`MESSAGE_RETENTION_MS` in `sms-plugin.config.ts`), because they hold the phone and the name of a customer. A message that still waits is never deleted. Keep the time above the 24 hours of the daily limit, which counts these rows.
 
 **Back in stock.** The `sendStockAlerts` CMS job (every minute, queue `commerce-notifications`) reads the waiting rows of `stock-alerts` whose variant can be bought again. It looks at the stock, not at events, so every way in which units come back is covered.
 

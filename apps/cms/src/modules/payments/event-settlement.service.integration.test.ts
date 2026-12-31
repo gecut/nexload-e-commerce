@@ -270,8 +270,13 @@ if (!payload) {
     const order = await pendingOrder(payload, new Date(Date.now() - 60_000).toISOString());
     const { attemptId, invoiceId, paymentId, } = await attemptOn(payload, orderTarget(order));
 
-    // The attempt was still `redirected` when the job ran; the provider's begin-verify comes right after.
-    await payload.update({ collection: "payment-attempts", data: { status: "redirected", }, id: Number(attemptId), overrideAccess: true, });
+    // The window of the attempt is over when the job runs; the provider's begin-verify comes right after.
+    await payload.update({
+      collection: "payment-attempts",
+      data: { redirectedAt: new Date(Date.now() - 36 * 60_000).toISOString(), status: "redirected", },
+      id: Number(attemptId),
+      overrideAccess: true,
+    });
     assert.equal(await expireOrder(await serviceReq(payload), order.id), true);
     assert.equal((await payload.findByID({ collection: "payment-invoices", depth: 0, id: Number(invoiceId), overrideAccess: true, })).status, "cancelled");
 
@@ -289,10 +294,10 @@ if (!payload) {
     const { cmsEnv } = await import("@/shared/lib");
     const order = await pendingOrder(payload, new Date(Date.now() - 60_000).toISOString());
     const target = orderTarget(order);
-    // Zibal's inquiry answers `pending` for an unpaid trackId, so the SDK leaves the attempt `verifying` for good.
+    // The provider gave no clear answer, so the SDK goes on asking and the attempt stays `verifying`.
     const attempt = await createFixtureSdkAttempt(payload, {
       authority: `abandoned-${order.id}`,
-      createdAt: new Date(Date.now() - 26 * 60_000),
+      createdAt: new Date(Date.now() - 36 * 60_000),
       status: "verifying",
       target,
     });
@@ -305,8 +310,8 @@ if (!payload) {
     assert.equal((await payload.findByID({ collection: "payment-invoices", depth: 0, id: invoiceId, overrideAccess: true, })).status, "cancelled");
 
     // The provider confirms the old attempt late, through the SDK operation the API worker calls.
-    const endpoint = payload.config.endpoints.find((candidate) => (
-      candidate.path === "/operations/payment/recordVerification" && candidate.method === "post"
+    const endpoint = payload.config.endpoints.find(({ method, path }) => (
+      method === "post" && path.startsWith("/operations/:operation(") && path.includes("payment/recordVerification")
     ));
     const req = await eventReq(payload);
     const body = JSON.stringify({
@@ -315,7 +320,7 @@ if (!payload) {
     });
 
     req.headers = new Headers({ authorization: `Bearer ${cmsEnv.paymentServiceToken}`, "content-type": "application/json", });
-    Object.assign(req, { text: () => Promise.resolve(body), });
+    Object.assign(req, { routeParams: { operation: "payment/recordVerification", }, text: () => Promise.resolve(body), });
     assert.ok(endpoint);
     const response = await endpoint.handler(req);
 
@@ -371,23 +376,22 @@ if (!payload) {
     });
   }
 
-  test("onAttemptFailed AMOUNT_MISMATCH books the verified amount from the SDK verification row and refunds it", async () => {
+  test("onAttemptFailed AMOUNT_MISMATCH books the verified amount of the event and refunds it", async () => {
     const { onAttemptFailed } = await handlers();
     const order = await pendingOrder(payload);
     const { attemptId, invoiceId, paymentId, } = await attemptOn(payload, orderTarget(order));
 
-    await payload.create({
-      collection: "payment-verifications",
-      data: {
-        attempt: Number(attemptId),
-        outcome: "failed",
-        provider: "zibal",
-        receivedAt: new Date().toISOString(),
+    const event = {
+      invoiceId,
+      name: "onAttemptFailed",
+      payload: {
+        attemptId,
+        cancelQueued: false,
+        expectedAmount: toman(ORDER_AMOUNT),
+        failureCode: "AMOUNT_MISMATCH",
         verifiedAmount: { amount: 2_600_000, unit: "IRR", },
       },
-      overrideAccess: true,
-    });
-    const event = { invoiceId, name: "onAttemptFailed", payload: { attemptId, failureCode: "AMOUNT_MISMATCH", }, } as const;
+    } as const;
 
     await onAttemptFailed(event, await eventReq(payload));
     await onAttemptFailed(event, await eventReq(payload));

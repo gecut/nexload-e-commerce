@@ -43,7 +43,7 @@ test("the columns that Payload makes of the invoice, the attempt and the refund 
 });
 
 test("an amount outside a group is Toman, also a negative one", () => {
-  assert.equal(cell("amount", { amount: -50_000 }, -50_000), "-۵۰٬۰۰۰ تومان");
+  assert.equal(cell("amount", { amount: -50_000 }, -50_000), "\u200E−۵۰٬۰۰۰ تومان");
   assert.equal(cell("amount", { amount: 0 }, 0), "۰ تومان");
 });
 

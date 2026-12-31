@@ -18,14 +18,14 @@ if (!payload) {
   });
 
   test("readPostgres does not see the writes of an open transaction", async () => {
-    const { claimDispatchKey } = await import("@/modules/sms");
+    const { enqueueSms } = await import("@nexload-sdk/sms/payload");
     const key = `test:${randomUUID()}`;
     const req = await createLocalReq({ context: { skipRevalidate: true, }, }, payload);
 
     assert.ok(await initTransaction(req));
     try {
-      assert.equal(await claimDispatchKey(req, key), true);
-      assert.deepEqual(await readPostgres(payload, sql`SELECT "key" FROM "sms_dispatch_keys" WHERE "key" = ${key}`), []);
+      await enqueueSms(req, { template: "order-placed", to: "09120000000", tokens: { token: "1042", }, }, { idempotencyKey: key, });
+      assert.deepEqual(await readPostgres(payload, sql`SELECT "id" FROM "sms_messages" WHERE "idempotency_key" = ${key}`), []);
     } finally {
       await killTransaction(req);
     }

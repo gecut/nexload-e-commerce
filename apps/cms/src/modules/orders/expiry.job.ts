@@ -1,9 +1,17 @@
 import type { PayloadRequest, TaskConfig } from "payload";
 
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match, P } from "ts-pattern";
 
-import { hasPaidInvoice, invoiceRefOf, lockOrderForUpdate, logCmsJobItemError, withCmsJob, writeCmsEvent } from "@/shared/lib";
+import {
+  hasOpenInvoiceAttempt,
+  hasPaidInvoice,
+  invoiceRefOf,
+  lockOrderForUpdate,
+  logCmsJobItemError,
+  withCmsJob,
+  writeCmsEvent,
+} from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { TransitionRefusal } from "./lifecycle.service";
 
@@ -32,9 +40,16 @@ function logExpiryRefusal(orderId: number, refusal: TransitionRefusal): void {
 }
 
 export async function expireOrder(req: PayloadRequest, id: number): Promise<boolean> {
-  const started = await initTransaction(req);
-
-  try {
+  const refs = [invoiceRefOf({ orderId: id, purpose: "full", targetType: "order", })];
+  const request = {
+    actor: { kind: "system", },
+    actorId: null,
+    actorName: "سامانه",
+    orderId: id,
+    reason: "payment-deadline",
+    to: "expired",
+  } as const;
+  const result = await withTransaction(req, async () => {
     const order = await lockOrderForUpdate(req, id);
 
     if (
@@ -44,38 +59,26 @@ export async function expireOrder(req: PayloadRequest, id: number): Promise<bool
       || order.paymentDeadline === null
       || Date.parse(order.paymentDeadline) > Date.now()
       // The SDK marked the invoice paid and the `onInvoicePaid` handler has not moved the order yet: it is paid, not late.
-      || await hasPaidInvoice(req, [invoiceRefOf({ orderId: id, purpose: "full", targetType: "order", })])
+      || await hasPaidInvoice(req, refs)
+      // The customer is at the provider: the order expires once they are back or their window is over.
+      || await hasOpenInvoiceAttempt(req, refs)
     ) {
-      if (started) await commitTransaction(req);
-
-      return false;
+      return null;
     }
 
-    const request = {
-      actor: { kind: "system", },
-      actorId: null,
-      actorName: "سامانه",
-      orderId: id,
-      reason: "payment-deadline",
-      to: "expired",
-    } as const;
-    const result = await applyOrderTransition(req, request);
+    return applyOrderTransition(req, request);
+  });
 
-    if (started) await commitTransaction(req);
+  if (!result) return false;
+  // A refusal is not an item error.
+  if ("refused" in result) {
+    logExpiryRefusal(id, result.refused);
 
-    // A refusal is not an item error.
-    if ("refused" in result) {
-      logExpiryRefusal(id, result.refused);
-
-      return false;
-    }
-    logOrderTransitioned(request, result.from);
-
-    return true;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
+    return false;
   }
+  logOrderTransitioned(request, result.from);
+
+  return true;
 }
 
 export const orderExpiryJob: TaskConfig<OrderExpiryTaskContract> = {

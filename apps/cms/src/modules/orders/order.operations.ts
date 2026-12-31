@@ -1,6 +1,6 @@
 import type { cmsOperations } from "@repo/contracts/cms";
+import type { PayloadRequest } from "payload";
 
-import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from "payload";
 import { match } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
@@ -16,6 +16,7 @@ import {
 import { customerOrderReturns, ordersTakingReturns } from "@/modules/returns";
 import { readCommercePolicy } from "@/modules/settings";
 import { relationId, staffActor } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import { getReceiptForCustomerHandler, getStaffReceiptHandler } from "./_receipt.operations";
 import { getStaffViewHandler } from "./_staff-view.operations";
@@ -178,9 +179,8 @@ export const orderHandlers: OrderHandlers = {
     const order = await findCustomerOrder(input.customerId, input.orderId, req);
 
     if (!order) throw errors.FORBIDDEN();
-    const started = await initTransaction(req);
 
-    try {
+    return withTransaction(req, async () => {
       const status = await lockOrderRefundStatus(req, { orderId: order.id, refundId: input.refundId, });
 
       if (status === null) throw errors.FORBIDDEN();
@@ -200,13 +200,8 @@ export const orderHandlers: OrderHandlers = {
         req,
       });
 
-      if (started) await commitTransaction(req);
-
       return refundProjection(updated);
-    } catch (error) {
-      if (started) await killTransaction(req);
-      throw error;
-    }
+    });
   },
 
   async transition({ errors, input, req, }) {

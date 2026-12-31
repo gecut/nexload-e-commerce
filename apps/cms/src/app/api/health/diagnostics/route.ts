@@ -1,8 +1,3 @@
-import { createProtectedCmsHealthRoute } from "@/modules/health";
+import { cmsDiagnosticsRoute } from "@/modules/health";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-export const fetchCache = "force-no-store";
-
-export const { GET, HEAD } = createProtectedCmsHealthRoute("diagnostics");
+export const { GET, HEAD } = cmsDiagnosticsRoute;

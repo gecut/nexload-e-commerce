@@ -12,6 +12,7 @@ function described (overrides: Partial<DescribeAttemptOutput> = {}): DescribeAtt
 const cases: {
   description: DescribeAttemptOutput | null
   expected: string
+  late?: boolean
   name: string
   status: Parameters<typeof mapAttemptResult>[0]["status"]
 }[] = [
@@ -47,6 +48,20 @@ const cases: {
     status: "paid",
   },
   {
+    description: described({ settlement: null, }),
+    expected: "outcome=rejected&target=order&orderId=7",
+    late: true,
+    name: "late before the handler booked it",
+    status: "paid",
+  },
+  {
+    description: described(),
+    expected: "outcome=succeeded&target=order&orderId=7",
+    late: true,
+    name: "booked as paid although the query says late",
+    status: "paid",
+  },
+  {
     description: described({ attemptStatus: "failed", settlement: null, }),
     expected: "outcome=failed&target=order&orderId=7",
     name: "failed",
@@ -68,9 +83,9 @@ const cases: {
   { description: null, expected: "outcome=error", name: "no description", status: "paid", },
 ];
 
-for (const { description, expected, name, status, } of cases) {
+for (const { description, expected, late, name, status, } of cases) {
   test(`${name} maps to ${expected}`, () => {
-    assert.equal(mapAttemptResult({ description, status, }).toString(), expected);
+    assert.equal(mapAttemptResult({ description, ...(late ? { late, } : {}), status, }).toString(), expected);
   });
 }
 

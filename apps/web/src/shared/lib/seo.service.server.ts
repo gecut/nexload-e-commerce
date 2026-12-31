@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 
-import type { SeoEntity, SeoSite } from "@nexload-sdk/seo";
+import type { SeoDocument, SeoEntity, SeoSite } from "@nexload-sdk/seo";
 
 import { toSeoDocument, toSeoSite } from "@nexload-sdk/seo";
-import { resolveSeo } from "@nexload-sdk/seo/next";
+import { resolveJsonLd, resolveMetadata } from "@nexload-sdk/seo/next";
 
-import { withProductBrand } from "./_product-brand.util";
 import { webEnv } from "./env.constants.server";
 import "server-only";
 
@@ -43,8 +42,6 @@ export type ArticleSeoInput = {
   title: string;
 };
 
-export type ResolvedPageSeo = { jsonLd: string | null; metadata: Metadata };
-
 type RecordedKeys = {
   canonical: string;
   openGraphType: "article" | "website";
@@ -72,7 +69,7 @@ export async function getSeoSite(
       },
       robots: { aiCrawlers: "allow-all" },
     },
-    { url: webEnv.siteUrl },
+    { locale: "fa_IR", url: webEnv.siteUrl },
   );
 }
 
@@ -112,6 +109,7 @@ function productEntity(product: ProductSeoInput): SeoEntity | undefined {
   if (!variant) return undefined;
 
   return {
+    ...(product.brand ? { brand: { name: product.brand.title } } : {}),
     images: product.image ? [product.image.url] : [],
     inStock: product.variants.some(
       (item) => item.active && item.stockQuantity > 0,
@@ -125,43 +123,43 @@ function productDescription(title: string): string {
   return `${title} در ${BRAND_NAME}؛ مشاهده مدل‌ها، موجودی و قیمت تکی و تعدادی.`;
 }
 
-export function productSeo(
-  product: ProductSeoInput,
-  site: SeoSite,
-): ResolvedPageSeo {
-  const path = `/shop/${product.slug}`;
+const productPath = (product: ProductSeoInput) => `/shop/${product.slug}`;
+
+function productDocument(product: ProductSeoInput): SeoDocument {
+  const path = productPath(product);
   const entity = productEntity(product);
-  const document = toSeoDocument(
+
+  return toSeoDocument(
     {
       id: product.id,
       meta: {
         description: product.seoDescription || productDescription(product.title),
         image: seoImage(product.image),
+        title: product.seoTitle,
       },
       title: product.title,
     },
     entity ? { entity, path } : { path },
   );
-  const { jsonLd, metadata } = resolveSeo(document, site, {
-    logger: seoLogger,
-  });
-
-  return {
-    jsonLd: jsonLd === null ? null : withProductBrand(jsonLd, product.brand),
-    // The panel title is for search results only: in the JSON-LD the product keeps its own name.
-    metadata: legacyMetadataOverrides(metadata, {
-      canonical: path,
-      openGraphType: "website",
-      title: product.seoTitle || product.title,
-    }),
-  };
 }
 
-export function articleSeo(
-  article: ArticleSeoInput,
-  site: SeoSite,
-): ResolvedPageSeo {
-  const path = `/blogs/${article.slug}`;
+export function productMetadata(product: ProductSeoInput, site: SeoSite): Metadata {
+  return legacyMetadataOverrides(resolveMetadata(productDocument(product), site), {
+    canonical: productPath(product),
+    openGraphType: "website",
+    title: product.seoTitle || product.title,
+  });
+}
+
+/** The product has its own name here: the title of the panel is for search results only. */
+export const productJsonLd = (product: ProductSeoInput, site: SeoSite): string | null => (
+  resolveJsonLd(productDocument(product), site, { logger: seoLogger })
+);
+
+const articlePath = (article: ArticleSeoInput) => `/blogs/${article.slug}`;
+
+function articleDocument(article: ArticleSeoInput): SeoDocument {
+  const path = articlePath(article);
   const entity: SeoEntity | undefined = article.author
     ? {
         author: {
@@ -171,7 +169,8 @@ export function articleSeo(
         kind: "article",
       }
     : undefined;
-  const document = toSeoDocument(
+
+  return toSeoDocument(
     {
       id: article.id,
       meta: {
@@ -184,19 +183,19 @@ export function articleSeo(
     },
     entity ? { entity, path } : { path },
   );
-  const { jsonLd, metadata } = resolveSeo(document, site, {
-    logger: seoLogger,
-  });
-
-  return {
-    jsonLd,
-    metadata: legacyMetadataOverrides(metadata, {
-      canonical: path,
-      openGraphType: "article",
-      title: article.seoTitle || article.title,
-    }),
-  };
 }
+
+export function articleMetadata(article: ArticleSeoInput, site: SeoSite): Metadata {
+  return legacyMetadataOverrides(resolveMetadata(articleDocument(article), site), {
+    canonical: articlePath(article),
+    openGraphType: "article",
+    title: article.seoTitle || article.title,
+  });
+}
+
+export const articleJsonLd = (article: ArticleSeoInput, site: SeoSite): string | null => (
+  resolveJsonLd(articleDocument(article), site, { logger: seoLogger })
+);
 
 export type ContentPageSeoInput = {
   id: number | string;
@@ -207,7 +206,7 @@ export type ContentPageSeoInput = {
 };
 
 // Legal and CMS pages carry no entity, and the site graph is not repeated per page, so only metadata is returned.
-export function contentPageSeo(
+export function contentPageMetadata(
   page: ContentPageSeoInput,
   site: SeoSite,
 ): Metadata {
@@ -219,9 +218,8 @@ export function contentPageSeo(
     },
     { path: page.path },
   );
-  const { metadata } = resolveSeo(document, site, { logger: seoLogger });
 
-  return legacyMetadataOverrides(metadata, {
+  return legacyMetadataOverrides(resolveMetadata(document, site), {
     canonical: page.path,
     openGraphType: "website",
     title: page.seoTitle || page.title,

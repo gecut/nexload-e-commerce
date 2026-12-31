@@ -8,19 +8,21 @@ import {
 import {
   apiHealthCheck,
   createApiHealthRouteHandlers,
-  registerApiServerHealthMetrics
+  registerApiRuntimeChecks
 } from "./modules/health";
 import {
   handlePaymentResult,
   handleSdkCallback,
+  PAYMENT_IDLE_TIMEOUT_SECONDS,
   PAYMENT_RESULT_PATH,
+  PAYMENT_START_PATH,
   paymentServer,
   SDK_CALLBACK_PATH
 } from "./modules/payments";
 import { handleReturnPhoto, RETURN_CREATE_PATH, RETURN_PHOTO_PATH } from "./modules/returns";
 import { smsServer, startCreditJob } from "./modules/sms";
 import { rpcHandler } from "./routes/rpc";
-import { apiEnv, logApiError, withApiRequestLogging } from "./shared/lib";
+import { apiEnv, logApiError, withApiJobLogging, withApiRequestLogging } from "./shared/lib";
 
 configureServiceLogger("api");
 
@@ -56,6 +58,10 @@ const server = Bun.serve({
         ? SDK_CALLBACK_PATH.exec(url.pathname)
         : null;
 
+      // By default Bun closes a connection that is silent for 10 seconds; the gateway and the CMS may take longer.
+      if (sdkCallback?.[1] || request.method === "POST" && url.pathname === PAYMENT_START_PATH) server.timeout(
+        request, PAYMENT_IDLE_TIMEOUT_SECONDS
+      );
       if (sdkCallback?.[1]) {
         return handleSdkCallback(
           request, sdkCallback[1], clientAddress
@@ -73,7 +79,7 @@ const server = Bun.serve({
           request, Number(returnPhoto[1])
         );
       }
-      // By default Bun may close a connection that is silent for 10 seconds; the CMS call of this route may take 30.
+      // The CMS call of this route may take 30 seconds.
       if (request.method === "POST" && RETURN_CREATE_PATH.test(url.pathname)) server.timeout(
         request, 40
       );
@@ -101,15 +107,29 @@ const server = Bun.serve({
   },
 });
 
-registerApiServerHealthMetrics(server);
-
-const paymentWorker = paymentServer.worker();
+const paymentWorker = paymentServer.worker({ runPass: (pass) => withApiJobLogging("payment-worker", pass), });
 
 paymentWorker.start();
-const smsWorker = smsServer.worker({ intervalMs: 10_000, });
+const smsWorker = smsServer.worker({ intervalMs: 10_000, runPass: (pass) => withApiJobLogging("sms-worker", pass), });
 
 smsWorker.start();
+registerApiRuntimeChecks({ paymentWorker, server, smsWorker, });
 const smsCreditJob = startCreditJob({ intervalMs: 15 * 60_000, });
+
+/** The load balancer still sends requests until its next readiness probe; nobody waits for it outside production. */
+const DRAIN_MS = apiEnv.nodeEnv === "production" ? 5_000 : 0;
+/** One limit for the server and all workers. With the drain and the last SMS records it stays below the 30 s grace time. */
+const STOP_LIMIT_MS = 15_000;
+
+/** Waits for the open requests, and cuts them off at the limit. */
+async function stopServer () {
+  const limit = setTimeout(
+    () => void server.stop(true), STOP_LIMIT_MS
+  );
+
+  await server.stop();
+  clearTimeout(limit);
+}
 
 async function shutdown (signal: string) {
   const startedAt = Date.now();
@@ -120,12 +140,17 @@ async function shutdown (signal: string) {
     lifecycleLogger, { event: "api.lifecycle", signal, }, "Starting graceful shutdown"
   );
   try {
-    // Order matters: stop taking requests first (in-flight ones finish), so no request starts work after its worker
-    // has gone; then stop the background workers one by one, each awaited until its current pass ends.
-    await server.stop();
-    await smsWorker.stop();
-    await smsCreditJob.stop();
-    await paymentWorker.stop();
+    await Bun.sleep(DRAIN_MS);
+    // All at the same time: one after another, the waits add up to more than the container gets.
+    await Promise.all([
+      stopServer(),
+      smsWorker.stop({ timeoutMs: STOP_LIMIT_MS, }),
+      smsCreditJob.stop(),
+      paymentWorker.stop({ timeoutMs: STOP_LIMIT_MS, })
+    ]);
+    // A request that was still open can have sent a login code; its record may still be on the way to the CMS.
+    await smsServer.flush();
+    apiHealthCheck.dispose();
     writeSuccess(
       lifecycleLogger, {
         durationMs: Math.max(
@@ -151,11 +176,13 @@ async function shutdown (signal: string) {
   }
 }
 
-process.on(
-  "SIGINT", () => void shutdown("SIGINT")
-);
-process.on(
-  "SIGTERM", () => void shutdown("SIGTERM")
+let closing: Promise<void> | undefined;
+
+// `on` and not `once`: without a listener a second signal would end the process at once.
+for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(
+  signal, () => {
+    closing ??= shutdown(signal);
+  }
 );
 
 writeSuccess(

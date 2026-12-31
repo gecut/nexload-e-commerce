@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import { addressEntity, discountEntity, shippingMethodEntity } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { moneyAmountSchema } from "../../shared/lib/index";
 import { orderSummarySchema } from "../orders/index";

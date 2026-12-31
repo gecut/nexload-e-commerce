@@ -1,6 +1,6 @@
 import type { NumberField } from "payload";
 
-import { z } from "zod";
+import * as z from "zod";
 
 import { moneyField, type MoneyFieldOptions } from "@nexload-sdk/payload-fields";
 import { field } from "@nexload-sdk/payload-schema";

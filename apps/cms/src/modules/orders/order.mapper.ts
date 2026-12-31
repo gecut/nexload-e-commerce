@@ -1,7 +1,7 @@
 import { type orderDetailSchema, type OrderReturn, type orderSummarySchema, pricingSnapshotSchema } from "@repo/contracts/cms";
 import { orderEntity } from "@repo/schema/orders/order";
 import { orderItemEntity } from "@repo/schema/orders/order-item";
-import { z } from "zod";
+import * as z from "zod";
 
 import type { CustomerCancelUntil } from "@/modules/settings";
 

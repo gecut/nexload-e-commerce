@@ -3,7 +3,7 @@ import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
 import { match } from "ts-pattern";
-import { z } from "zod";
+import * as z from "zod";
 
 import { lockPayment } from "@/modules/refunds";
 import {

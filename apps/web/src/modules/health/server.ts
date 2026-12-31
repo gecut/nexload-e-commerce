@@ -1,1 +1,1 @@
-export { createProtectedWebHealthRoute, createWebHealthRoute } from "./route.endpoint.server";
+export { webDiagnosticsRoute, webLivenessRoute, webReadinessRoute } from "./route.endpoint.server";

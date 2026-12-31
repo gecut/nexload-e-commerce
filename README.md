@@ -33,27 +33,27 @@ No app imports another app or CMS-generated document types.
 
 | Package | Version | Used in |
 | --- | --- | --- |
-| `@nexload-sdk/logger` | 5.1.0 | `packages/observability` |
-| `@nexload-sdk/payload-schema` | 3.1.0 | `packages/schema`, `apps/cms` |
-| `@nexload-sdk/payload-fields` | 4.3.0 | `packages/schema`, `apps/cms` |
-| `@nexload-sdk/payload-operations` | 2.1.0 | `packages/contracts`, `apps/cms`, `apps/api`, `apps/web` |
-| `@nexload-sdk/payload-editor` | 2.1.0 | `apps/cms` |
-| `@nexload-sdk/payload-preset` | 1.2.0 | `apps/cms` |
-| `@nexload-sdk/payload-hooks` | 3.2.0 | `apps/cms` (via `@nexload-sdk/payload-preset`) |
-| `@nexload-sdk/payload-revalidate` | 1.1.0 | `apps/cms`, `apps/web` |
-| `@nexload-sdk/persian` | 1.2.0 | `packages/schema`, `packages/contracts`, `apps/api`, `apps/cms`, `apps/web` |
-| `@nexload-sdk/seo` | 1.1.0 | `apps/web` (stage 1) |
-| `@nexload-sdk/seal` | 0.1.0 | `apps/cms`, `apps/api` |
-| `@nexload-sdk/sms` | 0.1.0 | `packages/contracts`, `apps/cms`, `apps/api` |
-| `@nexload-sdk/payment` | 0.1.0 | `packages/contracts`, `apps/cms`, `apps/api` |
-| `@nexload-sdk/healthcheck` | ^5.1.0 | `apps/cms`, `apps/api`, `apps/web` |
-| `@nexload-sdk/healthcheck-next` | ^3.2.0 | `apps/cms`, `apps/web` |
-| `@nexload-sdk/healthcheck-node` | ^3.1.0 | `apps/cms`, `apps/web` |
-| `@nexload-sdk/healthcheck-payload` | ^3.1.0 | `apps/cms` |
-| `@nexload-sdk/healthcheck-bun` | ^3.1.0 | `apps/api` |
+| `@nexload-sdk/logger` | 6.0.0 | `packages/observability` |
+| `@nexload-sdk/payload-schema` | 4.0.0 | `packages/schema`, `apps/cms` |
+| `@nexload-sdk/payload-fields` | 5.0.0 | `packages/schema`, `apps/cms` |
+| `@nexload-sdk/payload-operations` | 3.0.0 | `packages/contracts`, `apps/cms`, `apps/api`, `apps/web` |
+| `@nexload-sdk/payload-editor` | 3.0.0 | `apps/cms` |
+| `@nexload-sdk/payload-preset` | 2.0.0 | `apps/cms` |
+| `@nexload-sdk/payload-hooks` | 4.0.0 | `apps/cms` |
+| `@nexload-sdk/payload-revalidate` | 2.0.0 | `apps/cms`, `apps/web` |
+| `@nexload-sdk/persian` | 2.0.0 | `packages/schema`, `packages/contracts`, `apps/api`, `apps/cms`, `apps/web` |
+| `@nexload-sdk/seo` | 2.0.0 | `apps/web` (stage 1) |
+| `@nexload-sdk/seal` | 0.2.0 | `apps/cms`, `apps/api` |
+| `@nexload-sdk/sms` | 0.2.0 | `packages/contracts`, `apps/cms`, `apps/api` |
+| `@nexload-sdk/payment` | 0.2.0 | `packages/contracts`, `apps/cms`, `apps/api` |
+| `@nexload-sdk/healthcheck` | 6.0.0 | `apps/cms`, `apps/api`, `apps/web` |
+| `@nexload-sdk/healthcheck-next` | 4.0.0 | `apps/cms`, `apps/web` |
+| `@nexload-sdk/healthcheck-node` | 4.0.0 | `apps/cms`, `apps/web` |
+| `@nexload-sdk/healthcheck-payload` | 4.0.0 | `apps/cms` |
+| `@nexload-sdk/healthcheck-bun` | 4.0.0 | `apps/api` |
 | `@nexload-sdk/jwt` | 1.1.0 | `apps/api` |
-| `@nexload-sdk/eslint-config` | ^9.40.0 | all workspaces |
-| `@nexload-sdk/typescript-config` | ^5.9.3 | all workspaces |
+| `@nexload-sdk/eslint-config` | 10.0.0 | all workspaces |
+| `@nexload-sdk/typescript-config` | 6.0.0 | all workspaces |
 
 `@nexload-sdk/seo/payload` (stage 2) is planned. See the [adoption matrix](docs/architecture/NEXLOAD-SDK-ADOPTION.md).
 

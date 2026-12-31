@@ -1,5 +1,5 @@
 import logger, {
-  configureLogger, getPayloadLoggerConfig, type LogBindings, type Logger, type LogLevel
+  configureLogger, getLoggerService, type LogBindings, type Logger, type LogLevel
 } from "@nexload-sdk/logger";
 
 /**
@@ -15,12 +15,12 @@ function bindService (
 ): Logger {
   // api and web create loggers at import time, before configureServiceLogger runs, so bind `service`
   // per call: only when the active root does not already emit it. Both SDK children are built once
-  // here and cache their pino child per root; getPayloadLoggerConfig is the only public root read.
+  // here and cache their pino child per root.
   const bare = logger.child(bindings);
   const bound = logger.child({ ...bindings, service, });
   const log = (level: LogLevel): Logger["info"] => (objOrMsg, msg) => {
     if (!bare.isLevelEnabled(level)) return;
-    (getPayloadLoggerConfig().options.base.service === service ? bare : bound)[level](
+    (getLoggerService() === service ? bare : bound)[level](
       objOrMsg, msg
     );
   };

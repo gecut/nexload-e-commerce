@@ -45,11 +45,9 @@ export async function invoicesOfRefs(
 }
 
 /**
- * How long past its method's `verifyDeadlineMs` a verifying attempt still counts as a payment in progress. A customer
- * who pays in the last second of the provider's window comes back after it: the callback verify (15 s adapter
- * timeout) or the worker's next inquiry pass (`reconcileAfterMs`, 1 min for Zibal, plus its pass interval) must
- * record the success before the shop frees the target. Five minutes covers several worker passes. A success later
- * still is not lost: the SDK settles it and the shop's late path refunds it.
+ * How long past its method's `verifyDeadlineMs` an attempt still counts as a payment in progress, as the SDK counts it.
+ * A customer who pays in the last second of the provider's window comes back after it. A success later still is not
+ * lost: the SDK settles it and the shop's late path refunds it.
  */
 const VERIFY_WINDOW_MARGIN_MS = 5 * 60_000;
 
@@ -60,36 +58,43 @@ const verifyDeadlines = new Map<string, number>(
 /** The window of a type the CMS no longer registers: the largest registered one, so it never ends early. */
 const LARGEST_VERIFY_DEADLINE_MS = Math.max(...verifyDeadlines.values());
 
+type WindowAttempt = { createdAt: string; methodSnapshot: { type: string }; redirectedAt?: null | string };
+
 /**
- * Whether a verifying attempt still counts as a payment in progress. SDK gap G-P10: an inquiry that keeps answering
- * `pending` (Zibal, for a trackId nobody paid) never ends the attempt, so without a bound one abandoned attempt would
- * lock its target for good. Counted from `createdAt`, as the SDK counts its own verify deadline: it does not move, while
- * `updatedAt` moves on every retried reconcile pass. A `created` attempt started again later (within the SDK's
- * `attemptTtlMs`) can still be open at the provider after this window ends; a payment confirmed then takes the late path
- * and is refunded, so no money is lost.
+ * Whether an attempt still counts as a payment in progress, from the last time that its customer got the redirect.
+ * The SDK keeps an attempt with an unclear outcome open for hours or days, so without a bound it would lock its target.
  */
-function isWithinVerifyWindow(attempt: { createdAt: string; methodSnapshot: { type: string } }, now: number): boolean {
+function isWithinVerifyWindow(attempt: WindowAttempt, now: number): boolean {
   const deadline = verifyDeadlines.get(attempt.methodSnapshot.type) ?? LARGEST_VERIFY_DEADLINE_MS;
 
-  return Date.parse(attempt.createdAt) > now - deadline - VERIFY_WINDOW_MARGIN_MS;
+  return Date.parse(attempt.redirectedAt ?? attempt.createdAt) > now - deadline - VERIFY_WINDOW_MARGIN_MS;
 }
 
-/** The invoices among `invoiceIds` that have an SDK attempt in `verifying` still inside its verify window. */
-export async function verifyingInvoiceIds(req: PayloadRequest, invoiceIds: readonly number[]): Promise<Set<number>> {
+/**
+ * The invoices among `invoiceIds` with an SDK attempt in one of `statuses` that is still inside its verify window.
+ * `verifying`: the customer is back from the provider and the outcome is not known. `redirected`: they are still there,
+ * or left the page.
+ */
+async function invoiceIdsInWindow(
+  req: PayloadRequest,
+  invoiceIds: readonly number[],
+  statuses: Array<"redirected" | "verifying">,
+): Promise<Set<number>> {
   if (invoiceIds.length === 0) return new Set();
   const now = Date.now();
+  const earliestStart = new Date(now - LARGEST_VERIFY_DEADLINE_MS - VERIFY_WINDOW_MARGIN_MS).toISOString();
   const attempts = await req.payload.find({
     collection: "payment-attempts",
     depth: 0,
     overrideAccess: true,
     pagination: false,
     req,
-    select: { createdAt: true, invoice: true, methodSnapshot: true, },
+    select: { createdAt: true, invoice: true, methodSnapshot: true, redirectedAt: true, },
     where: {
       and: [
         { invoice: { in: [...invoiceIds], }, },
-        { status: { equals: "verifying", }, },
-        { createdAt: { greater_than: new Date(now - LARGEST_VERIFY_DEADLINE_MS - VERIFY_WINDOW_MARGIN_MS).toISOString(), }, },
+        { status: { in: statuses, }, },
+        { or: [{ redirectedAt: { greater_than: earliestStart, }, }, { createdAt: { greater_than: earliestStart, }, }], },
       ],
     },
   });
@@ -99,15 +104,28 @@ export async function verifyingInvoiceIds(req: PayloadRequest, invoiceIds: reado
     .map((attempt) => (typeof attempt.invoice === "number" ? attempt.invoice : attempt.invoice.id)));
 }
 
-/**
- * Whether an SDK verification runs for any invoice of the refs; the lease is ignored until the attempt is final or
- * its verify window has passed.
- */
+/** The invoices among `invoiceIds` whose payment is being verified. */
+export function verifyingInvoiceIds(req: PayloadRequest, invoiceIds: readonly number[]): Promise<Set<number>> {
+  return invoiceIdsInWindow(req, invoiceIds, ["verifying"]);
+}
+
+/** Whether an SDK verification runs for any invoice of the refs. It blocks a second payment and the closing of the target. */
 export async function hasVerifyingInvoiceAttempt(req: PayloadRequest, refs: readonly InvoiceRef[]): Promise<boolean> {
   const invoices = await invoicesOfRefs(req, refs);
   const verifying = await verifyingInvoiceIds(req, invoices.map(({ id, }) => id));
 
   return verifying.size > 0;
+}
+
+/**
+ * Whether a customer can still be at the provider with a payment for an invoice of the refs, or is just back from it.
+ * A job must not close the target then: the payment would come too late and need a refund.
+ */
+export async function hasOpenInvoiceAttempt(req: PayloadRequest, refs: readonly InvoiceRef[]): Promise<boolean> {
+  const invoices = await invoicesOfRefs(req, refs);
+  const open = await invoiceIdsInWindow(req, invoices.map(({ id, }) => id), ["redirected", "verifying"]);
+
+  return open.size > 0;
 }
 
 /**

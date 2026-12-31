@@ -2,10 +2,11 @@ import type { cmsOperations } from "@repo/contracts/cms";
 import type { AuthChallengePurpose } from "@repo/schema/auth/auth-challenge";
 import type { PayloadRequest } from "payload";
 
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { Customer } from "../../generated/payload-types";
 
@@ -23,18 +24,11 @@ export type ProofCheck = Refusal | { challengeId: number | null; status: "correc
 
 /** Counts the attempt in a transaction of its own, so it stays counted when the caller answers with an error. */
 async function countAttempt(req: PayloadRequest, challengeId: number): Promise<boolean> {
-  const started = await initTransaction(req);
-
-  try {
+  return withTransaction(req, async () => {
     const counted = await consumeChallengeAttempt(req, challengeId);
 
-    if (started) await commitTransaction(req);
-
     return counted;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }
 
 /**

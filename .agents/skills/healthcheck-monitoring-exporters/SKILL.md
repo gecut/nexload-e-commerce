@@ -1,6 +1,9 @@
 ---
 name: healthcheck-monitoring-exporters
-description: Use when converting an existing HealthReport with @nexload-sdk/healthcheck-prometheus or @nexload-sdk/healthcheck-otel, including Prometheus/OpenMetrics text, OTel resource attributes and metric records, collector-only export boundaries, prefixes, metric names, HELP descriptions, label allowlists, dropped labels, deterministic output, and cardinality review.
+description: "Use when converting a HealthReport with @nexload-sdk/healthcheck-prometheus or @nexload-sdk/healthcheck-otel: Prometheus/OpenMetrics text, OTel resource attributes and metric records, prefixes, metric names, TYPE and HELP lines, allowedLabels, dropped samples, deterministic output, and cardinality review."
+metadata:
+  package: "@nexload-sdk/healthcheck-prometheus @nexload-sdk/healthcheck-otel"
+  audience: consumer
 ---
 
 # Healthcheck Monitoring Exporters
@@ -16,6 +19,8 @@ Convert report-level monitoring data into predictable Prometheus/OpenMetrics tex
 - Compose with custom checks/container resources for collector design and Next routes for serving the generated format.
 
 ## Source of truth
+
+Outside the nexload-sdk repository the `packages/` paths in this skill do not exist. Read the installed package instead: `node_modules/@nexload-sdk/healthcheck-prometheus/` and `node_modules/@nexload-sdk/healthcheck-otel/`, using its `README.md` for behavior and its `dist/**/*.d.ts` for the exported API. Other `@nexload-sdk/*` packages cited by source path map to their own folder under `node_modules/@nexload-sdk/`. Use the `packages/` paths only when working inside nexload-sdk itself.
 
 Use both exporter packages' source, tests, READMEs, and core `HealthReport` types. These helpers transform reports only; they do not run checks or send telemetry.
 
@@ -44,18 +49,20 @@ Read `packages/healthcheck/prometheus/src/index.ts`, its tests/README, `packages
 - Exporters consume existing reports and never run checks.
 - Built-in aggregate/check status and duration series come from report/check fields.
 - Custom monitoring series come only from collector-produced `report.metrics`.
-- Prometheus drops disallowed/empty labels but keeps the metric.
+- Prometheus drops labels outside the built-in list and `allowedLabels`, and empty ones, but keeps the metric.
+- All samples of a metric stand under one `# TYPE` line. Of samples that are equal without a dropped label only the first is written; `<prefix>_health_export_dropped_samples` counts the others.
 - `includeDescriptions` emits HELP for built-ins and described collector metrics.
-- OpenMetrics output is Prometheus text plus `# EOF`.
+- OpenMetrics has its own type and family names and ends with `# EOF`. A counter needs a name with `_total`, an info metric one with `_info`; otherwise they are `unknown`.
+- OTel records hold numbers only. The status is in the value, not in an attribute.
 - OTel conversion copies labels verbatim; callers own sensitivity/cardinality and SDK instrument mapping.
 
 ## Security and edge cases
 
-Never use tokens, URLs, errors, stacks, request/user/session IDs, or arbitrary tenant/resource IDs as labels. Prometheus allowlisting is not a general redactor; OTel has no label allowlist. Validate prefixes because the current implementation prepends the raw prefix. Null/non-finite Prometheus values are omitted; strings map to 1 rather than parsing numeric text.
+Never use tokens, URLs, errors, stacks, request/user/session IDs, or arbitrary tenant/resource IDs as labels. Prometheus allowlisting is not a general redactor; OTel has no label allowlist. Allow a label only when it has few values. Null/non-finite values are omitted; strings map to 1 in Prometheus rather than parsing numeric text, and have no record in OTel.
 
 ## Verification
 
-Run core build as needed, then build/lint/test both Prometheus and OTel packages. Assert exact deterministic text, normalization, value conversion, allowed/dropped labels, HELP, EOF, OTel status mapping, attributes, unit/type/observedAt, and collector-only behavior.
+Run core build as needed, then build/lint/test both Prometheus and OTel packages. Assert exact deterministic text, normalization, value conversion, allowed/dropped labels, dropped samples, TYPE, HELP, EOF, OTel status mapping, attributes without a status, numeric values, unit/type/observedAt, and collector-only behavior.
 
 ## Reference routing
 

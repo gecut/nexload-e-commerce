@@ -27,13 +27,16 @@ export const omitUnchangedSignInFields: CollectionBeforeChangeHook<Customer> = (
   return data;
 };
 
-const validatePhone: TextFieldSingleValidation = (value, options) => (
-  options.operation === "update" && value === undefined ? true : text(value, options)
+/** The check of the entity, for every write that sends a phone. */
+const phoneValidation = (own: TextFieldSingleValidation): TextFieldSingleValidation => (value, options) => (
+  options.operation === "update" && value === undefined ? true : own(value, options)
 );
 
 /** Accepts the required phone left out of an update by `omitUnchangedSignInFields`; applied after `payloadFields(...)`. */
 export function withPhoneValidation(fields: Field[]): Field[] {
   return fields.map((field) => (
-    field.type === "text" && field.name === "phone" && !field.hasMany ? { ...field, validate: validatePhone } : field
+    field.type === "text" && field.name === "phone" && !field.hasMany
+      ? { ...field, validate: phoneValidation(field.validate ?? text) }
+      : field
   ));
 }

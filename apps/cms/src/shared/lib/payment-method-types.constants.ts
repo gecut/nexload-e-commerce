@@ -1,6 +1,5 @@
-import { zibalDescriptor } from "@repo/contracts/payment-descriptors";
 
-import { mockDescriptor } from "@nexload-sdk/payment";
+import { mockDescriptor, zibalDescriptor } from "@nexload-sdk/payment";
 
 /**
  * The payment method types the CMS registers with the SDK, with their timing. The mock type stays in every

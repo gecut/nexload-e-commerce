@@ -36,14 +36,14 @@ const long = defineEditorPreset({
 
 const presets: Record<ShopEditorPreset, EditorPreset> = { long, short };
 
+const translations = { fa: { lexical: editorTranslations } };
+
 /**
- * The only place that makes an editor for the panel. Payload merges the `i18n` of the adapter after the editor has put
- * its own words into the config, so the shop's words win only from here. One editor made elsewhere brings the old back.
+ * The only place that makes an editor for the panel. All editors of the config share the words, so one that is made
+ * elsewhere without `translations` brings the words of Payload back.
  */
 export function createShopEditor(preset: ShopEditorPreset): ReturnType<typeof createEditor> {
-  const createAdapter = createEditor({ preset: presets[preset] });
-
-  return async (options) => ({ ...await createAdapter(options), i18n: { fa: { lexical: editorTranslations } } });
+  return createEditor({ preset: presets[preset], translations });
 }
 
 function withEditor(field: RichTextField, preset: ShopEditorPreset): RichTextField {

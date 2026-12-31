@@ -48,7 +48,7 @@ All six workspaces also load `doctrineConfig` from `@nexload-sdk/eslint-config/d
 - The canonical currency is the Iranian Toman (IRT), stored as a non-negative safe integer. See [CURRENCY-AND-PRICING.md](./CURRENCY-AND-PRICING.md).
 - Define a money field with `canonicalMoney` from `packages/schema/src/modules/fields/canonical-money.util.ts`. It wraps `moneyField` from `@nexload-sdk/payload-fields` with `currency: "IRT"`.
 - Format a price in the storefront with `formatMoney` from `apps/web/src/shared/lib/format.util.ts`.
-- Rial exists only at the payment boundary: `apps/api/src/modules/payments/zibal/zibal.adapter.ts` converts the amount for the gateway, and `capturedToman` in `apps/cms/src/modules/payments/_settlement.service.ts` converts a verified amount back.
+- Rial exists only at the payment boundary: the Zibal adapter of `@nexload-sdk/payment` converts the amount for the gateway, and `capturedToman` in `apps/cms/src/modules/payments/_settlement.service.ts` converts a verified amount back.
 - `quoteVariantPricing` in `packages/schema/src/modules/catalog/product-pricing.service.ts` decides every catalog price. Do not compare a sale or a tier with a price anywhere else; the one exception is its SQL twin in `apps/cms/src/modules/catalog/_variant-offers.service.ts`.
 
 ## Cache invalidation

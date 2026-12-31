@@ -19,6 +19,7 @@ export {
   storeSettingsTags,
   tagCollectionTags,
   variantTags,
+  withdrawnProductTags,
 } from "./cache-tags.util";
 export { claimOutboxEvents, markOutboxDelivered, markOutboxFailed } from "./outbox-claim.service";
 export { OutboxEvents } from "./outbox-event.collection";

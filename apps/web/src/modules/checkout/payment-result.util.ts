@@ -5,7 +5,7 @@ import {
   paymentResultOutcomeSchema,
 } from "@repo/contracts/cms";
 import { match } from "ts-pattern";
-import { z } from "zod";
+import * as z from "zod";
 
 import { parseOrderId } from "@/shared/lib";
 

@@ -1,13 +1,13 @@
 import type { PayloadRequest } from "payload";
 
 import { type cmsOperations } from "@repo/contracts/cms";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { requireCartOwner } from "@/modules/auth";
 import { resolveDiscountEvaluation } from "@/modules/checkout";
 import { relationId, writeCmsEvent } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { Cart } from "../../generated/payload-types";
 
@@ -48,30 +48,24 @@ export const cartHandlers: CartHandlers = {
     await requireCartOwner(req, errors, { customerId: input.customerId });
     await requireCartOwner(req, errors, { anonymousSessionId: input.anonymousSessionId });
 
-    const started = await initTransaction(req);
-
-    try {
+    const { cart, skippedItems } = await withTransaction(req, async () => {
       const guestCart = await findActiveCart(req, { anonymousSessionId: input.anonymousSessionId });
       const merged = guestCart
         ? await mergeGuestCart(req, { customerId: input.customerId, guestCartId: guestCart.id })
         : { customerCart: await requireCart(req, { customerId: input.customerId }), skipped: [] };
-      const cart = await renderCart(req, merged.customerCart);
-      const skippedItems = merged.skipped;
 
-      if (started) await commitTransaction(req);
-      if (skippedItems.length > 0) {
-        writeCmsEvent(
-          "info",
-          { event: "cart.merge.items_skipped", ...countSkippedByReason(skippedItems), },
-          "Cart merge skipped guest lines",
-        );
-      }
+      return { cart: await renderCart(req, merged.customerCart), skippedItems: merged.skipped };
+    });
 
-      return { ...cart, skippedItems };
-    } catch (error) {
-      if (started) await killTransaction(req);
-      throw error;
+    if (skippedItems.length > 0) {
+      writeCmsEvent(
+        "info",
+        { event: "cart.merge.items_skipped", ...countSkippedByReason(skippedItems), },
+        "Cart merge skipped guest lines",
+      );
     }
+
+    return { ...cart, skippedItems };
   },
 
   async quote({ errors, input, req }) {

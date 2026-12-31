@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import { customerEntity } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { canonicalPhoneSchema, emptyInputSchema } from "../../shared/lib/index";
 import { skippedCartItemSchema } from "../carts/index";

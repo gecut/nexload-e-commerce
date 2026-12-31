@@ -9,7 +9,7 @@ import test, { after } from "node:test";
 import { cmsOperations } from "@repo/contracts/cms";
 import { createLocalReq } from "payload";
 import sharp from "sharp";
-import { z } from "zod";
+import * as z from "zod";
 
 import type { Customer, Order, ProductVariant, Staff } from "../../generated/payload-types";
 

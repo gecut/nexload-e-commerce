@@ -1,6 +1,6 @@
 import type { GlobalSlug, PayloadRequest, RequestContext } from "payload";
 
-import { z } from "zod";
+import * as z from "zod";
 
 // Field schemas for settings readers: a stored value that is missing or invalid never fails the read,
 // it falls back to the default the entity ships.

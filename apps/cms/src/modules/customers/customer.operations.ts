@@ -1,9 +1,9 @@
 import { type cmsOperations } from "@repo/contracts/cms";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
 
 import { customerDisplayName, isCustomerProfileComplete, requireCustomer } from "@/modules/auth";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import { toAddressData } from "./_address-input.mapper";
 import { toAddress } from "./address.mapper";
@@ -123,9 +123,8 @@ export const customerHandlers: CustomerHandlers = {
 
   async setDefaultAddress({ errors, input, req, }) {
     await requireCustomer(req, errors, input.customerId);
-    const started = await initTransaction(req);
 
-    try {
+    return withTransaction(req, async () => {
       const target = await req.payload.findByID({
         collection: "addresses",
         depth: 0,
@@ -160,13 +159,9 @@ export const customerHandlers: CustomerHandlers = {
         req,
         user: req.user,
       });
-      if (started) await commitTransaction(req);
 
       return { addressId: input.addressId, };
-    } catch (error) {
-      if (started) await killTransaction(req);
-      throw error;
-    }
+    });
   },
 
   async updateAddress({ errors, input, req, }) {

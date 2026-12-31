@@ -1,6 +1,6 @@
 import { createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 
-import { z } from "zod";
+import * as z from "zod";
 
 const LIFETIME_MS = 60 * 60 * 1_000;
 const STEP_MS = 5 * 60 * 1_000;

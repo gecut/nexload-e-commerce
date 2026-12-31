@@ -1,8 +1,9 @@
 import { type cmsOperations } from "@repo/contracts/cms";
 import { normalizeIranianMobile } from "@repo/schema/semantic-fields";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/server";
+
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import {
   consumeChallenge,
@@ -45,9 +46,7 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
     throw errors.UNAUTHORIZED();
   }
 
-  const started = await initTransaction(req);
-
-  try {
+  const session = await withTransaction(req, async () => {
     if (!(await consumeChallengeAttempt(req, challenge.id))) {
       throw errors.RATE_LIMITED();
     }
@@ -58,10 +57,8 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
         challenge.codeHash,
       )
     ) {
-      // Commit first so the failed attempt stays counted; the catch
-      // below then has no open transaction to roll back.
-      if (started) await commitTransaction(req);
-      throw errors.UNAUTHORIZED();
+      // No throw here: it would roll back the count of the failed attempt.
+      return null;
     }
 
     if (!(await consumeChallenge(req, challenge.id))) throw errors.UNAUTHORIZED();
@@ -119,8 +116,6 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
       user: req.user,
     });
 
-    if (started) await commitTransaction(req);
-
     return {
       displayName: customerDisplayName(customer),
       isNewCustomer: !existing,
@@ -135,8 +130,9 @@ export const verifyOtpHandler: AuthHandlers["verifyOtp"] = async ({ errors, inpu
         userId: customer.id,
       }),
     };
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
+
+  if (!session) throw errors.UNAUTHORIZED();
+
+  return session;
 };

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
@@ -189,7 +189,7 @@ export const createProductInput = productEntity.schema(({ pick, }) => pick(
 
 export const updateProductInput = createProductInput.partial();
 
-export const publicProductSchema = productEntity.schema(({ fields, z: schema, }) => schema.object({
+export const publicProductSchema = productEntity.schema(({ fields, }) => z.object({
   id: productEntity.idSchema,
   description: fields.description,
   slug: fields.slug,

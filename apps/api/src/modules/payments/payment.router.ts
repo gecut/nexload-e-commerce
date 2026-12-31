@@ -1,13 +1,16 @@
 import type { PaymentTarget } from "@repo/contracts/cms";
 
-import { zibalDescriptor } from "@repo/contracts/payment-descriptors";
 import { match } from "ts-pattern";
 
 import { cms, customerCmsOptions, protectedProcedures } from "@/shared/lib";
+import { zibalDescriptor } from "@nexload-sdk/payment";
 import { convertMoney } from "@nexload-sdk/persian";
 
 import { attemptRefusalCode } from "./_attempt-refusal.util";
 import { paymentServer } from "./server.service";
+
+/** The path of `payments.createAttempt` under the RPC prefix. */
+export const PAYMENT_START_PATH = "/rpc/payments/attempts";
 
 export const paymentRouter = {
   createAttempt: protectedProcedures.payments.createAttempt.handler(async ({ context, errors, input, }) => {

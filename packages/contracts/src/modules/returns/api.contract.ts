@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import { orderEntity, orderReturnBounds } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { jsonText } from "../../shared/lib/index";
 import { orderReturnSchema, returnOptionsSchema, returnRequestInputSchema } from "./projection.schema";

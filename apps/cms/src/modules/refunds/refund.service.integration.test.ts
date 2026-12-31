@@ -7,7 +7,7 @@ import test from "node:test";
 import { sql } from "@payloadcms/db-postgres";
 import { cmsOperations } from "@repo/contracts/cms";
 import { commitTransaction, createLocalReq, initTransaction, killTransaction } from "payload";
-import { z } from "zod";
+import * as z from "zod";
 
 import type { Payment } from "../../generated/payload-types";
 import type { RefundCause } from "./opening.service";

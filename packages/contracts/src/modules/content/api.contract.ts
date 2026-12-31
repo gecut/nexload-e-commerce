@@ -1,7 +1,7 @@
 import { oc } from "@orpc/contract";
 import { articleEntity } from "@repo/schema/content/article";
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
-import { z } from "zod";
+import * as z from "zod";
 
 import { pageInputSchema } from "../../shared/lib/index";
 import { articleCardProjectionSchema, articleDetailProjectionSchema } from "./projection.schema";

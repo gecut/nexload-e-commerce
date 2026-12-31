@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { homeSectionKeys, homeSections } from "@repo/schema/content/home-sections";
-import { z } from "zod";
+import * as z from "zod";
 
 import { homePageProjectionSchema, homeSectionProjectionSchema } from "./projection.schema";
 

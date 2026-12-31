@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import { addressEntity, customerEntity } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { emptyInputSchema } from "../../shared/lib/index";
 import { addressOutputSchema, addressProjectionSchema } from "./projection.schema";

@@ -1,3 +1,5 @@
+import * as z from "zod";
+
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 import {
@@ -102,7 +104,7 @@ export const paymentRefundEntity = defineEntity({
   },
 });
 
-export const refundProjectionSchema = paymentRefundEntity.schema(({ fields, z, }) => z.object({
+export const refundProjectionSchema = paymentRefundEntity.schema(({ fields, }) => z.object({
   amount: fields.amount,
   cause: fields.cause,
   hasDestination: z.boolean(),

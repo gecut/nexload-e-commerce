@@ -3,7 +3,7 @@ import { articleEntity } from "@repo/schema/content/article";
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { contactChannelKinds, contactChannelPlacements } from "@repo/schema/content/contact-channels";
 import { heroVariants, type HomeSectionKey, homeSections } from "@repo/schema/content/home-sections";
-import { z } from "zod";
+import * as z from "zod";
 
 import { mediaProjectionSchema } from "../catalog/index";
 

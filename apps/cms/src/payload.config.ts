@@ -67,18 +67,17 @@ import { OrderReturns, returnHandlers, ReturnPhotos } from "@/modules/returns";
 import { reviewHandlers, Reviews } from "@/modules/reviews";
 import { searchSyncJob } from "@/modules/search";
 import { CommercePolicyGlobal } from "@/modules/settings";
-import { createShopSmsPlugin, SmsDispatchKeys, smsHandlers, smsHealthJob, SmsSettingsGlobal } from "@/modules/sms";
+import { createShopSmsPlugin, smsHandlers, smsHealthJob, smsPurgeJob, SmsSettingsGlobal } from "@/modules/sms";
 import { stockAlertHandlers, StockAlerts, stockAlertsJob } from "@/modules/stock-alerts";
 import { wishlistHandlers, WishlistItems } from "@/modules/wishlist";
 import {
   adminPresentationPlugin,
   cmsEnv,
   cmsOperationAccess,
+  cmsOperationBodyLimits,
   configurePersianValidation,
   createShopEditor,
-  instrumentCmsOperationHandlers,
-  RETURN_OPERATION_MAX_BODY_BYTES,
-  returnPhotoOperationAccess,
+  logSettledOperation,
   serviceOperationAccess,
 } from "@/shared/lib";
 import { type CMSOperationHandlers, createPayloadEndpoints } from "@nexload-sdk/payload-operations/server";
@@ -101,6 +100,7 @@ const jobs: JobsConfig = {
     orderExpiryJob,
     notificationProjectorJob,
     smsHealthJob,
+    smsPurgeJob,
     searchSyncJob,
     saleBoundariesJob,
     salesScoreJob,
@@ -126,38 +126,15 @@ const operationHandlers: CMSOperationHandlers<typeof cmsOperations> = {
   wishlist: { ...wishlistHandlers, },
 };
 
-const cmsOperationHandlers = instrumentCmsOperationHandlers(
-  operationHandlers,
-);
-
-/*
- * The operation that carries the photos of a return request takes a larger body than the 1 MB default, and one endpoint
- * set has one body limit, so it is mounted as its own set on the same base path.
- */
-const { create: createReturnOperation, ...returnOperations } = cmsOperations.returns;
-const { create: createReturnHandler, ...returnOperationHandlers } = cmsOperationHandlers.returns;
-
-const operationEndpoints = [
-  ...createPayloadEndpoints({
-    access: {
-      default: serviceOperationAccess,
-      overrides: cmsOperationAccess,
-    },
-    basePath: "/commerce",
-    handlers: { ...cmsOperationHandlers, returns: returnOperationHandlers, },
-    operations: { ...cmsOperations, returns: returnOperations, },
-  }),
-  ...createPayloadEndpoints({
-    access: {
-      default: serviceOperationAccess,
-      overrides: returnPhotoOperationAccess,
-    },
-    basePath: "/commerce",
-    handlers: { returns: { create: createReturnHandler, }, },
-    maxBodyBytes: RETURN_OPERATION_MAX_BODY_BYTES,
-    operations: { returns: { create: createReturnOperation, }, },
-  }),
-];
+const operationEndpoints = createPayloadEndpoints({
+  access: { default: serviceOperationAccess, overrides: cmsOperationAccess, },
+  basePath: "/commerce",
+  handlers: operationHandlers,
+  logFailures: false,
+  maxBodyBytes: { overrides: cmsOperationBodyLimits, },
+  onSettled: logSettledOperation,
+  operations: cmsOperations,
+});
 
 export const commerceCollections = [
   Staff,
@@ -199,7 +176,6 @@ export const commerceCollections = [
   Faqs,
   Inquiries,
   OutboxEvents,
-  SmsDispatchKeys,
 ];
 
 export const commerceGlobals = [
@@ -244,7 +220,7 @@ export default buildConfig({
     pool: { connectionString: cmsEnv.databaseUrl },
     push: false,
   }),
-  endpoints: operationEndpoints,
+  endpoints: [...operationEndpoints],
   editor: createShopEditor("short"),
   globals: commerceGlobals,
   i18n: {
@@ -256,7 +232,7 @@ export default buildConfig({
     ...nexloadPreset({
       audit: {
         // these collections are written by jobs on every event; auditing them only adds log volume
-        exclude: ["outbox-events", "auth-challenges", "sms-messages", "sms-dispatch-keys", "payment-events", "payment-tasks", "stock-alerts"],
+        exclude: ["outbox-events", "auth-challenges", "sms-messages", "payment-events", "payment-tasks", "stock-alerts"],
       },
     }),
     createShopSmsPlugin(),

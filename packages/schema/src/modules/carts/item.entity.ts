@@ -1,3 +1,5 @@
+import * as z from "zod";
+
 import { defineEntity, field } from "@nexload-sdk/payload-schema";
 
 export const cartItemEntity = defineEntity({
@@ -17,7 +19,7 @@ export const cartItemEntity = defineEntity({
   },
 });
 
-export const cartItemMutationSchema = cartItemEntity.schema(({ fields, z, }) => z.object({
+export const cartItemMutationSchema = cartItemEntity.schema(({ fields, }) => z.object({
   quantity: fields.quantity,
   variantId: productId(fields.variant),
 }));

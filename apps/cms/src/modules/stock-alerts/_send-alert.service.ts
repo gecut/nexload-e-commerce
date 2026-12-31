@@ -4,9 +4,8 @@ import { sql } from "@payloadcms/db-postgres";
 
 import { buildSmsTokens, isUnderSmsDailyLimit, type SmsRuntimeSettings } from "@/modules/sms";
 import { currentCmsLogger, postgresTransaction } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 import { enqueueSms } from "@nexload-sdk/sms/payload";
-
-import { inTransaction } from "./_transaction.service";
 
 const RETRY_AFTER_MS = 60 * 60_000;
 
@@ -20,7 +19,7 @@ export type AlertResult = "sent" | "skipped";
  * of every variant comes before the second one of any, so a large restock does not hold up the other variants.
  */
 export async function findDueAlerts(req: PayloadRequest, now: Date, limit: number): Promise<AlertCandidate[]> {
-  const { rows } = await inTransaction(req, () => postgresTransaction(req).execute<{ id: number; variant_id: number }>(sql`
+  const { rows } = await withTransaction(req, () => postgresTransaction(req).execute<{ id: number; variant_id: number }>(sql`
     SELECT id, variant_id
     FROM (
       SELECT alert.id, alert.variant_id, alert.requested_at, variant.stock_quantity,
@@ -46,7 +45,7 @@ export async function findDueAlerts(req: PayloadRequest, now: Date, limit: numbe
 
 /** Leaves the alert waiting and tries it again in an hour, so it neither blocks the queue nor runs every minute. */
 export async function postponeAlert(req: PayloadRequest, alertId: number, now: Date): Promise<void> {
-  await inTransaction(req, () => postgresTransaction(req).execute(sql`
+  await withTransaction(req, () => postgresTransaction(req).execute(sql`
     UPDATE stock_alerts
     SET next_attempt_at = ${new Date(now.getTime() + RETRY_AFTER_MS).toISOString()}::timestamptz, updated_at = now()
     WHERE id = ${alertId} AND status = 'waiting'
@@ -100,14 +99,14 @@ function hasRoomForAlert(req: PayloadRequest, settings: SmsRuntimeSettings, phon
 
 /**
  * Sends one alert in one transaction: lock the row, look at the limit, read the stock again, queue the SMS, mark the
- * row. The status under the lock is what prevents a second message, so the row needs no dispatch key.
+ * row. The status under the lock is what prevents a second message, so the row needs no idempotency key.
  */
 export async function sendAlert(
   req: PayloadRequest,
   { id, variantId }: AlertCandidate,
   { alreadySent, now, settings }: { alreadySent: number; now: Date; settings: SmsRuntimeSettings },
 ): Promise<AlertResult> {
-  return inTransaction(req, async () => {
+  return withTransaction(req, async () => {
     const phone = await lockWaitingAlert(req, id);
 
     if (phone === null) return "skipped";

@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import { productVariantEntity } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 import { emptyInputSchema } from "../../shared/lib/index";
 import { stockAlertConflictSchema, stockAlertListSchema } from "./projection.schema";

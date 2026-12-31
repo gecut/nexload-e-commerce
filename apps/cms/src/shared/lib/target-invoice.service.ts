@@ -1,8 +1,8 @@
 import type { PayloadRequest, Where } from "payload";
 
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { match } from "ts-pattern";
 
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 import { isPaymentError } from "@nexload-sdk/payment";
 import { cancelInvoice, createInvoice } from "@nexload-sdk/payment/payload";
 import { money } from "@nexload-sdk/persian";
@@ -38,25 +38,9 @@ async function lockTargetDue(req: PayloadRequest, target: InvoiceTarget): Promis
     .exhaustive();
 }
 
-/** Runs `work` on the request's transaction, opening (and committing or rolling back) one when there is none. */
-async function inTransaction<T>(req: PayloadRequest, work: () => Promise<T>): Promise<T> {
-  const started = await initTransaction(req);
-
-  try {
-    const result = await work();
-
-    if (started) await commitTransaction(req);
-
-    return result;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
-}
-
 /** What the target owes now, in Toman; zero or negative when nothing is due. */
 export function targetAmountDue(req: PayloadRequest, target: InvoiceTarget): Promise<number> {
-  return inTransaction(req, async () => (await lockTargetDue(req, target)).amount);
+  return withTransaction(req, async () => (await lockTargetDue(req, target)).amount);
 }
 
 /** The payment row of the target, created on first use; an unpaid payment follows the amount due now. */
@@ -141,7 +125,7 @@ export function ensureTargetInvoice(
   req: PayloadRequest,
   target: InvoiceTarget,
 ): Promise<{ amount: number; invoiceId: string; paymentId: number }> {
-  return inTransaction(req, async () => {
+  return withTransaction(req, async () => {
     const due = await lockTargetDue(req, target);
 
     if (due.amount <= 0) throw new Error("TARGET_NOTHING_TO_PAY");
@@ -172,9 +156,7 @@ export function ensureTargetInvoice(
     }
     const invoice = await createInvoice(req, {
       amount: money(due.amount, "IRT"),
-      // SDK gap G-P8: `createInvoice` stores `owner` as given and Payload refuses a string id for a numeric-id
-      // collection, so the numeric customer id is passed through the string-typed field. Remove with the SDK fix.
-      owner: due.customerId as unknown as string,
+      owner: due.customerId,
       ref: invoiceRefOf(target),
       ...(due.expiresAt ? { expiresAt: new Date(due.expiresAt), } : {}),
     });

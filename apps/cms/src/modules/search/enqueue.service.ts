@@ -1,9 +1,9 @@
 import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { postgresTransaction } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 /**
  * Adds a `search.product.sync` outbox row. It joins the caller's transaction
@@ -66,9 +66,7 @@ export async function enqueueCatalogSearchRebuild(req: PayloadRequest): Promise<
  * transaction: it runs after a failed batch, whose work was already rolled back.
  */
 export async function enqueueRecoveryCatalogRebuild(req: PayloadRequest, maxAttempts: number): Promise<boolean> {
-  const started = await initTransaction(req);
-
-  try {
+  return withTransaction(req, async () => {
     const { totalDocs } = await req.payload.count({
       collection: "outbox-events",
       overrideAccess: true,
@@ -81,11 +79,7 @@ export async function enqueueRecoveryCatalogRebuild(req: PayloadRequest, maxAtte
     });
 
     if (totalDocs === 0) await enqueueCatalogSearchRebuild(req);
-    if (started) await commitTransaction(req);
 
     return totalDocs === 0;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }

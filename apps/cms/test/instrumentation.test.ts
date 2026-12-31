@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { DrizzleQueryError } from "@payloadcms/db-postgres/drizzle";
+import { captureLogs } from "@repo/observability/testing";
 
 import { onRequestError } from "../src/instrumentation";
 
@@ -13,10 +14,8 @@ const failed = async (
   error = new Error("no database"),
   headers = requestHeaders(),
 ) => {
-  const lines: string[] = [];
-  const write = process.stdout.write.bind(process.stdout);
+  const logs = captureLogs("cms");
 
-  process.stdout.write = ((line: string | Uint8Array) => lines.push(String(line)) > 0) as typeof process.stdout.write;
   try {
     await onRequestError(
       error,
@@ -30,10 +29,10 @@ const failed = async (
       },
     );
   } finally {
-    process.stdout.write = write;
+    logs.restore();
   }
 
-  return lines.join("");
+  return logs.lines.join("");
 };
 
 test("a page that fails on the server leaves one log line without the query", async () => {

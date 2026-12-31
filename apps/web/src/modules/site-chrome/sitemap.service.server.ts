@@ -27,13 +27,12 @@ function sitemapDocs(items: ReadonlyArray<SitemapItem>, prefix: string) {
 }
 
 /**
- * `createSitemap` leaves out a source that fails. A list without its products would tell a search engine that they are gone,
- * so a CMS that does not answer is an error of the whole file here, and the search engine keeps the last one.
+ * A list without its products would tell a search engine that they are gone, so a CMS that does not answer is an error of the
+ * whole file (`onSourceError: "throw"`, the default), and the search engine keeps the last one.
  */
 export async function generateSitemap(): Promise<MetadataRoute.Sitemap> {
   // `next build` reaches no CMS.
   await connection();
-  await Promise.all([getCatalog({ page: 1, pageSize: 100 }), getArticles({ page: 1, pageSize: 100 }), getCatalogFacets()]);
   const collect = createSitemap({
     logger: seoLogger,
     site: await getSeoSite(),

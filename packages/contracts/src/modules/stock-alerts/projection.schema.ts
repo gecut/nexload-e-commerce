@@ -1,5 +1,5 @@
 import { productVariantEntity } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 /** The variants the customer waits for. Every operation answers the whole list, so the page never guesses it. */
 export const stockAlertListSchema = z.object({ variantIds: z.array(productVariantEntity.idSchema), });

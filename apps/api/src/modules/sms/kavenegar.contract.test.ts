@@ -11,10 +11,9 @@ runSmsAdapterContract(test, {
   credentials: { apiKey: "k-0123456789", },
   fixtures: [
     {
-      // SDK gap G-S7: the adapter reads the id from entries[0] only, so an object answer is sent without a messageId.
-      expect: { status: "sent", },
+      expect: { messageId: "8792343", status: "sent", },
       http: lookup({ body: { entries: { messageid: 8792343, status: 5, }, return: { status: 200, }, }, status: 200, }),
-      name: "entries object is sent (no id, gap G-S7)",
+      name: "entries object is sent",
     },
     {
       expect: { messageId: "8792343", status: "sent", },

@@ -28,8 +28,8 @@ type Place = {
   isUnseen?: boolean;
 };
 
-/** No person can open these three, and no other screen shows them. */
-const unseenScreens = new Set(["auth-challenges", "outbox-events", "sms-dispatch-keys"]);
+/** No person can open these two, and no other screen shows them. */
+const unseenScreens = new Set(["auth-challenges", "outbox-events"]);
 
 /** The screens that belong to the shop's panel, without Payload's own ones. */
 export const panelScreens = (screens: readonly PanelScreen[]): PanelScreen[] => (

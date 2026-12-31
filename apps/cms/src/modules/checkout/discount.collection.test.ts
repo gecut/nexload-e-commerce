@@ -163,7 +163,7 @@ test("a refusal names its field, so the page can go to it, and its message is th
 
 type Data = Record<string, unknown>;
 
-/** Runs the hook of the whole operation and then those of the fields, in the order of Payload. */
+/** Runs the hook of the whole operation, then the hooks and the check of each field, in the order of Payload. */
 async function saveThroughFields(data: Data, operation: "create" | "update" = "create"): Promise<Data> {
   let args = { data: { ...data } };
 
@@ -172,17 +172,24 @@ async function saveThroughFields(data: Data, operation: "create" | "update" = "c
   }
   for (const field of Discounts.fields) {
     if (!("name" in field) || !("hooks" in field) || !(field.name in args.data)) continue;
+    const req = { i18n: { language: "fa" }, payload: { config: {} }, t: (key: string) => key };
+
     for (const hook of (field.hooks?.beforeValidate ?? []) as ((arg: object) => unknown)[]) {
       args.data[field.name] = await hook({
         data: args.data,
         field,
         operation,
         path: [field.name],
-        req: { i18n: { language: "fa" }, t: (key: string) => key },
+        req,
         siblingData: args.data,
         value: args.data[field.name],
       });
     }
+    if (field.type !== "number") continue;
+    const validate = field.validate as ((value: unknown, options: object) => unknown) | undefined;
+    const answer = await validate?.(args.data[field.name], { ...field, data: args.data, event: "submit", operation, req, siblingData: args.data });
+
+    if (typeof answer === "string") throw new ValidationError({ errors: [{ message: answer, path: field.name }] });
   }
 
   return args.data;

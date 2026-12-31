@@ -6,7 +6,7 @@ import {
   type LegalPageKey,
   legalPageKeys,
 } from "@repo/schema/content/legal-pages";
-import { z } from "zod";
+import * as z from "zod";
 
 import { writeCmsEvent } from "@/shared/lib";
 

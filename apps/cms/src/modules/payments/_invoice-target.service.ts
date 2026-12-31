@@ -3,7 +3,7 @@ import type { PayloadRequest } from "payload";
 
 import { orderStatuses } from "@repo/schema/orders/order";
 import { match, P } from "ts-pattern";
-import { z } from "zod";
+import * as z from "zod";
 
 import type { InvoiceTarget } from "@/shared/lib";
 

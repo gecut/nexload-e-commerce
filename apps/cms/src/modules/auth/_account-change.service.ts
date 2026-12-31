@@ -1,10 +1,10 @@
 import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { buildSmsTokens } from "@/modules/sms";
 import { currentCmsLogger, postgresTransaction } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 import { enqueueSms } from "@nexload-sdk/sms/payload";
 
 import type { Customer } from "../../generated/payload-types";
@@ -22,21 +22,14 @@ export async function withLockedCustomer<T>(
   customer: Pick<Customer, "id" | "sessionVersion">,
   change: () => Promise<T>,
 ): Promise<T> {
-  const started = await initTransaction(req);
-
-  try {
+  return withTransaction(req, async () => {
     const locked = await lockCustomer(req, customer.id);
 
     if (locked?.sessionVersion !== customer.sessionVersion) throw errors.UNAUTHORIZED();
     const result = await change();
 
-    if (started) await commitTransaction(req);
-
     return result;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }
 
 /** Uses up every open code of the account change: none of them outlives the change. */

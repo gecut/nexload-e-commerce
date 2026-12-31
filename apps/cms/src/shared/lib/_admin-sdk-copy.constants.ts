@@ -43,8 +43,10 @@ export const adminSdkCopy: Record<string, SdkEntityCopy> = {
       method: { label: "روش پرداخت" },
       methodSnapshot: { label: "روش پرداخت هنگام خرید" },
       "methodSnapshot.adjustmentPercent": { label: "درصد کارمزد یا تخفیف" },
+      "methodSnapshot.mode": { label: "حالت درگاه" },
       "methodSnapshot.title": { label: "نام" },
       "methodSnapshot.type": { label: "نوع" },
+      nextReconcileAt: { label: "زمان پرسش بعدی از درگاه" },
       overdueNotifiedAt: { label: "زمان هشدار دیرکرد" },
       paidAtClaimed: { label: "زمان واریز (به گفته مشتری)" },
       payableAmount: { label: "مبلغ قابل پرداخت" },
@@ -52,7 +54,9 @@ export const adminSdkCopy: Record<string, SdkEntityCopy> = {
       "payableAmount.unit": moneyUnit,
       payerCardLast4: { label: "چهار رقم آخر کارت مشتری" },
       providerRef: { label: "کد مرجع درگاه" },
+      reconcileTries: { label: "دفعات پرسش از درگاه بعد از مهلت" },
       redirect: { label: "لینک درگاه پرداخت" },
+      redirectedAt: { label: "زمان رفتن به درگاه" },
       rejectReason: { label: "دلیل رد" },
       reviewActions: { label: "بررسی رسید" },
       reviewedAt: { label: "زمان بررسی" },
@@ -97,6 +101,7 @@ export const adminSdkCopy: Record<string, SdkEntityCopy> = {
           onTaskFailed: "خطا در کار خودکار پرداخت",
         },
       },
+      nextDispatchAt: { label: "زمان تلاش بعدی" },
       payload: { label: "اطلاعات فنی" },
       tries: { label: "تعداد تلاش‌ها" },
     },
@@ -212,6 +217,7 @@ export const adminSdkCopy: Record<string, SdkEntityCopy> = {
       baseAmount: { label: "مبلغ اصلی" },
       "baseAmount.amount": moneyAmount,
       "baseAmount.unit": moneyUnit,
+      idempotencyScope: { label: "کد داخلی ثبت" },
       invoice: { label: "صورت‌حساب" },
       items: { label: "کالاها" },
       kind: {
@@ -241,6 +247,7 @@ export const adminSdkCopy: Record<string, SdkEntityCopy> = {
     fields: {
       attempt: { label: "تلاش برای پرداخت" },
       claimedAt: { label: "زمان شروع کار" },
+      claims: { label: "دفعات برداشت برای انجام" },
       kind: {
         label: "نوع کار",
         options: {
@@ -251,6 +258,7 @@ export const adminSdkCopy: Record<string, SdkEntityCopy> = {
       },
       lastError: { label: "آخرین خطا" },
       payload: { label: "اطلاعات فنی" },
+      polls: { label: "دفعات پرسیدن نتیجه" },
       result: { label: "نتیجه" },
       retryAction: { label: "تلاش دوباره" },
       runAfter: { label: "زمان اجرای بعدی" },
@@ -301,6 +309,7 @@ export const adminSdkCopy: Record<string, SdkEntityCopy> = {
         description: "ارسال‌هایی که به‌خاطر مشکل سرویس پیامک متوقف شده‌اند. تنظیمات سرویس پیامک را بررسی کنید.",
         label: "تلاش‌های متوقف‌شده",
       },
+      idempotencyKey: { description: "سایت با این کد نمی‌گذارد یک پیامک دو بار ثبت شود.", label: "کد داخلی ثبت" },
       lastError: { label: "آخرین خطا" },
       mode: {
         label: "نحوه ارسال",

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /**
  * JSON text decoded and checked against `schema`. A multipart body carries every value as text and drops empty

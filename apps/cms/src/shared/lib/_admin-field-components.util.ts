@@ -18,6 +18,8 @@ const resolveAppearance = (appearance: PickerAppearance) => match(appearance)
   .with(P.union("default", P.nullish), () => "dayOnly" as const)
   .exhaustive();
 
+const DATE_FIELD = "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent";
+
 function attachDateComponents(field: DateField): DateField {
   const display = {
     dateStyle: "medium",
@@ -44,10 +46,10 @@ function attachDateComponents(field: DateField): DateField {
             display,
             timeZone: TEHRAN_TIME_ZONE,
           },
-          path: "@nexload-sdk/payload-fields/admin/jalali-date-field#JalaliDateFieldComponent",
+          path: DATE_FIELD,
         },
       },
-      // Payload's date filter has a Gregorian calendar.
+      // `withDateFilters` turns it on where the Jalali filter can stand.
       disableListFilter: true,
     },
   };
@@ -203,6 +205,36 @@ const markStored = (field: Field): Field => (isStored(field) ? withClass(field, 
 export function attachFieldComponents(fields: Field[]): Field[] {
   return mapFields(fields, (field) => markStored(markCopied(attachComponents(field))));
 }
+
+function withDateFilter(field: DateField): DateField {
+  const { admin } = field;
+  const input = admin?.components?.Field;
+
+  if (typeof input !== "object" || input.path !== DATE_FIELD || admin?.disableListColumn) return field;
+
+  return {
+    ...field,
+    admin: {
+      ...admin,
+      components: {
+        ...admin?.components,
+        Filter: {
+          clientProps: { ...input.clientProps, name: field.name },
+          path: "@nexload-sdk/payload-fields/admin/jalali-date-filter#JalaliDateFilter",
+        },
+      },
+      disableListFilter: false,
+    },
+  };
+}
+
+/**
+ * Gives the dates of a list their Jalali filter. It runs after the form is arranged: Payload asks for the filter of a
+ * field only at the top level, and would show its Gregorian one for a date inside a row or a section.
+ */
+export const withDateFilters = (fields: Field[]): Field[] => (
+  fields.map((field) => (field.type === "date" ? withDateFilter(field) : field))
+);
 
 function timestampField(name: "createdAt" | "updatedAt"): DateField {
   return {

@@ -121,8 +121,8 @@ jobs:
           # GitHub Actions cache quota.
           cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope={0}', matrix.service) || '' }}
           build-args: |
-            NODE_IMAGE=ghcr.io/${{ github.repository }}/mirror-node:24.16.0-alpine
-            BUN_IMAGE=ghcr.io/${{ github.repository }}/mirror-bun:1.3.5-slim
+            NODE_IMAGE=ghcr.io/${{ github.repository }}/mirror-node:24.24.0-alpine
+            BUN_IMAGE=ghcr.io/${{ github.repository }}/mirror-bun:1.4.5-slim
             BUILD_DATE=${{ github.event.repository.updated_at }}
             BUILD_REV=${{ github.sha }}
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}

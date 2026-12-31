@@ -1,5 +1,5 @@
 import { match } from "ts-pattern";
-import { z } from "zod";
+import * as z from "zod";
 
 import { toEnglishDigits } from "@nexload-sdk/persian/digits";
 import { normalizeIranLandline } from "@nexload-sdk/persian/identity";

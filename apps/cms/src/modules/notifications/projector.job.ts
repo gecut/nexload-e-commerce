@@ -4,10 +4,10 @@ import type { PayloadRequest, TaskConfig } from "payload";
 import { randomUUID } from "node:crypto";
 
 import { notificationOutboxEventSchema } from "@repo/contracts/cms";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { claimOutboxEvents, markOutboxDelivered, markOutboxFailed } from "@/modules/integration";
 import { logCmsJobItemError, withCmsJob } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import { projectNotificationEvent } from "./_event-projection.service";
 
@@ -41,16 +41,18 @@ export async function claimNotificationEvents(
   });
 }
 
+const lostClaim = new Error("OUTBOX_CLAIM_LOST");
+
 export async function projectClaimedNotificationEvent(
   req: PayloadRequest,
   eventId: number,
   workerId: string,
   now = new Date(),
 ): Promise<"delivered" | "failed" | "skipped"> {
-  const started = await initTransaction(req);
   let attempts = 1;
 
   try {
+    return await withTransaction(req, async () => {
     const event = await req.payload.findByID({
       collection: "outbox-events",
       depth: 0,
@@ -60,8 +62,6 @@ export async function projectClaimedNotificationEvent(
     });
     attempts = event.attempts ?? 1;
     if (event.status !== "processing" || event.claimedBy !== workerId) {
-      if (started) await commitTransaction(req);
-
       return "skipped";
     }
     const parsed = notificationOutboxEventSchema.safeParse({ payload: event.payload, type: event.type, });
@@ -70,16 +70,13 @@ export async function projectClaimedNotificationEvent(
     await projectNotificationEvent(req, event.id, parsed.data, now);
     const finalized = await markOutboxDelivered(req, event.id, workerId);
 
-    if (!finalized) {
-      if (started) await killTransaction(req);
-
-      return "skipped";
-    }
-    if (started) await commitTransaction(req);
+    // Another worker took the event over: what this one wrote must go.
+    if (!finalized) throw lostClaim;
 
     return "delivered";
+    });
   } catch (error) {
-    if (started) await killTransaction(req);
+    if (error === lostClaim) return "skipped";
     logCmsJobItemError(
       "projectNotifications",
       eventId,

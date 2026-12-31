@@ -7,10 +7,10 @@ import type {
 } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 import { number } from "payload/shared";
 
 import { postgresTransaction } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { Customer } from "../../generated/payload-types";
 
@@ -26,9 +26,7 @@ export async function bumpSessionVersion(
   req: PayloadRequest,
   customerId: number,
 ): Promise<number> {
-  const started = await initTransaction(req);
-
-  try {
+  return withTransaction(req, async () => {
     const result = await postgresTransaction(req).execute<{ session_version: number | string }>(sql`
       UPDATE customers
       SET session_version = session_version + 1, updated_at = now()
@@ -38,13 +36,9 @@ export async function bumpSessionVersion(
     const row = result.rows[0];
 
     if (!row) throw new Error("CUSTOMER_NOT_FOUND");
-    if (started) await commitTransaction(req);
 
     return Number(row.session_version);
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }
 
 /**
@@ -62,8 +56,8 @@ export const omitSessionVersionOnUpdate: CollectionBeforeChangeHook<Customer> = 
 };
 
 /** Accepts the column left out of an update by `omitSessionVersionOnUpdate`. */
-const validateSessionVersion: NumberFieldSingleValidation = (value, options) =>
-  options.operation === "update" && value === undefined ? true : number(value, options);
+const sessionVersionValidation = (own: NumberFieldSingleValidation): NumberFieldSingleValidation => (value, options) =>
+  options.operation === "update" && value === undefined ? true : own(value, options);
 
 /**
  * Gives the compiled `sessionVersion` field the update-aware validation. Applied after
@@ -72,7 +66,7 @@ const validateSessionVersion: NumberFieldSingleValidation = (value, options) =>
 export function withSessionVersionValidation(fields: Field[]): Field[] {
   return fields.map((field) =>
     field.type === "number" && field.name === "sessionVersion" && !field.hasMany
-      ? { ...field, validate: validateSessionVersion }
+      ? { ...field, validate: sessionVersionValidation(field.validate ?? number) }
       : field,
   );
 }

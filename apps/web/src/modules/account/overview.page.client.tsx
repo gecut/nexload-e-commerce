@@ -111,7 +111,7 @@ export function ProfileOverview({ initial }: { initial: ProfileOverviewData }) {
           </Card.Header>
           <Card.Content>
             <ProfileNameForm
-              currentName={data.user.displayName ?? null}
+              currentName={data.user.displayName}
               onUpdated={(fullName) => updateUser({ displayName: fullName })}
             />
           </Card.Content>

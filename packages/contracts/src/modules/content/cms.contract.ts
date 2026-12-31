@@ -3,7 +3,7 @@ import { articleEntity } from "@repo/schema/content/article";
 import { articleCategoryEntity } from "@repo/schema/content/article-category";
 import { faqEntity } from "@repo/schema/content/faq";
 import { legalPageFields, legalPageKeys } from "@repo/schema/content/legal-pages";
-import { z } from "zod";
+import * as z from "zod";
 
 import { type CMSOperationsTree, operation } from "@nexload-sdk/payload-operations/contract";
 

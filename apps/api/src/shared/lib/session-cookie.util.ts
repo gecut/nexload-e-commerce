@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /** The customer session cookie: a signed session token, readable by every host under the cookie domain. */
 export const SESSION_COOKIE = "nexload_sid";

@@ -1,4 +1,4 @@
-import type { Config, DocumentTabCondition, Field, FieldHook, FlattenedField, PayloadRequest, TextField } from "payload";
+import type { Config, DocumentTabCondition, Field, FlattenedField, PayloadRequest, TextField } from "payload";
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -6,8 +6,7 @@ import test from "node:test";
 
 import { initI18n } from "@payloadcms/translations";
 import { fa } from "@payloadcms/translations/languages/fa";
-import { ValidationError } from "payload";
-import { z } from "zod";
+import * as z from "zod";
 
 import { fixtureStaffUser } from "../../../test/commerce-fixtures";
 import { sdkCollections } from "../../../test/sdk-collections";
@@ -198,8 +197,10 @@ test("payload config mounts the SDK payment and SMS operations side by side unde
   const config = await configPromise;
   const paths = config.endpoints.filter((endpoint) => endpoint.method === "post").map((endpoint) => endpoint.path);
 
-  assert.ok(paths.includes("/operations/payment/listMethods"));
-  assert.ok(paths.includes("/operations/sms/claimMessages"));
+  // One endpoint for each set, with the names of its operations in the path.
+  for (const operation of ["payment/listMethods", "sms/claimMessages"]) {
+    assert.equal(paths.filter((path) => path.startsWith("/operations/:operation(") && path.includes(operation)).length, 1, operation);
+  }
   assert.equal(new Set(paths).size, paths.length);
 });
 
@@ -562,85 +563,41 @@ test("support does not see the refunds of a payment, which only an admin may rea
   assert.equal(isShownTo(null), true);
 });
 
-async function refusalOf(slug: string, fieldPath: string, value: unknown): Promise<ValidationError> {
+/** What the form says below a field. Payload adds the label and names the field in its message. */
+async function refusalOf(slug: string, fieldPath: string, value: unknown): Promise<unknown> {
   const config = await configPromise;
   const i18n = await initI18n({ config: config.i18n, context: "api", language: "fa" });
-  const req = { i18n, t: i18n.t } as unknown as PayloadRequest;
+  const req = { i18n, payload: { config }, t: i18n.t } as unknown as PayloadRequest;
   const entity = [...config.collections, ...config.globals].find((candidate) => candidate.slug === slug);
-  const hooks: FieldHook[] = [];
+  const refusals: unknown[] = [];
 
   mapFields(entity?.fields ?? [], (field, path) => {
-    if (path === fieldPath && "hooks" in field) {
-      hooks.push(...field.hooks?.beforeValidate ?? []);
+    if (path === fieldPath && "validate" in field && typeof field.validate === "function") {
+      const validate = field.validate as (candidate: unknown, options: unknown) => unknown;
+
+      refusals.push(validate(value, { ...field, data: {}, event: "submit", operation: "update", req, siblingData: {} }));
     }
 
     return field;
   });
-  assert.ok(hooks.length > 0, `${slug}.${fieldPath} has hooks`);
+  assert.equal(refusals.length, 1, `${slug}.${fieldPath} is checked`);
 
-  try {
-    for (const hook of hooks) {
-      await hook({ path: fieldPath.split("."), req, value } as Parameters<FieldHook>[0]);
-    }
-  }
-  catch (error) {
-    assert.ok(error instanceof ValidationError);
-
-    return error;
-  }
-
-  return assert.fail(`${slug}.${fieldPath} accepted the value`);
+  return refusals[0];
 }
 
-test("a refused field is named in Persian", async () => {
-  const refusal = await refusalOf("discounts", "basisPoints", Number.NaN);
-
-  assert.equal(refusal.message, "این بخش را درست کنید: درصد تخفیف");
-  assert.deepEqual(refusal.data.errors, [
-    { label: "درصد تخفیف", message: "«درصد تخفیف» باید عدد باشد؛ مثلاً ۱۲.", path: "basisPoints" },
-  ]);
+test("a refused field says in Persian what is wrong", async () => {
+  assert.equal(await refusalOf("discounts", "basisPoints", Number.NaN), "این بخش باید عدد باشد؛ مثلاً ۱۲.");
+  assert.equal(await refusalOf("store-settings", "tax.rateBasisPoints", "abc"), "این بخش باید عدد باشد؛ مثلاً ۱۲.");
 });
 
 test("a schema's own message stays", async () => {
-  const refusal = await refusalOf("orders", "trackingCode", "کدرهگیری");
-
-  assert.equal(refusal.data.errors[0]?.message, "فقط حرف و عدد انگلیسی وارد کنید.");
-});
-
-test("a field that breaks two rules is named once, with the first sentence", async () => {
-  const refusal = await refusalOf("orders", "trackingCode", "کد");
-
-  assert.equal(refusal.message, "این بخش را درست کنید: کد رهگیری");
-  assert.deepEqual(refusal.data.errors.map(({ message }) => message), [
-    "«کد رهگیری» کوتاه است. حداقل ۳ حرف بنویسید.",
-  ]);
-});
-
-test("a field inside a group of a global is named too", async () => {
-  const refusal = await refusalOf("store-settings", "tax.rateBasisPoints", "abc");
-
-  assert.equal(refusal.message, "این بخش را درست کنید: درصد مالیات");
-  assert.deepEqual(refusal.data.errors, [
-    { label: "درصد مالیات", message: "«درصد مالیات» باید عدد باشد؛ مثلاً ۱۲.", path: "tax.rateBasisPoints" },
-  ]);
+  assert.equal(await refusalOf("orders", "trackingCode", "کدرهگیری"), "فقط حرف و عدد انگلیسی وارد کنید.");
+  assert.equal(await refusalOf("customers", "phone", "0912"), "شماره موبایل معتبر نیست.");
+  assert.equal(await refusalOf("addresses", "postalCode", "12"), "کد پستی درست نیست. ۱۰ رقم کد پستی واقعی را بنویسید.");
 });
 
 test("what the copy file has no sentence for is answered by zod in Persian", async () => {
   await configPromise;
 
   assert.equal(z.number().multipleOf(5).safeParse(3).error?.issues[0]?.message, "عدد نامعتبر: باید مضرب 5 باشد");
-});
-
-test("a refused mobile number or postal code is named like every other field", async () => {
-  const phone = await refusalOf("customers", "phone", "0912");
-  const postalCode = await refusalOf("addresses", "postalCode", "12");
-
-  assert.equal(phone.message, "این بخش را درست کنید: شماره موبایل");
-  assert.deepEqual(phone.data.errors, [
-    { label: "شماره موبایل", message: "شماره موبایل معتبر نیست.", path: "phone" },
-  ]);
-  assert.equal(postalCode.message, "این بخش را درست کنید: کد پستی");
-  assert.deepEqual(postalCode.data.errors, [
-    { label: "کد پستی", message: "کد پستی درست نیست. ۱۰ رقم کد پستی واقعی را بنویسید.", path: "postalCode" },
-  ]);
 });

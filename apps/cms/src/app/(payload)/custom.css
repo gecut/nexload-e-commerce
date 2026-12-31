@@ -5,6 +5,7 @@
 @import "../../admin/theme/frame.css" layer(payload);
 @import "../../admin/theme/rail.css" layer(payload);
 @import "../../admin/theme/controls.css" layer(payload);
+@import "../../admin/theme/calendar.css" layer(payload);
 @import "../../admin/theme/form.css" layer(payload);
 @import "../../admin/theme/list.css" layer(payload);
 @import "../../admin/theme/overlay.css" layer(payload);

@@ -39,7 +39,6 @@
     "./returns/return-photo": "./src/modules/returns/photo.entity.ts",
     "./reviews/*": "./src/modules/reviews/*.entity.ts",
     "./settings/*": "./src/modules/settings/*.entity.ts",
-    "./sms/*": "./src/modules/sms/*.entity.ts",
     "./stock-alerts/*": "./src/modules/stock-alerts/*.entity.ts",
     "./wishlist/*": "./src/modules/wishlist/*.entity.ts",
     "./wishlist/wishlist-item": "./src/modules/wishlist/item.entity.ts",
@@ -52,19 +51,19 @@
     "lint:fix": "pnpm lint --fix"
   },
   "dependencies": {
-    "@nexload-sdk/payload-fields": "4.3.0",
-    "@nexload-sdk/payload-schema": "3.1.0",
-    "@nexload-sdk/persian": "1.2.0",
-    "payload": "3.94.2",
+    "@nexload-sdk/payload-fields": "5.0.0",
+    "@nexload-sdk/payload-schema": "4.0.0",
+    "@nexload-sdk/persian": "2.0.0",
+    "payload": "3.97.0",
     "ts-pattern": "5.9.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nexload-sdk/eslint-config": "^9.40.0",
-    "@nexload-sdk/typescript-config": "^5.9.3",
+    "@nexload-sdk/eslint-config": "10.0.0",
+    "@nexload-sdk/typescript-config": "6.0.0",
     "@types/node": "^25.9.12",
-    "@types/react": "19.3.3",
-    "eslint": "^9.39.5",
+    "@types/react": "19.3.4",
+    "eslint": "^10.17.0",
     "typescript": "6.0.3"
   }
 }

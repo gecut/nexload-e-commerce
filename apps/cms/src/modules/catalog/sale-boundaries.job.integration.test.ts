@@ -25,9 +25,11 @@ if (!payload) {
   const { applySaleBoundaries } = await import("./sale-boundaries.job");
   const { adjustStock } = await import("./stock.service");
 
-  async function run(time: Date | string, send?: () => Promise<void>) {
+  async function run(time: Date | string) {
     const { calls, revalidator } = createTestRevalidator();
-    const output = await applySaleBoundaries(await createLocalReq({}, database), new Date(time), send ? { send } : revalidator);
+    const output = await applySaleBoundaries(await createLocalReq({}, database), new Date(time), revalidator);
+
+    await revalidator.flush();
 
     return { output, sends: calls.map(({ tags }) => tags) };
   }
@@ -97,16 +99,6 @@ if (!payload) {
     await run(window.saleFrom);
 
     assert.equal((await stored(variant.id)).saleLive, false);
-    await run(window.saleUntil);
-  });
-
-  test("a storefront that does not answer fails no run", async () => {
-    await run(new Date(start - 1));
-    const variant = await createFixtureVariant(database, { stockQuantity: 1, variant: window, });
-    const { output } = await run(window.saleFrom, () => Promise.reject(new Error("web is down")));
-
-    assert.ok(output.synced > 0);
-    assert.equal((await stored(variant.id)).saleLive, true);
     await run(window.saleUntil);
   });
 

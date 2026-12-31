@@ -168,11 +168,10 @@ textarea.panel-input {
 /*
  * No box and no star: a value that this person cannot change. Payload also marks every field as read-only while a form loads or
  * saves, so its mark counts only for a stored field, in a ready form, or in a document without a save button.
- * The money field of the package has neither class, only the lock of its input. An order has stored
- * amounts, so there the lock counts from the first paint. The phone of a customer is open only in a new one. A stored date
- * is text in a class of its own.
+ * The phone of a customer is open only in a new one. A stored date and a stored amount are text in classes of their own.
  */
 :where(.jalali-date-field:has(> .jalali-date-field__text)),
+:where(.money-field:has(> .money-field__text)),
 :where(
     .field-stored,
     form[data-form-ready="true"],
@@ -184,8 +183,7 @@ textarea.panel-input {
     .relationship--read-only,
     .rich-text-lexical--read-only,
     .checkbox--read-only,
-    .radio-group--read-only,
-    .money-field:has(> input:read-only)
+    .radio-group--read-only
   ),
 :where(.field-stored):where(
   .read-only,
@@ -194,8 +192,6 @@ textarea.panel-input {
   .checkbox--read-only,
   .radio-group--read-only
 ),
-:where(.collection-edit--orders)
-  :where(.money-field:has(> input:read-only)),
 :where(.collection-edit--customers.collection-edit--is-editing)
   :where(.read-only:has(> .field-type__wrap #field-phone)) {
   --check-edge: var(--border);
@@ -253,14 +249,12 @@ form:not([data-form-ready="true"]) .field-type {
   line-height: var(--spacing-control);
 }
 
-/* The unit draws the dash of an amount, because it follows the input. The dash stands where the number would start. */
-.money-field > input[value=""] + span,
+/* The sign draws the dash of a percent, because it follows the input. The dash stands where the number would start. */
 .percent-field__box > input[value=""] + .percent-field__sign {
   position: static;
   padding-inline-start: var(--space-24);
 }
 
-.money-field > input[value=""] + span::before,
 .percent-field__box > input[value=""] + .percent-field__sign::before {
   content: var(--no-value, none);
   position: absolute;
@@ -321,10 +315,9 @@ label.field-label:not(.unstyled),
 }
 
 /*
- * The same star for a field that is needed, but whose column may be empty. A screen reader reads it with the label. The
- * amount of a discount is named here, because the money field of the SDK drops the class.
+ * The same star for a field that is needed, but whose column may be empty. A screen reader reads it with the label.
  */
-:is(.field-needed, .money-field:has(> #field-fixedAmount)) > .field-label::after {
+.field-needed > .field-label::after {
   display: var(--required-star, inline);
   margin-inline-start: 5px;
   color: var(--theme-error-500);
@@ -352,18 +345,15 @@ label.field-label:not(.unstyled),
   content: none;
 }
 
-/* The package prints its message about an unreadable date or amount after the input. */
+/* The clear button of a date has a line of its own. */
 .jalali-date-field {
   display: flex;
   flex-direction: column;
 }
 
-:is(.jalali-date-field, .money-field)
-  > :is(label, .field-error, p[role="alert"]) {
-  order: -1;
-}
-
-:is(.jalali-date-field, .money-field) > p[role="alert"] {
+.jalali-date-field__error,
+.money-field__error,
+.slug-field-component__error {
   margin: 0 0 var(--space-8);
   color: var(--danger);
   font-size: var(--text-caption);
@@ -386,12 +376,14 @@ label.field-label:not(.unstyled),
   flex-flow: row wrap;
 }
 
-.money-field > :not(input, input + span) {
+.money-field
+  > :not(input, .money-field__text, .money-field__currency) {
   flex-basis: 100%;
 }
 
 .percent-field .percent-field__box > input,
-.money-field > input {
+.money-field > input,
+.money-field > .money-field__text {
   flex: var(--box-flex, 1 1 0);
   width: auto;
   min-width: 0;
@@ -400,7 +392,7 @@ label.field-label:not(.unstyled),
 }
 
 .percent-field__sign,
-.money-field > input + span {
+.money-field__currency {
   position: relative;
   display: flex;
   align-items: center;
@@ -462,13 +454,9 @@ label.field-label:not(.unstyled),
   direction: ltr;
 }
 
-/* The date fields say direction: ltr on the input, which puts the time before the day. */
-.jalali-date-field__input {
-  direction: rtl;
-}
-
-/* A date that nobody may change. It has a box only where the other stored values have one. */
-.jalali-date-field__text {
+/* A date or an amount that nobody may change. It has a box only where the other stored values have one. */
+.jalali-date-field__text,
+.money-field__text {
   display: flex;
   align-items: center;
   min-height: var(--spacing-control);
@@ -489,15 +477,6 @@ label.field-label:not(.unstyled),
 
 .jalali-date-field__calendar[data-side="above"] {
   margin-block: 0 var(--space-8);
-}
-
-/* The package takes its clear button away while a form loads or saves. This keeps its place, so nothing jumps. */
-form:not([data-form-ready="true"])
-  .jalali-date-field:has(
-    .jalali-date-field__input:read-only:not(:placeholder-shown)
-  )::after {
-  content: "";
-  height: var(--spacing-control);
 }
 
 /* Select */
@@ -937,12 +916,13 @@ form:not([data-form-ready="true"])
 }
 
 @media (hover: hover) {
-  .jalali-date-field__clear:hover,
+  .jalali-date-field__clear:not(:disabled):hover,
   .slug-field-component .btn:not(:disabled):hover {
     background: var(--surface-tertiary);
   }
 }
 
+.jalali-date-field__clear:disabled,
 .slug-field-component .btn:disabled {
   color: var(--field-placeholder);
   cursor: default;
@@ -953,7 +933,7 @@ form:not([data-form-ready="true"])
 }
 
 /* Slug: the link as text, or its box, with the one button beside it. */
-.slug-field-component > div {
+.slug-field-component__control {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

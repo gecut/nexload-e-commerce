@@ -7,8 +7,8 @@ import type { CMSOperationHandlers } from "@nexload-sdk/payload-operations/serve
 
 import { lockCustomer, requireCustomer } from "@/modules/auth";
 import { postgresTransaction, relationId } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
-import { inTransaction } from "./_transaction.service";
 import { stockAlertsOffered } from "./offer.service";
 
 type StockAlertHandlers = CMSOperationHandlers<typeof cmsOperations>["stockAlerts"];
@@ -75,7 +75,7 @@ async function saveWaitingAlert(req: PayloadRequest, customerId: number, variant
  * whose message was just queued as it is.
  */
 async function cancelWaitingAlert(req: PayloadRequest, customerId: number, variantId: number): Promise<void> {
-  await inTransaction(req, () => postgresTransaction(req).execute(sql`
+  await withTransaction(req, () => postgresTransaction(req).execute(sql`
     UPDATE stock_alerts
     SET status = 'cancelled', updated_at = now()
     WHERE customer_id = ${customerId} AND variant_id = ${variantId} AND status = 'waiting'
@@ -93,7 +93,7 @@ export const stockAlertHandlers: StockAlertHandlers = {
     if (stock === null) throw errors.NOT_FOUND();
     if (stock > 0) throw errors.CONFLICT({ data: { reason: "in-stock" } });
 
-    return inTransaction(req, async () => {
+    return withTransaction(req, async () => {
       // Requests of one customer run one after the other, so the limit holds for parallel ones too.
       await lockCustomer(req, customer.id);
       const waiting = await waitingVariantIds(req, customer.id);

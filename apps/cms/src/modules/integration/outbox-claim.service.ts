@@ -1,9 +1,9 @@
 import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { postgresTransaction } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 type ClaimOutboxOptions = {
   claimTimeoutMs: number
@@ -34,9 +34,7 @@ export async function claimOutboxEvents(
   req: PayloadRequest,
   options: ClaimOutboxOptions,
 ): Promise<number[]> {
-  const started = await initTransaction(req);
-
-  try {
+  return withTransaction(req, async () => {
     const claimed = await postgresTransaction(req).execute<{ id: number }>(sql`
       WITH candidates AS (
         SELECT id
@@ -72,13 +70,8 @@ export async function claimOutboxEvents(
       RETURNING events.id
     `);
 
-    if (started) await commitTransaction(req);
-
     return claimed.rows.map((row) => row.id);
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }
 
 /**
@@ -129,9 +122,8 @@ export async function markOutboxFailed(
   options: MarkOutboxFailedOptions,
 ): Promise<boolean> {
   const terminal = options.attempts >= options.maxAttempts;
-  const started = await initTransaction(req);
 
-  try {
+  return withTransaction(req, async () => {
     const updated = await postgresTransaction(req).execute<{ id: number }>(sql`
       UPDATE outbox_events
       SET
@@ -150,11 +142,6 @@ export async function markOutboxFailed(
       RETURNING id
     `);
 
-    if (started) await commitTransaction(req);
-
     return updated.rows.length === 1;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }

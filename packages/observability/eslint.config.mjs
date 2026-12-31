@@ -4,11 +4,6 @@ import { doctrineConfig } from "@nexload-sdk/eslint-config/doctrine";
 export default [
   ...baseConfig,
   {
-    // node:test registers tests through un-awaited top-level `test()` calls.
-    files: ["**/*.test.ts"],
-    rules: { "@typescript-eslint/no-floating-promises": "off" },
-  },
-  {
     files: ["**/*.{ts,tsx}"],
     rules: {
       "no-console": "error",

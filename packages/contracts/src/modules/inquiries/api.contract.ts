@@ -1,6 +1,6 @@
 import { oc } from "@orpc/contract";
 import { contactInquiryInputSchema, supplierInquiryInputSchema } from "@repo/schema";
-import { z } from "zod";
+import * as z from "zod";
 
 export const inquiriesApiContract = {
   submitContact: oc.route({ method: "POST", path: "/inquiries/contact", })

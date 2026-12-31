@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 /**
  * What a customer must give before the phone or the password changes: the current password, or the code that was sent

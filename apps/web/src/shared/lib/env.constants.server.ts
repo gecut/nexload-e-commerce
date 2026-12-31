@@ -1,6 +1,6 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import "server-only";
-import { z } from "zod";
+import * as z from "zod";
 
 import { enforceSecrets, secretSchema } from "./_secret.util";
 

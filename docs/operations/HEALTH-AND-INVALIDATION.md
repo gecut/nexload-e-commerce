@@ -2,7 +2,7 @@
 
 ## Health endpoints
 
-All services use `@nexload-sdk/healthcheck` 5. Each service builds one manager with `createHealthManager({ service, runtime, defaults, profiles, checks })` and exposes dependency-free liveness, strict readiness and protected diagnostics.
+All services use `@nexload-sdk/healthcheck` 6. Each service builds one manager with `createHealthManager({ service, runtime, defaults, profiles, checks })` and exposes dependency-free liveness, strict readiness and protected diagnostics.
 
 | Service | Manager | Runtime adapter | Routes |
 | --- | --- | --- | --- |
@@ -32,15 +32,15 @@ Prometheus and OpenTelemetry export is not built ([roadmap](../ROADMAP.md)).
 
 How a message travels. Which change sends which tag, which page carries it and how to add one stands in [STOREFRONT-PERFORMANCE.md](../architecture/STOREFRONT-PERFORMANCE.md).
 
-1. Collection and global hooks of the single revalidator (`apps/cms/src/modules/integration/revalidation.adapter.ts`, `@nexload-sdk/payload-revalidate`) compute tags with the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`. Drafts and inactive documents send nothing. Seed and bulk writes pass `context: { skipRevalidate: true }`, and so does the stored SMS credit. The jobs for sales and best sellers and the stock change of an order write past the hooks and send for themselves after the commit.
-2. The hooks collect the tags of a transaction. `afterCommitPlugin` (installed by `nexloadPreset`) sends them once it commits; a rollback discards them.
-3. The CMS sends one signed `POST` to `${WEB_URL}/api/revalidate`, with HMAC-SHA256 and `WEB_REVALIDATION_SECRET`. It tries three times.
-4. `apps/web/src/modules/content/revalidate.endpoint.server.ts` checks method, content type, size, signature and the 60-second window, then calls `revalidateTag(tag, "max")` for each tag. A cleared page is still sent once in its old version, which is what survives an outage of the CMS.
+1. Collection and global hooks of the single revalidator (`apps/cms/src/modules/integration/revalidation.adapter.ts`, `@nexload-sdk/payload-revalidate`) compute tags with the rules in `apps/cms/src/modules/integration/cache-tags.util.ts`. Drafts and inactive documents send nothing. Seed and bulk writes pass `context: { skipRevalidate: true }`, and so does the stored SMS credit. The jobs for sales and best sellers and the stock change of an order write past the hooks and call `revalidator.enqueue(req, { tags })` themselves.
+2. The revalidator collects the tags of a transaction and sends them once it commits; a rollback discards them.
+3. The CMS sends one signed `POST` to `${WEB_URL}/api/revalidate`, with HMAC-SHA256 and `WEB_REVALIDATION_SECRET`. It tries again for up to 60 seconds, in the background: a save never waits for the web. The process that ends waits for the messages that are left ("Shutdown" below).
+4. `apps/web/src/modules/content/revalidate.endpoint.server.ts` checks method, content type, size, signature and the 60-second window, then calls `revalidateTag(tag, "max")` for each tag. A cleared page is still sent once in its old version, which is what survives an outage of the CMS. A product that was withdrawn or deleted also comes in `expire`: its page is not sent again, not even once.
 5. The storefront asks for the changed pages itself about a second later, so the next customer sees the new version.
 
 Accepted risks:
 
-- **Delivery is not durable.** A message that is lost, because the CMS stops between commit and send or the web is away for longer than the three tries, leaves the page old until its profile renews it: 5 minutes for everything with a price, 1 hour for texts, and then one more visit. Cart and checkout always use the current price and stock.
+- **Delivery is not durable.** A message that is lost, because the CMS crashes between commit and send or the web is away for longer than a minute, leaves the page old until its profile renews it: 5 minutes for everything with a price, 1 hour for texts, and then one more visit. Cart and checkout always use the current price and stock.
 - **Cleared tags live in the memory of the web.** After a restart the warm-up clears everything once, as soon as the CMS answers.
 - The receiver keeps no list of used messages. A replay inside the 60 seconds only clears the same tags again.
 
@@ -50,7 +50,7 @@ Accepted risks:
 2. **Is the change public and valid now?** A draft and an inactive variant send nothing. During a sale the lower of the sale price and the tier price counts ([CURRENCY-AND-PRICING.md](../architecture/CURRENCY-AND-PRICING.md)).
 3. **Log of the CMS** at the time of the save:
    - `revalidate.request.sent`: the message arrived somewhere. Go on.
-   - `revalidate.request.retried`, `revalidate.request.failed` or `catalog.storefront.refresh_failed`: `WEB_URL` is wrong or the web was away.
+   - `revalidate.request.retried` or `revalidate.request.failed`: `WEB_URL` is wrong or the web was away.
    - nothing: the change sends no tag. Compare it with the [table](../architecture/STOREFRONT-PERFORMANCE.md#tags).
 4. **Log of the web** at the same time:
    - `revalidate.request.handled`: it cleared the page. `web.changed_pages.failed` names pages that it could not renew.
@@ -59,6 +59,10 @@ Accepted risks:
 5. **Ask the web itself**, past the CDN: `curl -s -o /dev/null -D - http://web:3000/shop/<slug>`. `x-nextjs-cache: HIT` is a fresh page, `STALE` an old one that is being renewed now. When the web is right and the visitor is not, a rule of the CDN keeps HTML ([MIZBANCLOUD-CACHE.md](./MIZBANCLOUD-CACHE.md)).
 
 To clear by hand, save the document again; a restart of the web clears everything.
+
+## Shutdown
+
+On `SIGTERM` or `SIGINT` the CMS (`apps/cms/src/modules/health/shutdown.service.ts`, registered in `src/instrumentation.ts`) serves for 5 more seconds, so that the load balancer stops sending requests, waits up to 5 seconds each for the after-commit callbacks and for the messages to the web, closes the database and ends. It needs `NEXT_MANUAL_SIG_HANDLE=1`, which the image and `pnpm start` set: without it Next.js ends the process at once. The log lines have the event `cms.lifecycle`. The API stops its workers side by side in the same way. `stop_grace_period` in `docker-compose.prod.yml` is 30 seconds; keep it above 20.
 
 ## Rate limits
 

@@ -162,19 +162,15 @@ export function writeCmsEvent (
 ): void {
   const state = traceStorage.getStore();
 
-  try {
-    (state?.logger ?? rootLogger)[level](
-      {
-        ...safeLogFields(fields),
-        component: "runtime",
-        service: "cms",
-        traceId: state?.traceId ?? resolveTraceId(undefined),
-      },
-      message,
-    );
-  } catch {
-    // Logging must never alter the request outcome.
-  }
+  (state?.logger ?? rootLogger)[level](
+    {
+      ...safeLogFields(fields),
+      component: "runtime",
+      service: "cms",
+      traceId: state?.traceId ?? resolveTraceId(undefined),
+    },
+    message,
+  );
 }
 
 export function writeCmsError (

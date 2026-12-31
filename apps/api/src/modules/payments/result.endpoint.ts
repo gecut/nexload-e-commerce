@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import type { Session } from "@/shared/lib";
 
@@ -25,6 +25,7 @@ type CustomerId = Session["userId"];
 /** The query the payment server writes; anything else is untrusted input and answers `error`. */
 const resultQuerySchema = z.object({
   attemptId: z.string().regex(/^\d{1,12}$/u),
+  late: z.literal("1").optional(),
   status: z.enum(["paid", "failed", "cancelled", "pending", "error"]),
 });
 
@@ -73,6 +74,7 @@ export function createPaymentResultHandler (deps: PaymentResultDeps): (
     const url = new URL(request.url);
     const parsed = resultQuerySchema.safeParse({
       attemptId: url.searchParams.get("attemptId") ?? undefined,
+      late: url.searchParams.get("late") ?? undefined,
       status: url.searchParams.get("status") ?? undefined,
     });
 
@@ -90,7 +92,7 @@ export function createPaymentResultHandler (deps: PaymentResultDeps): (
 
       return redirect(paymentResultQuery("error"));
     }
-    const { attemptId, status, } = parsed.data;
+    const { attemptId, late, status, } = parsed.data;
 
     if (status === "error") return redirect(paymentResultQuery("error"));
     const allowed = consumeRateLimit(
@@ -149,7 +151,7 @@ export function createPaymentResultHandler (deps: PaymentResultDeps): (
       description = null;
     }
 
-    return redirect(mapAttemptResult({ description, status, }));
+    return redirect(mapAttemptResult({ description, late: late === "1", status, }));
   };
 }
 

@@ -2,11 +2,11 @@ import type { PayloadRequest } from "payload";
 
 import { sql } from "@payloadcms/db-postgres";
 
+import { revalidator, stockChangeTags } from "@/modules/integration";
 import { enqueueProductSearchSync } from "@/modules/search";
 import { readCommercePolicy } from "@/modules/settings";
 import { postgresTransaction } from "@/shared/lib";
 
-import { collectStockTags } from "./_stock-tags.service";
 import { StockError } from "./stock.errors";
 
 /**
@@ -82,10 +82,10 @@ export async function adjustStock(
   }
   const quantity = Number(row.stock_quantity);
 
-  // The search filters by stock, and this write passes no hook of the collection.
+  // The search filters by stock and the storefront shows it, and this write passes no hook of the collection.
   await enqueueProductSearchSync(req, row.product_id);
   await queueLowStockAlert(req, { delta, quantity, variantId, });
-  collectStockTags(req, { before: quantity - delta, productId: row.product_id, quantity, });
+  revalidator.enqueue(req, { tags: stockChangeTags({ before: quantity - delta, productId: row.product_id, quantity, }), });
 }
 
 /** Adds every order item quantity back and sets orders.stock_released_at. Throws StockError("STOCK_ALREADY_RELEASED") when it is already set. */

@@ -21,6 +21,7 @@ export function attemptRefusalCode (error: unknown): "CONFLICT" | "FORBIDDEN" | 
         "PRICE_CHANGED",
         "IDEMPOTENCY_CONFLICT",
         "REVIEW_PENDING",
+        "VERIFICATION_IN_PROGRESS",
         "INVALID_TRANSITION",
         "ATTEMPT_NOT_FOUND"
       ), () => "CONFLICT" as const
@@ -28,6 +29,7 @@ export function attemptRefusalCode (error: unknown): "CONFLICT" | "FORBIDDEN" | 
     .with(
       P.union(
         "AMOUNT_MISMATCH",
+        "CMS_TIMEOUT",
         "GATEWAY_TIMEOUT",
         "GATEWAY_ERROR",
         "VERIFY_WINDOW_MISSED",
@@ -36,6 +38,7 @@ export function attemptRefusalCode (error: unknown): "CONFLICT" | "FORBIDDEN" | 
         "SEAL_KEY_UNKNOWN",
         "SEAL_INVALID",
         "REFUND_EXCEEDS_PAID",
+        "REFUND_IN_PROGRESS",
         "REFUND_NOT_SUPPORTED",
         "DELIVERY_NOT_PENDING",
         "ITEMS_SUM_MISMATCH"

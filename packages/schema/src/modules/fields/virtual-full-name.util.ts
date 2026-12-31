@@ -1,6 +1,6 @@
 import type { TextField } from "payload";
 
-import { z } from "zod";
+import * as z from "zod";
 
 import { field } from "@nexload-sdk/payload-schema";
 

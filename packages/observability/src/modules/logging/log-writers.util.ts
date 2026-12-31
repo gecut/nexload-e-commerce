@@ -5,18 +5,16 @@ import type { TraceFields } from "../tracing/index";
 import { serializeLogError } from "./error-serialization.util";
 import { safeLogFields } from "./safe-fields.util";
 
+// A log call of the SDK never throws, so none of these writers can change the outcome of a request.
+
 export function writeTrace (
   serviceLogger: Logger,
   fields: TraceFields & Record<string, unknown>,
   message: string
 ): void {
-  try {
-    serviceLogger.trace(
-      safeLogFields(fields), message
-    );
-  } catch {
-    // Logging must never alter the request outcome.
-  }
+  serviceLogger.trace(
+    safeLogFields(fields), message
+  );
 }
 
 export function writeError (
@@ -25,16 +23,12 @@ export function writeError (
   error: unknown,
   message: string
 ): void {
-  try {
-    serviceLogger.error(
-      {
-        ...safeLogFields(fields),
-        error: serializeLogError(error),
-      }, message
-    );
-  } catch {
-    // Logging must never alter the request outcome.
-  }
+  serviceLogger.error(
+    {
+      ...safeLogFields(fields),
+      error: serializeLogError(error),
+    }, message
+  );
 }
 
 export function writeDebug (
@@ -42,13 +36,9 @@ export function writeDebug (
   fields: Record<string, unknown>,
   message: string
 ): void {
-  try {
-    serviceLogger.debug(
-      safeLogFields(fields), message
-    );
-  } catch {
-    // Logging must never alter the request outcome.
-  }
+  serviceLogger.debug(
+    safeLogFields(fields), message
+  );
 }
 
 export function writeWarn (
@@ -56,13 +46,9 @@ export function writeWarn (
   fields: Record<string, unknown>,
   message: string
 ): void {
-  try {
-    serviceLogger.warn(
-      safeLogFields(fields), message
-    );
-  } catch {
-    // Logging must never alter the request outcome.
-  }
+  serviceLogger.warn(
+    safeLogFields(fields), message
+  );
 }
 
 export function writeSuccess (
@@ -70,11 +56,7 @@ export function writeSuccess (
   fields: Record<string, unknown>,
   message: string
 ): void {
-  try {
-    serviceLogger.success(
-      safeLogFields(fields), message
-    );
-  } catch {
-    // Logging must never alter the process lifecycle.
-  }
+  serviceLogger.success(
+    safeLogFields(fields), message
+  );
 }

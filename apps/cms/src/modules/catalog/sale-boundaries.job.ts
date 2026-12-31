@@ -1,13 +1,14 @@
 import type { PayloadRequest, TaskConfig } from "payload";
 
 import { type SQL, sql } from "@payloadcms/db-postgres/drizzle";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
+
+import type { Revalidator } from "@nexload-sdk/payload-revalidate";
 
 import { revalidator, saleBoundaryTags } from "@/modules/integration";
 import { enqueueProductSearchSync } from "@/modules/search";
 import { logCmsJobItemError, postgresTransaction, readPostgres, withCmsJob } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
-import { type CatalogRevalidator, refreshStorefrontCatalog } from "./_storefront-refresh.service";
 
 const JOB = "applySaleBoundaries";
 
@@ -31,9 +32,7 @@ function crossedBoundary(now: Date): SQL {
  * lock is the one of an UPDATE: a stronger one would also wait for the order lines that only name the variant.
  */
 async function applyToProduct(req: PayloadRequest, productId: number, now: Date): Promise<number> {
-  const started = await initTransaction(req);
-
-  try {
+  return withTransaction(req, async () => {
     const { rows } = await postgresTransaction(req).execute<{ id: number }>(sql`
       WITH due AS (
         SELECT id FROM product_variants
@@ -49,13 +48,9 @@ async function applyToProduct(req: PayloadRequest, productId: number, now: Date)
     `);
 
     if (rows.length > 0) await enqueueProductSearchSync(req, productId);
-    if (started) await commitTransaction(req);
 
     return rows.length;
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }
 
 /**
@@ -65,7 +60,7 @@ async function applyToProduct(req: PayloadRequest, productId: number, now: Date)
 export async function applySaleBoundaries(
   req: PayloadRequest,
   now: Date,
-  revalidate: CatalogRevalidator,
+  revalidate: Pick<Revalidator, "enqueue">,
 ): Promise<SaleBoundariesTaskContract["output"]> {
   const products = await readPostgres<{ id: number }>(req.payload, sql`
     SELECT DISTINCT product_id AS id FROM product_variants WHERE ${crossedBoundary(now)} ORDER BY id
@@ -84,7 +79,8 @@ export async function applySaleBoundaries(
       logCmsJobItemError(JOB, id, error, "CMS sale boundary item failed");
     }
   }
-  if (changed.length > 0) await refreshStorefrontCatalog(revalidate, saleBoundaryTags(changed));
+  // One message for the whole run. It never fails: a storefront that does not answer keeps its pages until their time ends.
+  if (changed.length > 0) revalidate.enqueue(req, { tags: saleBoundaryTags(changed), });
 
   return output;
 }

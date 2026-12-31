@@ -12,7 +12,7 @@ import {
   smsSettingsDefaults,
   smsSettingsEntity,
 } from "@repo/schema/settings/sms-settings";
-import { z } from "zod";
+import * as z from "zod";
 
 import {
   readSettingsGlobal,

@@ -2,10 +2,10 @@ import type { SearchOutboxEvent } from "@repo/contracts/cms";
 import type { PayloadRequest } from "payload";
 
 import { searchOutboxEventSchema } from "@repo/contracts/cms";
-import { commitTransaction, initTransaction, killTransaction } from "payload";
 
 import { claimOutboxEvents, markOutboxDelivered, markOutboxFailed } from "@/modules/integration";
 import { logCmsJobItemError } from "@/shared/lib";
+import { withTransaction } from "@nexload-sdk/payload-hooks";
 
 import type { ProductIndexPort } from "./product-index.types";
 
@@ -52,16 +52,10 @@ async function loadClaimedEvents(req: PayloadRequest, ids: number[]): Promise<Cl
 }
 
 async function markAllDelivered(req: PayloadRequest, ids: number[], workerId: string): Promise<void> {
-  const started = await initTransaction(req);
-
-  try {
+  return withTransaction(req, async () => {
     // A row that is no longer this worker's was reclaimed after a timeout; its new owner delivers it.
     for (const id of ids) await markOutboxDelivered(req, id, workerId);
-    if (started) await commitTransaction(req);
-  } catch (error) {
-    if (started) await killTransaction(req);
-    throw error;
-  }
+  });
 }
 
 /** Fails every claimed row; returns how many were marked and how many of those reached their last attempt. */
