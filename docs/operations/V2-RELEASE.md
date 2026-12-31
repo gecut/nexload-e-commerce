@@ -2,7 +2,7 @@
 
 For a new shop, and for a server that starts again from nothing. A new shop has nothing to stop or to delete: it creates an empty database and skips steps 1 and 2.
 
-V2 starts from an empty database. The v1 data is not kept (owner decision, 2026-12-09), and the migrations were rebuilt from scratch when SMS and payments moved onto the `@nexload-sdk/seal`, `sms` and `payment` packages (2026-12-15), again for the shop features (2026-12-27: brands, sales, returns, stock alerts), and again when the repository became a neutral template (2026-12-28). Any deployed database must be dropped and recreated; no data is carried over. The migration chain is one baseline, `apps/cms/src/migrations/20261228_161514_baseline.ts`. That baseline runs only on an empty database: a database that ran v1 migrations has rows in `payload_migrations` the baseline does not know, and `migrate` would try to create tables that exist.
+V2 starts from an empty database. The v1 data is not kept (owner decision, 2026-12-09), and the migrations were rebuilt from scratch when SMS and payments moved onto the `@nexload-sdk/seal`, `sms` and `payment` packages (2026-12-15), again for the shop features (2026-12-27: brands, sales, returns, stock alerts), again when the repository became a neutral template (2026-12-28), and again for the SDK release of 2026-12-31. Any deployed database must be dropped and recreated; no data is carried over. The migration chain is one baseline, `apps/cms/src/migrations/20261231_135942_baseline.ts`. That baseline runs only on an empty database: a database that ran v1 migrations has rows in `payload_migrations` the baseline does not know, and `migrate` would try to create tables that exist.
 
 ## Steps
 
@@ -15,7 +15,7 @@ Run them in this order. Steps 1 and 2 delete every earlier record and file, and 
    - Database: drop the server database and create it again, empty, with the same name and owner. From a machine that has the repository and reaches the database, `pnpm --filter cms db:reset --yes` does the same for the `public` schema; it needs the production `DATABASE_URL`, `NODE_ENV=production` and `CMS_RESET_ALLOW_PRODUCTION=true`.
    - Uploads: empty the volumes `cms_media` (`apps/cms/media`) and `cms_private` (`apps/cms/private`, the photos of returns). An old picture left there makes Payload rename the new upload of the same name (`-1`, `-2`, …).
    - Volume owner: the CMS runs as the user `nextjs` (uid 1001) and writes into both volumes. An empty volume takes this owner from the image; a volume that an older image made as `root` needs `chown -R 1001:1001` once.
-3. **Migrate:** `pnpm migrate:cms`, or let the service `cms-migration` of `docker-compose.prod.yml` do it. One migration runs: `20261228_161514_baseline`.
+3. **Migrate:** `pnpm migrate:cms`, or let the service `cms-migration` of `docker-compose.prod.yml` do it. One migration runs: `20261231_135942_baseline`.
 4. **Seed** with the CMS image, before the web starts. The web fills its pages at its start and would fill them with an empty shop:
 
    ```bash

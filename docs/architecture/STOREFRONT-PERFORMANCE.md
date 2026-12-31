@@ -165,7 +165,7 @@ Example: "often bought together" on the product page.
    no tag covers gets a new entry in `tags.constants.ts` (and in its test), and in
    `changedAddresses` when a much visited page carries it.
 3. **Sender**, only for a new tag: a rule in `cache-tags.util.ts` and the hook of the collection, with
-   `revalidator.hooks(...)`. When the collection has a hook already, extend its rule. A write that goes past the hooks sends after its commit (`_stock-tags.service.ts` is the pattern).
+   `revalidator.hooks(...)`. When the collection has a hook already, extend its rule. A write that goes past the hooks calls `revalidator.enqueue(req, { tags })` in its transaction (`stock.service.ts` is the pattern).
 4. **Reader** in the web module: a function with `"use cache"`, then `cacheLife("catalog")` and the static `cacheTag(...)` **before**
    the read, and the tags of the ids in the answer after it. Arguments: ids and slugs of existing things only, so on a page of a category
    read the filters first and check the slug. Call `rememberProductAddress` for each product. `getCatalog` is the pattern.

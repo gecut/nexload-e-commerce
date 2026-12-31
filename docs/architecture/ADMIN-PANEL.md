@@ -163,19 +163,19 @@ What Payload itself does unexpectedly stands in the skill `payload-support-panel
 
 ### Answers in our code
 
-| Trap                                                                | Our answer                                                                                                          |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| A custom field ignores `admin.readOnly`                             | `attachFieldComponents` passes it on in `clientProps`. A component that is attached by hand must do the same        |
-| A refused save shows only a toast                                   | `admin/fields/first-wrong-field.comp.client.tsx` stands in every form                                               |
-| A list saves `sort` and `limit` from the URL for each person        | `admin/work-queues/list-url.util.ts` writes neither                                                                 |
-| Next renders the not-found page beside each page                    | `admin/work-queues/count.service.ts` keys its cache by stage and user id                                            |
-| The menu closes itself up to 1440 px                                | `admin/rail/_keep-open.comp.client.tsx` holds it open from 1025 px. No test guards this                             |
-| The sentence of a collection prints on its documents too            | `admin/theme/frame.css` hides it there; a global keeps its own                                                      |
-| The cell of a `ui` field is drawn on the form too                   | It returns `null` without `rowData`, as `admin/lists/refund-order-link.comp.tsx` does                               |
-| Payload changes the array of widgets                                | `payload.config.ts` passes a copy                                                                                   |
-| An open, older form sends old values back                           | The review form leaves out the three fields that a decision writes. Do this for each field that an operation writes |
-| `next dev` and `next build` load styles in another order            | `admin/theme/layers.css` names the order first                                                                      |
-| Calendar, select, code editor and toast have styles without a layer | Their rules stand in `admin/theme/unlayered.css`                                                                    |
+| Trap                                                         | Our answer                                                                                                            |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| A custom field ignores `admin.readOnly`                      | `attachFieldComponents` passes it on in `clientProps`. A component that is attached by hand must do the same          |
+| A refused save shows only a toast                            | `admin/fields/first-wrong-field.comp.client.tsx` stands in every form                                                 |
+| A list saves `sort` and `limit` from the URL for each person | `admin/work-queues/list-url.util.ts` writes neither                                                                   |
+| Next renders the not-found page beside each page             | `admin/work-queues/count.service.ts` keys its cache by stage and user id                                              |
+| The menu closes itself up to 1440 px                         | `admin/rail/_keep-open.comp.client.tsx` holds it open from 1025 px. No test guards this                               |
+| The sentence of a collection prints on its documents too     | `admin/theme/frame.css` hides it there; a global keeps its own                                                        |
+| The cell of a `ui` field is drawn on the form too            | It returns `null` without `rowData`, as `admin/lists/refund-order-link.comp.tsx` does                                 |
+| Payload changes the array of widgets                         | `payload.config.ts` passes a copy                                                                                     |
+| An open, older form sends old values back                    | The review form leaves out the three fields that a decision writes. Do this for each field that an operation writes   |
+| `next dev` and `next build` load styles in another order     | `admin/theme/layers.css` names the order first                                                                        |
+| Select, code editor and toast have styles without a layer    | Their rules stand in `admin/theme/unlayered.css`; the calendar of a date has its own file, `admin/theme/calendar.css` |
 
 ### Persian and direction
 
