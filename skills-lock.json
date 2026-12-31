@@ -181,47 +181,53 @@
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "computedHash": "8ebcf017c0a59681f3c2f1ebf90e32f481954a068181a75151c44aa2c55de4b4"
     },
+    "healthcheck-bun": {
+      "source": "gecut/nexload-sdk",
+      "sourceType": "github",
+      "skillPath": "skills/healthcheck/bun/SKILL.md",
+      "computedHash": "aa6709c248fa9cf95ec866309d7048340ba6c9b2b981aa66ee20f2d3cf609c82"
+    },
     "healthcheck-container-resources": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/healthcheck/container-resources/SKILL.md",
-      "computedHash": "62462ecc2c57fc568d44d11a78d58baf7994908a2511caaf020d19b3faa2d3bc"
+      "computedHash": "f70246f7abb8658d39f30a6924147db0abf2d586c84099888068bfe9c7463b4c"
     },
     "healthcheck-core": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/healthcheck/core/SKILL.md",
-      "computedHash": "42416bf1fb7f2c95c159abd1dddd46c43d4f280bd3705bd3b8f75f38001efeee"
+      "computedHash": "1ef41510c336ab55ee710120b359dde19d586da69b142243f37b29bd03c6204e"
     },
     "healthcheck-custom-checks": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/healthcheck/custom-checks/SKILL.md",
-      "computedHash": "057da5ff0c77257496c5e879e639a62e3ea2d1f7e485857525977eaa92c29d51"
+      "computedHash": "5e117391c984983e23e8c8a08e959d7509a02644dc9f24638b8a96bbc345ac1c"
     },
     "healthcheck-diagnostics-security": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/healthcheck/diagnostics-security/SKILL.md",
-      "computedHash": "62b2078d0644a537237d91d5f7f4ae27016aaf67f444a20a9a77718a11d8d11f"
+      "computedHash": "57fa95115d9ba5e90627c335b3bfe5d160adfd0089f59f3b15cdbeb513d0ace1"
     },
     "healthcheck-monitoring-exporters": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/healthcheck/monitoring-exporters/SKILL.md",
-      "computedHash": "8877da0ba31b7cef83265c5be3643657836419dce77ddb4d7cb0f5f225d33713"
+      "computedHash": "a1486cb9448019b0e0d43de73bd9bae6ce7ae626808b0770ae0e528722011897"
     },
     "healthcheck-nextjs-routes": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/healthcheck/nextjs-routes/SKILL.md",
-      "computedHash": "72fd231ea8eeffe23e6e1b45038e1b647665c0382182c28e0daa7e35b0a92e24"
+      "computedHash": "15bfc7abbecbc6f24b1c97f8ce892e943c076904198d9213de249ef4fc0e2d8d"
     },
     "healthcheck-payload": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/healthcheck/payload/SKILL.md",
-      "computedHash": "14e9352d5bb25c0d53c30def3a100de672bd59fdae10bb2020d7f1a4d72a1156"
+      "computedHash": "a18d16ddedde12b9d5de106d85601e47ac2b90a2ce698302f0063e5da1032565"
     },
     "heroui-migration": {
       "source": "heroui-inc/heroui",
@@ -287,7 +293,7 @@
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/logger/SKILL.md",
-      "computedHash": "4178e3ab5b182d00198290d9b0c51d16557da36614b459612b411f1a153575c3"
+      "computedHash": "f990b2a4bb85c6cc3827377b0baafec188fcf251884cce8cfe21ef3f042bd609"
     },
     "mobile-native": {
       "source": "emilkowalski/skills",
@@ -311,61 +317,61 @@
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload/design-context/SKILL.md",
-      "computedHash": "7eb426853c20e219e584eb428c0a5b01ca9bdc1bf3405406963384c4d4a7d13c"
+      "computedHash": "6016b059cde3e302a8543d03d327e92d8d07e913db8e8516b4da7388977eb821"
     },
     "nexload-package": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload/package/SKILL.md",
-      "computedHash": "f2f45296793e086604bd677821fb447f815b8d2773c00b60fbe702f921ad7dea"
+      "computedHash": "37640f4445b9566847f5f0d2cab2b47016b1b71bf341b94f071d532665c64326"
     },
     "nexload-reasoning": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload-reasoning/nexload-reasoning/SKILL.md",
-      "computedHash": "04b3eb3a1e9f75d1bf599f856d2594f3a64fec468d1a916877f4cb9d31344429"
+      "computedHash": "963b1726e628ebcf33685130ebb6a2798cfe689da08d64f94b2ddc5d13846f8a"
     },
     "nexload-reasoning-design": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload-reasoning/nexload-reasoning-design/SKILL.md",
-      "computedHash": "bad7d2b7b48a59488044e466a939ad4ed4874430318e86135bbe76c8f282e02e"
+      "computedHash": "bafa1914c2599bec7e23898569276eed142690b912c4b9c8a2f119476ba6c728"
     },
     "nexload-reasoning-discovery": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload-reasoning/nexload-reasoning-discovery/SKILL.md",
-      "computedHash": "e5055de5c598a87cec1a266d56681b92f3a22c283e68be354487e935a80b8dfe"
+      "computedHash": "baf7716394e2a99b54e2ede248fe72fa349099ac5f3911918e8e738299fbf879"
     },
     "nexload-reasoning-evaluation": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload-reasoning/nexload-reasoning-evaluation/SKILL.md",
-      "computedHash": "839e512c3eb800df3a5332b0b893666b49ae256e02d934d37f61d55aff1c3a16"
+      "computedHash": "53330f58603ff49b2f9825c2fbe380da2d557b4b9b7355cf421229a9c3e3ee3a"
     },
     "nexload-reasoning-execution": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload-reasoning/nexload-reasoning-execution/SKILL.md",
-      "computedHash": "e0d2be5d9c2b05fcf2e06e946466b529f7dba8690ea228741b77c76aa15737cf"
+      "computedHash": "3261388bcaff965fbbfda838464608c00158a296e83fa075944c4ebd782a4cf8"
     },
     "nexload-reasoning-ideation": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload-reasoning/nexload-reasoning-ideation/SKILL.md",
-      "computedHash": "2148ec4b322360344e330b1105522683df62f50991c1926d9cd3c29e6ab32670"
+      "computedHash": "210dabf69e47bb3392c66b9d3bcb35f1e822a231b1a73b85638089dd5047f624"
     },
     "nexload-reasoning-investigation": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload-reasoning/nexload-reasoning-investigation/SKILL.md",
-      "computedHash": "753159b70c1814ffd250b6f74143a9fdbf9437e8240e85f8b2dba0095b5f4682"
+      "computedHash": "b218b41fe77b3da7f574281d7c8aea08ae74f8d92051a8f5650a4c389ea2539d"
     },
     "nexload-way": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/nexload/way/SKILL.md",
-      "computedHash": "623e77a6d9d2e16a299d360ba51f439afdc2ce066215897894b7a522b46c29e0"
+      "computedHash": "edc72d7f408bc85606fa0960d1cf3390c71152867ba991dbe72ef7df2f796e6c"
     },
     "next-cache-components-optimizer": {
       "source": "vercel/next.js",
@@ -401,97 +407,109 @@
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload/collection-design/SKILL.md",
-      "computedHash": "b8e281d7ed80dc1c7db5a9313ad66faa77d9236d74f44343e80b3a08596b3aad"
+      "computedHash": "5773f74c29f821159e2d79c7826942cd36bc216e99694372cdd028341bfa9424"
     },
     "payload-editor-core": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-editor/core/SKILL.md",
-      "computedHash": "7938dfd7ec3eeaf7fac34f4005de9439d9f5a83e56de41f740cdf6b335cc0ded"
+      "computedHash": "8bf57d0be5eee44dc96cd8908cccf49f1ecbe7a9bed85c5bb2d56d80c5b4f94d"
     },
     "payload-editor-extensions": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-editor/extensions/SKILL.md",
-      "computedHash": "db1188e3b86b4219d1bc93a58a54a8631fa7ff333af6b1dc20e1deb74fcf047c"
+      "computedHash": "b8c081b02e93553769acbf2752c287848cfacfad46aa01d06d0a217a95d64239"
     },
     "payload-editor-presets": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-editor/presets/SKILL.md",
-      "computedHash": "b97524c50fc2bb63fda7e60e8a9ae42099730c629154a1711a36c64b5f394256"
+      "computedHash": "befa9094f06b4f8bcbfd7209c8d62abf95e14be740a2b01762e1671e10c324db"
     },
     "payload-fields-core": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-fields/core/SKILL.md",
-      "computedHash": "d70baa288a45cefe73806c2a30514686450e1172f559990051cd26d094b8f61f"
+      "computedHash": "0ca11bf677fb059f0122158bccc4948de245f59307d6f5a4e9608665477c19dc"
     },
     "payload-fields-iranian-fields": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-fields/iranian-fields/SKILL.md",
-      "computedHash": "6935de69ac0c05b8627fb73cb99b8afe82e5ef695bfacffb043c14898c28600d"
+      "computedHash": "450353048719b200962abd0820ff14e49cfc96cfd363e8da57c8c4fefd9b1e9c"
     },
     "payload-fields-jalali-date": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-fields/jalali-date/SKILL.md",
-      "computedHash": "2f960ae71721540855e64551dd1fcd070fb956930ebf1441fbfe325821d95df1"
+      "computedHash": "09fa551e24abfc324014994d96c483125877bd3e17ed981cf7bb307290339318"
     },
     "payload-fields-money": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-fields/money/SKILL.md",
-      "computedHash": "a0cfd73241665224a2bf211f571f5f12b747bdd03fb96b8aacda7a41fdd4efcf"
+      "computedHash": "1521d668af8ada308b72f59fb9a730698bfa1486940009dcfc56e8def61b5e1f"
     },
     "payload-fields-slug": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-fields/slug/SKILL.md",
-      "computedHash": "7bf765e5de017d22f7b6eb221c2e136ba50991e868609e18f21a2241bbbd750b"
+      "computedHash": "59b20fcb17a99589fe106218de7480bdd7e3a6f51565e1976d9643184c7899cc"
     },
     "payload-hooks": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-hooks/SKILL.md",
-      "computedHash": "c89ca7e09699dfa8969d213ba81759d2ec37e4b506e741915bced8da75f467f1"
+      "computedHash": "680f1859ad86cb57cea185ee842da6701d1d9207c2ba0493d73c3739053bb257"
     },
     "payload-operations-client": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-operations/client/SKILL.md",
-      "computedHash": "03b8e84ca85ac6894627e8e4f3ea6978cf12a7db18980f18574ba6358394877d"
+      "computedHash": "1dd31401d0f6d9447c32385b6fbc05c5a92279470c7256b0fd93cc03416a9cc1"
     },
     "payload-operations-core": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-operations/core/SKILL.md",
-      "computedHash": "0944b181acb7921e17dccbd8f3394c338edbcd62cd1d0cd7b0560f382ff5d5ec"
+      "computedHash": "3ec4083a0afa01b853787584580e6d00b8ebdd82a1b87a01b282a4929f9071f5"
     },
     "payload-operations-server": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-operations/server/SKILL.md",
-      "computedHash": "7eccc9aa4e774502ab78dc6ca3be95d7da6fe6f24d193a13b706eeaa69dd6c03"
+      "computedHash": "ea7a0ba932ee240bfc161ecfc0b19dcdff74a46704926b55c786434f86769d0e"
     },
     "payload-preset": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-preset/SKILL.md",
-      "computedHash": "b264ed2f845a086006b635d2cb2796562298a8f621a5a571d0cbf48bc03032f8"
+      "computedHash": "712e3a9954f2cb2321abe6925bc619c8d101c690cb5895d4979351e7c9842e4b"
     },
     "payload-revalidate": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-revalidate/SKILL.md",
-      "computedHash": "77a32adc038f5efee5a4d2c1559218b7fcaa47c77fd047d26af1fffa181e86a7"
+      "computedHash": "84ca574cc0d9eb697481b6a6c8e8e48b0cd47a237816ef55d4d0802818a393dc"
     },
     "payload-schema-use": {
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/payload-schema/use/SKILL.md",
-      "computedHash": "a12cbf15029f5f0d530060dc4728bb31afa08e76d4960facff1d3bf6a48c9284"
+      "computedHash": "16fb668f527072ee9ed84323c9b2434736b2cce921d480e10d0e2f419c13c8d6"
+    },
+    "payment-api": {
+      "source": "gecut/nexload-sdk",
+      "sourceType": "github",
+      "skillPath": "skills/payment/api/SKILL.md",
+      "computedHash": "dae89f19811f3fa5abc70882878c00ad4bcd4bacce8c5ea1fba2955985bd8ce0"
+    },
+    "payment-cms": {
+      "source": "gecut/nexload-sdk",
+      "sourceType": "github",
+      "skillPath": "skills/payment/cms/SKILL.md",
+      "computedHash": "03f0910e1cb616cfa15aea8c6f0a25eb93df33a3610e0d11add622689b390b2f"
     },
     "performance": {
       "source": "addyosmani/web-quality-skills",
@@ -509,7 +527,7 @@
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/persian/SKILL.md",
-      "computedHash": "230e64e3d417ecb29a8cfb45fffa2baf58f4f7bdfc1f62ce32a33acc4d3b22cf"
+      "computedHash": "49107fe0622855c9202e36bde2eeb5e15245229611f5fcd01c105b385a1f0bcb"
     },
     "planning-and-task-breakdown": {
       "source": "addyosmani/agent-skills",
@@ -553,6 +571,12 @@
       "skillPath": "skills/review-animations/SKILL.md",
       "computedHash": "5ff2799f778472c996f548b240cea5a519980f8fe41ffe9e92e17db655c596b2"
     },
+    "seal": {
+      "source": "gecut/nexload-sdk",
+      "sourceType": "github",
+      "skillPath": "skills/seal/SKILL.md",
+      "computedHash": "3df3a105064ab54d20cbd2e10a2a64dd08eec391c77f4b4332bc5e33f9b1a23d"
+    },
     "security-review": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
@@ -563,13 +587,25 @@
       "source": "gecut/nexload-sdk",
       "sourceType": "github",
       "skillPath": "skills/seo/SKILL.md",
-      "computedHash": "ae1bcce1e20536552b7b3f97c591123ef7132cca02351eceafba899847a8b018"
+      "computedHash": "eda19f9eb74857137f13d0caff3d6843409a32c54a7df321b7f57b5763992060"
     },
     "skill-creator": {
       "source": "anthropics/skills",
       "sourceType": "github",
       "skillPath": "skills/skill-creator/SKILL.md",
       "computedHash": "5ea13a6d9f0d4bb694405d79acd00cadec0d21bb138c4dd10fcf3c500cb835c2"
+    },
+    "sms-api": {
+      "source": "gecut/nexload-sdk",
+      "sourceType": "github",
+      "skillPath": "skills/sms/api/SKILL.md",
+      "computedHash": "4add9bab41b8a388a5d89f4a8f19a64926ec7878702f7ec8d8df26a2a29ed219"
+    },
+    "sms-cms": {
+      "source": "gecut/nexload-sdk",
+      "sourceType": "github",
+      "skillPath": "skills/sms/cms/SKILL.md",
+      "computedHash": "3db76dfbbbc15d0ff5dd5321339ce7b419933719cd95eca8698036eb50a06fd7"
     },
     "source-driven-development": {
       "source": "addyosmani/agent-skills",
